@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - MeshCore trace results show each radio link instead of each hop. A trace that comes back the same way lists every link once with how well it was heard each way, such as "You ↔ Ridge, Out 6.0 dB, Back 2.5 dB", so a link that works one way but not the other stands out. A one-way trace lists its links in the order travelled. The link with the lowest reading is marked as the weakest.
 
+### Fixed
+
+- Trace Path names a hop carried by a companion radio with client repeat on, instead of showing only its key prefix.
+- In Build a route, a typed key prefix can be added as a hop even when a repeater's name happens to contain the same digits.
+
 ## [1.87.0] - 2026-11-28
 
 ### Added

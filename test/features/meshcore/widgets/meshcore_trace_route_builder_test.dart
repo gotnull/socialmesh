@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/meshcore/widgets/meshcore_trace_route_builder.dart';
+import 'package:socialmesh/models/meshcore_contact.dart';
 import 'package:socialmesh/providers/meshcore_providers.dart';
 
 class _Radio extends Notifier<String> {
@@ -91,5 +92,35 @@ void main() {
     final route = draft.copyWith(hops: [_hop(0xEE)]);
     expect(route.request?.path, [0xEE]);
     expect(route.copyWith(hashSize: 2).request, isNull);
+  });
+
+  test('a hop is named by its repeater, or by a lone companion', () {
+    MeshCoreContact c(String name, List<int> key, int type) => MeshCoreContact(
+      publicKey: Uint8List.fromList([
+        ...key,
+        ...List.filled(32 - key.length, 0),
+      ]),
+      name: name,
+      type: type,
+      pathLength: -1,
+      path: Uint8List(0),
+      lastSeen: DateTime(2026, 11, 29),
+    );
+    final contacts = [
+      c('Ridge', [0xA0, 0x01], MeshCoreAdvType.repeater),
+      c('Bay', [0xA0, 0x02], MeshCoreAdvType.repeater),
+      c('TerryDev2', [0x79, 0x42], MeshCoreAdvType.chat),
+      c('Phone A', [0x55, 0x01], MeshCoreAdvType.chat),
+      c('Phone B', [0x55, 0x02], MeshCoreAdvType.chat),
+      c('Hill', [0x79, 0x99], MeshCoreAdvType.sensor),
+    ];
+
+    expect(meshCoreTraceHopName([0xA0, 0x01], contacts), 'Ridge');
+    expect(meshCoreTraceHopName([0xA0], contacts), isNull);
+    // A companion with client repeat on carries a hop like a repeater.
+    expect(meshCoreTraceHopName([0x79, 0x42], contacts), 'TerryDev2');
+    expect(meshCoreTraceHopName([0x79], contacts), isNull);
+    expect(meshCoreTraceHopName([0x55], contacts), isNull);
+    expect(meshCoreTraceHopName([0xEE], contacts), isNull);
   });
 }

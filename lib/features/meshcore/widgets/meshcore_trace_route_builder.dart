@@ -143,11 +143,27 @@ Uint8List? parseMeshCoreTraceHopPrefix(String query) {
 /// Upper-case hex of [bytes], the way repeater prefixes are written.
 String meshCoreTraceHex(List<int> bytes) => HexUtils.toHex(bytes).toUpperCase();
 
-/// Name for a trace hop hash: the known repeater when exactly one matches,
-/// otherwise null.
+/// Name for a trace hop hash: the known repeater or room server when exactly
+/// one matches. With none, a companion with client repeat on can carry the
+/// hop too, so any single contact with that prefix names it. Null when the
+/// hash is ambiguous or unknown.
 String? meshCoreTraceHopName(List<int> hash, List<MeshCoreContact> contacts) {
-  final matches = meshCoreTraceHopCandidates(hash, contacts);
-  return matches.length == 1 ? matches.single.displayName : null;
+  final repeaters = meshCoreTraceHopCandidates(hash, contacts);
+  if (repeaters.length == 1) return repeaters.single.displayName;
+  if (repeaters.isNotEmpty || hash.isEmpty) return null;
+  final any = [
+    for (final c in contacts)
+      if (c.publicKey.length >= hash.length && _startsWith(c.publicKey, hash))
+        c,
+  ];
+  return any.length == 1 ? any.single.displayName : null;
+}
+
+bool _startsWith(List<int> bytes, List<int> prefix) {
+  for (var i = 0; i < prefix.length; i++) {
+    if (bytes[i] != prefix[i]) return false;
+  }
+  return true;
 }
 
 /// The route editor and repeater list for the custom-route mode of the
@@ -202,7 +218,12 @@ class MeshCoreTraceRouteBuilder extends ConsumerWidget {
             .toList()
           ..sort((a, b) => b.lastSeen.compareTo(a.lastSeen));
     final typedPrefix = parseMeshCoreTraceHopPrefix(query);
-    final offerTyped = typedPrefix != null && repeaters.isEmpty;
+    // Offer the typed prefix as a hop unless a listed repeater's key starts
+    // with it; a match on a name alone ("RPT Bay 079" for "79") is not the
+    // same node.
+    final offerTyped =
+        typedPrefix != null &&
+        !repeaters.any((c) => _startsWith(c.publicKey, typedPrefix));
 
     final maxHops = meshCoreRouteTraceMaxHops(
       hashSize: draft.hashSize,

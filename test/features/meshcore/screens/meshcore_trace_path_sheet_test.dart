@@ -80,6 +80,7 @@ class _Roster extends MeshCoreContactsNotifier {
       _contact('TerryDev2', 0x79, MeshCoreAdvType.chat),
       _contact('Coburg Hill', 0x30, MeshCoreAdvType.repeater),
       _contact('Bendigo Relay', 0x40, MeshCoreAdvType.repeater),
+      _contact('RPT Bay 079', 0x90, MeshCoreAdvType.repeater),
     ],
     lastRefresh: DateTime(2026, 11, 24),
   );
@@ -365,5 +366,28 @@ void main() {
     await tester.pump();
 
     expect(_primary(tester).enabled, isTrue);
+  });
+
+  testWidgets('a typed prefix is offered when only a name matches it, and '
+      'a companion that owns it names the hop', (tester) async {
+    _tallScreen(tester);
+    final session = _TraceSession();
+    await tester.pumpWidget(_wrap(session: session));
+    await tester.pump();
+    final l = _l10n(tester);
+
+    await _tap(tester, find.text(l.meshcoreTraceModeCustom));
+    // "RPT Bay 079" matches by name but its key starts 0x90.
+    await tester.enterText(find.byType(TextField), '79');
+    await tester.pump();
+    expect(find.text('RPT Bay 079'), findsOneWidget);
+    await _tap(tester, find.text(l.meshcoreTraceRouteAddPrefix('79')));
+
+    // TerryDev2 is a chat companion with that key prefix.
+    final you = l.meshcoreTraceRouteYou;
+    expect(find.text([you, 'TerryDev2', you].join(_arrow)), findsOneWidget);
+    await _tap(tester, find.text(l.meshcoreTracePathRunButton));
+    expect(session.paths.single, [0x79]);
+    expect(find.text('$you \u2194 TerryDev2'), findsOneWidget);
   });
 }
