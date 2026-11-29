@@ -11359,6 +11359,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get meshcoreTraceRouteEdit => 'Editar rota';
 
   @override
+  String get meshcoreTraceFindWhereItStops => 'Encontrar onde para';
+
+  @override
+  String get meshcoreTraceEditAsRoute => 'Editar como rota';
+
+  @override
+  String meshcoreTraceProbeRunning(String name, int step, int total) {
+    return 'Verificando $name ($step de $total)...';
+  }
+
+  @override
+  String meshcoreTraceProbeNoAnswer(String name) {
+    return 'Sem resposta de $name';
+  }
+
+  @override
+  String meshcoreTraceProbeFirstHop(String name) {
+    return 'Seu rádio não recebeu resposta de $name, o primeiro salto da rota. Ele pode estar desligado, fora de alcance ou com outras configurações de rádio.';
+  }
+
+  @override
+  String meshcoreTraceProbeMidHop(String name, String previous) {
+    return 'O rastreamento chegou a $previous e voltou, mas $name não respondeu dali. A rota se quebra no enlace entre os dois.';
+  }
+
+  @override
+  String meshcoreTraceProbeLastHop(String name, String previous) {
+    return 'Todos os repetidores responderam, até $previous. $name não respondeu dali: pode estar fora de alcance ou não repetir pacotes.';
+  }
+
+  @override
+  String get meshcoreTraceProbeAnswered => 'Enlaces que responderam';
+
+  @override
   String get meshcoreTraceRouteTraceReversed => 'Rastrear invertido';
 
   @override

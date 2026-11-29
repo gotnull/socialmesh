@@ -19186,6 +19186,54 @@ abstract class AppLocalizations {
   /// **'Edit route'**
   String get meshcoreTraceRouteEdit;
 
+  /// Trace Path: button after a contact trace times out; retraces the route one hop further each time to find the hop that does not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find where it stops'**
+  String get meshcoreTraceFindWhereItStops;
+
+  /// Trace Path: button that opens the contact's route in Build a route to edit it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit as route'**
+  String get meshcoreTraceEditAsRoute;
+
+  /// Trace Path: status while finding where a trace stops; name is the hop being checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking {name} ({step} of {total})...'**
+  String meshcoreTraceProbeRunning(String name, int step, int total);
+
+  /// Trace Path: title when finding where a trace stops names the hop that did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from {name}'**
+  String meshcoreTraceProbeNoAnswer(String name);
+
+  /// Trace Path: detail when the first hop on the route did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your radio got no answer from {name}, the first hop on the route. It may be off, out of range or on different radio settings.'**
+  String meshcoreTraceProbeFirstHop(String name);
+
+  /// Trace Path: detail when a repeater partway along the route did not answer; previous is the last hop that did.
+  ///
+  /// In en, this message translates to:
+  /// **'The trace reached {previous} and came back, but {name} did not answer from there. The route breaks on the link between them.'**
+  String meshcoreTraceProbeMidHop(String name, String previous);
+
+  /// Trace Path: detail when every repeater answered but the contact did not; previous is the last repeater.
+  ///
+  /// In en, this message translates to:
+  /// **'Every repeater answered, up to {previous}. {name} did not answer from there: it may be out of range, or it does not repeat packets.'**
+  String meshcoreTraceProbeLastHop(String name, String previous);
+
+  /// Trace Path: heading above the links of the furthest round trip that answered.
+  ///
+  /// In en, this message translates to:
+  /// **'Links that answered'**
+  String get meshcoreTraceProbeAnswered;
+
   /// Trace Path: result button that reverses the route and runs the trace again.
   ///
   /// In en, this message translates to:

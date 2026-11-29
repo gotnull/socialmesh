@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/core/widgets/primary_gradient_button.dart';
 import 'package:socialmesh/features/meshcore/screens/meshcore_tools_screen.dart';
+import 'package:socialmesh/features/meshcore/widgets/meshcore_trace_route_builder.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 import 'package:socialmesh/models/meshcore_contact.dart';
 import 'package:socialmesh/providers/meshcore_providers.dart';
@@ -27,10 +28,11 @@ class _NullTransport implements MeshCoreTransport {
 }
 
 // Answers every trace as if each hop heard it at 6 dB, and records what
-// was sent.
+// was sent. A trace through [silent] (a hop's first byte) gets no answer.
 class _TraceSession extends MeshCoreSession {
-  _TraceSession() : super(_NullTransport());
+  _TraceSession({this.silent}) : super(_NullTransport());
 
+  final int? silent;
   final List<List<int>> paths = [];
   final List<int> flags = [];
 
@@ -48,6 +50,7 @@ class _TraceSession extends MeshCoreSession {
     paths.add(List.of(path));
     flags.add(flag);
     final size = 1 << (flag & 0x03);
+    if (silent != null && path.contains(silent)) return null;
     return MeshCoreTraceResult(
       tag: tag,
       flag: flag,
@@ -64,13 +67,26 @@ class _TraceSession extends MeshCoreSession {
   }
 }
 
-MeshCoreContact _contact(String name, int first, int type) => MeshCoreContact(
+MeshCoreContact _contact(
+  String name,
+  int first,
+  int type, {
+  List<int> path = const [],
+}) => MeshCoreContact(
   publicKey: Uint8List.fromList(List.generate(32, (i) => (first + i) & 0xFF)),
   name: name,
   type: type,
-  pathLength: 0,
-  path: Uint8List(0),
+  pathLength: path.length,
+  path: Uint8List.fromList(path),
   lastSeen: DateTime(2026, 11, 24, 12),
+);
+
+// TerryDev2 reached through Coburg Hill, then Bendigo Relay.
+final _routed = _contact(
+  'TerryDev2',
+  0x79,
+  MeshCoreAdvType.chat,
+  path: [0x30, 0x40],
 );
 
 class _Roster extends MeshCoreContactsNotifier {
@@ -391,5 +407,123 @@ void main() {
     expect(find.text('$you \u2194 TerryDev2'), findsOneWidget);
     // One link has nothing to compare against, so nothing is weakest.
     expect(find.text(l.meshcoreTraceLinkWeakest), findsNothing);
+  });
+
+  group('after a contact trace times out', () {
+    Future<AppLocalizations> timeOut(
+      WidgetTester tester,
+      _TraceSession session,
+      MeshCoreContact contact,
+    ) async {
+      _tallScreen(tester);
+      await tester.pumpWidget(_wrap(session: session, initialContact: contact));
+      await tester.pump();
+      final l = _l10n(tester);
+      await _tap(tester, find.text(l.meshcoreTracePathRunButton));
+      await tester.pump();
+      expect(find.text(l.meshcoreTracePathTimeout), findsOneWidget);
+      return l;
+    }
+
+    testWidgets('finding where it stops names the repeater that went quiet', (
+      tester,
+    ) async {
+      final session = _TraceSession(silent: 0x40);
+      final l = await timeOut(tester, session, _routed);
+
+      await _tap(tester, find.text(l.meshcoreTraceFindWhereItStops));
+      await tester.pump();
+      expect(session.paths, [
+        [0x30, 0x40, 0x79, 0x40, 0x30],
+        [0x30],
+        [0x30, 0x40, 0x30],
+      ]);
+      expect(
+        find.text(l.meshcoreTraceProbeNoAnswer('Bendigo Relay')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l.meshcoreTraceProbeMidHop('Bendigo Relay', 'Coburg Hill')),
+        findsOneWidget,
+      );
+      // The furthest round trip that answered, link by link.
+      expect(find.text(l.meshcoreTraceProbeAnswered), findsOneWidget);
+      expect(
+        find.text('${l.meshcoreTraceRouteYou} \u2194 Coburg Hill'),
+        findsOneWidget,
+      );
+
+      await _tap(tester, find.text(l.commonBack));
+      expect(find.text(l.meshcoreTracePathPickContact), findsOneWidget);
+    });
+
+    testWidgets('every repeater answering puts the break on the contact', (
+      tester,
+    ) async {
+      final session = _TraceSession(silent: 0x79);
+      final l = await timeOut(tester, session, _routed);
+
+      await _tap(tester, find.text(l.meshcoreTraceFindWhereItStops));
+      await tester.pump();
+      expect(session.paths, hasLength(3));
+      expect(
+        find.text(l.meshcoreTraceProbeNoAnswer('TerryDev2')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l.meshcoreTraceProbeLastHop('TerryDev2', 'Bendigo Relay')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the first repeater going quiet stops after one try', (
+      tester,
+    ) async {
+      final session = _TraceSession(silent: 0x30);
+      final l = await timeOut(tester, session, _routed);
+
+      await _tap(tester, find.text(l.meshcoreTraceFindWhereItStops));
+      await tester.pump();
+      expect(session.paths, hasLength(2));
+      expect(
+        find.text(l.meshcoreTraceProbeFirstHop('Coburg Hill')),
+        findsOneWidget,
+      );
+      expect(find.text(l.meshcoreTraceProbeAnswered), findsNothing);
+    });
+
+    testWidgets('edit as route opens the contact route in the builder', (
+      tester,
+    ) async {
+      final session = _TraceSession(silent: 0x40);
+      final l = await timeOut(tester, session, _routed);
+
+      await _tap(tester, find.text(l.meshcoreTraceEditAsRoute));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MeshCoreTracePathSheet)),
+      );
+      final draft = container.read(meshCoreTraceRouteProvider);
+      expect(draft.hashSize, 1);
+      expect(draft.returnSameWay, isTrue);
+      expect(draft.hops.map((h) => h.contact?.name), [
+        'Coburg Hill',
+        'Bendigo Relay',
+        'TerryDev2',
+      ]);
+      // Back in Build a route, ready to run the same trace.
+      await _tap(tester, find.text(l.meshcoreTracePathRunButton));
+      expect(session.paths.last, [0x30, 0x40, 0x79, 0x40, 0x30]);
+    });
+
+    testWidgets('a direct contact has no repeaters to walk', (tester) async {
+      final session = _TraceSession(silent: 0x79);
+      final l = await timeOut(
+        tester,
+        session,
+        _contact('TerryDev2', 0x79, MeshCoreAdvType.chat),
+      );
+      expect(find.text(l.meshcoreTraceFindWhereItStops), findsNothing);
+      expect(find.text(l.meshcoreTraceEditAsRoute), findsOneWidget);
+    });
   });
 }

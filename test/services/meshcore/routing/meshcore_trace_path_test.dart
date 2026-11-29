@@ -112,6 +112,102 @@ void main() {
     expect(r.path, [0xC0]);
   });
 
+  group('contact route', () {
+    test('lists the repeaters out to the contact, nearest first', () {
+      final route = meshCoreContactTraceRoute(
+        target: _contact(0xC0, pathLength: 2, path: [0xA0, 0xB0]),
+        contacts: const [],
+      )!;
+      expect(route.hashSize, 1);
+      expect(route.hops.map((h) => h.toList()), [
+        [0xA0],
+        [0xB0],
+        [0xC0],
+      ]);
+    });
+
+    test('a direct contact is its only hop', () {
+      final route = meshCoreContactTraceRoute(
+        target: _contact(0x79, pathLength: 0),
+        contacts: const [],
+      )!;
+      expect(route.hops.map((h) => h.toList()), [
+        [0x79],
+      ]);
+    });
+
+    test('3-byte hops are expanded to 4', () {
+      final route = meshCoreContactTraceRoute(
+        target: _contact(
+          0xC0,
+          pathLength: 1,
+          hashSize: 3,
+          path: [0xA0, 0xA1, 0xA2],
+        ),
+        contacts: [_contact(0xA0)],
+      )!;
+      expect(route.hashSize, 4);
+      expect(route.hops.first.toList(), [0xA0, 0xA1, 0xA2, 0xA3]);
+    });
+  });
+
+  group('probe round trips', () {
+    Uint8List b(List<int> v) => Uint8List.fromList(v);
+
+    test('walk out one hop further each time, short of the last', () {
+      final probes = meshCoreTraceProbeRequests(
+        hops: [
+          b([0xA0]),
+          b([0xB0]),
+          b([0xC0]),
+          b([0xD0]),
+        ],
+        hashSize: 1,
+      );
+      expect(probes.map((r) => r.path.toList()), [
+        [0xA0],
+        [0xA0, 0xB0, 0xA0],
+        [0xA0, 0xB0, 0xC0, 0xB0, 0xA0],
+      ]);
+      expect(probes.every((r) => r.flags == 0), isTrue);
+    });
+
+    test('carry the route hash width', () {
+      final probes = meshCoreTraceProbeRequests(
+        hops: [
+          b([0xA0, 0xA1]),
+          b([0xC0, 0xC1]),
+        ],
+        hashSize: 2,
+      );
+      expect(probes.single.path.toList(), [0xA0, 0xA1]);
+      expect(probes.single.flags, 1);
+    });
+
+    test('a single hop has nothing to walk', () {
+      expect(
+        meshCoreTraceProbeRequests(
+          hops: [
+            b([0xA0]),
+          ],
+          hashSize: 1,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('stop before a round trip too long to send', () {
+      // 4-byte hashes: a round trip to hop k is (2k - 1) * 4 bytes, so the
+      // fourth hop (28 bytes) fits in 32 and the fifth (36) does not.
+      final hops = [
+        for (var i = 0; i < 8; i++) b([i, i, i, i]),
+      ];
+      final probes = meshCoreTraceProbeRequests(hops: hops, hashSize: 4);
+      expect(probes, hasLength(4));
+      expect(probes.last.path.length, 28);
+    });
+  });
+
   group('hand-built route', () {
     Uint8List b(List<int> v) => Uint8List.fromList(v);
 

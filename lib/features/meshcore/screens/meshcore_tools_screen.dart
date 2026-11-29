@@ -1133,6 +1133,15 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
   MeshCoreTraceResult? _result;
   bool _failed = false;
   bool _timedOut = false;
+  // Find where it stops, after a contact trace timed out: the contact's
+  // route, the round trip being sent, the first hop that did not answer,
+  // and the last round trip that came back.
+  ({List<Uint8List> hops, int hashSize})? _probeRoute;
+  bool _probing = false;
+  int _probeStep = 0;
+  int _probeTotal = 0;
+  int? _stopsAt;
+  MeshCoreTraceResult? _probeResult;
   final _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -1171,6 +1180,110 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
     ref.read(hapticServiceProvider).trigger(HapticType.light);
     ref.read(meshCoreTraceRouteProvider.notifier).reverse();
     _runTrace();
+  }
+
+  void _clearProbe() {
+    _probeRoute = null;
+    _probing = false;
+    _stopsAt = null;
+    _probeResult = null;
+  }
+
+  // The selected contact's route, when walking it hop by hop can say more
+  // than the trace did: it has a repeater before the contact, and every
+  // round trip fits in a trace.
+  ({List<Uint8List> hops, int hashSize})? _probeableRoute(
+    List<MeshCoreContact> contacts,
+  ) {
+    final target = _selected;
+    if (target == null) return null;
+    final route = meshCoreContactTraceRoute(target: target, contacts: contacts);
+    if (route == null || route.hops.length < 2) return null;
+    final probes = meshCoreTraceProbeRequests(
+      hops: route.hops,
+      hashSize: route.hashSize,
+    );
+    return probes.length == route.hops.length - 1 ? route : null;
+  }
+
+  Future<void> _findWhereItStops() async {
+    final route = _probeableRoute(ref.read(meshCoreContactsProvider).contacts);
+    final session = ref.read(meshCoreSessionProvider);
+    if (route == null || session == null) return;
+    ref.read(hapticServiceProvider).trigger(HapticType.light);
+    final probes = meshCoreTraceProbeRequests(
+      hops: route.hops,
+      hashSize: route.hashSize,
+    );
+    safeSetState(() {
+      _timedOut = false;
+      _clearProbe();
+      _probeRoute = route;
+      _probing = true;
+      _probeStep = 0;
+      _probeTotal = probes.length;
+    });
+    // Every round trip up to the hop before the contact answering puts
+    // the break on the contact's own link.
+    var stopsAt = route.hops.length - 1;
+    MeshCoreTraceResult? answered;
+    for (var i = 0; i < probes.length; i++) {
+      safeSetState(() => _probeStep = i);
+      final tag = DateTime.now().millisecondsSinceEpoch & 0xFFFFFFFF;
+      final MeshCoreTraceResult? result;
+      try {
+        result = await session.sendTracePath(
+          tag: tag,
+          path: probes[i].path,
+          flag: probes[i].flags,
+        );
+      } catch (e) {
+        AppLogging.meshcore('event=trace.probe_failed error=$e', error: true);
+        if (!mounted) return;
+        safeSetState(() {
+          _clearProbe();
+          _failed = true;
+        });
+        return;
+      }
+      if (!mounted) return;
+      if (result == null) {
+        stopsAt = i;
+        break;
+      }
+      answered = result;
+    }
+    AppLogging.meshcore(
+      'event=trace.probe_done hops=${route.hops.length} stops_at=$stopsAt',
+    );
+    safeSetState(() {
+      _probing = false;
+      _stopsAt = stopsAt;
+      _probeResult = answered;
+    });
+  }
+
+  // Opens the selected contact's route in Build a route, to change a hop
+  // or try it another way.
+  void _editAsRoute() {
+    final target = _selected;
+    if (target == null) return;
+    final contacts = ref.read(meshCoreContactsProvider).contacts;
+    final route = meshCoreContactTraceRoute(target: target, contacts: contacts);
+    if (route == null) return;
+    ref.read(hapticServiceProvider).trigger(HapticType.selection);
+    ref.read(meshCoreTraceRouteProvider.notifier).load([
+      for (final hash in route.hops)
+        meshCoreTraceRouteHopFor(hash, target: target, contacts: contacts),
+    ], hashSize: route.hashSize);
+    _searchController.clear();
+    safeSetState(() {
+      _clearProbe();
+      _timedOut = false;
+      _failed = false;
+      _customRoute = true;
+      _searchQuery = '';
+    });
   }
 
   Future<void> _runTrace() async {
@@ -1246,7 +1359,13 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
               c.publicKeyHex.startsWith(query),
         )
         .toList(growable: false);
-    final picking = _result == null && !_tracing && !_failed && !_timedOut;
+    final probing = _probing || _stopsAt != null;
+    final picking =
+        _result == null && !_tracing && !_failed && !_timedOut && !probing;
+    final canProbe =
+        _timedOut &&
+        !_customRoute &&
+        _probeableRoute(contactsState.contacts) != null;
     final canRun = _customRoute ? route.request != null : _selected != null;
     // The route builder insets its own rows (some carry their own margin).
     final listPadding = picking && _customRoute
@@ -1329,6 +1448,10 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
                 _buildResult(context, _result!)
               else if (_tracing)
                 _buildRunning(context)
+              else if (_probing)
+                _buildProbing(context, contactsState.contacts)
+              else if (_stopsAt != null)
+                _buildProbeOutcome(context, contactsState.contacts)
               else if (_failed)
                 StatusBanner.error(
                   title: l.meshcoreTracePathFailed,
@@ -1394,26 +1517,71 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
               ],
             ),
           ),
-        if (_failed || _timedOut)
+        if (_stopsAt != null)
           BottomActionBar(
             child: Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => safeSetState(() {
-                      _failed = false;
-                      _timedOut = false;
-                    }),
+                    onPressed: () => safeSetState(_clearProbe),
                     child: Text(l.commonBack),
                   ),
                 ),
                 const SizedBox(width: AppTheme.spacing12),
                 Expanded(
                   child: PrimaryGradientButton(
-                    label: l.commonRetry,
-                    icon: Icons.refresh_rounded,
-                    onPressed: _runTrace,
+                    label: l.meshcoreTraceEditAsRoute,
+                    icon: Icons.alt_route_rounded,
+                    onPressed: _editAsRoute,
                   ),
+                ),
+              ],
+            ),
+          ),
+        if (_failed || _timedOut)
+          BottomActionBar(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // A trace that times out says nothing about where it
+                // stopped; these find out, or hand the route over to edit.
+                if (canProbe) ...[
+                  OutlinedButton.icon(
+                    onPressed: _findWhereItStops,
+                    icon: const Icon(Icons.location_searching_rounded),
+                    label: Text(l.meshcoreTraceFindWhereItStops),
+                  ),
+                  const SizedBox(height: AppTheme.spacing8),
+                ],
+                if (_timedOut && !_customRoute) ...[
+                  OutlinedButton.icon(
+                    onPressed: _editAsRoute,
+                    icon: const Icon(Icons.alt_route_rounded),
+                    label: Text(l.meshcoreTraceEditAsRoute),
+                  ),
+                  const SizedBox(height: AppTheme.spacing8),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => safeSetState(() {
+                          _failed = false;
+                          _timedOut = false;
+                        }),
+                        child: Text(l.commonBack),
+                      ),
+                    ),
+                    const SizedBox(width: AppTheme.spacing12),
+                    Expanded(
+                      child: PrimaryGradientButton(
+                        label: l.commonRetry,
+                        icon: Icons.refresh_rounded,
+                        onPressed: _runTrace,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1548,8 +1716,6 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
         ? target!.displayName
         : l.meshcoreContactUnknownName;
     final contacts = ref.read(meshCoreContactsProvider).contacts;
-    final links = meshCoreTraceLinks(result);
-    final weakest = _weakestReading(links);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1574,13 +1740,7 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
           ),
         ),
         const SizedBox(height: AppTheme.spacing12),
-        for (final link in links)
-          _TraceLinkRow(
-            link: link,
-            contacts: contacts,
-            weakest: weakest != null && identical(link, weakest.$1),
-            weakestIsReturn: weakest?.$2 ?? false,
-          ),
+        ..._linkRows(result, contacts),
         // A route trace keeps its actions in the bottom bar.
         if (!_customRoute) ...[
           const SizedBox(height: AppTheme.spacing16),
@@ -1590,6 +1750,109 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
             },
             child: Text(l.meshcoreTracePathClose),
           ),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _linkRows(
+    MeshCoreTraceResult result,
+    List<MeshCoreContact> contacts,
+  ) {
+    final links = meshCoreTraceLinks(result);
+    final weakest = _weakestReading(links);
+    return [
+      for (final link in links)
+        _TraceLinkRow(
+          link: link,
+          contacts: contacts,
+          weakest: weakest != null && identical(link, weakest.$1),
+          weakestIsReturn: weakest?.$2 ?? false,
+        ),
+    ];
+  }
+
+  // A hop on the contact's route by name: the contact itself last, a
+  // known repeater, or its hash.
+  String _probeHopName(
+    BuildContext context,
+    int index,
+    List<MeshCoreContact> contacts,
+  ) {
+    final route = _probeRoute!;
+    final target = _selected;
+    if (index == route.hops.length - 1 && target != null) {
+      return target.displayName.isNotEmpty
+          ? target.displayName
+          : context.l10n.meshcoreContactUnknownName;
+    }
+    final hash = route.hops[index];
+    return meshCoreTraceHopName(hash, contacts) ?? meshCoreTraceHex(hash);
+  }
+
+  Widget _buildProbing(BuildContext context, List<MeshCoreContact> contacts) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing24),
+      child: Column(
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: AppTheme.spacing16),
+          Text(
+            context.l10n.meshcoreTraceProbeRunning(
+              _probeHopName(context, _probeStep, contacts),
+              _probeStep + 1,
+              _probeTotal,
+            ),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: context.textSecondary,
+              fontFamily: AppTheme.fontFamily,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProbeOutcome(
+    BuildContext context,
+    List<MeshCoreContact> contacts,
+  ) {
+    final l = context.l10n;
+    final stopsAt = _stopsAt!;
+    final last = _probeRoute!.hops.length - 1;
+    final missing = _probeHopName(context, stopsAt, contacts);
+    final String detail;
+    if (stopsAt == 0) {
+      detail = l.meshcoreTraceProbeFirstHop(missing);
+    } else {
+      final previous = _probeHopName(context, stopsAt - 1, contacts);
+      detail = stopsAt == last
+          ? l.meshcoreTraceProbeLastHop(missing, previous)
+          : l.meshcoreTraceProbeMidHop(missing, previous);
+    }
+    final answered = _probeResult;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        StatusBanner.warning(
+          title: l.meshcoreTraceProbeNoAnswer(missing),
+          subtitle: detail,
+          icon: Icons.location_searching_rounded,
+        ),
+        if (answered != null) ...[
+          const SizedBox(height: AppTheme.spacing16),
+          Text(
+            l.meshcoreTraceProbeAnswered,
+            style: TextStyle(
+              color: context.textPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              fontFamily: AppTheme.fontFamily,
+            ),
+          ),
+          const SizedBox(height: AppTheme.spacing12),
+          ..._linkRows(answered, contacts),
         ],
       ],
     );

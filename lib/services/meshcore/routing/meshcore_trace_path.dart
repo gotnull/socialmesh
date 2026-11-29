@@ -18,16 +18,14 @@ class MeshCoreTraceRequest {
   int get hashSize => 1 << (flags & 0x03);
 }
 
-/// Builds a round-trip trace to [target] along its route, as meshcore-open
-/// does: out through each repeater on the contact's path (or its forced
-/// path), to the target, and back through the same repeaters in reverse.
-/// Every node on the way must retransmit the trace (`allowPacketForward`),
-/// so a chat contact answers only when it repeats packets.
+/// The hops a trace to [target] travels out through, nearest first and
+/// ending at [target], each [hashSize] bytes wide: the repeaters on the
+/// contact's path (or its forced path), as meshcore-open traces it.
 ///
 /// Trace hashes are 1, 2 or 4 bytes wide; a 3-byte route is traced with
 /// 4-byte key prefixes, each hop expanded from a known contact. Returns
 /// null when a hop cannot be expanded.
-MeshCoreTraceRequest? buildMeshCoreTraceRequest({
+({List<Uint8List> hops, int hashSize})? meshCoreContactTraceRoute({
   required MeshCoreContact target,
   required List<MeshCoreContact> contacts,
 }) {
@@ -50,7 +48,6 @@ MeshCoreTraceRequest? buildMeshCoreTraceRequest({
   }
 
   final traceWidth = hopWidth <= 1 ? 1 : (hopWidth == 2 ? 2 : 4);
-  final flags = _flagsForHashSize(traceWidth);
 
   final outbound = <Uint8List>[];
   for (var i = 0; i + hopWidth <= routeBytes.length; i += hopWidth) {
@@ -69,15 +66,53 @@ MeshCoreTraceRequest? buildMeshCoreTraceRequest({
   if (outbound.isEmpty || !_sameBytes(outbound.last, targetHash)) {
     outbound.add(targetHash);
   }
+  return (hops: outbound, hashSize: traceWidth);
+}
 
+/// Builds a round-trip trace to [target] along its route
+/// ([meshCoreContactTraceRoute]): out through each repeater, to the
+/// target, and back through the same repeaters in reverse. Every node on
+/// the way must retransmit the trace (`allowPacketForward`), so a chat
+/// contact answers only when it repeats packets. Returns null when the
+/// route cannot be built.
+MeshCoreTraceRequest? buildMeshCoreTraceRequest({
+  required MeshCoreContact target,
+  required List<MeshCoreContact> contacts,
+}) {
+  final route = meshCoreContactTraceRoute(target: target, contacts: contacts);
+  if (route == null) return null;
+  final outbound = route.hops;
   final hops = [
     ...outbound,
     ...outbound.sublist(0, outbound.length - 1).reversed,
   ];
   return MeshCoreTraceRequest(
     path: Uint8List.fromList([for (final h in hops) ...h]),
-    flags: flags,
+    flags: _flagsForHashSize(route.hashSize),
   );
+}
+
+/// Round trips that walk a route one hop further each time, for finding
+/// where a trace along all of [hops] stops: out to `hops[0]` and back,
+/// then out to `hops[1]` through `hops[0]` and back, and so on, up to the
+/// hop before the last. The first of these with no answer names the hop
+/// that did not answer; when all answer, it is the last hop. Stops early
+/// at a round trip longer than [kMeshCoreTraceMaxPathBytes].
+List<MeshCoreTraceRequest> meshCoreTraceProbeRequests({
+  required List<Uint8List> hops,
+  required int hashSize,
+}) {
+  final probes = <MeshCoreTraceRequest>[];
+  for (var k = 1; k < hops.length; k++) {
+    final request = buildMeshCoreRouteTraceRequest(
+      hops: hops.sublist(0, k),
+      hashSize: hashSize,
+      returnSameWay: true,
+    );
+    if (request == null) break;
+    probes.add(request);
+  }
+  return probes;
 }
 
 /// Hop hash widths a trace can carry, `1 << path_sz` for `path_sz` 0..2.

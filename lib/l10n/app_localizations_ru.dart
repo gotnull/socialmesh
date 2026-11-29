@@ -11614,6 +11614,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get meshcoreTraceRouteEdit => 'Изменить маршрут';
 
   @override
+  String get meshcoreTraceFindWhereItStops => 'Найти, где обрывается';
+
+  @override
+  String get meshcoreTraceEditAsRoute => 'Изменить как маршрут';
+
+  @override
+  String meshcoreTraceProbeRunning(String name, int step, int total) {
+    return 'Проверка $name ($step из $total)...';
+  }
+
+  @override
+  String meshcoreTraceProbeNoAnswer(String name) {
+    return 'Нет ответа от $name';
+  }
+
+  @override
+  String meshcoreTraceProbeFirstHop(String name) {
+    return 'Ваше радио не получило ответа от $name, первого хопа маршрута. Возможно, он выключен, вне зоны связи или на других настройках радио.';
+  }
+
+  @override
+  String meshcoreTraceProbeMidHop(String name, String previous) {
+    return 'Трассировка дошла до $previous и вернулась, но $name не ответил оттуда. Маршрут обрывается на связи между ними.';
+  }
+
+  @override
+  String meshcoreTraceProbeLastHop(String name, String previous) {
+    return 'Все ретрансляторы до $previous ответили. $name не ответил оттуда: возможно, он вне зоны связи или не ретранслирует пакеты.';
+  }
+
+  @override
+  String get meshcoreTraceProbeAnswered => 'Связи, которые ответили';
+
+  @override
   String get meshcoreTraceRouteTraceReversed => 'Трассировать обратно';
 
   @override

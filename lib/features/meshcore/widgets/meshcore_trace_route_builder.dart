@@ -123,6 +123,31 @@ class MeshCoreTraceRouteNotifier extends Notifier<MeshCoreTraceRouteDraft> {
       state = state.copyWith(returnSameWay: value);
 
   void setHashSize(int value) => state = state.copyWith(hashSize: value);
+
+  /// Replaces the route with [hops] at [hashSize], coming back the same
+  /// way, as a starting point to edit.
+  void load(List<MeshCoreTraceRouteHop> hops, {required int hashSize}) =>
+      state = MeshCoreTraceRouteDraft(hops: hops, hashSize: hashSize);
+}
+
+/// The route hop for a trace hop [hash]: [target] when the hash is its
+/// key prefix, else the one known repeater or room server with that
+/// prefix, else the hash itself as a typed prefix.
+MeshCoreTraceRouteHop meshCoreTraceRouteHopFor(
+  Uint8List hash, {
+  required MeshCoreContact target,
+  required List<MeshCoreContact> contacts,
+}) {
+  if (target.publicKey.length >= hash.length &&
+      _startsWith(target.publicKey, hash)) {
+    return MeshCoreTraceRouteHop(key: target.publicKey, contact: target);
+  }
+  final candidates = meshCoreTraceHopCandidates(hash, contacts);
+  if (candidates.length == 1) {
+    final c = candidates.single;
+    return MeshCoreTraceRouteHop(key: c.publicKey, contact: c);
+  }
+  return MeshCoreTraceRouteHop(key: hash);
 }
 
 final meshCoreTraceRouteProvider =

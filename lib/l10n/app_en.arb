@@ -14882,6 +14882,75 @@
   "@meshcoreTraceRouteEdit": {
     "description": "Trace Path: result button that goes back to the route builder."
   },
+  "meshcoreTraceFindWhereItStops": "Find where it stops",
+  "@meshcoreTraceFindWhereItStops": {
+    "description": "Trace Path: button after a contact trace times out; retraces the route one hop further each time to find the hop that does not answer."
+  },
+  "meshcoreTraceEditAsRoute": "Edit as route",
+  "@meshcoreTraceEditAsRoute": {
+    "description": "Trace Path: button that opens the contact's route in Build a route to edit it."
+  },
+  "meshcoreTraceProbeRunning": "Checking {name} ({step} of {total})...",
+  "@meshcoreTraceProbeRunning": {
+    "description": "Trace Path: status while finding where a trace stops; name is the hop being checked.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "meshcoreTraceProbeNoAnswer": "No answer from {name}",
+  "@meshcoreTraceProbeNoAnswer": {
+    "description": "Trace Path: title when finding where a trace stops names the hop that did not answer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meshcoreTraceProbeFirstHop": "Your radio got no answer from {name}, the first hop on the route. It may be off, out of range or on different radio settings.",
+  "@meshcoreTraceProbeFirstHop": {
+    "description": "Trace Path: detail when the first hop on the route did not answer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meshcoreTraceProbeMidHop": "The trace reached {previous} and came back, but {name} did not answer from there. The route breaks on the link between them.",
+  "@meshcoreTraceProbeMidHop": {
+    "description": "Trace Path: detail when a repeater partway along the route did not answer; previous is the last hop that did.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "meshcoreTraceProbeLastHop": "Every repeater answered, up to {previous}. {name} did not answer from there: it may be out of range, or it does not repeat packets.",
+  "@meshcoreTraceProbeLastHop": {
+    "description": "Trace Path: detail when every repeater answered but the contact did not; previous is the last repeater.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "meshcoreTraceProbeAnswered": "Links that answered",
+  "@meshcoreTraceProbeAnswered": {
+    "description": "Trace Path: heading above the links of the furthest round trip that answered."
+  },
   "meshcoreTraceRouteTraceReversed": "Trace reversed",
   "@meshcoreTraceRouteTraceReversed": {
     "description": "Trace Path: result button that reverses the route and runs the trace again."

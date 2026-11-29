@@ -123,4 +123,51 @@ void main() {
     expect(meshCoreTraceHopName([0x55], contacts), isNull);
     expect(meshCoreTraceHopName([0xEE], contacts), isNull);
   });
+
+  test('a contact route loads as hops to edit', () {
+    MeshCoreContact c(String name, List<int> key, int type) => MeshCoreContact(
+      publicKey: Uint8List.fromList([
+        ...key,
+        ...List.filled(32 - key.length, 0),
+      ]),
+      name: name,
+      type: type,
+      pathLength: -1,
+      path: Uint8List(0),
+      lastSeen: DateTime(2026, 11, 29),
+    );
+    final ridge = c('Ridge', [0xA0, 0x01], MeshCoreAdvType.repeater);
+    final bay = c('Bay', [0xB0, 0x01], MeshCoreAdvType.repeater);
+    final bay2 = c('Bay 2', [0xB0, 0x02], MeshCoreAdvType.repeater);
+    final target = c('TerryDev2', [0x79, 0x42], MeshCoreAdvType.chat);
+    final contacts = [ridge, bay, bay2, target];
+    MeshCoreTraceRouteHop hopFor(List<int> hash) => meshCoreTraceRouteHopFor(
+      Uint8List.fromList(hash),
+      target: target,
+      contacts: contacts,
+    );
+
+    // A known repeater brings its whole key, so a wider hash still works.
+    expect(hopFor([0xA0]).contact, ridge);
+    expect(hopFor([0xA0]).hashAt(2), [0xA0, 0x01]);
+    // Two repeaters share B0: the hop stays the hash.
+    expect(hopFor([0xB0]).contact, isNull);
+    expect(hopFor([0xB0]).key, [0xB0]);
+    expect(hopFor([0x79]).contact, target);
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(meshCoreTraceRouteProvider.notifier)
+      ..setReturnSameWay(false)
+      ..add(_hop(0xEE));
+    notifier.load([
+      hopFor([0xA0]),
+      hopFor([0x79]),
+    ], hashSize: 2);
+    final draft = container.read(meshCoreTraceRouteProvider);
+    expect(draft.hops.map((h) => h.contact), [ridge, target]);
+    expect(draft.hashSize, 2);
+    expect(draft.returnSameWay, isTrue);
+    expect(draft.request!.path, [0xA0, 0x01, 0x79, 0x42, 0xA0, 0x01]);
+  });
 }

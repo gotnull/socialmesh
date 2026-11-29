@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- When a MeshCore trace to a contact times out, Find where it stops retraces the contact's route one repeater further each time until a hop does not answer. It names that hop and the last one that did, and shows the signal each way on every link that answered. Edit as route opens the contact's route in Build a route so you can change a hop and try again.
+
+### Fixed
+
+- The Apply and Clear buttons on a MeshCore contact's manual path sheet no longer hide behind the keyboard.
+
 ## [1.87.0] - 2026-11-29
 
 ### Added

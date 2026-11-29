@@ -130,6 +130,29 @@ void main() {
     );
   });
 
+  testWidgets('Apply sits above the keyboard', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final target = _contact(firstByte: 0xA0, type: MeshCoreAdvType.chat);
+    await tester.pumpWidget(
+      _wrap(target: target, contacts: [target], onClosed: (_) {}),
+    );
+    await tester.pump();
+    await _openSheet(tester);
+
+    const keyboard = 900.0;
+    tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+
+    final apply = tester.getRect(
+      find.byKey(const ValueKey('meshcore-manual-path-apply')),
+    );
+    expect(apply.bottom, lessThanOrEqualTo(2400 - keyboard));
+  });
+
   testWidgets('contact tap appends its hex prefix to the input', (
     tester,
   ) async {

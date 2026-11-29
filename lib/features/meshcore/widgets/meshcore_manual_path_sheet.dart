@@ -289,10 +289,17 @@ class _ManualPathSheetState extends ConsumerState<_ManualPathSheet>
                 ),
         ),
         const Divider(height: 1),
+        // The sheet does not resize for the keyboard; lift the buttons so
+        // Apply stays reachable while typing.
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.all(AppTheme.spacing16),
+            padding: EdgeInsets.fromLTRB(
+              AppTheme.spacing16,
+              AppTheme.spacing16,
+              AppTheme.spacing16,
+              AppTheme.spacing16 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
             child: Row(
               children: [
                 Expanded(

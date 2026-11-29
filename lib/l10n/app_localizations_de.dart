@@ -11629,6 +11629,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String get meshcoreTraceRouteEdit => 'Route bearbeiten';
 
   @override
+  String get meshcoreTraceFindWhereItStops => 'Abbruchstelle finden';
+
+  @override
+  String get meshcoreTraceEditAsRoute => 'Als Route bearbeiten';
+
+  @override
+  String meshcoreTraceProbeRunning(String name, int step, int total) {
+    return '$name wird geprüft ($step von $total)...';
+  }
+
+  @override
+  String meshcoreTraceProbeNoAnswer(String name) {
+    return 'Keine Antwort von $name';
+  }
+
+  @override
+  String meshcoreTraceProbeFirstHop(String name) {
+    return 'Ihr Funkgerät hat keine Antwort von $name erhalten, dem ersten Hop der Route. Es ist eventuell ausgeschaltet, außer Reichweite oder hat andere Funkeinstellungen.';
+  }
+
+  @override
+  String meshcoreTraceProbeMidHop(String name, String previous) {
+    return 'Der Trace hat $previous erreicht und kam zurück, aber $name hat von dort nicht geantwortet. Die Route bricht auf der Verbindung zwischen beiden ab.';
+  }
+
+  @override
+  String meshcoreTraceProbeLastHop(String name, String previous) {
+    return 'Alle Repeater bis $previous haben geantwortet. $name hat von dort nicht geantwortet: Es ist eventuell außer Reichweite oder leitet keine Pakete weiter.';
+  }
+
+  @override
+  String get meshcoreTraceProbeAnswered => 'Verbindungen mit Antwort';
+
+  @override
   String get meshcoreTraceRouteTraceReversed => 'Umgekehrt verfolgen';
 
   @override
