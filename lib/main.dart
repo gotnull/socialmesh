@@ -1012,34 +1012,22 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
       'userDisconnected=$userDisconnected',
     );
 
-    // iOS-state-restoration safety net (Meshtastic only).
-    //
-    // After force-close + reopen or long background idle, iOS Core
-    // Bluetooth restores the GATT link but `flutter_blue_plus` does not
-    // auto-resubscribe FROMNUM notifications. The transport reports
-    // `connected`, the existing early-return below skips reconnect,
-    // and the protocol stays wedged (phase-2 stalled, parameters
-    // "Unknown", TX silently fails) until the user manually reconnects.
-    //
-    // Trigger a coordinator-managed restore if the BLE link is up but
-    // the protocol has not reached `ready`. The coordinator's
-    // user-disconnect / in-flight / transport-disconnected pre-checks
-    // make this safe; we only call it when there is a real wedge to
-    // recover from. MeshCore is unaffected - it has its own coordinator.
+    // Keep the recovery path for iOS restored links, where Core Bluetooth
+    // can restore GATT without restoring the FROMNUM subscription. On Android
+    // an intermediate readiness state can be an ordinary handshake running
+    // alongside the foreground service. Let it finish or report degraded.
     if (protocol != 'meshcore' && isLinkConnected && !userDisconnected) {
+      final capabilities = ref.read(platformCapabilitiesProvider);
       final readiness = ref
           .read(meshtasticReadinessProvider)
           .maybeWhen(data: (r) => r, orElse: () => null);
-      // `idle` is the no-active-session case (cold start before any
-      // protocol.start() has run) - leave it to the existing
-      // disconnected-with-saved-device branch below to drive a fresh
-      // connect. `ready` means the session is healthy - don't disturb.
-      // We only restore from the in-between wedged states.
-      final isWedged =
-          readiness != null &&
-          readiness != OperationalReadiness.ready &&
-          readiness != OperationalReadiness.idle;
-      if (isWedged) {
+      final shouldRestore =
+          readiness == OperationalReadiness.degraded ||
+          (!capabilities.supportsForegroundService &&
+              readiness != null &&
+              readiness != OperationalReadiness.ready &&
+              readiness != OperationalReadiness.idle);
+      if (shouldRestore) {
         AppLogging.connection(
           'APP RESUMED: BLE link connected but protocol wedged '
           '(readiness=$readiness) - triggering restoreSession',

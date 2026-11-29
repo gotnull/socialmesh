@@ -157,7 +157,11 @@ void main() {
       // refactor must not move them into the `_connectToDevice`
       // path or it would lose the user-disconnect guard.
       expect(source.contains("reason: 'auto_reconnect'"), isTrue);
-      expect(source.contains("reason: 'lifecycle_resume'"), isTrue);
+      expect(source, contains("_lifecycleResumeReason = 'lifecycle_resume'"));
+      expect(
+        source,
+        contains('reason: RestoreSessionCoordinator._lifecycleResumeReason'),
+      );
     });
   });
 }

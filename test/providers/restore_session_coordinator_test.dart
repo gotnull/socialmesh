@@ -10,6 +10,7 @@ import 'package:socialmesh/core/transport.dart';
 import 'package:socialmesh/providers/app_providers.dart';
 import 'package:socialmesh/providers/connection_providers.dart';
 import 'package:socialmesh/services/protocol/protocol_service.dart';
+import 'package:socialmesh/services/transport/ble_transport.dart';
 
 /// Stub transport that satisfies [DeviceTransport] minimally for the
 /// coordinator's pre-check (`transport.isConnected`) and the BLE-restore
@@ -82,6 +83,16 @@ class _FakeTransport extends DeviceTransport {
   }
 }
 
+class _RefreshingBleTransport extends BleTransport {
+  final refresh = Completer<void>();
+
+  @override
+  bool get isConnected => true;
+
+  @override
+  Future<void> refreshNotifications() => refresh.future;
+}
+
 /// Coordinator-test-only fake protocol. Records call order so tests can
 /// assert that `stop` precedes `bindSessionGeneration` precedes `start`,
 /// and that stale-restore abort skipped `start` entirely.
@@ -111,7 +122,7 @@ class _RecordingProtocol implements ProtocolService {
   }
 
   @override
-  OperationalReadiness get readiness => OperationalReadiness.idle;
+  OperationalReadiness readiness = OperationalReadiness.idle;
 
   @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -226,6 +237,31 @@ void main() {
         'start.end',
       ]);
     });
+
+    test(
+      'resume preserves a session that becomes ready during BLE refresh',
+      () async {
+        final transport = _RefreshingBleTransport();
+        addTearDown(transport.dispose);
+        final protocol = _RecordingProtocol()
+          ..readiness = OperationalReadiness.degraded;
+        final coord = RestoreSessionCoordinator(
+          readTransport: () => transport,
+          readProtocol: () => protocol,
+          isUserDisconnected: () => false,
+        );
+
+        final restore = coord.restoreSession(reason: 'lifecycle_resume');
+        expect(coord.inFlight, isTrue);
+        expect(protocol.calls, isEmpty);
+        protocol.readiness = OperationalReadiness.ready;
+        transport.refresh.complete();
+        await restore;
+
+        expect(protocol.calls, isEmpty);
+        expect(coord.inFlight, isFalse);
+      },
+    );
 
     test('single-flight: concurrent calls share one execution', () async {
       final transport = _FakeTransport();

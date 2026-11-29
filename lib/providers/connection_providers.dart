@@ -314,6 +314,7 @@ class RestoreSessionCoordinator {
   final bool Function() isAppBackgrounded;
 
   static bool _alwaysForeground() => false;
+  static const _lifecycleResumeReason = 'lifecycle_resume';
 
   /// Maximum number of restore attempts permitted while the app is
   /// backgrounded before we suppress further attempts until foreground.
@@ -432,7 +433,12 @@ class RestoreSessionCoordinator {
       'RESTORE: begin gen=$myGen reason=$reason transport=${transport.runtimeType}',
     );
 
-    final future = _doRestore(myGen, transport, stopwatch);
+    final future = _doRestore(
+      myGen,
+      transport,
+      stopwatch,
+      preserveReadySession: reason == _lifecycleResumeReason,
+    );
     _inFlight = future;
     try {
       await future;
@@ -450,8 +456,9 @@ class RestoreSessionCoordinator {
   Future<void> _doRestore(
     int gen,
     DeviceTransport transport,
-    Stopwatch sw,
-  ) async {
+    Stopwatch sw, {
+    required bool preserveReadySession,
+  }) async {
     bool stale() {
       if (_sessionGeneration != gen) {
         AppLogging.connection(
@@ -480,6 +487,13 @@ class RestoreSessionCoordinator {
         AppLogging.connection('BLE_NOTIF: refresh failed gen=$gen err=$e');
         if (stale()) return;
       }
+    }
+
+    // A pending handshake can finish while BLE notification refresh awaits.
+    if (preserveReadySession &&
+        protocol.readiness == OperationalReadiness.ready) {
+      AppLogging.connection('RESTORE: skipped cause=session_ready gen=$gen');
+      return;
     }
 
     // `stop()` is synchronous in this codebase - it cancels the data
@@ -909,7 +923,9 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
   /// lifecycle hook; the caller still owns the "is this a situation
   /// worth restoring?" decision (don't disturb a healthy session).
   Future<void> restoreSessionForLifecycleResume() async {
-    await _restoreCoordinator.restoreSession(reason: 'lifecycle_resume');
+    await _restoreCoordinator.restoreSession(
+      reason: RestoreSessionCoordinator._lifecycleResumeReason,
+    );
   }
 
   /// Run the canonical restore routine from the auto-reconnect scanner

@@ -36,6 +36,22 @@ void main() {
     );
   });
 
+  test(
+    'Android resume restores a linked Meshtastic session only if degraded',
+    () {
+      final start = mainSource.indexOf('Future<void> _handleAppResumed(');
+      expect(start, isNonNegative);
+      final restore = mainSource.indexOf(
+        '.restoreSessionForLifecycleResume()',
+        start,
+      );
+      expect(restore, greaterThan(start));
+      final gate = mainSource.substring(start, restore);
+      expect(gate, contains('readiness == OperationalReadiness.degraded'));
+      expect(gate, contains('!capabilities.supportsForegroundService'));
+    },
+  );
+
   test('Meshtastic resume hands off to startBackgroundConnection', () {
     final body = resumeReconnectBody();
     expect(body, contains('.startBackgroundConnection()'));
