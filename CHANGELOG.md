@@ -5,30 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- When a MeshCore trace to a contact times out, Find where it stops retraces the contact's route one repeater further each time until a hop does not answer. It names that hop and the last one that did, and shows the signal each way on every link that answered. Edit as route opens the contact's route in Build a route so you can change a hop and try again.
-
-### Changed
-
-- Channel messages and room posts that waited on your MeshCore radio while the app was disconnected now arrive as one notification per channel or room, such as "Public: 3 messages received while disconnected", instead of one alert each. A channel or room with a single waiting message still shows it, direct messages still notify one by one, and messages that arrive while connected are unchanged.
-
-### Fixed
-
-- The Apply and Clear buttons on a MeshCore contact's manual path sheet no longer hide behind the keyboard.
-
 ## [1.87.0] - 2026-11-29
 
 ### Added
 
 - MeshCore Trace Path can follow a route you build yourself. Choose Build a route, then tap repeaters by name in the order the trace should travel, or type a key prefix for one your radio has not heard. Drag hops to reorder them, reverse the route with one tap, and pick whether the trace comes back the same way. The hop hash can be 1, 2 or 4 bytes, and the sheet shows how many hops that leaves room for. When several known repeaters share a hop's prefix, the hop says how many. The route stays put between attempts until you connect a different radio. A result offers Trace again, and for a one-way route Trace reversed, which runs the hops in the other order.
+- When a MeshCore trace to a contact times out, Find where it stops retraces the contact's route one repeater further each time until a hop does not answer. It names that hop and the last one that did, and shows the signal each way on every link that answered. Edit as route opens the contact's route in Build a route so you can change a hop and try again.
 
 ### Changed
 
 - MeshCore trace results show each radio link instead of each hop. A trace that comes back the same way lists every link once with how well it was heard each way, such as Out 6.0 dB and Back 2.5 dB between you and a repeater, so a link that works one way but not the other stands out. A one-way trace lists its links in the order travelled. When there are several links, the one with the lowest reading is marked as the weakest. Hops are named when one known repeater, or a companion relaying with client repeat on, matches them.
 - Opening Trace Path from a contact's page now selects that contact.
+- Channel messages and room posts that waited on your MeshCore radio while the app was disconnected now arrive as one notification per channel or room, such as "Public: 3 messages received while disconnected", instead of one alert each. A channel or room with a single waiting message still shows it, direct messages still notify one by one, and messages that arrive while connected are unchanged.
 
 ### Fixed
 
@@ -38,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MeshCore radio settings no longer show placeholder values when opened before the radio has reported its settings. The sheet now waits for the radio's own values, and Apply stays off until they arrive, so firmware defaults can never be written to the radio by mistake.
 - The region preset in MeshCore radio settings switches to Custom as soon as you type a frequency or power that no longer matches it.
 - Help text under the fields in MeshCore repeater admin settings wraps instead of being cut off after one line.
+- The Apply and Clear buttons on a MeshCore contact's manual path sheet no longer hide behind the keyboard.
 
 ## [1.86.0] - 2026-11-28
 
