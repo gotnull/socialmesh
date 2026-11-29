@@ -31868,6 +31868,7 @@
   "meshcoreRadioSettingsSpreadingFactorLabel": "Spreading factor",
   "meshcoreRadioSettingsSubtitle": "Frequência, potência TX, largura de banda",
   "meshcoreRadioSettingsTitle": "Configurações de Rádio",
+  "meshcoreRadioSettingsWaitingForRadio": "Aguardando as configurações atuais do rádio",
   "meshcoreRadioSettingsTxPowerHint": "-9 a 30",
   "meshcoreRadioSettingsTxPowerLabel": "Potência TX (dBm)",
   "meshcoreRadioSettingsValidationFreqRange": "A frequência deve estar entre 150 e 2500 MHz",

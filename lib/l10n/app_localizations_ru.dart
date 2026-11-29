@@ -9308,6 +9308,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get meshcoreRadioSettingsTitle => 'Настройки радио';
 
   @override
+  String get meshcoreRadioSettingsWaitingForRadio =>
+      'Ожидание текущих настроек рации';
+
+  @override
   String get meshcoreRadioSettingsHint =>
       'Должна совпадать на всех радиоустройствах в вашем меше.';
 

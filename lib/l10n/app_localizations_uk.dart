@@ -9328,6 +9328,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get meshcoreRadioSettingsTitle => 'Налаштування радіо';
 
   @override
+  String get meshcoreRadioSettingsWaitingForRadio =>
+      'Очікування поточних налаштувань рації';
+
+  @override
   String get meshcoreRadioSettingsHint =>
       'Має збігатися з кожним іншим радіо у вашій mesh-мережі.';
 

@@ -4928,6 +4928,7 @@
   "meshcoreRadioSettingsSpreadingFactorLabel": "Spreizfaktor",
   "meshcoreRadioSettingsSubtitle": "Frequenz, TX-Leistung, Bandbreite",
   "meshcoreRadioSettingsTitle": "Funkeinstellungen",
+  "meshcoreRadioSettingsWaitingForRadio": "Warte auf die aktuellen Einstellungen des Funkgeräts",
   "meshcoreRegionPresetAuDefault": "Australien",
   "meshcoreRegionPresetAuNarrow": "Australien (schmal)",
   "meshcoreRegionPresetAuSaWaQld": "Australien SA, WA, QLD",

@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Trace Path names a hop carried by a companion radio with client repeat on, instead of showing only its key prefix.
 - In Build a route, a typed key prefix can be added as a hop even when a repeater's name happens to contain the same digits.
+- MeshCore radio settings no longer show placeholder values when opened before the radio has reported its settings. The sheet now waits for the radio's own values, and Apply stays off until they arrive, so firmware defaults can never be written to the radio by mistake.
+- The region preset in MeshCore radio settings switches to Custom as soon as you type a frequency or power that no longer matches it.
+- A one-link trace no longer marks one direction as the weakest link. The marker appears only when there are several links to compare.
 
 ## [1.87.0] - 2026-11-28
 

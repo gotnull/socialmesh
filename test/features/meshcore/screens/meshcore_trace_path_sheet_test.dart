@@ -389,5 +389,7 @@ void main() {
     await _tap(tester, find.text(l.meshcoreTracePathRunButton));
     expect(session.paths.single, [0x79]);
     expect(find.text('$you \u2194 TerryDev2'), findsOneWidget);
+    // One link has nothing to compare against, so nothing is weakest.
+    expect(find.text(l.meshcoreTraceLinkWeakest), findsNothing);
   });
 }

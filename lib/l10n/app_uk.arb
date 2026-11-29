@@ -4928,6 +4928,7 @@
   "meshcoreRadioSettingsSpreadingFactorLabel": "Коефіцієнт розширення",
   "meshcoreRadioSettingsSubtitle": "Частота, потужність TX, пропускна здатність",
   "meshcoreRadioSettingsTitle": "Налаштування радіо",
+  "meshcoreRadioSettingsWaitingForRadio": "Очікування поточних налаштувань рації",
   "meshcoreRegionPresetAuDefault": "Австралія",
   "meshcoreRegionPresetAuNarrow": "Австралія (вузький)",
   "meshcoreRegionPresetAuSaWaQld": "Австралія SA, WA, QLD",

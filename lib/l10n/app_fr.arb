@@ -4928,6 +4928,7 @@
   "meshcoreRadioSettingsSpreadingFactorLabel": "Facteur d'étalement",
   "meshcoreRadioSettingsSubtitle": "Fréquence, puissance TX, bande passante",
   "meshcoreRadioSettingsTitle": "Paramètres radio",
+  "meshcoreRadioSettingsWaitingForRadio": "En attente des réglages actuels de la radio",
   "meshcoreRegionPresetAuDefault": "Australie",
   "meshcoreRegionPresetAuNarrow": "Australie (étroit)",
   "meshcoreRegionPresetAuSaWaQld": "Australie SA, WA, QLD",

@@ -4928,6 +4928,7 @@
   "meshcoreRadioSettingsSpreadingFactorLabel": "Factor de dispersión",
   "meshcoreRadioSettingsSubtitle": "Frecuencia, potencia TX, ancho de banda",
   "meshcoreRadioSettingsTitle": "Configuración de radio",
+  "meshcoreRadioSettingsWaitingForRadio": "Esperando los ajustes actuales de la radio",
   "meshcoreRegionPresetAuDefault": "Australia",
   "meshcoreRegionPresetAuNarrow": "Australia (estrecho)",
   "meshcoreRegionPresetAuSaWaQld": "Australia SA, WA, QLD",

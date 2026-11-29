@@ -11987,6 +11987,10 @@
   "@meshcoreRadioSettingsTitle": {
     "description": "MeshCore radio settings sheet title"
   },
+  "meshcoreRadioSettingsWaitingForRadio": "Waiting for the radio's current settings",
+  "@meshcoreRadioSettingsWaitingForRadio": {
+    "description": "MeshCore radio settings sheet: shown instead of the form until the connected radio reports its current settings, so placeholder defaults are never shown or applied."
+  },
   "meshcoreRadioSettingsHint": "Must match every other radio in your mesh.",
   "@meshcoreRadioSettingsHint": {
     "description": "Subtitle hint under the radio settings title"

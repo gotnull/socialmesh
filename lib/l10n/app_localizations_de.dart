@@ -9325,6 +9325,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get meshcoreRadioSettingsTitle => 'Funkeinstellungen';
 
   @override
+  String get meshcoreRadioSettingsWaitingForRadio =>
+      'Warte auf die aktuellen Einstellungen des Funkgeräts';
+
+  @override
   String get meshcoreRadioSettingsHint =>
       'Muss mit jedem anderen Funkgerät in Ihrem Mesh übereinstimmen.';
 

@@ -9377,6 +9377,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meshcoreRadioSettingsTitle => 'Paramètres radio';
 
   @override
+  String get meshcoreRadioSettingsWaitingForRadio =>
+      'En attente des réglages actuels de la radio';
+
+  @override
   String get meshcoreRadioSettingsHint =>
       'Doit correspondre à toutes les autres radios de votre mesh.';
 

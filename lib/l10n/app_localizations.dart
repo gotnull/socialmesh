@@ -15438,6 +15438,12 @@ abstract class AppLocalizations {
   /// **'Radio Settings'**
   String get meshcoreRadioSettingsTitle;
 
+  /// MeshCore radio settings sheet: shown instead of the form until the connected radio reports its current settings, so placeholder defaults are never shown or applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the radio\'s current settings'**
+  String get meshcoreRadioSettingsWaitingForRadio;
+
   /// Subtitle hint under the radio settings title
   ///
   /// In en, this message translates to:

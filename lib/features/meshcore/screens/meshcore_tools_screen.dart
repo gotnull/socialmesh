@@ -1597,9 +1597,11 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
 }
 
 // The lowest SNR across every link and direction, as the link and whether
-// it was the way back. Null with fewer than two readings, where there is
-// nothing to compare.
+// it was the way back. Null with a single link: its two directions differ
+// by measurement noise as often as not, so calling one "weakest" says
+// nothing about which hop holds the route back.
 (MeshCoreTraceLink, bool)? _weakestReading(List<MeshCoreTraceLink> links) {
+  if (links.length < 2) return null;
   (MeshCoreTraceLink, bool)? weakest;
   double? lowest;
   var readings = 0;

@@ -121,6 +121,12 @@ class _MeshCoreRadioSettingsSheetState
   bool _saving = false;
   bool _hydrating = true;
 
+  // True once the fields hold the radio's own settings (live SELF_INFO, or
+  // values this phone saved after a confirmed apply). Until then the form
+  // stays hidden and Apply off: the firmware-default placeholders must
+  // never pass for the radio's settings or be written back to it.
+  bool _haveRadioValues = false;
+
   /// Stable per-device storage key.
   ///
   /// Uses ONLY the coordinator's `deviceInfo.nodeId` (4-byte hex prefix
@@ -164,6 +170,7 @@ class _MeshCoreRadioSettingsSheetState
       text: (info?.txPowerDbm ?? 22).toString(),
     );
 
+    _haveRadioValues = liveFreqKhz != null && liveBandwidthHz != null;
     if (info != null && liveFreqKhz != null && liveBandwidthHz != null) {
       AppLogging.meshcore(
         'event=radio.hydrate.live '
@@ -177,6 +184,19 @@ class _MeshCoreRadioSettingsSheetState
     // we just landed on (live SelfInfo wins, store fallback below).
     _recomputeSelectedPreset();
     _hydrateFromStore();
+  }
+
+  /// Fills the fields from the radio's SELF_INFO once it arrives after the
+  /// sheet opened.
+  void _fillFromLive(MeshCoreSelfInfo info) {
+    _freqController.text = (info.freqKhz! / 1000).toStringAsFixed(3);
+    _bandwidthKhz = info.bandwidthHz! / 1000;
+    _spreadingFactor = info.spreadingFactor ?? _spreadingFactor;
+    _codingRate = info.codingRate ?? _codingRate;
+    _txController.text = info.txPowerDbm.toString();
+    _haveRadioValues = true;
+    _recomputeSelectedPreset();
+    AppLogging.meshcore('event=radio.hydrate.live_late');
   }
 
   /// D26: recompute [_selectedPresetId] from the current field
@@ -303,6 +323,7 @@ class _MeshCoreRadioSettingsSheetState
       _codingRate = saved.codingRate;
       _txController.text = saved.txPowerDbm.toString();
       _hydrating = false;
+      _haveRadioValues = true;
     });
     // D26: trust the persisted preset id only if it still maps to a
     // tuple that matches what we just hydrated; if the user changed
@@ -540,6 +561,12 @@ class _MeshCoreRadioSettingsSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    ref.listen(meshCoreSelfInfoProvider, (_, next) {
+      final info = next.selfInfo;
+      if (_haveRadioValues || info?.freqKhz == null) return;
+      if (info!.bandwidthHz == null) return;
+      safeSetState(() => _fillFromLive(info));
+    });
     // Keyboard dismissal is handled per-field via TextFormField.onTapOutside
     // (canonical SocialMesh pattern; see mqtt_config_screen.dart). Avoid
     // a top-level GestureDetector here so we don't trip the haptic-feedback
@@ -584,212 +611,230 @@ class _MeshCoreRadioSettingsSheetState
             ),
           ),
 
-          // D26: Region preset selector. Opens a modal picker rather
-          // than a 20-chip wrap row because 19 named regions plus
-          // Custom would cover several lines and look broken.
-          SettingsSectionHeader(
-            title: l10n.meshcoreRadioSettingsRegionSectionHeader,
-          ),
-          SettingsTile(
-            icon: Icons.public,
-            iconColor: AccentColors.cyan,
-            title: l10n.meshcoreRadioSettingsRegionTileTitle,
-            subtitle: _currentPresetLabel(l10n),
-            trailing: Icon(Icons.chevron_right, color: context.textTertiary),
-            onTap: _saving ? null : () => _openPresetPicker(l10n),
-          ),
-          if (isMeshCoreUsBelow500Khz(
-            presetId: _selectedPresetId,
-            bandwidthKhz: _bandwidthKhz,
-          ))
-            // Info, not warning: the USA/Canada preset is the community
-            // default every nearby MeshCore radio runs, so an amber banner
-            // on it reads as an error the user cannot act on alone.
+          if (!_haveRadioValues)
             StatusBanner.info(
-              title: l10n.meshcoreRadioSettingsUsBandwidthNoticeTitle,
-              subtitle: l10n.meshcoreRadioSettingsUsBandwidthNoticeBody,
+              title: l10n.meshcoreRadioSettingsWaitingForRadio,
+              isLoading: true,
               margin: const EdgeInsets.symmetric(
                 horizontal: AppTheme.spacing16,
                 vertical: AppTheme.spacing8,
               ),
             ),
-
-          SettingsSectionHeader(
-            title: l10n.meshcoreRadioSettingsFreqSectionHeader,
-          ),
-          FieldGroupCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextFormField(
-                  controller: _freqController,
-                  maxLength: 12,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                  ],
-                  // Canonical SocialMesh keyboard-dismissal pattern.
-                  // tapping anywhere off the input drops focus. Mirrors
-                  // the per-field behaviour used by mqtt_config_screen
-                  // and the existing _editNodeName sheet.
-                  onTapOutside: (_) =>
-                      FocusManager.instance.primaryFocus?.unfocus(),
-                  style: TextStyle(color: context.textPrimary),
-                  validator: (v) => _validateFreq(v, l10n),
-                  decoration: InputDecoration(
-                    labelText: l10n.meshcoreRadioSettingsFrequencyLabel,
-                    labelStyle: TextStyle(color: context.textSecondary),
-                    hintText: l10n.meshcoreRadioSettingsFrequencyHint,
-                    hintStyle: TextStyle(color: SemanticColors.muted),
-                    filled: true,
-                    fillColor: context.background,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radius8),
-                      borderSide: BorderSide(color: context.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radius8),
-                      borderSide: BorderSide(color: context.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radius8),
-                      borderSide: BorderSide(color: context.accentColor),
-                    ),
-                    prefixIcon: Icon(
-                      Icons.broadcast_on_personal_outlined,
-                      color: context.textSecondary,
-                    ),
-                    counterText: '',
-                  ),
+          if (_haveRadioValues) ...[
+            // D26: Region preset selector. Opens a modal picker rather
+            // than a 20-chip wrap row because 19 named regions plus
+            // Custom would cover several lines and look broken.
+            SettingsSectionHeader(
+              title: l10n.meshcoreRadioSettingsRegionSectionHeader,
+            ),
+            SettingsTile(
+              icon: Icons.public,
+              iconColor: AccentColors.cyan,
+              title: l10n.meshcoreRadioSettingsRegionTileTitle,
+              subtitle: _currentPresetLabel(l10n),
+              trailing: Icon(Icons.chevron_right, color: context.textTertiary),
+              onTap: _saving ? null : () => _openPresetPicker(l10n),
+            ),
+            if (isMeshCoreUsBelow500Khz(
+              presetId: _selectedPresetId,
+              bandwidthKhz: _bandwidthKhz,
+            ))
+              // Info, not warning: the USA/Canada preset is the community
+              // default every nearby MeshCore radio runs, so an amber banner
+              // on it reads as an error the user cannot act on alone.
+              StatusBanner.info(
+                title: l10n.meshcoreRadioSettingsUsBandwidthNoticeTitle,
+                subtitle: l10n.meshcoreRadioSettingsUsBandwidthNoticeBody,
+                margin: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spacing16,
+                  vertical: AppTheme.spacing8,
                 ),
-                SizedBox(height: AppTheme.spacing16),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-                  child: Text(
-                    l10n.meshcoreRadioSettingsBandwidthLabel,
+              ),
+
+            SettingsSectionHeader(
+              title: l10n.meshcoreRadioSettingsFreqSectionHeader,
+            ),
+            FieldGroupCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextFormField(
+                    controller: _freqController,
+                    maxLength: 12,
+                    onChanged: (_) => safeSetState(_recomputeSelectedPreset),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    ],
+                    // Canonical SocialMesh keyboard-dismissal pattern.
+                    // tapping anywhere off the input drops focus. Mirrors
+                    // the per-field behaviour used by mqtt_config_screen
+                    // and the existing _editNodeName sheet.
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
+                    style: TextStyle(color: context.textPrimary),
+                    validator: (v) => _validateFreq(v, l10n),
+                    decoration: InputDecoration(
+                      labelText: l10n.meshcoreRadioSettingsFrequencyLabel,
+                      labelStyle: TextStyle(color: context.textSecondary),
+                      hintText: l10n.meshcoreRadioSettingsFrequencyHint,
+                      hintStyle: TextStyle(color: SemanticColors.muted),
+                      filled: true,
+                      fillColor: context.background,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.radius8),
+                        borderSide: BorderSide(color: context.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.radius8),
+                        borderSide: BorderSide(color: context.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.radius8),
+                        borderSide: BorderSide(color: context.accentColor),
+                      ),
+                      prefixIcon: Icon(
+                        Icons.broadcast_on_personal_outlined,
+                        color: context.textSecondary,
+                      ),
+                      counterText: '',
+                    ),
+                  ),
+                  SizedBox(height: AppTheme.spacing16),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
+                    child: Text(
+                      l10n.meshcoreRadioSettingsBandwidthLabel,
+                      style: TextStyle(
+                        color: context.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  ChipSelector<double>(
+                    value: _bandwidthKhz,
+                    onChanged: _saving
+                        ? null
+                        : (v) => safeSetState(() => _bandwidthKhz = v),
+                    options: [
+                      for (final khz in _supportedBandwidthsKhz)
+                        ChipOption(
+                          value: khz,
+                          label: _bwLabel(khz),
+                          icon: Icons.tune_rounded,
+                          color: context.accentColor,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            SettingsSectionHeader(
+              title: l10n.meshcoreRadioSettingsModulationHeader,
+            ),
+            FieldGroupCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.meshcoreRadioSettingsSpreadingFactorLabel,
                     style: TextStyle(
                       color: context.textSecondary,
                       fontSize: 13,
                     ),
                   ),
-                ),
-                ChipSelector<double>(
-                  value: _bandwidthKhz,
-                  onChanged: _saving
-                      ? null
-                      : (v) => safeSetState(() => _bandwidthKhz = v),
-                  options: [
-                    for (final khz in _supportedBandwidthsKhz)
-                      ChipOption(
-                        value: khz,
-                        label: _bwLabel(khz),
-                        icon: Icons.tune_rounded,
-                        color: context.accentColor,
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          SettingsSectionHeader(
-            title: l10n.meshcoreRadioSettingsModulationHeader,
-          ),
-          FieldGroupCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.meshcoreRadioSettingsSpreadingFactorLabel,
-                  style: TextStyle(color: context.textSecondary, fontSize: 13),
-                ),
-                SizedBox(height: AppTheme.spacing8),
-                ChipSelector<int>(
-                  value: _spreadingFactor,
-                  onChanged: _saving
-                      ? null
-                      : (v) => safeSetState(() => _spreadingFactor = v),
-                  options: [
-                    for (var sf = 5; sf <= 12; sf++)
-                      ChipOption(
-                        value: sf,
-                        // Technical SF index, not a translatable string.
-                        label: '$sf', // lint-allow: hardcoded-string
-                        icon: Icons.signal_cellular_alt_rounded,
-                        color: context.accentColor,
-                      ),
-                  ],
-                ),
-                SizedBox(height: AppTheme.spacing16),
-                Text(
-                  l10n.meshcoreRadioSettingsCodingRateLabel,
-                  style: TextStyle(color: context.textSecondary, fontSize: 13),
-                ),
-                SizedBox(height: AppTheme.spacing8),
-                ChipSelector<int>(
-                  value: _codingRate,
-                  onChanged: _saving
-                      ? null
-                      : (v) => safeSetState(() => _codingRate = v),
-                  options: [
-                    for (var cr = 5; cr <= 8; cr++)
-                      ChipOption(
-                        value: cr,
-                        // Coding rate fraction (4/5, 4/6, …) is a
-                        // protocol-level numeric label, not translatable.
-                        label: '4/$cr', // lint-allow: hardcoded-string
-                        icon: Icons.alt_route_rounded,
-                        color: context.accentColor,
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          SettingsSectionHeader(title: l10n.meshcoreRadioSettingsPowerHeader),
-          FieldGroupCard(
-            child: TextFormField(
-              controller: _txController,
-              maxLength: 4,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[\-0-9]')),
-              ],
-              onTapOutside: (_) =>
-                  FocusManager.instance.primaryFocus?.unfocus(),
-              style: TextStyle(color: context.textPrimary),
-              validator: (v) => _validateTx(v, l10n),
-              decoration: InputDecoration(
-                labelText: l10n.meshcoreRadioSettingsTxPowerLabel,
-                labelStyle: TextStyle(color: context.textSecondary),
-                hintText: l10n.meshcoreRadioSettingsTxPowerHint,
-                hintStyle: TextStyle(color: SemanticColors.muted),
-                filled: true,
-                fillColor: context.background,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppTheme.radius8),
-                  borderSide: BorderSide(color: context.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppTheme.radius8),
-                  borderSide: BorderSide(color: context.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppTheme.radius8),
-                  borderSide: BorderSide(color: context.accentColor),
-                ),
-                prefixIcon: Icon(
-                  Icons.flash_on_rounded,
-                  color: context.textSecondary,
-                ),
-                counterText: '',
+                  SizedBox(height: AppTheme.spacing8),
+                  ChipSelector<int>(
+                    value: _spreadingFactor,
+                    onChanged: _saving
+                        ? null
+                        : (v) => safeSetState(() => _spreadingFactor = v),
+                    options: [
+                      for (var sf = 5; sf <= 12; sf++)
+                        ChipOption(
+                          value: sf,
+                          // Technical SF index, not a translatable string.
+                          label: '$sf', // lint-allow: hardcoded-string
+                          icon: Icons.signal_cellular_alt_rounded,
+                          color: context.accentColor,
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: AppTheme.spacing16),
+                  Text(
+                    l10n.meshcoreRadioSettingsCodingRateLabel,
+                    style: TextStyle(
+                      color: context.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                  SizedBox(height: AppTheme.spacing8),
+                  ChipSelector<int>(
+                    value: _codingRate,
+                    onChanged: _saving
+                        ? null
+                        : (v) => safeSetState(() => _codingRate = v),
+                    options: [
+                      for (var cr = 5; cr <= 8; cr++)
+                        ChipOption(
+                          value: cr,
+                          // Coding rate fraction (4/5, 4/6, …) is a
+                          // protocol-level numeric label, not translatable.
+                          label: '4/$cr', // lint-allow: hardcoded-string
+                          icon: Icons.alt_route_rounded,
+                          color: context.accentColor,
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
 
+            SettingsSectionHeader(title: l10n.meshcoreRadioSettingsPowerHeader),
+            FieldGroupCard(
+              child: TextFormField(
+                controller: _txController,
+                maxLength: 4,
+                onChanged: (_) => safeSetState(_recomputeSelectedPreset),
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[\-0-9]')),
+                ],
+                onTapOutside: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
+                style: TextStyle(color: context.textPrimary),
+                validator: (v) => _validateTx(v, l10n),
+                decoration: InputDecoration(
+                  labelText: l10n.meshcoreRadioSettingsTxPowerLabel,
+                  labelStyle: TextStyle(color: context.textSecondary),
+                  hintText: l10n.meshcoreRadioSettingsTxPowerHint,
+                  hintStyle: TextStyle(color: SemanticColors.muted),
+                  filled: true,
+                  fillColor: context.background,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radius8),
+                    borderSide: BorderSide(color: context.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radius8),
+                    borderSide: BorderSide(color: context.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radius8),
+                    borderSide: BorderSide(color: context.accentColor),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.flash_on_rounded,
+                    color: context.textSecondary,
+                  ),
+                  counterText: '',
+                ),
+              ),
+            ),
+          ],
           SizedBox(height: AppTheme.spacing24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing16),
@@ -808,10 +853,11 @@ class _MeshCoreRadioSettingsSheetState
                         ? l10n.meshcoreRadioSettingsApplying
                         : l10n.meshcoreRadioSettingsApply,
                     icon: Icons.check_rounded,
-                    // Disable Apply while loading persisted values (brief)
-                    // so the user doesn't dispatch with stale defaults if
-                    // they're a quick tapper.
-                    onPressed: (_saving || _hydrating) ? null : _apply,
+                    // Off until the fields hold the radio's own settings,
+                    // so defaults are never applied.
+                    onPressed: (_saving || _hydrating || !_haveRadioValues)
+                        ? null
+                        : _apply,
                   ),
                 ),
               ],
