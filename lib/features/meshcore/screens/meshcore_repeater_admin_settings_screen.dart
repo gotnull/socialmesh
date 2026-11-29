@@ -785,6 +785,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.meshcoreRepeaterAdminSettingsNameLabel as String,
+              helperMaxLines: 4,
               helperText:
                   l10n.meshcoreRepeaterAdminSettingsNameHelper as String,
               counterText: '',
@@ -857,6 +858,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsAdvertIntervalLabel
                           as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsAdvertIntervalHelper
                           as String,
@@ -892,6 +894,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsFloodAdvertIntervalLabel
                           as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsFloodAdvertIntervalHelper
                           as String,
@@ -941,6 +944,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsFrequencyLabel
                           as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsFrequencyHelper
                           as String,
@@ -1053,6 +1057,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                 decoration: InputDecoration(
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsTxPowerLabel as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsTxPowerHelper as String,
                   errorText: _validateInt(
@@ -1100,6 +1105,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                 decoration: InputDecoration(
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsLatLabel as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsLatHelper as String,
                   errorText: _validateDouble(
@@ -1138,6 +1144,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                 decoration: InputDecoration(
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsLonLabel as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsLonHelper as String,
                   errorText: _validateDouble(
@@ -1179,6 +1186,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                 decoration: InputDecoration(
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsPasswordLabel as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsPasswordHelper
                           as String,
@@ -1208,6 +1216,7 @@ class _MeshCoreRepeaterAdminSettingsScreenState
                   labelText:
                       l10n.meshcoreRepeaterAdminSettingsGuestPasswordLabel
                           as String,
+                  helperMaxLines: 4,
                   helperText:
                       l10n.meshcoreRepeaterAdminSettingsGuestPasswordHelper
                           as String,

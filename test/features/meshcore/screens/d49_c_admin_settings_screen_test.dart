@@ -407,7 +407,10 @@ void main() {
         'parses them', (tester) async {
       final session = await changeFrequency(tester, 'OK - reboot to apply');
 
-      expect(session.sent, contains('set radio 915.0,62.5,7,5'));
+      // Only the changed setting goes out.
+      expect(session.sent.where((c) => !c.startsWith('get ')), [
+        'set radio 915.0,62.5,7,5',
+      ]);
       expect(
         find.text(_l10n.meshcoreRepeaterAdminSettingsSavedRebootSnackbar(1, 1)),
         findsOneWidget,
