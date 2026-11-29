@@ -1260,10 +1260,14 @@ class NotificationService {
   /// Logs only the sender display name and message length - never the
   /// pubkey, never the message body - so the structured log channel
   /// stays redaction-safe.
+  ///
+  /// A [backlogCount] above 1 announces that many room posts that waited
+  /// on the radio while the app was disconnected, in place of one message.
   Future<void> showMeshCoreContactMessageNotification({
     required String senderName,
     required String pubKeyHex,
     required String message,
+    int backlogCount = 1,
     bool playSound = true,
     bool vibrate = true,
   }) async {
@@ -1273,8 +1277,8 @@ class NotificationService {
       );
       return;
     }
-    // Unread badge: one more unread message.
-    final newBadge = _badgeCounter.value + 1;
+    // Unread badge: one more per unread message.
+    final newBadge = _badgeCounter.value + backlogCount;
     final androidDetails = AndroidNotificationDetails(
       'direct_messages',
       'Direct Messages', // lint-allow: hardcoded-string
@@ -1308,24 +1312,29 @@ class NotificationService {
         ? int.tryParse(pubKeyHex.substring(0, 8), radix: 16) ?? 0
         : 0;
     final notificationId = (keyBytes & 0x7FFFFFFF) ~/ 16 + 3000000;
+    final backlog = backlogCount > 1;
     try {
       await _notifications.show(
         id: notificationId,
-        title: _l10n.notificationDirectMessageTitle(
-          senderName,
-          // Short code: last 4 hex chars of the pubkey, uppercase.
-          pubKeyHex.length >= 4
-              ? pubKeyHex.substring(pubKeyHex.length - 4).toUpperCase()
-              : '----',
-        ),
-        body: truncatedMessage,
+        title: backlog
+            ? senderName
+            : _l10n.notificationDirectMessageTitle(
+                senderName,
+                // Short code: last 4 hex chars of the pubkey, uppercase.
+                pubKeyHex.length >= 4
+                    ? pubKeyHex.substring(pubKeyHex.length - 4).toUpperCase()
+                    : '----',
+              ),
+        body: backlog
+            ? _l10n.notificationMeshCoreBacklogBody(backlogCount)
+            : truncatedMessage,
         notificationDetails: notificationDetails,
         payload: 'meshcore-dm:$pubKeyHex',
       );
       await setAppBadgeCount(newBadge);
       AppLogging.notifications(
         'Showed MeshCore DM notification from $senderName '
-        '(len=${truncatedMessage.length})',
+        '(len=${truncatedMessage.length} backlog=$backlogCount)',
       );
     } catch (e) {
       AppLogging.notifications('Error showing MeshCore DM notification: $e');
@@ -1338,18 +1347,22 @@ class NotificationService {
   /// so simultaneous activity on different channels surfaces as
   /// distinct notifications. Reuses the existing `channel_messages`
   /// Android channel.
+  ///
+  /// A [backlogCount] above 1 announces that many channel messages that
+  /// waited on the radio while the app was disconnected, in place of one.
   Future<void> showMeshCoreChannelMessageNotification({
     required String senderName,
     required String channelName,
     required int channelIndex,
     required String senderPrefixHex,
     required String message,
+    int backlogCount = 1,
     bool playSound = true,
     bool vibrate = true,
   }) async {
     if (!_initialized) return;
-    // Unread badge: one more unread message.
-    final newBadge = _badgeCounter.value + 1;
+    // Unread badge: one more per unread message.
+    final newBadge = _badgeCounter.value + backlogCount;
     final androidDetails = AndroidNotificationDetails(
       'channel_messages',
       'Channel Messages', // lint-allow: hardcoded-string
@@ -1378,7 +1391,10 @@ class NotificationService {
     final truncatedMessage = safeSubstring(message, 100);
     // Channel frames carry no sender key, so there is usually no short code
     // to show; the sender name (parsed from the message text) stands alone.
-    final title = senderPrefixHex.length >= 4
+    final backlog = backlogCount > 1;
+    final title = backlog
+        ? channelName
+        : senderPrefixHex.length >= 4
         ? _l10n.notificationChannelMessageTitle(
             senderName,
             senderPrefixHex.substring(0, 4).toUpperCase(),
@@ -1389,14 +1405,16 @@ class NotificationService {
       // 2_500_000 base separates from Meshtastic channel range (2_000_000+).
       id: 2500000 + (channelIndex & 0xFFFF),
       title: title,
-      body: truncatedMessage,
+      body: backlog
+          ? _l10n.notificationMeshCoreBacklogBody(backlogCount)
+          : truncatedMessage,
       notificationDetails: notificationDetails,
       payload: 'meshcore-channel:$channelIndex:$senderPrefixHex',
     );
     await setAppBadgeCount(newBadge);
     AppLogging.notifications(
       'Showed MeshCore channel notification: $senderName in $channelName '
-      '(len=${truncatedMessage.length})',
+      '(len=${truncatedMessage.length} backlog=$backlogCount)',
     );
   }
 

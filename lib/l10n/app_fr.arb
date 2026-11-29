@@ -6834,6 +6834,7 @@
   "notificationChannelDirectMessages": "Notifications pour les messages directs mesh",
   "notificationChannelMessageTitle": "{senderName} ({shortCode}) dans {channelName}",
   "notificationChannelMessageTitleNoCode": "{senderName} dans {channelName}",
+  "notificationMeshCoreBacklogBody": "{count, plural, =1{1 message reçu pendant la déconnexion} other{{count} messages reçus pendant la déconnexion}}",
   "notificationMeshCoreAdvertTitle": "Nouveau pair : {contactName} ({shortCode})",
   "notificationMeshCoreAdvertBody": "{advTypeLabel}",
   "meshcoreNotifications": "Notifications",

@@ -6834,6 +6834,7 @@
   "notificationChannelDirectMessages": "Benachrichtigungen für direkte Mesh-Nachrichten",
   "notificationChannelMessageTitle": "{senderName} ({shortCode}) in {channelName}",
   "notificationChannelMessageTitleNoCode": "{senderName} in {channelName}",
+  "notificationMeshCoreBacklogBody": "{count, plural, =1{1 Nachricht empfangen, während die Verbindung getrennt war} other{{count} Nachrichten empfangen, während die Verbindung getrennt war}}",
   "notificationMeshCoreAdvertTitle": "Neuer Peer: {contactName} ({shortCode})",
   "notificationMeshCoreAdvertBody": "{advTypeLabel}",
   "meshcoreNotifications": "Benachrichtigungen",

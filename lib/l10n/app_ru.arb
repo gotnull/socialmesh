@@ -7187,6 +7187,7 @@
   "notificationChannelDirectMessages": "Уведомления о прямых сообщениях в сети",
   "notificationChannelMessageTitle": "{senderName} ({shortCode}) в {channelName}",
   "notificationChannelMessageTitleNoCode": "{senderName} в {channelName}",
+  "notificationMeshCoreBacklogBody": "{count, plural, one{{count} сообщение получено, пока не было подключения} few{{count} сообщения получено, пока не было подключения} many{{count} сообщений получено, пока не было подключения} other{{count} сообщения получено, пока не было подключения}}",
   "notificationMeshCoreAdvertTitle": "Новый пир: {contactName} ({shortCode})",
   "notificationMeshCoreAdvertBody": "{advTypeLabel}",
   "meshcoreNotifications": "Уведомления",

@@ -28,6 +28,7 @@ import '../services/meshcore/protocol/meshcore_messages.dart' as msgs;
 import '../services/meshcore/protocol/meshcore_session.dart';
 import '../services/meshcore/storage/meshcore_message_store.dart';
 import '../services/meshcore/storage/meshcore_contact_store.dart';
+import '../services/notifications/meshcore_backlog_notifications.dart';
 import '../services/notifications/notification_service.dart';
 import 'app_lifecycle_provider.dart';
 import 'app_providers.dart';
@@ -445,6 +446,14 @@ class MeshCoreConversationsNotifier
   // had not settled; the roster listener in `build()` runs it then.
   bool _drainDeferred = false;
 
+  // Drains that pull what queued on the radio while the app was
+  // disconnected: the one run on connecting, and the same one when it
+  // waited for the contact roster.
+  static const _backlogDrainReasons = {'connected', 'contacts_loaded'};
+
+  // The backlog being collected while such a drain runs.
+  MeshCoreBacklogNotifications? _backlog;
+
   // Flipped to true in `ref.onDispose` so async work (deferred
   // `_loadConversations`, in-flight drains) can bail out instead of
   // writing to `state` after the notifier is gone.
@@ -657,6 +666,24 @@ class MeshCoreConversationsNotifier
       );
       return;
     }
+    final backlog = _backlog == null && _backlogDrainReasons.contains(reason)
+        ? _backlog = MeshCoreBacklogNotifications()
+        : null;
+    try {
+      await _drainLoop(source, tag: tag, reason: reason);
+    } finally {
+      if (backlog != null) {
+        _backlog = null;
+        unawaited(_notifyBacklog(backlog.close()));
+      }
+    }
+  }
+
+  Future<void> _drainLoop(
+    MeshCoreDrainSource source, {
+    required String tag,
+    required String reason,
+  }) async {
     // Cap iterations so a misbehaving firmware can't lock the loop.
     const maxIterations = 16;
     for (var i = 0; i < maxIterations; i++) {
@@ -1123,6 +1150,10 @@ class MeshCoreConversationsNotifier
         senderName: senderName ?? '',
         pubKeyHex: matchedId,
         text: displayText,
+        isRoom: ref
+            .read(meshCoreContactsProvider)
+            .contacts
+            .any((c) => c.isRoom && c.publicKeyHex == matchedId),
       );
     }
   }
@@ -1136,7 +1167,11 @@ class MeshCoreConversationsNotifier
     required String senderName,
     required String pubKeyHex,
     required String text,
+    required bool isRoom,
   }) {
+    // Room posts from the backlog are announced per room; direct messages
+    // always on their own.
+    final backlog = isRoom ? _backlog : null;
     Future.microtask(() async {
       if (_disposed) return;
       try {
@@ -1160,8 +1195,19 @@ class MeshCoreConversationsNotifier
           );
           return;
         }
+        final name = senderName.isNotEmpty ? senderName : 'MeshCore';
+        if (backlog != null &&
+            backlog.add(
+              MeshCoreBacklogMessage.room(
+                pubKeyHex: pubKeyHex,
+                conversationName: name,
+                text: text,
+              ),
+            )) {
+          return;
+        }
         await NotificationService().showMeshCoreContactMessageNotification(
-          senderName: senderName.isNotEmpty ? senderName : 'MeshCore',
+          senderName: name,
           pubKeyHex: pubKeyHex,
           message: text,
         );
@@ -1256,6 +1302,80 @@ class MeshCoreConversationsNotifier
     });
   }
 
+  // The name of channel [index] in [state], or '' when it is not known.
+  static String _channelName(MeshCoreChannelsState state, int index) => state
+      .channels
+      .where((c) => c.index == index)
+      .map((c) => c.name)
+      .firstWhere((n) => n.isNotEmpty, orElse: () => '');
+
+  // The channel list once a fetch in flight has finished. The list is
+  // fetched from the radio on connecting, alongside the connect drain, so
+  // it is often still loading when that drain ends.
+  Future<MeshCoreChannelsState> _channelsWhenLoaded() async {
+    final current = ref.read(meshCoreChannelsProvider);
+    if (!current.isLoading) return current;
+    final loaded = Completer<MeshCoreChannelsState>();
+    final sub = ref.listen<MeshCoreChannelsState>(meshCoreChannelsProvider, (
+      _,
+      next,
+    ) {
+      if (!next.isLoading && !loaded.isCompleted) loaded.complete(next);
+    });
+    try {
+      return await loaded.future.timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => current,
+      );
+    } finally {
+      sub.close();
+    }
+  }
+
+  // One notification per channel or room for a drained backlog: the
+  // message itself when there was one, otherwise how many there were.
+  Future<void> _notifyBacklog(List<MeshCoreBacklogGroup> groups) async {
+    if (groups.isEmpty || _disposed) return;
+    final channels = groups.any((g) => g.latest.channelIndex != null)
+        ? await _channelsWhenLoaded()
+        : null;
+    if (_disposed) return;
+    AppLogging.meshcore(
+      'event=notification.backlog conversations=${groups.length} '
+      'messages=${groups.fold<int>(0, (n, g) => n + g.count)}',
+    );
+    for (final group in groups) {
+      final m = group.latest;
+      final pubKeyHex = m.pubKeyHex;
+      final channelIndex = m.channelIndex;
+      final Future<void> shown = pubKeyHex != null
+          ? NotificationService().showMeshCoreContactMessageNotification(
+              senderName: m.senderName,
+              pubKeyHex: pubKeyHex,
+              message: m.text,
+              backlogCount: group.count,
+            )
+          : NotificationService().showMeshCoreChannelMessageNotification(
+              senderName: m.senderName,
+              channelName: switch (_channelName(channels!, channelIndex!)) {
+                '' => m.conversationName,
+                final name => name,
+              },
+              channelIndex: channelIndex,
+              senderPrefixHex: '',
+              message: m.text,
+              backlogCount: group.count,
+            );
+      shown.catchError((Object e) {
+        AppLogging.meshcore(
+          'event=notification.dispatch.failed scope=backlog '
+          'reason=${e.runtimeType}',
+          error: true,
+        );
+      });
+    }
+  }
+
   void _maybeNotifyChannelMessage({
     required String senderName,
     required String channelName,
@@ -1263,6 +1383,7 @@ class MeshCoreConversationsNotifier
     required String senderPrefixHex,
     required String text,
   }) {
+    final backlog = _backlog;
     Future.microtask(() async {
       if (_disposed) return;
       try {
@@ -1290,9 +1411,22 @@ class MeshCoreConversationsNotifier
           );
           return;
         }
+        final sender = senderName.isNotEmpty ? senderName : 'MeshCore';
+        final channel = channelName.isNotEmpty ? channelName : 'Channel';
+        if (backlog != null &&
+            backlog.add(
+              MeshCoreBacklogMessage.channel(
+                channelIndex: channelIndex,
+                conversationName: channel,
+                senderName: sender,
+                text: text,
+              ),
+            )) {
+          return;
+        }
         await NotificationService().showMeshCoreChannelMessageNotification(
-          senderName: senderName.isNotEmpty ? senderName : 'MeshCore',
-          channelName: channelName.isNotEmpty ? channelName : 'Channel',
+          senderName: sender,
+          channelName: channel,
           channelIndex: channelIndex,
           senderPrefixHex: senderPrefixHex,
           message: text,
@@ -1437,11 +1571,10 @@ class MeshCoreConversationsNotifier
     // shown twice. Resolve the channel display name from the channels
     // provider; fall back to a generic "Channel <index>" label if the
     // channel isn't known yet.
-    final channels = ref.read(meshCoreChannelsProvider).channels;
-    final channelName = channels
-        .where((c) => c.index == parsed.channelIndex)
-        .map((c) => c.name)
-        .firstWhere((n) => n.isNotEmpty, orElse: () => '');
+    final channelName = _channelName(
+      ref.read(meshCoreChannelsProvider),
+      parsed.channelIndex,
+    );
     // D33: pass the envelope-stripped `displayText` (set above when a
     // REPLY envelope decoded successfully) so the iOS notification
     // banner doesn't surface raw `[mrrp]…[/mrrp]` text. See the

@@ -6834,6 +6834,7 @@
   "notificationChannelDirectMessages": "Сповіщення про особисті повідомлення мережі",
   "notificationChannelMessageTitle": "{senderName} ({shortCode}) у {channelName}",
   "notificationChannelMessageTitleNoCode": "{senderName} у {channelName}",
+  "notificationMeshCoreBacklogBody": "{count, plural, one{{count} повідомлення отримано, поки не було з'єднання} few{{count} повідомлення отримано, поки не було з'єднання} many{{count} повідомлень отримано, поки не було з'єднання} other{{count} повідомлення отримано, поки не було з'єднання}}",
   "notificationMeshCoreAdvertTitle": "Новий пер: {contactName} ({shortCode})",
   "notificationMeshCoreAdvertBody": "{advTypeLabel}",
   "meshcoreNotifications": "Сповіщення",

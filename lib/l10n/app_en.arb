@@ -40718,6 +40718,15 @@
       }
     }
   },
+  "notificationMeshCoreBacklogBody": "{count, plural, =1{1 message received while disconnected} other{{count} messages received while disconnected}}",
+  "@notificationMeshCoreBacklogBody": {
+    "description": "MeshCore notification body after reconnecting: how many channel messages or room posts in one conversation waited on the radio while the app was disconnected. The title is the channel or room name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationMeshCoreAdvertTitle": "New peer: {contactName} ({shortCode})",
   "@notificationMeshCoreAdvertTitle": {
     "description": "Row 11.b notification title when a brand-new MeshCore peer is heard via advert",

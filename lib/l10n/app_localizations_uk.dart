@@ -31840,6 +31840,19 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String notificationMeshCoreBacklogBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count повідомлення отримано, поки не було з\'єднання',
+      many: '$count повідомлень отримано, поки не було з\'єднання',
+      few: '$count повідомлення отримано, поки не було з\'єднання',
+      one: '$count повідомлення отримано, поки не було з\'єднання',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationMeshCoreAdvertTitle(String contactName, String shortCode) {
     return 'Новий пер: $contactName ($shortCode)';
   }

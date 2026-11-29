@@ -31942,6 +31942,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String notificationMeshCoreBacklogBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensajes recibidos mientras estabas desconectado',
+      one: '1 mensaje recibido mientras estabas desconectado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationMeshCoreAdvertTitle(String contactName, String shortCode) {
     return 'Nuevo par: $contactName ($shortCode)';
   }

@@ -31887,6 +31887,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String notificationMeshCoreBacklogBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Nachrichten empfangen, während die Verbindung getrennt war',
+      one: '1 Nachricht empfangen, während die Verbindung getrennt war',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationMeshCoreAdvertTitle(String contactName, String shortCode) {
     return 'Neuer Peer: $contactName ($shortCode)';
   }

@@ -31833,6 +31833,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String notificationMeshCoreBacklogBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count сообщения получено, пока не было подключения',
+      many: '$count сообщений получено, пока не было подключения',
+      few: '$count сообщения получено, пока не было подключения',
+      one: '$count сообщение получено, пока не было подключения',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationMeshCoreAdvertTitle(String contactName, String shortCode) {
     return 'Новый пир: $contactName ($shortCode)';
   }

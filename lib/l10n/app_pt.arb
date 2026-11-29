@@ -33779,6 +33779,7 @@
   "notificationChannelDirectMessages": "Notificações para mensagens mesh diretas",
   "notificationChannelMessageTitle": "{senderName} ({shortCode}) em {channelName}",
   "notificationChannelMessageTitleNoCode": "{senderName} em {channelName}",
+  "notificationMeshCoreBacklogBody": "{count, plural, =1{1 mensagem recebida enquanto você estava desconectado} other{{count} mensagens recebidas enquanto você estava desconectado}}",
   "notificationMeshCoreAdvertTitle": "Novo peer: {contactName} ({shortCode})",
   "notificationMeshCoreAdvertBody": "{advTypeLabel}",
   "meshcoreNotifications": "Notificações",

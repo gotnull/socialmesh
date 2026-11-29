@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When a MeshCore trace to a contact times out, Find where it stops retraces the contact's route one repeater further each time until a hop does not answer. It names that hop and the last one that did, and shows the signal each way on every link that answered. Edit as route opens the contact's route in Build a route so you can change a hop and try again.
 
+### Changed
+
+- Channel messages and room posts that waited on your MeshCore radio while the app was disconnected now arrive as one notification per channel or room, such as "Public: 3 messages received while disconnected", instead of one alert each. A channel or room with a single waiting message still shows it, direct messages still notify one by one, and messages that arrive while connected are unchanged.
+
 ### Fixed
 
 - The Apply and Clear buttons on a MeshCore contact's manual path sheet no longer hide behind the keyboard.

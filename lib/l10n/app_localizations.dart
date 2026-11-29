@@ -52833,6 +52833,12 @@ abstract class AppLocalizations {
     String channelName,
   );
 
+  /// MeshCore notification body after reconnecting: how many channel messages or room posts in one conversation waited on the radio while the app was disconnected. The title is the channel or room name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message received while disconnected} other{{count} messages received while disconnected}}'**
+  String notificationMeshCoreBacklogBody(int count);
+
   /// Row 11.b notification title when a brand-new MeshCore peer is heard via advert
   ///
   /// In en, this message translates to:

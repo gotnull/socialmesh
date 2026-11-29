@@ -32019,6 +32019,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String notificationMeshCoreBacklogBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages reçus pendant la déconnexion',
+      one: '1 message reçu pendant la déconnexion',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationMeshCoreAdvertTitle(String contactName, String shortCode) {
     return 'Nouveau pair : $contactName ($shortCode)';
   }
