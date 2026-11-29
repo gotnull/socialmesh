@@ -5,22 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Changed
-
-- MeshCore trace results show each radio link instead of each hop. A trace that comes back the same way lists every link once with how well it was heard each way, such as "You ↔ Ridge, Out 6.0 dB, Back 2.5 dB", so a link that works one way but not the other stands out. A one-way trace lists its links in the order travelled. The link with the lowest reading is marked as the weakest.
-
-### Fixed
-
-- Trace Path names a hop carried by a companion radio with client repeat on, instead of showing only its key prefix.
-- In Build a route, a typed key prefix can be added as a hop even when a repeater's name happens to contain the same digits.
-- MeshCore radio settings no longer show placeholder values when opened before the radio has reported its settings. The sheet now waits for the radio's own values, and Apply stays off until they arrive, so firmware defaults can never be written to the radio by mistake.
-- The region preset in MeshCore radio settings switches to Custom as soon as you type a frequency or power that no longer matches it.
-- A one-link trace no longer marks one direction as the weakest link. The marker appears only when there are several links to compare.
-- Help text under the fields in MeshCore repeater admin settings wraps instead of being cut off after one line.
-
-## [1.87.0] - 2026-11-28
+## [1.87.0] - 2026-11-29
 
 ### Added
 
@@ -28,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Trace results name each hop when exactly one known repeater matches it, instead of showing only the hash.
+- MeshCore trace results show each radio link instead of each hop. A trace that comes back the same way lists every link once with how well it was heard each way, such as Out 6.0 dB and Back 2.5 dB between you and a repeater, so a link that works one way but not the other stands out. A one-way trace lists its links in the order travelled. When there are several links, the one with the lowest reading is marked as the weakest. Hops are named when one known repeater, or a companion relaying with client repeat on, matches them.
 - Opening Trace Path from a contact's page now selects that contact.
 
 ### Fixed
@@ -36,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving a MeshCore repeater's frequency, bandwidth, spreading factor or coding rate from its admin settings now works. The app sent the four values separated by spaces, which repeater firmware rejects because it expects commas.
 - The repeater admin setting to sync the repeater's clock on login now does so. Logging in as admin to a repeater with it on sends the phone's time, which the repeater accepts only if it moves its clock forward. The setting was saved but never used.
 - Repeater admin settings no longer count a setting as saved when the repeater refused it. The summary now quotes the repeater's reply, and after a radio change it says the change takes effect when the repeater reboots.
+- MeshCore radio settings no longer show placeholder values when opened before the radio has reported its settings. The sheet now waits for the radio's own values, and Apply stays off until they arrive, so firmware defaults can never be written to the radio by mistake.
+- The region preset in MeshCore radio settings switches to Custom as soon as you type a frequency or power that no longer matches it.
+- Help text under the fields in MeshCore repeater admin settings wraps instead of being cut off after one line.
 
 ## [1.86.0] - 2026-11-28
 
