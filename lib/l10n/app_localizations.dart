@@ -19006,11 +19006,29 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get meshcoreTracePathClose;
 
-  /// Trace result sheet: last row, the leg from the final hop back into the connected radio, shown with its SNR.
+  /// Trace result: SNR of a link in the direction the trace first crossed it.
   ///
   /// In en, this message translates to:
-  /// **'Back to this radio'**
-  String get meshcoreTracePathFinalLeg;
+  /// **'Out {snr} dB'**
+  String meshcoreTraceLinkOut(String snr);
+
+  /// Trace result: SNR of a link on the way back, for a trace that returned the same way.
+  ///
+  /// In en, this message translates to:
+  /// **'Back {snr} dB'**
+  String meshcoreTraceLinkBack(String snr);
+
+  /// Trace result: the firmware sent no reading for the way back over this link.
+  ///
+  /// In en, this message translates to:
+  /// **'Back not measured'**
+  String get meshcoreTraceLinkBackMissing;
+
+  /// Trace result: marks the link with the lowest SNR.
+  ///
+  /// In en, this message translates to:
+  /// **'Weakest link'**
+  String get meshcoreTraceLinkWeakest;
 
   /// Trace Path sheet: mode chip that traces a contact's own route there and back.
   ///

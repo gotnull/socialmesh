@@ -11475,7 +11475,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get meshcoreTracePathClose => 'Schließen';
 
   @override
-  String get meshcoreTracePathFinalLeg => 'Zurück zu diesem Funkgerät';
+  String meshcoreTraceLinkOut(String snr) {
+    return 'Hin $snr dB';
+  }
+
+  @override
+  String meshcoreTraceLinkBack(String snr) {
+    return 'Zurück $snr dB';
+  }
+
+  @override
+  String get meshcoreTraceLinkBackMissing => 'Zurück nicht gemessen';
+
+  @override
+  String get meshcoreTraceLinkWeakest => 'Schwächste Verbindung';
 
   @override
   String get meshcoreTraceModeContact => 'Kontaktroute';

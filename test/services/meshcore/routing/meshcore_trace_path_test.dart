@@ -294,4 +294,91 @@ void main() {
     expect(meshCoreTraceHopCandidates([0xEE], all), isEmpty);
     expect(meshCoreTraceHopCandidates(const [], all), isEmpty);
   });
+
+  group('trace links', () {
+    MeshCoreTraceResult result(List<(int, int)> hops, {int? finalQ = 8}) =>
+        MeshCoreTraceResult(
+          tag: 1,
+          flag: 0,
+          authCode: 0,
+          hops: [
+            for (final (hash, q) in hops)
+              MeshCoreTraceHop(hash: Uint8List.fromList([hash]), snrQuarter: q),
+          ],
+          finalSnrQuarter: finalQ,
+        );
+
+    test('a mirrored trace folds into links with both directions', () {
+      // A, B, C, B, A: A heard us at 6 dB, B heard A at 4, C heard B at -2,
+      // B heard C at 1, A heard B at 3, and we heard A at 2.
+      final links = meshCoreTraceLinks(
+        result([(0xA0, 24), (0xB0, 16), (0xC0, -8), (0xB0, 4), (0xA0, 12)]),
+      );
+      expect(links, hasLength(3));
+      expect(links.every((l) => l.paired), isTrue);
+      expect(links[0].from, isNull);
+      expect(links[0].to, [0xA0]);
+      expect([links[0].snrDb, links[0].returnSnrDb], [6.0, 2.0]);
+      expect(links[1].from, [0xA0]);
+      expect(links[1].to, [0xB0]);
+      expect([links[1].snrDb, links[1].returnSnrDb], [4.0, 3.0]);
+      expect(links[2].from, [0xB0]);
+      expect(links[2].to, [0xC0]);
+      expect([links[2].snrDb, links[2].returnSnrDb], [-2.0, 1.0]);
+    });
+
+    test('a single hop is one link out and back', () {
+      final links = meshCoreTraceLinks(result([(0xA0, 20)], finalQ: -6));
+      expect(links, hasLength(1));
+      expect(links.single.paired, isTrue);
+      expect([links.single.snrDb, links.single.returnSnrDb], [5.0, -1.5]);
+    });
+
+    test('a one-way trace lists links in order, ending back here', () {
+      final links = meshCoreTraceLinks(result([(0xA0, 24), (0xB0, 16)]));
+      expect(links, hasLength(3));
+      expect(links.any((l) => l.paired), isFalse);
+      expect(
+        [links[0].from, links[0].to],
+        [
+          null,
+          [0xA0],
+        ],
+      );
+      expect(
+        [links[1].from, links[1].to],
+        [
+          [0xA0],
+          [0xB0],
+        ],
+      );
+      expect(
+        [links[2].from, links[2].to],
+        [
+          [0xB0],
+          null,
+        ],
+      );
+      expect(links.map((l) => l.snrDb), [6.0, 4.0, 2.0]);
+    });
+
+    test('an even-length palindrome is still one way', () {
+      // A, B, B, A cannot come from mirroring, which never repeats the far end.
+      final links = meshCoreTraceLinks(
+        result([(0xA0, 4), (0xB0, 4), (0xB0, 4), (0xA0, 4)]),
+      );
+      expect(links.any((l) => l.paired), isFalse);
+      expect(links, hasLength(5));
+    });
+
+    test('a missing final reading drops the leg back, or leaves it null', () {
+      expect(
+        meshCoreTraceLinks(result([(0xA0, 4), (0xB0, 4)], finalQ: null)),
+        hasLength(2),
+      );
+      final folded = meshCoreTraceLinks(result([(0xA0, 4)], finalQ: null));
+      expect(folded.single.returnSnrDb, isNull);
+      expect(meshCoreTraceLinks(result(const [])), isEmpty);
+    });
+  });
 }

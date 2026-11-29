@@ -11530,7 +11530,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meshcoreTracePathClose => 'Fermer';
 
   @override
-  String get meshcoreTracePathFinalLeg => 'Retour à cette radio';
+  String meshcoreTraceLinkOut(String snr) {
+    return 'Aller $snr dB';
+  }
+
+  @override
+  String meshcoreTraceLinkBack(String snr) {
+    return 'Retour $snr dB';
+  }
+
+  @override
+  String get meshcoreTraceLinkBackMissing => 'Retour non mesuré';
+
+  @override
+  String get meshcoreTraceLinkWeakest => 'Liaison la plus faible';
 
   @override
   String get meshcoreTraceModeContact => 'Route du contact';

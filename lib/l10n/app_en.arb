@@ -14713,9 +14713,31 @@
   "@meshcoreTracePathClose": {
     "description": "D28 - Close button on the trace result sheet."
   },
-  "meshcoreTracePathFinalLeg": "Back to this radio",
-  "@meshcoreTracePathFinalLeg": {
-    "description": "Trace result sheet: last row, the leg from the final hop back into the connected radio, shown with its SNR."
+  "meshcoreTraceLinkOut": "Out {snr} dB",
+  "@meshcoreTraceLinkOut": {
+    "description": "Trace result: SNR of a link in the direction the trace first crossed it.",
+    "placeholders": {
+      "snr": {
+        "type": "String"
+      }
+    }
+  },
+  "meshcoreTraceLinkBack": "Back {snr} dB",
+  "@meshcoreTraceLinkBack": {
+    "description": "Trace result: SNR of a link on the way back, for a trace that returned the same way.",
+    "placeholders": {
+      "snr": {
+        "type": "String"
+      }
+    }
+  },
+  "meshcoreTraceLinkBackMissing": "Back not measured",
+  "@meshcoreTraceLinkBackMissing": {
+    "description": "Trace result: the firmware sent no reading for the way back over this link."
+  },
+  "meshcoreTraceLinkWeakest": "Weakest link",
+  "@meshcoreTraceLinkWeakest": {
+    "description": "Trace result: marks the link with the lowest SNR."
   },
   "meshcoreTraceModeContact": "Contact route",
   "@meshcoreTraceModeContact": {

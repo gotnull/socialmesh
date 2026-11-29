@@ -242,9 +242,15 @@ void main() {
       expect(session.paths.single, [0x30, 0x40, 0x30]);
       expect(session.flags.single, 0);
       expect(find.text(l.meshcoreTraceRouteResultHeadline), findsOneWidget);
-      // Hops are named, not shown as bare hashes.
-      expect(find.text('Coburg Hill'), findsNWidgets(2));
-      expect(find.text('Bendigo Relay'), findsOneWidget);
+      // The mirrored result folds into named links with both directions:
+      // every hop heard the trace at 6 dB and this radio heard the last leg
+      // at 5 dB, which is the weakest reading.
+      expect(find.text('$you \u2194 Coburg Hill'), findsOneWidget);
+      expect(find.text('Coburg Hill \u2194 Bendigo Relay'), findsOneWidget);
+      expect(find.text(l.meshcoreTraceLinkOut('6.0')), findsNWidgets(2));
+      expect(find.text(l.meshcoreTraceLinkBack('5.0')), findsOneWidget);
+      expect(find.text(l.meshcoreTraceLinkBack('6.0')), findsOneWidget);
+      expect(find.text(l.meshcoreTraceLinkWeakest), findsOneWidget);
 
       // Returning the same way already measures both directions, so the
       // result offers no reversed run.
@@ -288,6 +294,10 @@ void main() {
 
       await _tap(tester, find.text(l.meshcoreTracePathRunButton));
       expect(session.paths.single, [0x40, 0x30]);
+      // One way, the links read in the order travelled.
+      expect(find.text('$you \u2192 Bendigo Relay'), findsOneWidget);
+      expect(find.text('Bendigo Relay \u2192 Coburg Hill'), findsOneWidget);
+      expect(find.text('Coburg Hill \u2192 $you'), findsOneWidget);
 
       // One way, the other order is a different test.
       await _tap(tester, find.text(l.meshcoreTraceRouteTraceReversed));

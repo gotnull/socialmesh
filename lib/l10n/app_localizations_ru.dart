@@ -11453,7 +11453,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get meshcoreTracePathClose => 'Закрыть';
 
   @override
-  String get meshcoreTracePathFinalLeg => 'Обратно к этой рации';
+  String meshcoreTraceLinkOut(String snr) {
+    return 'Туда $snr dB';
+  }
+
+  @override
+  String meshcoreTraceLinkBack(String snr) {
+    return 'Обратно $snr dB';
+  }
+
+  @override
+  String get meshcoreTraceLinkBackMissing => 'Обратно: нет данных';
+
+  @override
+  String get meshcoreTraceLinkWeakest => 'Самое слабое звено';
 
   @override
   String get meshcoreTraceModeContact => 'Маршрут контакта';

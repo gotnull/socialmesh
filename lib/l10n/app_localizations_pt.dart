@@ -11205,7 +11205,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get meshcoreTracePathClose => 'Fechar';
 
   @override
-  String get meshcoreTracePathFinalLeg => 'De volta a este rádio';
+  String meshcoreTraceLinkOut(String snr) {
+    return 'Ida $snr dB';
+  }
+
+  @override
+  String meshcoreTraceLinkBack(String snr) {
+    return 'Volta $snr dB';
+  }
+
+  @override
+  String get meshcoreTraceLinkBackMissing => 'Volta não medida';
+
+  @override
+  String get meshcoreTraceLinkWeakest => 'Enlace mais fraco';
 
   @override
   String get meshcoreTraceModeContact => 'Rota do contato';

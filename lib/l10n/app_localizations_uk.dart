@@ -11468,7 +11468,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get meshcoreTracePathClose => 'Закрити';
 
   @override
-  String get meshcoreTracePathFinalLeg => 'Назад до цієї рації';
+  String meshcoreTraceLinkOut(String snr) {
+    return 'Туди $snr дБ';
+  }
+
+  @override
+  String meshcoreTraceLinkBack(String snr) {
+    return 'Назад $snr дБ';
+  }
+
+  @override
+  String get meshcoreTraceLinkBackMissing => 'Назад: немає даних';
+
+  @override
+  String get meshcoreTraceLinkWeakest => 'Найслабша ланка';
 
   @override
   String get meshcoreTraceModeContact => 'Маршрут контакту';

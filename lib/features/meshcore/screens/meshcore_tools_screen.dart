@@ -1548,6 +1548,8 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
         ? target!.displayName
         : l.meshcoreContactUnknownName;
     final contacts = ref.read(meshCoreContactsProvider).contacts;
+    final links = meshCoreTraceLinks(result);
+    final weakest = _weakestReading(links);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1572,97 +1574,12 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
           ),
         ),
         const SizedBox(height: AppTheme.spacing12),
-        for (var i = 0; i < result.hops.length; i++)
-          Container(
-            margin: const EdgeInsets.only(bottom: AppTheme.spacing4),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTheme.spacing12,
-              vertical: AppTheme.spacing8,
-            ),
-            decoration: BoxDecoration(
-              color: context.card,
-              borderRadius: BorderRadius.circular(AppTheme.radius12),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: context.accentColor.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(AppTheme.radius8),
-                  ),
-                  child: Text(
-                    '${i + 1}',
-                    style: TextStyle(
-                      color: context.accentColor,
-                      fontFamily: AppTheme.fontFamily,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppTheme.spacing12),
-                Expanded(
-                  child: _TraceHopLabel(
-                    hash: result.hops[i].hash,
-                    contacts: contacts,
-                  ),
-                ),
-                Text(
-                  l.meshcoreSnrLabel(result.hops[i].snrDb.toStringAsFixed(1)),
-                  style: TextStyle(
-                    color: context.textSecondary,
-                    fontFamily: AppTheme.fontFamily,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        if (result.finalSnrDb != null)
-          Container(
-            margin: const EdgeInsets.only(bottom: AppTheme.spacing4),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTheme.spacing12,
-              vertical: AppTheme.spacing8,
-            ),
-            decoration: BoxDecoration(
-              color: context.card,
-              borderRadius: BorderRadius.circular(AppTheme.radius12),
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: Icon(
-                    Icons.call_received_rounded,
-                    size: 18,
-                    color: context.accentColor,
-                  ),
-                ),
-                const SizedBox(width: AppTheme.spacing12),
-                Expanded(
-                  child: Text(
-                    l.meshcoreTracePathFinalLeg,
-                    style: TextStyle(
-                      color: context.textPrimary,
-                      fontFamily: AppTheme.fontFamily,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-                Text(
-                  l.meshcoreSnrLabel(result.finalSnrDb!.toStringAsFixed(1)),
-                  style: TextStyle(
-                    color: context.textSecondary,
-                    fontFamily: AppTheme.fontFamily,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
+        for (final link in links)
+          _TraceLinkRow(
+            link: link,
+            contacts: contacts,
+            weakest: weakest != null && identical(link, weakest.$1),
+            weakestIsReturn: weakest?.$2 ?? false,
           ),
         // A route trace keeps its actions in the bottom bar.
         if (!_customRoute) ...[
@@ -1679,46 +1596,116 @@ class _MeshCoreTracePathSheetState extends ConsumerState<MeshCoreTracePathSheet>
   }
 }
 
-// A trace result hop: the repeater's name when one known repeater has the
-// hash, with the hash beneath; otherwise the hash, and how many known
-// repeaters share it when it is ambiguous.
-class _TraceHopLabel extends StatelessWidget {
-  const _TraceHopLabel({required this.hash, required this.contacts});
+// The lowest SNR across every link and direction, as the link and whether
+// it was the way back. Null with fewer than two readings, where there is
+// nothing to compare.
+(MeshCoreTraceLink, bool)? _weakestReading(List<MeshCoreTraceLink> links) {
+  (MeshCoreTraceLink, bool)? weakest;
+  double? lowest;
+  var readings = 0;
+  for (final link in links) {
+    for (final (snr, isReturn) in [
+      (link.snrDb, false),
+      (link.returnSnrDb, true),
+    ]) {
+      if (snr == null) continue;
+      readings++;
+      if (lowest == null || snr < lowest) {
+        lowest = snr;
+        weakest = (link, isReturn);
+      }
+    }
+  }
+  return readings < 2 ? null : weakest;
+}
 
-  final List<int> hash;
+// One link of a trace result: "You <-> Ridge" with how well each end heard
+// the other, or "Ridge -> Bay" with the one reading for a one-way trace. A
+// hop is named when exactly one known repeater has its hash, otherwise
+// shown as the hash.
+class _TraceLinkRow extends StatelessWidget {
+  const _TraceLinkRow({
+    required this.link,
+    required this.contacts,
+    required this.weakest,
+    required this.weakestIsReturn,
+  });
+
+  final MeshCoreTraceLink link;
   final List<MeshCoreContact> contacts;
+  final bool weakest;
+  final bool weakestIsReturn;
+
+  String _end(BuildContext context, Uint8List? hash) {
+    if (hash == null) return context.l10n.meshcoreTraceRouteYou;
+    return meshCoreTraceHopName(hash, contacts) ?? meshCoreTraceHex(hash);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final matches = meshCoreTraceHopCandidates(hash, contacts);
-    final hex = meshCoreTraceHex(hash);
-    final title = matches.length == 1 ? matches.single.displayName : hex;
-    final String? subtitle;
-    if (matches.length == 1) {
-      subtitle = hex;
-    } else if (matches.length > 1) {
-      subtitle = l.meshcoreTraceRouteAmbiguous(matches.length);
-    } else {
-      subtitle = null;
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: context.bodySecondaryStyle?.copyWith(
-            color: context.textPrimary,
-          ),
-        ),
-        if (subtitle != null)
-          Text(
-            subtitle,
-            style: context.bodySmallStyle?.copyWith(
-              color: context.textTertiary,
+    final arrow = link.paired ? ' \u2194 ' : ' \u2192 ';
+    final title = '${_end(context, link.from)}$arrow${_end(context, link.to)}';
+    final valueStyle = context.bodySmallStyle?.copyWith(
+      color: context.textSecondary,
+    );
+    final weakStyle = valueStyle?.copyWith(
+      color: SemanticColors.warning,
+      fontWeight: FontWeight.w600,
+    );
+    String snr(double v) => v.toStringAsFixed(1);
+    final out = link.snrDb;
+    final back = link.returnSnrDb;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppTheme.spacing4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spacing12,
+        vertical: AppTheme.spacing8,
+      ),
+      decoration: BoxDecoration(
+        color: context.card,
+        borderRadius: BorderRadius.circular(AppTheme.radius12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: context.bodySecondaryStyle?.copyWith(
+                    color: context.textPrimary,
+                  ),
+                ),
+                if (weakest) Text(l.meshcoreTraceLinkWeakest, style: weakStyle),
+              ],
             ),
           ),
-      ],
+          const SizedBox(width: AppTheme.spacing12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (out != null)
+                Text(
+                  link.paired
+                      ? l.meshcoreTraceLinkOut(snr(out))
+                      : l.meshcoreSnrLabel(snr(out)),
+                  style: weakest && !weakestIsReturn ? weakStyle : valueStyle,
+                ),
+              if (link.paired)
+                Text(
+                  back != null
+                      ? l.meshcoreTraceLinkBack(snr(back))
+                      : l.meshcoreTraceLinkBackMissing,
+                  style: weakest && weakestIsReturn ? weakStyle : valueStyle,
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

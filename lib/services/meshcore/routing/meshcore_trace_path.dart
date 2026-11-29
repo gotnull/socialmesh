@@ -187,3 +187,73 @@ bool _sameBytes(List<int> a, List<int> b) {
   }
   return true;
 }
+
+/// One radio link a trace crossed. [from] and [to] are hop hashes; null is
+/// the radio that sent the trace. [snrDb] is how well [to] heard [from].
+/// On a trace that came back the same way, each link appears once and
+/// [returnSnrDb] is how well [from] heard [to] on the way back.
+class MeshCoreTraceLink {
+  const MeshCoreTraceLink({
+    required this.from,
+    required this.to,
+    required this.snrDb,
+    this.returnSnrDb,
+    this.paired = false,
+  });
+
+  final Uint8List? from;
+  final Uint8List? to;
+  final double? snrDb;
+  final double? returnSnrDb;
+
+  /// Whether the link was crossed both ways ([returnSnrDb] is the way
+  /// back, null only when the firmware left out the final reading).
+  final bool paired;
+}
+
+/// The links a trace result crossed, with each SNR on the link it was
+/// measured on. Repeater `i` records the SNR it heard hop `i` at, so
+/// `hops[i].snrDb` belongs to the link from hop `i - 1` (the sending radio
+/// for `i == 0`), and `finalSnrDb` to the last hop back into the sending
+/// radio.
+///
+/// A path that reads the same backwards (A, B, C, B, A, as a contact trace
+/// or a route that returns the same way sends) is folded so each link
+/// shows both directions. Any other path is listed in the order travelled,
+/// ending with the leg back to the sending radio.
+List<MeshCoreTraceLink> meshCoreTraceLinks(MeshCoreTraceResult result) {
+  final hops = result.hops;
+  if (hops.isEmpty) return const [];
+  final n = hops.length;
+  var mirrored = n.isOdd;
+  for (var i = 0; mirrored && i < n ~/ 2; i++) {
+    mirrored = _sameBytes(hops[i].hash, hops[n - 1 - i].hash);
+  }
+  if (mirrored) {
+    return [
+      for (var i = 0; i <= n ~/ 2; i++)
+        MeshCoreTraceLink(
+          from: i == 0 ? null : hops[i - 1].hash,
+          to: hops[i].hash,
+          snrDb: hops[i].snrDb,
+          // Hop i - 1 hears hop i on the way back at position n - i.
+          returnSnrDb: i == 0 ? result.finalSnrDb : hops[n - i].snrDb,
+          paired: true,
+        ),
+    ];
+  }
+  return [
+    for (var i = 0; i < n; i++)
+      MeshCoreTraceLink(
+        from: i == 0 ? null : hops[i - 1].hash,
+        to: hops[i].hash,
+        snrDb: hops[i].snrDb,
+      ),
+    if (result.finalSnrDb != null)
+      MeshCoreTraceLink(
+        from: hops.last.hash,
+        to: null,
+        snrDb: result.finalSnrDb,
+      ),
+  ];
+}

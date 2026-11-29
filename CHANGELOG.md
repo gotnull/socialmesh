@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- MeshCore trace results show each radio link instead of each hop. A trace that comes back the same way lists every link once with how well it was heard each way, such as "You ↔ Ridge, Out 6.0 dB, Back 2.5 dB", so a link that works one way but not the other stands out. A one-way trace lists its links in the order travelled. The link with the lowest reading is marked as the weakest.
+
 ## [1.87.0] - 2026-11-28
 
 ### Added
