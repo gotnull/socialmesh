@@ -32,6 +32,7 @@
 #   async-safety               context/ref/setState after await
 #   require-glass-scaffold     Screen class without GlassScaffold
 #   textfield-maxlength        TextField without maxLength
+#   helper-text-max-lines      helperText without helperMaxLines (Flutter clips it to one line)
 #   help-button-needs-controller  IcoHelpAppBarButton without controller
 #   require-lifecycle-mixin    ConsumerStatefulWidget async without mixin
 #   stream-subscription-cancel StreamSubscription without cancel
@@ -1487,6 +1488,18 @@ check_file() {
       if ! grep -q 'maxLength' "$file" 2>/dev/null; then
         record_hit "$file" "1" "textfield-maxlength" \
           "TextField/TextFormField without maxLength — all text inputs must be bounded" "error"
+      fi
+    fi
+
+    # ERROR: InputDecoration.helperText without helperMaxLines. Flutter
+    # renders helper text on one line with an ellipsis unless
+    # helperMaxLines is set, which breaks the never-truncate rule.
+    if noncomment_match "$file" 'helperText:'; then
+      helper_count=$(grep -cE '^[^/]*helperText:' "$file" 2>/dev/null || true)
+      max_lines_count=$(grep -cE '^[^/]*helperMaxLines:' "$file" 2>/dev/null || true)
+      if [ "${max_lines_count:-0}" -lt "${helper_count:-0}" ]; then
+        record_hit "$file" "1" "helper-text-max-lines" \
+          "helperText without helperMaxLines ($max_lines_count of $helper_count): Flutter clips helper text to one line" "error"
       fi
     fi
 
