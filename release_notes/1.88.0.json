@@ -1,0 +1,7 @@
+{
+  "app_store_whats_new": "Fixes:\n- Returning to SocialMesh on Android while a Meshtastic radio is still configuring lets the current connection finish. A session that becomes ready during Bluetooth recovery now stays connected.",
+  "play": {
+    "en-GB": "Returning to SocialMesh on Android while a Meshtastic radio is still configuring lets the current connection finish."
+  },
+  "testflight_what_to_test": "Fixes to check:\n- Returning to SocialMesh on Android while a Meshtastic radio is still configuring lets the current connection finish. A session that becomes ready during Bluetooth recovery now stays connected.\n\nThis build also has everything released before 1.88.0."
+}
