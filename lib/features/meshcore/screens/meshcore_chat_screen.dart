@@ -1697,7 +1697,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
                         if (message.replyToMmf != null)
                           _buildReplyQuoteRow(message, onAccent: false),
                         LinkifiedText(
-                          text: message.text,
+                          text: _bodyText(message),
                           // Canonical chat-body size (14pt) shared
                           // with the outbound bubble + Meshtastic +
                           // SIP DM. The 14/15 split was a pre-D30
@@ -1705,7 +1705,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
                           // unified on 14 across all chat surfaces.
                           style: chatBubbleBodyStyle(
                             baseFontSize: chatBubbleFontSize(
-                              message.text,
+                              _bodyText(message),
                               baseFontSize: 14,
                             ),
                             color: context.textPrimary,
@@ -2141,15 +2141,33 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
   /// and the bubble quote-row. Strips embedded line breaks and trims
   /// to ~80 chars before the rendering layer ellipsizes further.
   String _replyPreviewBody(MeshCoreMessage source) {
-    final flat = source.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final flat = _bodyText(source).replaceAll(RegExp(r'\s+'), ' ').trim();
     if (flat.length <= 80) return flat;
     return flat.substring(0, 80);
   }
+
+  // Channel frames carry the sender only as a `<name>: ` prefix in the
+  // text, so an inbound channel message with no stored sender name is
+  // split here, the same way its notification is.
+  ({String sender, String body})? _channelSender(MeshCoreMessage message) {
+    if (widget.chatType != MeshCoreChatType.channel || message.isOutgoing) {
+      return null;
+    }
+    if (message.senderName != null && message.senderName!.isNotEmpty) {
+      return null;
+    }
+    return meshCoreChannelSenderFromText(message.text);
+  }
+
+  String _bodyText(MeshCoreMessage message) =>
+      _channelSender(message)?.body ?? message.text;
 
   String _senderLabel(MeshCoreMessage message) {
     if (message.senderName != null && message.senderName!.isNotEmpty) {
       return message.senderName!;
     }
+    final parsed = _channelSender(message);
+    if (parsed != null) return parsed.sender;
     final key = message.senderKey;
     if (key == null || key.isEmpty) {
       return context.l10n.meshcoreUnknown;

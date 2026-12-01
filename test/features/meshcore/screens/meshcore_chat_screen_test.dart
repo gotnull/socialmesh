@@ -474,6 +474,50 @@ void main() {
   // long-press menu, no SNR/path readout, no delete-locally) trips
   // here instead of silently shipping.
   // ---------------------------------------------------------------------
+  group('channel sender from the text prefix', () {
+    // A channel frame carries its sender only as `<name>: ` in the text.
+    Future<void> pumpChannel(WidgetTester tester, String text) async {
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        _wrap(
+          MeshCoreChatScreen.channel(
+            channel: _testChannel(),
+            initialMessages: [
+              MeshCoreMessage(
+                id: 'channel-in',
+                text: text,
+                timestamp: DateTime(2026, 11, 30, 21, 56),
+                isOutgoing: false,
+                status: MeshCoreMessageDeliveryStatus.delivered,
+              ),
+            ],
+          ),
+        ),
+      );
+      await _settle(tester);
+    }
+
+    testWidgets('shows the sender name and the body without the prefix', (
+      tester,
+    ) async {
+      await pumpChannel(tester, 'Jeff_KB7TJM: Pretty good. How about you?');
+
+      expect(find.text('Jeff_KB7TJM'), findsOneWidget);
+      expect(find.text('Pretty good. How about you?'), findsOneWidget);
+      expect(find.textContaining('Jeff_KB7TJM:'), findsNothing);
+      expect(find.text('Unknown'), findsNothing);
+    });
+
+    testWidgets('leaves text with no sender prefix untouched', (tester) async {
+      await pumpChannel(tester, 'no prefix here');
+
+      expect(find.text('no prefix here'), findsOneWidget);
+      expect(find.text('Unknown'), findsOneWidget);
+    });
+  });
+
   group('D30 message UX parity', () {
     MeshCoreMessage failedOutbound() {
       return MeshCoreMessage(

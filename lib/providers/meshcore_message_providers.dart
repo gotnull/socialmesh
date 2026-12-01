@@ -129,15 +129,12 @@ const int meshCoreChannelSenderMaxLength = 48;
 /// radio composes the group text on the wire as `<sender>: <msg>`
 /// (upstream `BaseChatMesh::sendGroupMessage` prepends the radio's own node
 /// name via `sprintf("%s: ", sender_name)`). This parses that convention
-/// back out so notifications can show who posted.
+/// back out so notifications and the channel screen show who posted.
 ///
 /// Conservative on purpose - returns `null` (no sender) unless the text has
 /// a `": "` separator with a plausible single-line name of at most
 /// [meshCoreChannelSenderMaxLength] chars before it and a non-blank body
 /// after it. Nonconforming text passes through untouched.
-///
-/// Visible for testing so the wire convention stays regression-pinned.
-@visibleForTesting
 ({String sender, String body})? meshCoreChannelSenderFromText(String text) {
   final sep = text.indexOf(': ');
   if (sep <= 0) return null;

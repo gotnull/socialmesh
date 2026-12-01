@@ -265,6 +265,50 @@ void main() {
       expect(selected.routeWeight, greaterThan(3.0));
     });
 
+    test('a receipt for an earlier attempt that arrives late still counts '
+        'as delivered and stops further sends', () async {
+      await _seedHistory(
+        store,
+        paths: [
+          [0xAA],
+          [0xBB],
+        ],
+        initialWeight: 3.0,
+      );
+
+      // The first attempt's 0x82 lands 1.4 s after it was sent: past its
+      // own 1 s window, inside the second attempt's.
+      var sends = 0;
+      sendRecorder.nextResult = () {
+        if (sends++ == 0) {
+          final hash = computeExpectedAckHash(
+            timestampSeconds: _ts,
+            attempt: 0,
+            text: _text,
+            senderPubKey: Uint8List.fromList(_devicePubKey),
+          );
+          Timer(const Duration(milliseconds: 1400), () {
+            frames.add(_confirmFrame(hash, tripMs: 1400));
+          });
+        }
+        return MeshCoreTextSendResult.ok(
+          response: MeshCoreFrame(command: 0x06, payload: Uint8List(0)),
+        );
+      };
+
+      final outcome = await newOrchestrator().sendWithAutoRoute(
+        text: _text,
+        timestampSeconds: _ts,
+        sendKind: MeshCoreSendKind.plainContact,
+      );
+
+      expect(outcome.delivered, isTrue);
+      expect(outcome.attempts, 2);
+      expect(outcome.tripTime?.inMilliseconds, 1400);
+      expect(outcome.deliveredPath, addUpdateRecorder.calls[0].pathBytes);
+      expect(sendRecorder.attemptsObserved, [0, 1]);
+    });
+
     test('rotates paths on timeout and falls through to flood on the final attempt', () async {
       await _seedHistory(
         store,

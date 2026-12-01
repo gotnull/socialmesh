@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- MeshCore channel messages show who sent them. The sender's name was shown as Unknown with the name left at the start of the message text, while the notification for the same message showed it correctly.
+- A MeshCore direct message sent with automatic routing no longer reports "Failed to send message" when its delivery receipt arrives late over a long route. A late receipt for an earlier attempt now counts as delivered, so the app stops sending further copies.
+
 ## [1.88.0] - 2026-12-01
 
 ### Fixed

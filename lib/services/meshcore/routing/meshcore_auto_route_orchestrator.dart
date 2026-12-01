@@ -33,6 +33,7 @@
 // Privacy: never logs raw path bytes. Counters that surface attempt
 // number / weight delta / decision are fine.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -232,6 +233,12 @@ class MeshCoreAutoRouteOrchestrator {
     final history = await pathHistoryStore.load(devicePrefix, contactPrefix);
     final recentSelections = <Uint8List>[];
     final maxAttempts = settings.maxRetries;
+    final window = Duration(seconds: settings.retryTimeoutSeconds);
+    // Every attempt's receipt stays wanted until the loop ends. Over a long
+    // route the 0x82 for an earlier attempt can arrive after that attempt's
+    // window, and it still proves the message was delivered, so it ends the
+    // loop instead of being ignored while more copies go out.
+    final waiters = <_AttemptWaiter>[];
 
     for (var attemptIndex = 0; attemptIndex < maxAttempts; attemptIndex++) {
       // Pick the path bytes for this attempt. null = flood fallback.
@@ -286,9 +293,14 @@ class MeshCoreAutoRouteOrchestrator {
         senderPubKey: devicePubKey,
       );
 
-      final waitFuture = confirmationRouter.waitForDelivery(
-        ackHash: ackHash,
-        timeout: Duration(seconds: settings.retryTimeoutSeconds),
+      waiters.add(
+        _AttemptWaiter(
+          delivery: confirmationRouter.waitForDelivery(
+            ackHash: ackHash,
+            timeout: window * (maxAttempts - attemptIndex),
+          ),
+          path: selected,
+        ),
       );
 
       // Issue the send. The session's rate limiter + sync-ack waiter
@@ -336,18 +348,22 @@ class MeshCoreAutoRouteOrchestrator {
         continue;
       }
 
-      // Sync ack landed. Wait for the routed delivery push.
-      final outcome = await waitFuture;
-      if (outcome.delivered) {
+      // Sync ack landed. Wait for the routed delivery push for this
+      // attempt or any earlier one.
+      final delivered = await _firstDelivery(waiters, window);
+      if (delivered != null) {
+        final outcome = delivered.outcome;
+        final path = delivered.waiter.path;
         AppLogging.meshcore(
           'event=auto_route.attempt.delivered '
           'attempt=$attemptIndex '
-          'path_idx=${selected == null ? "flood" : "saved"} '
+          'acked_attempt=${waiters.indexOf(delivered.waiter)} '
+          'path_idx=${path == null ? "flood" : "saved"} '
           'trip_ms=${outcome.tripTime?.inMilliseconds}',
         );
-        if (selected != null) {
+        if (path != null) {
           await _recordSuccessFor(
-            selected,
+            path,
             history,
             devicePrefix,
             contactPrefix,
@@ -357,7 +373,7 @@ class MeshCoreAutoRouteOrchestrator {
         return MeshCoreAutoRouteSendOutcome(
           delivered: true,
           attempts: attemptIndex + 1,
-          deliveredPath: selected,
+          deliveredPath: path,
           tripTime: outcome.tripTime,
         );
       }
@@ -387,6 +403,29 @@ class MeshCoreAutoRouteOrchestrator {
       attempts: maxAttempts,
       failureReason: MeshCoreAutoRouteFailureReason.allAttemptsTimedOut,
     );
+  }
+
+  /// The first delivery confirmed among [waiters] within [window], or
+  /// null when none arrives in time.
+  static Future<
+    ({MeshCoreSendConfirmationOutcome outcome, _AttemptWaiter waiter})?
+  >
+  _firstDelivery(List<_AttemptWaiter> waiters, Duration window) {
+    final completer =
+        Completer<
+          ({MeshCoreSendConfirmationOutcome outcome, _AttemptWaiter waiter})?
+        >();
+    final timer = Timer(window, () {
+      if (!completer.isCompleted) completer.complete(null);
+    });
+    for (final waiter in waiters) {
+      waiter.delivery.then((outcome) {
+        if (!outcome.delivered || completer.isCompleted) return;
+        timer.cancel();
+        completer.complete((outcome: outcome, waiter: waiter));
+      });
+    }
+    return completer.future;
   }
 
   Future<void> _recordSuccessFor(
@@ -453,4 +492,12 @@ class MeshCoreAutoRouteOrchestrator {
     }
     return buf.toString();
   }
+}
+
+/// One attempt's pending delivery confirmation and the path it was sent on
+/// (null = flood).
+class _AttemptWaiter {
+  final Future<MeshCoreSendConfirmationOutcome> delivery;
+  final Uint8List? path;
+  _AttemptWaiter({required this.delivery, required this.path});
 }
