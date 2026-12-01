@@ -5,17 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Fixed
-
-- On Android, SocialMesh reconnects to a paired Meshtastic radio on its own after the connection is lost, however long the radio is gone. It connects to the radio directly instead of waiting to see it in a short scan, keeps trying every 30 seconds rather than giving up after a minute, and does this after every connection, including the automatic one when the app starts. While it is reconnecting, the notification says so instead of still showing the radio as connected.
-
 ## [1.88.0] - 2026-11-30
 
 ### Fixed
 
 - Returning to SocialMesh on Android while a Meshtastic radio is still configuring lets the current connection finish. A session that becomes ready during Bluetooth recovery now stays connected.
+- On Android, SocialMesh reconnects to a paired Meshtastic radio on its own after the connection is lost, however long the radio is gone. It connects to the radio directly instead of waiting to see it in a short scan, keeps trying every 30 seconds rather than giving up after a minute, and does this after every connection, including the automatic one when the app starts. While it is reconnecting, the notification says so instead of still showing the radio as connected.
 
 ## [1.87.0] - 2026-11-29
 
