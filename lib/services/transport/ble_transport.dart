@@ -784,14 +784,14 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
     // This fixes issues where PIN cancellation leaves BLE in a weird state
     if (_state == DeviceConnectionState.connecting) {
       AppLogging.ble('Already connecting - forcing cleanup first');
-      await disconnect();
+      await _disconnect(stopBackgroundService: false);
       await Future.delayed(const Duration(milliseconds: 300));
     } else if (_state == DeviceConnectionState.connected) {
       AppLogging.ble('Already connected');
       return;
     } else if (_state == DeviceConnectionState.error) {
       AppLogging.ble('Was in error state - cleaning up first');
-      await disconnect();
+      await _disconnect(stopBackgroundService: false);
       await Future.delayed(const Duration(milliseconds: 300));
     }
 
@@ -903,7 +903,7 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
     } catch (e) {
       AppLogging.ble('Connection error: $e');
       _lastDisconnectError = e;
-      await disconnect();
+      await _disconnect(stopBackgroundService: false);
       _updateState(DeviceConnectionState.error);
       rethrow;
     }
@@ -1188,7 +1188,7 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
       }
     } catch (e) {
       AppLogging.ble('Service discovery error: $e');
-      await disconnect();
+      await _disconnect(stopBackgroundService: false);
       _updateState(DeviceConnectionState.error);
       rethrow;
     }
@@ -1571,7 +1571,13 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
   }
 
   @override
-  Future<void> disconnect() async {
+  Future<void> disconnect() => _disconnect(stopBackgroundService: true);
+
+  // Cleanup inside connect() keeps the Android foreground service running:
+  // a failed or superseded attempt is part of a reconnect, and stopping the
+  // service there also disposes the background reconnect manager, so the
+  // reconnect would end after its first failed attempt.
+  Future<void> _disconnect({required bool stopBackgroundService}) async {
     // Don't skip cleanup based on state - force full cleanup every time
     // This fixes issues where PIN cancellation leaves stale BLE state
     final wasDisconnected = _state == DeviceConnectionState.disconnected;
@@ -1630,7 +1636,9 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
       _connectedAt = null;
 
       // Stop the Android foreground service on disconnect.
-      await BackgroundBleService.instance.stop();
+      if (stopBackgroundService) {
+        await BackgroundBleService.instance.stop();
+      }
 
       if (!wasDisconnected) {
         _updateState(DeviceConnectionState.disconnected);
@@ -1643,7 +1651,9 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
       _txCharacteristic = null;
       _speechCharacteristic = null;
       _rxCharacteristic = null;
-      await BackgroundBleService.instance.stop();
+      if (stopBackgroundService) {
+        await BackgroundBleService.instance.stop();
+      }
       _updateState(DeviceConnectionState.disconnected);
     }
   }

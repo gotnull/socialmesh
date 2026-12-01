@@ -1863,16 +1863,17 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
         return;
       }
 
-      // Strategy 1 (iOS): connect straight to the saved peripheral before
-      // scanning. iOS lets an app connect to a peripheral it has met before
-      // by identifier alone, and CoreBluetooth completes that connect the
-      // moment the radio is back in range - no advertisement needs to be
+      // Strategy 1: connect straight to the saved radio before scanning.
+      // iOS connects to a peripheral it has met before by identifier alone,
+      // and Android connects to a bonded radio by address (the bond check
+      // above has already confirmed it), so no advertisement needs to be
       // caught. The 5-second service-filtered scan below misses a radio
-      // that has just returned from out of range often enough that users
-      // saw "not found" while the radio sat in the raw device list; the
-      // official app recovers through this path, so we try it first. A
-      // failed direct attempt falls through to the scan unchanged.
-      if (Platform.isIOS) {
+      // that has just returned from out of range, or one Android has
+      // stopped reporting because of its scan limits, often enough that
+      // users saw "not found" with the radio in the same room, so the
+      // direct connect goes first. A failed direct attempt falls through to
+      // the scan unchanged.
+      if (transport.type == TransportType.ble) {
         final directTarget = DeviceInfo(
           id: lastDeviceId,
           name: lastDeviceName ?? '',
@@ -2677,6 +2678,10 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
           .read(autoReconnectStateProvider.notifier)
           .setState(AutoReconnectState.success);
       _resetInvalidationTracking();
+      if (transport.type == TransportType.ble &&
+          ref.read(platformCapabilitiesProvider).supportsForegroundService) {
+        observeBackgroundReconnect(device);
+      }
 
       // Start location updates after signalling connection
       final locationService = ref.read(locationServiceProvider);
@@ -3076,6 +3081,38 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
   /// transport's disconnected state triggers `_handleDisconnect`.
   bool _reconciledThisSession = false;
 
+  /// Wire the background reconnect manager to the Meshtastic [device] just
+  /// connected. It provides backoff BLE reconnection when the OS drops the
+  /// link, so on platforms with a foreground service every successful
+  /// connect calls this, whichever path made it: a radio picked in the
+  /// Scanner, a startup or resume reconnect, or the scan-based reconnect
+  /// loop. The callbacks close over the provider-layer state so the manager
+  /// remains Riverpod-free.
+  void observeBackgroundReconnect(DeviceInfo device) {
+    final transport = ref.read(transportProvider);
+    BackgroundBleService.instance.reconnectManager.observe(
+      transportStateStream: transport.stateStream,
+      reconnect: () async {
+        // Guard against double-connect if the provider-layer reconnect
+        // is already handling it.
+        if (transport.isConnected ||
+            transport.state == DeviceConnectionState.connecting) {
+          return true;
+        }
+        try {
+          await transport.connect(device);
+          return true;
+        } catch (e) {
+          AppLogging.connection('BackgroundReconnect callback error: $e');
+          return false;
+        }
+      },
+      isUserDisconnected: () => _userDisconnected,
+      isRebootExpected: () => ref.read(rebootExpectedProvider),
+      deviceName: device.name,
+    );
+  }
+
   void markAsPaired(
     DeviceInfo device,
     int? myNodeNum, {
@@ -3131,34 +3168,7 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
       });
     }
 
-    // Wire the background reconnect manager for Meshtastic devices.
-    // This provides exponential-backoff BLE reconnection when the app is
-    // backgrounded and the OS drops the BLE link. The callbacks close over
-    // the provider-layer state so the manager remains Riverpod-free.
-    if (!isMeshCore) {
-      final transport = ref.read(transportProvider);
-      BackgroundBleService.instance.reconnectManager.observe(
-        transportStateStream: transport.stateStream,
-        reconnect: () async {
-          // Guard against double-connect if the provider-layer reconnect
-          // is already handling it.
-          if (transport.isConnected ||
-              transport.state == DeviceConnectionState.connecting) {
-            return true;
-          }
-          try {
-            await transport.connect(device);
-            return true;
-          } catch (e) {
-            AppLogging.connection('BackgroundReconnect callback error: $e');
-            return false;
-          }
-        },
-        isUserDisconnected: () => _userDisconnected,
-        isRebootExpected: () => ref.read(rebootExpectedProvider),
-        deviceName: device.name,
-      );
-    }
+    if (!isMeshCore) observeBackgroundReconnect(device);
 
     // Run one-shot reconciliation for this node on connect (Meshtastic only)
     // MeshCore doesn't use the same message storage/reconciliation

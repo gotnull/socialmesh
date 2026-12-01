@@ -36,7 +36,7 @@ const String kBgNotifStyle = 'bg_notif_style';
 /// Lifecycle:
 ///   1. [start] after `BleTransport.connect()` succeeds.
 ///   2. [updateNotification] to reflect the connected device name.
-///   3. [stop] on user-initiated disconnect or after auto-reconnect exhaustion.
+///   3. [stop] on user-initiated disconnect.
 ///
 /// This class is intentionally Riverpod-free so it can be used from
 /// `BleTransport` without pulling in the provider tree.
@@ -266,16 +266,18 @@ class BackgroundBleService {
     return '${seconds ~/ 86400}d ago'; // lint-allow: hardcoded-string
   }
 
-  /// Show a "Disconnected" notification after auto-reconnect exhaustion.
-  Future<void> showDisconnectedNotification({
+  /// Show a "Reconnecting" notification while the radio link is down, so the
+  /// persistent notification never claims a connection that is not there.
+  Future<void> showReconnectingNotification({
     required String deviceName,
   }) async {
     if (!Platform.isAndroid || !_isRunning) return;
 
     await FlutterForegroundTask.updateService(
       notificationTitle:
-          'Disconnected from $deviceName', // lint-allow: hardcoded-string
-      notificationText: 'Auto-reconnect failed. Tap to reopen.', // lint-allow: hardcoded-string
+          'Reconnecting to $deviceName', // lint-allow: hardcoded-string
+      notificationText:
+          'Radio connection lost. Tap to open.', // lint-allow: hardcoded-string
     );
   }
 
@@ -394,14 +396,24 @@ class BackgroundReconnectManager {
   Timer? _retryTimer;
   int _attempt = 0;
   bool _active = false;
-  List<Duration> _activeDelays = _backoffDelaysDefault;
+  bool _attemptInFlight = false;
+  bool _rebootExpected = false;
 
-  /// Default backoff delays (unknown disconnect cause): 5 s, 15 s, 45 s.
+  /// Default backoff delays (unknown disconnect cause): 5 s, 15 s, then
+  /// [steadyRetryDelay] from then on.
   static const List<Duration> _backoffDelaysDefault = [
     Duration(seconds: 5),
     Duration(seconds: 15),
-    Duration(seconds: 45),
   ];
+
+  /// Delay between attempts once a schedule is used up. A bonded radio is
+  /// never given up on while the user has not disconnected: a radio that
+  /// stays silent for a minute (rebooting, briefly out of range, or still
+  /// held by a stale link the firmware has not timed out) comes back on its
+  /// own, and each attempt is a direct connect with no scan, so retrying
+  /// costs little.
+  @visibleForTesting
+  static const Duration steadyRetryDelay = Duration(seconds: 30);
 
   /// Backoff delays when a device reboot is expected (e.g. region apply,
   /// node-db reset, factory reset). Initial wait gives the Meshtastic
@@ -416,11 +428,6 @@ class BackgroundReconnectManager {
     Duration(seconds: 5),
     Duration(seconds: 5),
   ];
-
-  /// Maximum number of reconnect attempts in the longer (reboot-aware)
-  /// schedule. Used by callers that need a stable upper bound regardless
-  /// of the schedule that ends up active at runtime.
-  static int get maxAttempts => _backoffDelaysRebootExpected.length;
 
   /// Current attempt index (0-based). Useful for logging/UI.
   int get attempt => _attempt;
@@ -483,6 +490,19 @@ class BackgroundReconnectManager {
     }
 
     if (_active) {
+      // An attempt that handed off to another reconnect path (the
+      // transport was already connecting) leaves no retry pending. If that
+      // path fails, this disconnect is the only signal left, so the cycle
+      // resumes here instead of stalling until the next drop.
+      if (!_attemptInFlight && !(_retryTimer?.isActive ?? false)) {
+        AppLogging.ble(
+          'BackgroundReconnectManager: disconnect with no retry pending, '
+          'resuming reconnect cycle',
+        );
+        _attempt++;
+        _scheduleNextAttempt();
+        return;
+      }
       AppLogging.ble(
         'BackgroundReconnectManager: disconnect detected but reconnect '
         'already active, ignoring',
@@ -490,17 +510,21 @@ class BackgroundReconnectManager {
       return;
     }
 
-    final rebootExpected = _isRebootExpected?.call() ?? false;
-    _activeDelays = rebootExpected
+    _rebootExpected = _isRebootExpected?.call() ?? false;
+    final schedule = _rebootExpected
         ? _backoffDelaysRebootExpected
         : _backoffDelaysDefault;
     AppLogging.ble(
       'BackgroundReconnectManager: unexpected disconnect, '
-      'starting reconnect cycle (rebootExpected=$rebootExpected, '
-      'schedule=${_activeDelays.map((d) => '${d.inSeconds}s').join('/')})',
+      'starting reconnect cycle (rebootExpected=$_rebootExpected, '
+      'schedule=${schedule.map((d) => '${d.inSeconds}s').join('/')} '
+      'then every ${steadyRetryDelay.inSeconds}s)',
     );
     _attempt = 0;
     _active = true;
+    BackgroundBleService.instance.showReconnectingNotification(
+      deviceName: _deviceName,
+    );
     _scheduleNextAttempt();
   }
 
@@ -518,15 +542,20 @@ class BackgroundReconnectManager {
     BackgroundBleService.instance.updateNotification(deviceName: _deviceName);
   }
 
-  void _scheduleNextAttempt() {
-    if (_attempt >= _activeDelays.length) {
-      _onReconnectExhausted();
-      return;
-    }
+  /// Delay before the 0-based [attempt]: the active schedule first, then
+  /// [steadyRetryDelay] indefinitely.
+  @visibleForTesting
+  static Duration delayForAttempt(int attempt, {required bool rebootExpected}) {
+    final schedule = rebootExpected
+        ? _backoffDelaysRebootExpected
+        : _backoffDelaysDefault;
+    return attempt < schedule.length ? schedule[attempt] : steadyRetryDelay;
+  }
 
-    final delay = _activeDelays[_attempt];
+  void _scheduleNextAttempt() {
+    final delay = delayForAttempt(_attempt, rebootExpected: _rebootExpected);
     AppLogging.ble(
-      'BackgroundReconnectManager: attempt ${_attempt + 1}/${_activeDelays.length} '
+      'BackgroundReconnectManager: attempt ${_attempt + 1} '
       'in ${delay.inSeconds}s',
     );
 
@@ -546,10 +575,17 @@ class BackgroundReconnectManager {
 
     AppLogging.ble(
       'BackgroundReconnectManager: attempting reconnect '
-      '(attempt ${_attempt + 1}/${_activeDelays.length})',
+      '(attempt ${_attempt + 1})',
     );
 
-    final success = await (_reconnect?.call() ?? Future.value(false));
+    _attemptInFlight = true;
+    final bool success;
+    try {
+      success = await (_reconnect?.call() ?? Future.value(false));
+    } finally {
+      _attemptInFlight = false;
+    }
+    if (!_active) return;
     if (success) {
       // _onReconnected will be called by the stateStream listener when
       // the transport transitions to connected.
@@ -559,22 +595,6 @@ class BackgroundReconnectManager {
       _attempt++;
       _scheduleNextAttempt();
     }
-  }
-
-  void _onReconnectExhausted() {
-    AppLogging.ble(
-      'BackgroundReconnectManager: all ${_activeDelays.length} attempts '
-      'exhausted, stopping service',
-    );
-    _active = false;
-    _attempt = 0;
-
-    // Show "Disconnected" notification, then stop the foreground service.
-    final service = BackgroundBleService.instance;
-    service.showDisconnectedNotification(deviceName: _deviceName).then((_) {
-      // Give the user a moment to see the notification before stopping.
-      Future.delayed(const Duration(seconds: 2), service.stop);
-    });
   }
 
   /// Cancel any in-progress reconnect cycle and stop observing.

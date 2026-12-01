@@ -3651,6 +3651,13 @@ Future<void> _performReconnect(Ref ref, String deviceId) async {
               .read(deviceConnectionProvider.notifier)
               .restoreSessionForAutoReconnect();
           AppLogging.connection('Protocol service started!');
+          if (ref
+              .read(platformCapabilitiesProvider)
+              .supportsForegroundService) {
+            ref
+                .read(deviceConnectionProvider.notifier)
+                .observeBackgroundReconnect(foundDevice);
+          }
 
           // Check if cancelled after protocol start
           if (ref.read(autoReconnectStateProvider) == AutoReconnectState.idle) {
