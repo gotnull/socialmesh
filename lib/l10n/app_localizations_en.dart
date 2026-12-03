@@ -746,7 +746,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ambientLightingCustomColor => 'Custom Color';
+  String get ambientLightingCustomColor => 'Custom Colour';
 
   @override
   String get ambientLightingDeviceSupportInfo =>
@@ -763,7 +763,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn ambient lighting on or off';
 
   @override
-  String get ambientLightingPresetColors => 'Preset Colors';
+  String get ambientLightingPresetColors => 'Preset Colours';
 
   @override
   String get ambientLightingRed => 'Red';
@@ -831,7 +831,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arEngineError => 'AR ENGINE ERROR';
 
   @override
-  String get arInitializingEngine => 'INITIALIZING AR ENGINE';
+  String get arInitializingEngine => 'INITIALISING AR ENGINE';
 
   @override
   String get arNoCamerasAvailable => 'No cameras available';
@@ -2325,7 +2325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get automationTriggerGeofenceCenter => 'Geofence Center';
+  String get automationTriggerGeofenceCenter => 'Geofence Centre';
 
   @override
   String get automationTriggerGeofenceEnter => 'Enters geofence area';
@@ -4048,7 +4048,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceConfigRoleLostAndFoundDesc =>
-      'Optimized for finding lost devices. Sends periodic beacons.';
+      'Optimised for finding lost devices. Sends periodic beacons.';
 
   @override
   String get deviceConfigRoleRouter => 'Router';
@@ -4090,7 +4090,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceConfigRoleTrackerDesc =>
-      'Optimized for GPS tracking. Sends position updates at defined intervals.';
+      'Optimised for GPS tracking. Sends position updates at defined intervals.';
 
   @override
   String get deviceConfigSave => 'Save';
@@ -6073,7 +6073,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap an article to learn about mesh networking, radio settings, and more.';
 
   @override
-  String get helpCenterTitle => 'Help Center';
+  String get helpCenterTitle => 'Help Centre';
 
   @override
   String helpCenterToursCompletedCount(int completed, int total) {
@@ -6956,13 +6956,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drawerCustomizeTooltip =>
-      'Customize sidebar. Long-press any item to enter edit mode.';
+      'Customise sidebar. Long-press any item to enter edit mode.';
 
   @override
   String get drawerCustomizeDone => 'Done';
 
   @override
-  String get drawerCustomizeSheetTitle => 'Customize sidebar';
+  String get drawerCustomizeSheetTitle => 'Customise sidebar';
 
   @override
   String get drawerCustomizeSheetExplainer =>
@@ -7017,7 +7017,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapTracerouteNoGpsSubtitle =>
-      'None of the hops on this traceroute reported a position. The map is centered on your location instead - open the route again once any hop reports GPS.';
+      'None of the hops on this traceroute reported a position. The map is centred on your location instead - open the route again once any hop reports GPS.';
 
   @override
   String get mapShowPositionHistory => 'Show position history';
@@ -7109,7 +7109,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meshHealthBatteryUsageTitle => 'Battery usage';
 
   @override
-  String get meshHealthChannelUtilization => 'Channel Utilization';
+  String get meshHealthChannelUtilization => 'Channel Utilisation';
 
   @override
   String get meshHealthCriticalIssues => 'Critical Issues Detected';
@@ -7219,7 +7219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meshHealthTopContributors => 'Top Contributors';
 
   @override
-  String get meshHealthUtilization => 'Utilization';
+  String get meshHealthUtilization => 'Utilisation';
 
   @override
   String get meshcoreAbout => 'About';
@@ -7340,7 +7340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meshcoreAutoRouteFailureDecrementSubtitle =>
-      'How much to penalize a path that failed; reaches zero = evicted';
+      'How much to penalise a path that failed; reaches zero = evicted';
 
   @override
   String get meshcoreAutoRouteMaxRetries => 'Max attempts per message';
@@ -8228,7 +8228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meshcoreCancel => 'Cancel';
 
   @override
-  String get meshcoreCenter => 'Center';
+  String get meshcoreCenter => 'Centre';
 
   @override
   String meshcoreChannelAlreadyExists(String channelName) {
@@ -10995,7 +10995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meshcoreDashboardEmptyMessage =>
-      'Customize your MeshCore dashboard with widgets that matter to you';
+      'Customise your MeshCore dashboard with widgets that matter to you';
 
   @override
   String get meshcoreDashboardManageWidgetsTitle => 'Manage Widgets';
@@ -11147,7 +11147,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get meshcoreTimeSynchronized => 'Time synchronized';
+  String get meshcoreTimeSynchronized => 'Time synchronised';
 
   @override
   String get meshcoreToolsTitle => 'Tools';
@@ -12130,7 +12130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meshCanvasHelpTapToPaintBody =>
-      'Tap a cell to paint it with the active color from the strip below. Tap the transparent / eraser swatch on the far left of the strip to clear a cell. One tap, one pixel, one radio frame.';
+      'Tap a cell to paint it with the active colour from the strip below. Tap the transparent / eraser swatch on the far left of the strip to clear a cell. One tap, one pixel, one radio frame.';
 
   @override
   String get meshCanvasHelpPanZoomTitle => 'Pan, pinch, hold';
@@ -12871,7 +12871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeAnalyticsBattery => 'Battery';
 
   @override
-  String get nodeAnalyticsChannelUtilization => 'Channel Utilization';
+  String get nodeAnalyticsChannelUtilization => 'Channel Utilisation';
 
   @override
   String get nodeAnalyticsCharging => 'Charging';
@@ -12901,7 +12901,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Direct Neighbors ($countString)';
+    return 'Direct Neighbours ($countString)';
   }
 
   @override
@@ -12976,7 +12976,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeAnalyticsNoHistoryYet => 'No historical data yet';
 
   @override
-  String get nodeAnalyticsNoNeighborData => 'No neighbor data available';
+  String get nodeAnalyticsNoNeighborData => 'No neighbour data available';
 
   @override
   String get nodeAnalyticsNodeIdCopied => 'Node ID copied';
@@ -13066,7 +13066,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nodeAnalyticsShareDetailNeighbors(String count) {
-    return 'Neighbors: $count';
+    return 'Neighbours: $count';
   }
 
   @override
@@ -13199,7 +13199,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeComparisonRowHasLocation => 'Has Location';
 
   @override
-  String get nodeComparisonRowNeighbors => 'Neighbors';
+  String get nodeComparisonRowNeighbors => 'Neighbours';
 
   @override
   String get nodeComparisonRowRegion => 'Region';
@@ -13816,7 +13816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeIntelligenceActivityQuiet => 'Quiet';
 
   @override
-  String get nodeIntelligenceChannelUtil => 'Channel Utilization';
+  String get nodeIntelligenceChannelUtil => 'Channel Utilisation';
 
   @override
   String get nodeIntelligenceConnectivity => 'Connectivity';
@@ -13857,7 +13857,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString neighbors';
+    return '$countString neighbours';
   }
 
   @override
@@ -14315,11 +14315,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexEmptyTagline2 =>
-      'NodeDex catalogs every node you encounter.\nEach one gets a unique procedural identity.';
+      'NodeDex catalogues every node you encounter.\nEach one gets a unique procedural identity.';
 
   @override
   String get nodedexEmptyTagline3 =>
-      'Discover wanderers, sentinels, and ghosts.\nPersonality traits emerge from behavior patterns.';
+      'Discover wanderers, sentinels, and ghosts.\nPersonality traits emerge from behaviour patterns.';
 
   @override
   String get nodedexEmptyTagline4 =>
@@ -14388,7 +14388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nodedexEvidenceChannelUtilization(String percent) {
-    return 'Channel utilization $percent%';
+    return 'Channel utilisation $percent%';
   }
 
   @override
@@ -14562,7 +14562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexFieldNoteAnchor1 =>
-      'Social center of local mesh. Many connections.';
+      'Social centre of local mesh. Many connections.';
 
   @override
   String nodedexFieldNoteAnchor2(int coSeen) {
@@ -14656,7 +14656,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexFieldNoteCourier2 =>
-      'Active in message exchange. Courier behavior likely.';
+      'Active in message exchange. Courier behaviour likely.';
 
   @override
   String nodedexFieldNoteCourier3(int messages) {
@@ -14698,7 +14698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexFieldNoteDrifter2 =>
-      'No consistent schedule. Drift behavior confirmed.';
+      'No consistent schedule. Drift behaviour confirmed.';
 
   @override
   String get nodedexFieldNoteDrifter3 =>
@@ -14752,7 +14752,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexFieldNoteGhost6 =>
-      'Low encounter density. Behavior difficult to classify.';
+      'Low encounter density. Behaviour difficult to classify.';
 
   @override
   String get nodedexFieldNoteGhost7 =>
@@ -14767,7 +14767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexFieldNoteRelay1 =>
-      'Active relay node. Channel utilization elevated.';
+      'Active relay node. Channel utilisation elevated.';
 
   @override
   String get nodedexFieldNoteRelay2 =>
@@ -14787,7 +14787,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String encountersString = encountersNumberFormat.format(encounters);
 
-    return 'Relay behavior consistent across $encountersString sessions.';
+    return 'Relay behaviour consistent across $encountersString sessions.';
   }
 
   @override
@@ -14854,7 +14854,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexFieldNoteUnknown3 =>
-      'Identity recorded. Behavioral profile pending.';
+      'Identity recorded. Behavioural profile pending.';
 
   @override
   String get nodedexFieldNoteUnknown4 =>
@@ -14862,7 +14862,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexFieldNoteUnknown5 =>
-      'Cataloged. No behavioral pattern yet established.';
+      'Cataloged. No behavioural pattern yet established.';
 
   @override
   String get nodedexFieldNoteUnknown6 =>
@@ -17052,7 +17052,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSetupDesc =>
-      'Add your name, photo, and bio to personalize your mesh presence.';
+      'Add your name, photo, and bio to personalise your mesh presence.';
 
   @override
   String get profileSignInDesc =>
@@ -17854,7 +17854,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get routesColorLabel => 'Color';
+  String get routesColorLabel => 'Colour';
 
   @override
   String get routesDeleteAction => 'Delete';
@@ -18747,7 +18747,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSearchThemePackSubtitle =>
-      'Accent colors and visual customization';
+      'Accent colours and visual customisation';
 
   @override
   String get settingsSearchThemePackTitle => 'Theme Pack';
@@ -18947,14 +18947,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTileDeviceMetricsSubtitle =>
-      'Battery, voltage, utilization history';
+      'Battery, voltage, utilisation history';
 
   @override
   String get settingsTileDeviceMetricsTitle => 'Device Metrics';
 
   @override
   String get settingsTileDeviceRoleSubtitle =>
-      'Configure device behavior and role';
+      'Configure device behaviour and role';
 
   @override
   String get settingsTileDeviceRoleTitle => 'Device Role & Settings';
@@ -19033,7 +19033,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Interactive guides with Ico, your mesh guide';
 
   @override
-  String get settingsTileHelpCenterTitle => 'Help Center';
+  String get settingsTileHelpCenterTitle => 'Help Centre';
 
   @override
   String get settingsTileHelpSupportSubtitle =>
@@ -19099,7 +19099,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Third-party libraries and attributions';
 
   @override
-  String get settingsTileOpenSourceTitle => 'Open Source Licenses';
+  String get settingsTileOpenSourceTitle => 'Open Source Licences';
 
   @override
   String get settingsTilePaxCounterLogsSubtitle => 'Device detection history';
@@ -19292,7 +19292,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTileTrafficManagementSubtitle =>
-      'Mesh traffic optimization and filtering';
+      'Mesh traffic optimisation and filtering';
 
   @override
   String get settingsTileTrafficManagementTitle => 'Traffic Management';
@@ -19975,7 +19975,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takSettingsProximitySubtitle =>
-      'Notify when unrecognized entities enter radius';
+      'Notify when unrecognised entities enter radius';
 
   @override
   String get takSettingsProximityTitle => 'Enable proximity alerts';
@@ -20245,7 +20245,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telemetryConfigDeviceMetricsDesc =>
-      'Battery level, voltage, channel utilization, air util TX';
+      'Battery level, voltage, channel utilisation, air util TX';
 
   @override
   String get telemetryConfigDisplayFahrenheit => 'Display Fahrenheit';
@@ -21025,7 +21025,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetBuilderBindingAirtimeTxDesc =>
-      'Transmission airtime utilization';
+      'Transmission airtime utilisation';
 
   @override
   String get widgetBuilderBindingAltitude => 'Altitude';
@@ -21113,11 +21113,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetBuilderBindingCh3VoltageDesc => 'Power channel 3 voltage';
 
   @override
-  String get widgetBuilderBindingChannelUtil => 'Channel Utilization';
+  String get widgetBuilderBindingChannelUtil => 'Channel Utilisation';
 
   @override
   String get widgetBuilderBindingChannelUtilDesc =>
-      'Current channel utilization percentage';
+      'Current channel utilisation percentage';
 
   @override
   String get widgetBuilderBindingCo2 => 'CO2';
@@ -21176,7 +21176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetBuilderBindingHopCountDesc =>
-      'Number of hops from this node (0 = direct neighbor)';
+      'Number of hops from this node (0 = direct neighbour)';
 
   @override
   String get widgetBuilderBindingHumidity => 'Humidity';
@@ -21513,10 +21513,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetBuilderChooseAction => 'Choose an action for this element';
 
   @override
-  String get widgetBuilderChooseColor => 'Choose Color';
+  String get widgetBuilderChooseColor => 'Choose Colour';
 
   @override
-  String get widgetBuilderColorSectionLabel => 'COLOR';
+  String get widgetBuilderColorSectionLabel => 'COLOUR';
 
   @override
   String get widgetBuilderChooseStyle => 'Choose a style that fits your needs';
@@ -21600,7 +21600,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetBuilderHeroDescription =>
-      'Build personalized widgets to display mesh data exactly how you want. Monitor battery, signal strength, location, and more at a glance.';
+      'Build personalised widgets to display mesh data exactly how you want. Monitor battery, signal strength, location, and more at a glance.';
 
   @override
   String get widgetBuilderIconAdd => 'Add';
@@ -21843,7 +21843,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetBuilderLabelIcon => 'Icon';
 
   @override
-  String get widgetBuilderLabelIconColor => 'Icon Color';
+  String get widgetBuilderLabelIconColor => 'Icon Colour';
 
   @override
   String get widgetBuilderLabelMax => 'Max';
@@ -21975,7 +21975,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetBuilderPrebuiltWidgets =>
-      'Pre-built widgets ready to customize';
+      'Pre-built widgets ready to customise';
 
   @override
   String get widgetBuilderQuickMessageSheet => 'Quick message sheet';
@@ -22268,7 +22268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetBuilderWizardStep3TitleData => 'Pick Your Data';
 
   @override
-  String get widgetBuilderWizardStep4Subtitle => 'Customize colors and layout';
+  String get widgetBuilderWizardStep4Subtitle => 'Customise colours and layout';
 
   @override
   String get widgetBuilderWizardStep4Title => 'Make it Yours';
@@ -22602,7 +22602,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Neighbors ($countString)';
+    return 'Neighbours ($countString)';
   }
 
   @override
@@ -23207,7 +23207,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumPreviewThemes =>
-      'Preview Mode - Upgrade to unlock all colors';
+      'Preview Mode - Upgrade to unlock all colours';
 
   @override
   String get premiumUpgrade => 'Upgrade';
@@ -23419,14 +23419,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orgCheckoutOrgIdSuspended =>
-      'That license org is suspended. Contact support to reactivate it.';
+      'That licence org is suspended. Contact support to reactivate it.';
 
   @override
   String get orgCheckoutOrgIdBannedWord =>
       'That id contains a word we cannot use. Pick a different name.';
 
   @override
-  String get orgCheckoutEntryAction => 'Buy as a group license';
+  String get orgCheckoutEntryAction => 'Buy as a group licence';
 
   @override
   String get premiumPurchaseError => 'Something went wrong. Please try again.';
@@ -23507,7 +23507,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumDescThemes =>
-      'Personalize your app with 12 stunning accent colors.';
+      'Personalise your app with 12 stunning accent colors.';
 
   @override
   String get premiumBenefitUnlimitedAutomations => 'Unlimited Automations';
@@ -23584,14 +23584,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumBenefitLoggingDesc => 'Save events to spreadsheets';
 
   @override
-  String get premiumBenefit12Colors => '12 Premium Colors';
+  String get premiumBenefit12Colors => '12 Premium Colours';
 
   @override
   String get premiumBenefit12ColorsDesc =>
-      'Personalize every screen and button';
+      'Personalise every screen and button';
 
   @override
-  String get premiumBenefit15Colors => '15 Colors';
+  String get premiumBenefit15Colors => '15 Colours';
 
   @override
   String get premiumBenefit15ColorsDesc => 'Premium accent options';
@@ -23650,13 +23650,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumBenefitLiveCharts => 'Live Charts & Gauges';
 
   @override
-  String get premiumBenefitLiveChartsDesc => 'Visualize telemetry in real-time';
+  String get premiumBenefitLiveChartsDesc => 'Visualise telemetry in real-time';
 
   @override
   String get premiumBenefitLiveChartsAlt => 'Live Charts';
 
   @override
-  String get premiumBenefitLiveChartsAltDesc => 'Real-time data visualization';
+  String get premiumBenefitLiveChartsAltDesc => 'Real-time data visualisation';
 
   @override
   String get premiumBenefitBatterySensors => 'Battery & Sensors';
@@ -23708,7 +23708,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String batteryOptTitle(String oemName) {
-    return 'Optimize for $oemName';
+    return 'Optimise for $oemName';
   }
 
   @override
@@ -23774,7 +23774,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get batteryOptOneplusStep3 =>
-      'On OnePlus 14+: also check Settings > Battery > Battery optimization > SocialMesh > \"Don\'t optimize\".';
+      'On OnePlus 14+: also check Settings > Battery > Battery optimisation > SocialMesh > \"Don\'t optimise\".';
 
   @override
   String get batteryOptGenericStep1 =>
@@ -23782,7 +23782,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get batteryOptGenericStep2 =>
-      'Select \"Unrestricted\" or \"Don\'t optimize\".';
+      'Select \"Unrestricted\" or \"Don\'t optimise\".';
 
   @override
   String get batteryOptGenericStep3 =>
@@ -23916,10 +23916,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get geofenceTapToSet =>
-      'Please tap on the map to set a geofence center';
+      'Please tap on the map to set a geofence centre';
 
   @override
-  String get geofenceTapToSetCenter => 'Tap to set geofence center';
+  String get geofenceTapToSetCenter => 'Tap to set geofence centre';
 
   @override
   String get geofenceDragToAdjust => 'Drag the circle edge to adjust radius';
@@ -24249,7 +24249,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionAccentColors =>
-      'Personalize every screen with premium colors';
+      'Personalise every screen with premium colours';
 
   @override
   String get subscriptionUnlimitedWidgets =>
@@ -24575,10 +24575,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSettingsTitle => 'Theme Settings';
 
   @override
-  String get themeSettingsCurrentAccent => 'Current accent color';
+  String get themeSettingsCurrentAccent => 'Current accent colour';
 
   @override
-  String get themeSettingsAccentColor => 'ACCENT COLOR';
+  String get themeSettingsAccentColor => 'ACCENT COLOUR';
 
   @override
   String get themeSettingsQrCodeStyle => 'QR CODE STYLE';
@@ -24621,7 +24621,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSettingsUseAccentGradient => 'Use Accent Gradient';
 
   @override
-  String get themeSettingsApplyAccentToQr => 'Apply accent color to QR codes';
+  String get themeSettingsApplyAccentToQr => 'Apply accent colour to QR codes';
 
   @override
   String get themeSettingsButtons => 'Buttons';
@@ -25015,7 +25015,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceFontAccessibilityDesc =>
-      'Inter - Optimized for readability';
+      'Inter - Optimised for readability';
 
   @override
   String get appearanceTextScaleSystem => 'System Default';
@@ -25066,7 +25066,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceContrastNormal => 'Normal';
 
   @override
-  String get appearanceContrastNormalDesc => 'Standard color contrast';
+  String get appearanceContrastNormalDesc => 'Standard colour contrast';
 
   @override
   String get appearanceContrastHigh => 'High Contrast';
@@ -25128,7 +25128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceReduceMotionDesc =>
-      'Minimize animations throughout the app';
+      'Minimise animations throughout the app';
 
   @override
   String get appearanceResetToRecommended => 'Reset to Recommended';
@@ -25293,7 +25293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bgConnSectionBattery => 'BATTERY';
 
   @override
-  String get bgConnBatteryGuide => 'Battery optimization guide';
+  String get bgConnBatteryGuide => 'Battery optimisation guide';
 
   @override
   String get bgConnBatteryGuideSubtitle =>
@@ -25575,7 +25575,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeWidgetsTipAccentColor =>
-      'Widget colors match your accent color';
+      'Widget colours match your accent colour';
 
   @override
   String get radioConfigSaved => 'Radio configuration saved';
@@ -26412,7 +26412,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get networkConfigNtpServerSubtitle =>
-      'Server used for time synchronization';
+      'Server used for time synchronisation';
 
   @override
   String get networkConfigSectionUdpBroadcast => 'UDP BROADCAST';
@@ -27093,7 +27093,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataExportDeviceMetricsSubtitle =>
-      'Battery, voltage, utilization logs';
+      'Battery, voltage, utilisation logs';
 
   @override
   String get dataExportEnvironmentMetrics => 'Environment Metrics';
@@ -27815,11 +27815,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayConfigModeDefaultDesc => 'Standard display layout';
 
   @override
-  String get displayConfigModeTwoColor => 'Two Color';
+  String get displayConfigModeTwoColor => 'Two Colour';
 
   @override
   String get displayConfigModeTwoColorDesc =>
-      'Optimized for two-color displays';
+      'Optimised for two-colour displays';
 
   @override
   String get displayConfigModeInverted => 'Inverted';
@@ -27828,10 +27828,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayConfigModeInvertedDesc => 'Dark background, light text';
 
   @override
-  String get displayConfigModeColor => 'Color';
+  String get displayConfigModeColor => 'Colour';
 
   @override
-  String get displayConfigModeColorDesc => 'Full color display mode';
+  String get displayConfigModeColorDesc => 'Full colour display mode';
 
   @override
   String get displayConfigSaved => 'Display configuration saved';
@@ -28164,13 +28164,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iftttConfigGeofenceUnitM => 'm';
 
   @override
-  String get iftttConfigCenterLatitude => 'Center Latitude';
+  String get iftttConfigCenterLatitude => 'Centre Latitude';
 
   @override
   String get iftttConfigCenterLatHint => '-33.8688';
 
   @override
-  String get iftttConfigCenterLongitude => 'Center Longitude';
+  String get iftttConfigCenterLongitude => 'Centre Longitude';
 
   @override
   String get iftttConfigCenterLonHint => '151.2093';
@@ -28605,7 +28605,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mqttProxyBannerConsentRequiredHint =>
-      'Tick the consent checkbox under Map Reporting to authorize the unencrypted broadcast of your location, then save.';
+      'Tick the consent checkbox under Map Reporting to authorise the unencrypted broadcast of your location, then save.';
 
   @override
   String get securityConfigTitle => 'Security';
@@ -28676,7 +28676,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get securityConfigAdminKeysDesc =>
-      'Public keys authorized to send admin messages to this node';
+      'Public keys authorised to send admin messages to this node';
 
   @override
   String get securityConfigPrimaryAdminKey => 'Primary Admin Key';
@@ -29729,7 +29729,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mapControlsCenterOnMe => 'Center on me';
+  String get mapControlsCenterOnMe => 'Centre on me';
 
   @override
   String get mapControlsFitAll => 'Fit all';
@@ -29936,7 +29936,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpDashboardOverviewDescription =>
-      'Your customizable mesh command center';
+      'Your customizable mesh command centre';
 
   @override
   String get helpWidgetBuilderOverviewTitle => 'Widget Builder';
@@ -29971,7 +29971,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpWorldMeshOverviewDescription =>
-      'Global mesh network visualization';
+      'Global mesh network visualisation';
 
   @override
   String get helpRoutesOverviewTitle => 'Routes';
@@ -30064,7 +30064,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexConstellationDescription =>
-      'A star-map visualization of historical co-seen node relationships';
+      'A star-map visualisation of historical co-seen node relationships';
 
   @override
   String get helpNodedexDetailTitle => 'Node Profile';
@@ -30187,7 +30187,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodesStatusBubble =>
-      '**Green dot** means **Online** (heard recently). **Yellow** means **Seen recently**. **Gray** means **Offline**. LoRa has no offline signal-status is inferred.';
+      '**Green dot** means **Online** (heard recently). **Yellow** means **Seen recently**. **Grey** means **Offline**. LoRa has no offline signal-status is inferred.';
 
   @override
   String get helpNodesInfoBubble =>
@@ -30355,7 +30355,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpDashboardIntroBubble =>
-      'Welcome to your **Dashboard**! This is your personalized command center. Everything you need, at a glance!';
+      'Welcome to your **Dashboard**! This is your personalised command center. Everything you need, at a glance!';
 
   @override
   String get helpDashboardWidgetsBubble =>
@@ -30375,7 +30375,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBuilderTemplatesBubble =>
-      'Start with a **template** or build from blank. Templates give you gauges, charts, and status cards ready to customize!';
+      'Start with a **template** or build from blank. Templates give you gauges, charts, and status cards ready to customise!';
 
   @override
   String get helpBuilderBindingsBubble =>
@@ -30523,7 +30523,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSettingsIntroBubble =>
-      'Welcome to **Settings**! Here you can customize everything about your app and connected device.';
+      'Welcome to **Settings**! Here you can customise everything about your app and connected device.';
 
   @override
   String get helpSettingsDeviceBubble =>
@@ -30539,11 +30539,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpProfileIntroBubble =>
-      'This is **your profile**! Customize your mesh identity with a display name, callsign, and avatar.';
+      'This is **your profile**! Customise your mesh identity with a display name, callsign, and avatar.';
 
   @override
   String get helpProfileCustomizeBubble =>
-      'Your profile is **optional and private by default**. Customize it to stand out on the mesh!';
+      'Your profile is **optional and private by default**. Customise it to stand out on the mesh!';
 
   @override
   String get helpProfileShareBubble =>
@@ -30607,7 +30607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpPresenceInactiveBubble =>
-      '**Offline** nodes (gray) haven\'t been heard from in over 2 hours. They might be out of range or powered off.';
+      '**Offline** nodes (grey) haven\'t been heard from in over 2 hours. They might be out of range or powered off.';
 
   @override
   String get helpPresenceChartBubble =>
@@ -30647,7 +30647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpHealthUtilizationBubble =>
-      'The **utilization chart** shows how busy your mesh is over time. Spikes might indicate problems.';
+      'The **utilisation chart** shows how busy your mesh is over time. Spikes might indicate problems.';
 
   @override
   String get helpHealthIssuesBubble =>
@@ -30699,7 +30699,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexTraitsBubble =>
-      'Nodes earn **Traits** based on real behavior - **Wanderer** moves between regions, **Beacon** is always online, **Ghost** is rarely seen, **Sentinel** holds a fixed position, **Relay** forwards traffic.';
+      'Nodes earn **Traits** based on real behaviour - **Wanderer** moves between regions, **Beacon** is always online, **Ghost** is rarely seen, **Sentinel** holds a fixed position, **Relay** forwards traffic.';
 
   @override
   String get helpNodedexFiltersBubble =>
@@ -30739,7 +30739,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexObservationTimelineBubble =>
-      'The **Observation Timeline** visualizes this node\'s encounter density over time, with relative labels showing how recently each observation was recorded.';
+      'The **Observation Timeline** visualises this node\'s encounter density over time, with relative labels showing how recently each observation was recorded.';
 
   @override
   String get helpNodedexDiscoveryBubble =>
@@ -30751,7 +30751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexSocialTagBubble =>
-      'The **Social Tag** is a label you assign to categorize this node - friend, relay, base station, or anything else. It\'s your personal metadata, never shared over the mesh.';
+      'The **Social Tag** is a label you assign to categorise this node - friend, relay, base station, or anything else. It\'s your personal metadata, never shared over the mesh.';
 
   @override
   String get helpNodedexNoteBubble =>
@@ -30787,7 +30787,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpAlbumGroupingBubble =>
-      'Use the **group chips** to organize cards by **Trait** (Beacon, Relay, Ghost...), **Rarity** (Common through Legendary), or **Region** (geographic area). Each group gets its own album page.';
+      'Use the **group chips** to organise cards by **Trait** (Beacon, Relay, Ghost...), **Rarity** (Common through Legendary), or **Region** (geographic area). Each group gets its own album page.';
 
   @override
   String get helpAlbumRarityBubble =>
@@ -30803,7 +30803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpAlbumHolographicBubble =>
-      'Higher-rarity cards shimmer with a **holographic effect** - the rarer the card, the brighter the glow. This effect respects your **reduce-motion** setting and uses an optimized painter for grid thumbnails.';
+      'Higher-rarity cards shimmer with a **holographic effect** - the rarer the card, the brighter the glow. This effect respects your **reduce-motion** setting and uses an optimised painter for grid thumbnails.';
 
   @override
   String get helpAlbumPersistenceBubble =>
@@ -30815,7 +30815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpConstellationLayoutBubble =>
-      'The layout is **force-directed** - nodes that are frequently co-seen cluster together, while isolated nodes drift to the edges. The graph stabilizes after a moment so nothing shifts while you explore.';
+      'The layout is **force-directed** - nodes that are frequently co-seen cluster together, while isolated nodes drift to the edges. The graph stabilises after a moment so nothing shifts while you explore.';
 
   @override
   String get helpConstellationInteractionsBubble =>
@@ -30827,7 +30827,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpConstellationSearchBubble =>
-      'The **search** icon lets you find a specific node by name or hex ID. The view automatically zooms and pans to center the matching node with a pulse highlight.';
+      'The **search** icon lets you find a specific node by name or hex ID. The view automatically zooms and pans to centre the matching node with a pulse highlight.';
 
   @override
   String get helpConstellationAtmosphereBubble =>
@@ -30839,7 +30839,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpCloudSyncIntroBubble =>
-      '**Cloud Sync** is a premium subscription that keeps your mesh data synchronized across all your devices - and serves as your **backup**. Without it, all data lives only on-device and is permanently lost if you delete the app or lose your phone.';
+      '**Cloud Sync** is a premium subscription that keeps your mesh data synchronised across all your devices - and serves as your **backup**. Without it, all data lives only on-device and is permanently lost if you delete the app or lose your phone.';
 
   @override
   String get helpCloudSyncWhatSyncsBubble =>
@@ -30895,7 +30895,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpTakAffiliationsBubble =>
-      'Every entity is colored by **standard affiliation** - blue for friendly, red for hostile, green for neutral, yellow for unknown. The icon changes by dimension too: ground, air, sea, or space.';
+      'Every entity is coloured by **standard affiliation** - blue for friendly, red for hostile, green for neutral, yellow for unknown. The icon changes by dimension too: ground, air, sea, or space.';
 
   @override
   String get helpTakFilterBubble =>
@@ -31019,11 +31019,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionSigil =>
-      'A unique procedural glyph generated from this node\'s identity. The shape, symmetry, and color palette are deterministic - the same node always produces the same sigil. Think of it as a visual fingerprint.';
+      'A unique procedural glyph generated from this node\'s identity. The shape, symmetry, and colour palette are deterministic - the same node always produces the same sigil. Think of it as a visual fingerprint.';
 
   @override
   String get helpNodeDexSectionTrait =>
-      'An inferred personality archetype derived from behavioral signals: movement patterns, encounter frequency, signal consistency, and session duration. Confidence increases as more data is collected over time.';
+      'An inferred personality archetype derived from behavioural signals: movement patterns, encounter frequency, signal consistency, and session duration. Confidence increases as more data is collected over time.';
 
   @override
   String get helpNodeDexSectionAutoSummary =>
@@ -31043,7 +31043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionSocialTag =>
-      'A personal label you assign to categorize this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organize your network.';
+      'A personal label you assign to categorise this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.';
 
   @override
   String get helpNodeDexSectionNote =>
@@ -31067,7 +31067,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionDevice =>
-      'Live telemetry from the node: battery percentage, hardware model, firmware version, channel utilization, and uptime. This data is only available when the node is actively heard on the mesh.';
+      'Live telemetry from the node: battery percentage, hardware model, firmware version, channel utilisation, and uptime. This data is only available when the node is actively heard on the mesh.';
 
   @override
   String get helpNodeDexSectionTraitEvidence =>
@@ -31075,7 +31075,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAdditionalTraits =>
-      'Other behavioral archetypes that also scored for this node, ranked by confidence. A node rarely fits a single archetype perfectly - secondary traits reveal nuance, like an Anchor that also acts as a Beacon, or a Drifter with Sentinel-like stretches.';
+      'Other behavioural archetypes that also scored for this node, ranked by confidence. A node rarely fits a single archetype perfectly - secondary traits reveal nuance, like an Anchor that also acts as a Beacon, or a Drifter with Sentinel-like stretches.';
 
   @override
   String get helpNodeDexSectionPetCompanionSelf =>
@@ -31102,11 +31102,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumRarity =>
-      'Rarity tiers are computed from encounter count and inferred trait. Common nodes have few encounters, while Legendary nodes combine rare traits with deep observation history. Rarity determines the card border color and holographic shimmer intensity.';
+      'Rarity tiers are computed from encounter count and inferred trait. Common nodes have few encounters, while Legendary nodes combine rare traits with deep observation history. Rarity determines the card border colour and holographic shimmer intensity.';
 
   @override
   String get helpNodeDexSectionAlbumGrouping =>
-      'Cards can be grouped by Trait (behavioral archetype), Rarity (encounter-based tier), or Region (geographic area where first seen). Tap the group chips below the cover to switch between views.';
+      'Cards can be grouped by Trait (behavioural archetype), Rarity (encounter-based tier), or Region (geographic area where first seen). Tap the group chips below the cover to switch between views.';
 
   @override
   String get helpNodeDexSectionAlbumExplorerTitle =>
@@ -31134,15 +31134,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpTakSectionCotType =>
-      'The CoT type string encodes an entity\'s affiliation, dimension, and function using standard atoms separated by hyphens. For example, \"a-f-G-U-C-I\" is an atom (a), friendly (f), ground (G), unit (U-C), sub-type (I). The icon and color are derived from this string.';
+      'The CoT type string encodes an entity\'s affiliation, dimension, and function using standard atoms separated by hyphens. For example, \"a-f-G-U-C-I\" is an atom (a), friendly (f), ground (G), unit (U-C), sub-type (I). The icon and colour are derived from this string.';
 
   @override
   String get helpTakSectionIdentity =>
-      'The UID uniquely identifies this entity across all CoT messages. The callsign is a human-readable label assigned by the TAK server. The type string determines the entity\'s icon, color, and classification.';
+      'The UID uniquely identifies this entity across all CoT messages. The callsign is a human-readable label assigned by the TAK server. The type string determines the entity\'s icon, colour, and classification.';
 
   @override
   String get helpTakSectionPosition =>
-      'Latitude and longitude in WGS-84 decimal degrees as reported in the CoT event. Tap the \"Show on Map\" icon in the app bar to center the map on this position.';
+      'Latitude and longitude in WGS-84 decimal degrees as reported in the CoT event. Tap the \"Show on Map\" icon in the app bar to centre the map on this position.';
 
   @override
   String get helpTakSectionMotion =>
@@ -31260,7 +31260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewTakGatewayDescription =>
-      'Bridge your mesh into the Team Awareness Kit (TAK) ecosystem. SocialMesh now connects to a TAK Gateway via WebSocket and streams live Cursor-on-Target entities onto your map.\n\nEvery entity is colored by standard affiliation and given a dimension-specific icon. Filter by affiliation, search callsigns, track entities with a long-press, and tap any marker for full CoT details. Find it in the drawer menu under Mesh.';
+      'Bridge your mesh into the Team Awareness Kit (TAK) ecosystem. SocialMesh now connects to a TAK Gateway via WebSocket and streams live Cursor-on-Target entities onto your map.\n\nEvery entity is coloured by standard affiliation and given a dimension-specific icon. Filter by affiliation, search callsigns, track entities with a long-press, and tap any marker for full CoT details. Find it in the drawer menu under Mesh.';
 
   @override
   String get whatsNewVersion1270Subtitle => 'Version 1.27.0';
@@ -31693,7 +31693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsNewHeadline => 'What\'s New in SocialMesh';
 
   @override
-  String get connectingStatusInitializing => 'Initializing';
+  String get connectingStatusInitializing => 'Initialising';
 
   @override
   String get connectingStatusScanning => 'Scanning for device';
@@ -31776,7 +31776,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationErrorNotificationsNotInit =>
-      'Notifications not initialized';
+      'Notifications not initialised';
 
   @override
   String get automationErrorNoWebhookEvent => 'No webhook event name specified';
@@ -32850,7 +32850,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sipSignalPanelSubtitle =>
-      'A short musical phrase or a Morse message - synthesized locally on both sides.';
+      'A short musical phrase or a Morse message - synthesised locally on both sides.';
 
   @override
   String get sipSignalSubModeTone => 'Tone';
@@ -33658,7 +33658,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sipHubScanningTitlePrefix => 'Looking for ';
 
   @override
-  String get sipHubScanningTitleKeyword => 'neighbors';
+  String get sipHubScanningTitleKeyword => 'neighbours';
 
   @override
   String get sipHubScanningTitleSuffix => '';
@@ -34625,7 +34625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meshServicesIntentListDescription =>
-      'Organize items, jobs, or supplies people nearby can work through together.';
+      'Organise items, jobs, or supplies people nearby can work through together.';
 
   @override
   String get meshServicesIntentPoll => 'Ask a question';
@@ -34757,7 +34757,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serviceDetailUnknownBody(String serviceType) {
-    return 'Service type \"$serviceType\" is not recognized by this version of the app.';
+    return 'Service type \"$serviceType\" is not recognised by this version of the app.';
   }
 
   @override
@@ -35475,7 +35475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineMapLocationOff =>
-      'Location services are off. Turn them on to center the map.';
+      'Location services are off. Turn them on to centre the map.';
 
   @override
   String get offlineMapLocationDenied =>
@@ -37809,7 +37809,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reticulumDiagDescription =>
-      'SocialMesh observes RNS traffic on the mesh; behavior may be incomplete while the wire format is being characterized.';
+      'SocialMesh observes RNS traffic on the mesh; behaviour may be incomplete while the wire format is being characterized.';
 
   @override
   String get reticulumDiagSectionOverview => 'OVERVIEW';
@@ -39290,7 +39290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenseOrgMembersSuspendedTagline =>
-      'The group license is suspended. Members are hidden until the license is restored.';
+      'The group licence is suspended. Members are hidden until the licence is restored.';
 
   @override
   String get licenseOrgMembersErrorTitlePrefix => 'Could not';
@@ -39660,7 +39660,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenseOrgOverviewEmptyTitlePrefix => 'No';
 
   @override
-  String get licenseOrgOverviewEmptyTitleKeyword => 'group licenses';
+  String get licenseOrgOverviewEmptyTitleKeyword => 'group licences';
 
   @override
   String get licenseOrgOverviewEmptyTitleSuffix => 'yet';
@@ -39671,7 +39671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenseOrgOverviewEmptyTagline2 =>
-      'Group licenses let you share premium features with teammates.';
+      'Group licences let you share premium features with teammates.';
 
   @override
   String get licenseOrgOverviewEmptyTagline3 =>
@@ -39687,7 +39687,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenseOrgOverviewErrorTitleKeyword => 'load';
 
   @override
-  String get licenseOrgOverviewErrorTitleSuffix => 'your licenses';
+  String get licenseOrgOverviewErrorTitleSuffix => 'your licences';
 
   @override
   String get licenseOrgOverviewErrorTagline =>

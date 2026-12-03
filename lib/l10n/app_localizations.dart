@@ -1335,7 +1335,7 @@ abstract class AppLocalizations {
   /// Text displayed in ambient lighting settings
   ///
   /// In en, this message translates to:
-  /// **'Custom Color'**
+  /// **'Custom Colour'**
   String get ambientLightingCustomColor;
 
   /// Text displayed in ambient lighting settings
@@ -1365,7 +1365,7 @@ abstract class AppLocalizations {
   /// Text displayed in ambient lighting settings
   ///
   /// In en, this message translates to:
-  /// **'Preset Colors'**
+  /// **'Preset Colours'**
   String get ambientLightingPresetColors;
 
   /// Text displayed in ambient lighting settings
@@ -1485,7 +1485,7 @@ abstract class AppLocalizations {
   /// Loading overlay title
   ///
   /// In en, this message translates to:
-  /// **'INITIALIZING AR ENGINE'**
+  /// **'INITIALISING AR ENGINE'**
   String get arInitializingEngine;
 
   /// Camera error message
@@ -3867,7 +3867,7 @@ abstract class AppLocalizations {
   /// Label for the geofence center coordinate inputs
   ///
   /// In en, this message translates to:
-  /// **'Geofence Center'**
+  /// **'Geofence Centre'**
   String get automationTriggerGeofenceCenter;
 
   /// Display name for the geofenceEnter trigger type
@@ -6831,7 +6831,7 @@ abstract class AppLocalizations {
   /// Lost and Found = device role that sends periodic radio beacons to help locate it.
   ///
   /// In en, this message translates to:
-  /// **'Optimized for finding lost devices. Sends periodic beacons.'**
+  /// **'Optimised for finding lost devices. Sends periodic beacons.'**
   String get deviceConfigRoleLostAndFoundDesc;
 
   /// Meshtastic device role: a dedicated packet forwarder that stays powered on.
@@ -6903,7 +6903,7 @@ abstract class AppLocalizations {
   /// Description text in developer tools
   ///
   /// In en, this message translates to:
-  /// **'Optimized for GPS tracking. Sends position updates at defined intervals.'**
+  /// **'Optimised for GPS tracking. Sends position updates at defined intervals.'**
   String get deviceConfigRoleTrackerDesc;
 
   /// Text displayed in developer tools
@@ -10203,7 +10203,7 @@ abstract class AppLocalizations {
   /// Title of the help center screen.
   ///
   /// In en, this message translates to:
-  /// **'Help Center'**
+  /// **'Help Centre'**
   String get helpCenterTitle;
 
   /// Shows how many interactive tours have been completed out of total.
@@ -11762,7 +11762,7 @@ abstract class AppLocalizations {
   /// Tooltip on the customize-drawer button next to Settings.
   ///
   /// In en, this message translates to:
-  /// **'Customize sidebar. Long-press any item to enter edit mode.'**
+  /// **'Customise sidebar. Long-press any item to enter edit mode.'**
   String get drawerCustomizeTooltip;
 
   /// Pill button that exits drawer edit mode.
@@ -11774,7 +11774,7 @@ abstract class AppLocalizations {
   /// Title of the bottom sheet shown when the customize button is tapped.
   ///
   /// In en, this message translates to:
-  /// **'Customize sidebar'**
+  /// **'Customise sidebar'**
   String get drawerCustomizeSheetTitle;
 
   /// Brief explainer text in the customize-sidebar sheet.
@@ -11852,7 +11852,7 @@ abstract class AppLocalizations {
   /// Subtitle for the no-GPS traceroute banner. Explains the fallback behaviour so the user is not confused by a blank map.
   ///
   /// In en, this message translates to:
-  /// **'None of the hops on this traceroute reported a position. The map is centered on your location instead - open the route again once any hop reports GPS.'**
+  /// **'None of the hops on this traceroute reported a position. The map is centred on your location instead - open the route again once any hop reports GPS.'**
   String get mapTracerouteNoGpsSubtitle;
 
   /// Text displayed in map view
@@ -12008,7 +12008,7 @@ abstract class AppLocalizations {
   /// Utilization chart section header
   ///
   /// In en, this message translates to:
-  /// **'Channel Utilization'**
+  /// **'Channel Utilisation'**
   String get meshHealthChannelUtilization;
 
   /// Status header when critical issues found
@@ -12206,7 +12206,7 @@ abstract class AppLocalizations {
   /// Metric card title for channel utilization
   ///
   /// In en, this message translates to:
-  /// **'Utilization'**
+  /// **'Utilisation'**
   String get meshHealthUtilization;
 
   /// About section title
@@ -12422,7 +12422,7 @@ abstract class AppLocalizations {
   /// D48-A1 - subtitle for the failure-decrement slider
   ///
   /// In en, this message translates to:
-  /// **'How much to penalize a path that failed; reaches zero = evicted'**
+  /// **'How much to penalise a path that failed; reaches zero = evicted'**
   String get meshcoreAutoRouteFailureDecrementSubtitle;
 
   /// D48-A2 - slider label for the maximum attempt count (range 1..8, default 3); the last attempt is always flood
@@ -13839,7 +13839,7 @@ abstract class AppLocalizations {
   /// Button label to center map on a contact
   ///
   /// In en, this message translates to:
-  /// **'Center'**
+  /// **'Centre'**
   String get meshcoreCenter;
 
   /// Info snackbar when scanned channel already exists
@@ -18499,7 +18499,7 @@ abstract class AppLocalizations {
   /// Empty-state body copy on the MeshCore dashboard
   ///
   /// In en, this message translates to:
-  /// **'Customize your MeshCore dashboard with widgets that matter to you'**
+  /// **'Customise your MeshCore dashboard with widgets that matter to you'**
   String get meshcoreDashboardEmptyMessage;
 
   /// Title of the bottom sheet for adding/removing MeshCore dashboard widgets
@@ -18745,7 +18745,7 @@ abstract class AppLocalizations {
   /// Success snackbar after time sync
   ///
   /// In en, this message translates to:
-  /// **'Time synchronized'**
+  /// **'Time synchronised'**
   String get meshcoreTimeSynchronized;
 
   /// Tools screen title
@@ -20293,7 +20293,7 @@ abstract class AppLocalizations {
   /// Row body in the help sheet describing tap-to-paint. Emphasises the one-tap-one-frame /r/place mechanic so users understand each paint is a discrete LoRa broadcast.
   ///
   /// In en, this message translates to:
-  /// **'Tap a cell to paint it with the active color from the strip below. Tap the transparent / eraser swatch on the far left of the strip to clear a cell. One tap, one pixel, one radio frame.'**
+  /// **'Tap a cell to paint it with the active colour from the strip below. Tap the transparent / eraser swatch on the far left of the strip to clear a cell. One tap, one pixel, one radio frame.'**
   String get meshCanvasHelpTapToPaintBody;
 
   /// Row title in the help sheet covering the three secondary gestures: pan, pinch-zoom, long-press inspect.
@@ -21361,7 +21361,7 @@ abstract class AppLocalizations {
   /// Channel utilization = percentage of radio airtime being used on a mesh channel.
   ///
   /// In en, this message translates to:
-  /// **'Channel Utilization'**
+  /// **'Channel Utilisation'**
   String get nodeAnalyticsChannelUtilization;
 
   /// Text displayed in node management
@@ -21409,7 +21409,7 @@ abstract class AppLocalizations {
   /// Text in node management Parameters: {count} = numeric count.
   ///
   /// In en, this message translates to:
-  /// **'Direct Neighbors ({count})'**
+  /// **'Direct Neighbours ({count})'**
   String nodeAnalyticsDirectNeighbors(int count);
 
   /// Text displayed in node management
@@ -21535,7 +21535,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'No neighbor data available'**
+  /// **'No neighbour data available'**
   String get nodeAnalyticsNoNeighborData;
 
   /// Text displayed in node management
@@ -21673,7 +21673,7 @@ abstract class AppLocalizations {
   /// Text in node management Parameters: {count} = numeric count.
   ///
   /// In en, this message translates to:
-  /// **'Neighbors: {count}'**
+  /// **'Neighbours: {count}'**
   String nodeAnalyticsShareDetailNeighbors(String count);
 
   /// Text in node management Parameters: {role}.
@@ -21901,7 +21901,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Neighbors'**
+  /// **'Neighbours'**
   String get nodeComparisonRowNeighbors;
 
   /// Text displayed in node management
@@ -22921,7 +22921,7 @@ abstract class AppLocalizations {
   /// Channel utilization = percentage of radio airtime currently in use on the mesh radio channel.
   ///
   /// In en, this message translates to:
-  /// **'Channel Utilization'**
+  /// **'Channel Utilisation'**
   String get nodeIntelligenceChannelUtil;
 
   /// Text displayed in node management
@@ -22981,7 +22981,7 @@ abstract class AppLocalizations {
   /// Text in node management Parameters: {count} = numeric count.
   ///
   /// In en, this message translates to:
-  /// **'{count} neighbors'**
+  /// **'{count} neighbours'**
   String nodeIntelligenceNeighborCount(int count);
 
   /// Hint text for an input field in node management
@@ -23743,13 +23743,13 @@ abstract class AppLocalizations {
   /// Empty state message in node management
   ///
   /// In en, this message translates to:
-  /// **'NodeDex catalogs every node you encounter.\nEach one gets a unique procedural identity.'**
+  /// **'NodeDex catalogues every node you encounter.\nEach one gets a unique procedural identity.'**
   String get nodedexEmptyTagline2;
 
   /// Empty state message in node management
   ///
   /// In en, this message translates to:
-  /// **'Discover wanderers, sentinels, and ghosts.\nPersonality traits emerge from behavior patterns.'**
+  /// **'Discover wanderers, sentinels, and ghosts.\nPersonality traits emerge from behaviour patterns.'**
   String get nodedexEmptyTagline3;
 
   /// Empty state message in node management
@@ -23851,7 +23851,7 @@ abstract class AppLocalizations {
   /// Text in node management Parameters: {percent}.
   ///
   /// In en, this message translates to:
-  /// **'Channel utilization {percent}%'**
+  /// **'Channel utilisation {percent}%'**
   String nodedexEvidenceChannelUtilization(String percent);
 
   /// Text in node management Parameters: {count} = numeric count.
@@ -24031,7 +24031,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Social center of local mesh. Many connections.'**
+  /// **'Social centre of local mesh. Many connections.'**
   String get nodedexFieldNoteAnchor1;
 
   /// Text in node management Parameters: {coSeen}.
@@ -24133,7 +24133,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Active in message exchange. Courier behavior likely.'**
+  /// **'Active in message exchange. Courier behaviour likely.'**
   String get nodedexFieldNoteCourier2;
 
   /// Text in node management Parameters: {messages}.
@@ -24181,7 +24181,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'No consistent schedule. Drift behavior confirmed.'**
+  /// **'No consistent schedule. Drift behaviour confirmed.'**
   String get nodedexFieldNoteDrifter2;
 
   /// Text displayed in node management
@@ -24253,7 +24253,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Low encounter density. Behavior difficult to classify.'**
+  /// **'Low encounter density. Behaviour difficult to classify.'**
   String get nodedexFieldNoteGhost6;
 
   /// Text displayed in node management
@@ -24277,7 +24277,7 @@ abstract class AppLocalizations {
   /// Relay node = a mesh device that forwards traffic for other nodes. Channel utilization = radio airtime usage.
   ///
   /// In en, this message translates to:
-  /// **'Active relay node. Channel utilization elevated.'**
+  /// **'Active relay node. Channel utilisation elevated.'**
   String get nodedexFieldNoteRelay1;
 
   /// Text displayed in node management
@@ -24301,7 +24301,7 @@ abstract class AppLocalizations {
   /// Text in node management Parameters: {encounters}.
   ///
   /// In en, this message translates to:
-  /// **'Relay behavior consistent across {encounters} sessions.'**
+  /// **'Relay behaviour consistent across {encounters} sessions.'**
   String nodedexFieldNoteRelay5(int encounters);
 
   /// Text displayed in node management
@@ -24385,7 +24385,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Identity recorded. Behavioral profile pending.'**
+  /// **'Identity recorded. Behavioural profile pending.'**
   String get nodedexFieldNoteUnknown3;
 
   /// Text displayed in node management
@@ -24397,7 +24397,7 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Cataloged. No behavioral pattern yet established.'**
+  /// **'Cataloged. No behavioural pattern yet established.'**
   String get nodedexFieldNoteUnknown5;
 
   /// Text displayed in node management
@@ -28037,7 +28037,7 @@ abstract class AppLocalizations {
   /// Description text in user profile
   ///
   /// In en, this message translates to:
-  /// **'Add your name, photo, and bio to personalize your mesh presence.'**
+  /// **'Add your name, photo, and bio to personalise your mesh presence.'**
   String get profileSetupDesc;
 
   /// Description text in user profile
@@ -29489,7 +29489,7 @@ abstract class AppLocalizations {
   /// Label in routes
   ///
   /// In en, this message translates to:
-  /// **'Color'**
+  /// **'Colour'**
   String get routesColorLabel;
 
   /// Button label in routes
@@ -30983,7 +30983,7 @@ abstract class AppLocalizations {
   /// Subtitle for the theme pack search item.
   ///
   /// In en, this message translates to:
-  /// **'Accent colors and visual customization'**
+  /// **'Accent colours and visual customisation'**
   String get settingsSearchThemePackSubtitle;
 
   /// Fallback title for the theme pack search item.
@@ -31343,7 +31343,7 @@ abstract class AppLocalizations {
   /// Subtitle of the device metrics telemetry log tile.
   ///
   /// In en, this message translates to:
-  /// **'Battery, voltage, utilization history'**
+  /// **'Battery, voltage, utilisation history'**
   String get settingsTileDeviceMetricsSubtitle;
 
   /// Title of the device metrics telemetry log tile.
@@ -31355,7 +31355,7 @@ abstract class AppLocalizations {
   /// Subtitle of the device role settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Configure device behavior and role'**
+  /// **'Configure device behaviour and role'**
   String get settingsTileDeviceRoleSubtitle;
 
   /// Title of the device role settings tile.
@@ -31493,7 +31493,7 @@ abstract class AppLocalizations {
   /// Title of the Help Center tile in the About section.
   ///
   /// In en, this message translates to:
-  /// **'Help Center'**
+  /// **'Help Centre'**
   String get settingsTileHelpCenterTitle;
 
   /// Subtitle of the Help & Support tile in the About section.
@@ -31601,7 +31601,7 @@ abstract class AppLocalizations {
   /// Title of the Open Source Licenses tile in the About section.
   ///
   /// In en, this message translates to:
-  /// **'Open Source Licenses'**
+  /// **'Open Source Licences'**
   String get settingsTileOpenSourceTitle;
 
   /// Subtitle of the PAX counter logs telemetry tile.
@@ -31943,7 +31943,7 @@ abstract class AppLocalizations {
   /// Subtitle of the traffic management settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Mesh traffic optimization and filtering'**
+  /// **'Mesh traffic optimisation and filtering'**
   String get settingsTileTrafficManagementSubtitle;
 
   /// Title of the traffic management settings tile.
@@ -33077,7 +33077,7 @@ abstract class AppLocalizations {
   /// Settings tile subtitle for proximity alerts when non-friendly entities are nearby.
   ///
   /// In en, this message translates to:
-  /// **'Notify when unrecognized entities enter radius'**
+  /// **'Notify when unrecognised entities enter radius'**
   String get takSettingsProximitySubtitle;
 
   /// Settings tile title for the proximity alert toggle
@@ -33551,7 +33551,7 @@ abstract class AppLocalizations {
   /// Channel utilization = mesh radio usage percentage. Air util TX = transmit airtime percentage.
   ///
   /// In en, this message translates to:
-  /// **'Battery level, voltage, channel utilization, air util TX'**
+  /// **'Battery level, voltage, channel utilisation, air util TX'**
   String get telemetryConfigDeviceMetricsDesc;
 
   /// Text displayed in telemetry
@@ -34859,7 +34859,7 @@ abstract class AppLocalizations {
   /// Data binding description
   ///
   /// In en, this message translates to:
-  /// **'Transmission airtime utilization'**
+  /// **'Transmission airtime utilisation'**
   String get widgetBuilderBindingAirtimeTxDesc;
 
   /// Data binding label
@@ -35033,13 +35033,13 @@ abstract class AppLocalizations {
   /// Data binding label
   ///
   /// In en, this message translates to:
-  /// **'Channel Utilization'**
+  /// **'Channel Utilisation'**
   String get widgetBuilderBindingChannelUtil;
 
   /// Data binding description
   ///
   /// In en, this message translates to:
-  /// **'Current channel utilization percentage'**
+  /// **'Current channel utilisation percentage'**
   String get widgetBuilderBindingChannelUtilDesc;
 
   /// Data binding label
@@ -35147,7 +35147,7 @@ abstract class AppLocalizations {
   /// Data binding description
   ///
   /// In en, this message translates to:
-  /// **'Number of hops from this node (0 = direct neighbor)'**
+  /// **'Number of hops from this node (0 = direct neighbour)'**
   String get widgetBuilderBindingHopCountDesc;
 
   /// Data binding label
@@ -35771,13 +35771,13 @@ abstract class AppLocalizations {
   /// Color selector header
   ///
   /// In en, this message translates to:
-  /// **'Choose Color'**
+  /// **'Choose Colour'**
   String get widgetBuilderChooseColor;
 
   /// Section label for color picker
   ///
   /// In en, this message translates to:
-  /// **'COLOR'**
+  /// **'COLOUR'**
   String get widgetBuilderColorSectionLabel;
 
   /// Section subtitle
@@ -35921,7 +35921,7 @@ abstract class AppLocalizations {
   /// Hero section description
   ///
   /// In en, this message translates to:
-  /// **'Build personalized widgets to display mesh data exactly how you want. Monitor battery, signal strength, location, and more at a glance.'**
+  /// **'Build personalised widgets to display mesh data exactly how you want. Monitor battery, signal strength, location, and more at a glance.'**
   String get widgetBuilderHeroDescription;
 
   /// Icon display name
@@ -36401,7 +36401,7 @@ abstract class AppLocalizations {
   /// Property field label for icon color picker
   ///
   /// In en, this message translates to:
-  /// **'Icon Color'**
+  /// **'Icon Colour'**
   String get widgetBuilderLabelIconColor;
 
   /// Property field label for gauge maximum
@@ -36617,7 +36617,7 @@ abstract class AppLocalizations {
   /// Section subtitle
   ///
   /// In en, this message translates to:
-  /// **'Pre-built widgets ready to customize'**
+  /// **'Pre-built widgets ready to customise'**
   String get widgetBuilderPrebuiltWidgets;
 
   /// Action description when node picker is disabled
@@ -37154,7 +37154,7 @@ abstract class AppLocalizations {
   /// Wizard step 4 subtitle
   ///
   /// In en, this message translates to:
-  /// **'Customize colors and layout'**
+  /// **'Customise colours and layout'**
   String get widgetBuilderWizardStep4Subtitle;
 
   /// Wizard step 4 title
@@ -37723,7 +37723,7 @@ abstract class AppLocalizations {
   /// UI text: world mesh section neighbors Parameters: {count} = numeric count.
   ///
   /// In en, this message translates to:
-  /// **'Neighbors ({count})'**
+  /// **'Neighbours ({count})'**
   String worldMeshSectionNeighbors(int count);
 
   /// UI text: world mesh section position
@@ -38791,7 +38791,7 @@ abstract class AppLocalizations {
   /// Text displayed in premium features
   ///
   /// In en, this message translates to:
-  /// **'Preview Mode - Upgrade to unlock all colors'**
+  /// **'Preview Mode - Upgrade to unlock all colours'**
   String get premiumPreviewThemes;
 
   /// Text displayed in premium features
@@ -39157,7 +39157,7 @@ abstract class AppLocalizations {
   /// Server-side validation error when the entered license org id exists but has been suspended (typically after a refund cascade).
   ///
   /// In en, this message translates to:
-  /// **'That license org is suspended. Contact support to reactivate it.'**
+  /// **'That licence org is suspended. Contact support to reactivate it.'**
   String get orgCheckoutOrgIdSuspended;
 
   /// Server-side validation error when the entered license org id matches a banned-words entry.
@@ -39169,7 +39169,7 @@ abstract class AppLocalizations {
   /// Low-emphasis text link on the subscription screen that opens the org-pack checkout sheet. Sits alongside the 'Have an unlock code?' tile.
   ///
   /// In en, this message translates to:
-  /// **'Buy as a group license'**
+  /// **'Buy as a group licence'**
   String get orgCheckoutEntryAction;
 
   /// Error message in premium features
@@ -39307,7 +39307,7 @@ abstract class AppLocalizations {
   /// Text displayed in premium features
   ///
   /// In en, this message translates to:
-  /// **'Personalize your app with 12 stunning accent colors.'**
+  /// **'Personalise your app with 12 stunning accent colors.'**
   String get premiumDescThemes;
 
   /// Text displayed in premium features
@@ -39445,19 +39445,19 @@ abstract class AppLocalizations {
   /// Text displayed in premium features
   ///
   /// In en, this message translates to:
-  /// **'12 Premium Colors'**
+  /// **'12 Premium Colours'**
   String get premiumBenefit12Colors;
 
   /// Description text in premium features
   ///
   /// In en, this message translates to:
-  /// **'Personalize every screen and button'**
+  /// **'Personalise every screen and button'**
   String get premiumBenefit12ColorsDesc;
 
   /// Text displayed in premium features
   ///
   /// In en, this message translates to:
-  /// **'15 Colors'**
+  /// **'15 Colours'**
   String get premiumBenefit15Colors;
 
   /// Description text in premium features
@@ -39571,7 +39571,7 @@ abstract class AppLocalizations {
   /// Description text in premium features
   ///
   /// In en, this message translates to:
-  /// **'Visualize telemetry in real-time'**
+  /// **'Visualise telemetry in real-time'**
   String get premiumBenefitLiveChartsDesc;
 
   /// Text displayed in premium features
@@ -39583,7 +39583,7 @@ abstract class AppLocalizations {
   /// Description text in premium features
   ///
   /// In en, this message translates to:
-  /// **'Real-time data visualization'**
+  /// **'Real-time data visualisation'**
   String get premiumBenefitLiveChartsAltDesc;
 
   /// Text displayed in premium features
@@ -39673,7 +39673,7 @@ abstract class AppLocalizations {
   /// Screen or section title Parameters: {oemName} = display name.
   ///
   /// In en, this message translates to:
-  /// **'Optimize for {oemName}'**
+  /// **'Optimise for {oemName}'**
   String batteryOptTitle(String oemName);
 
   /// Description text
@@ -39781,7 +39781,7 @@ abstract class AppLocalizations {
   /// UI text: battery opt oneplus step3
   ///
   /// In en, this message translates to:
-  /// **'On OnePlus 14+: also check Settings > Battery > Battery optimization > SocialMesh > \"Don\'t optimize\".'**
+  /// **'On OnePlus 14+: also check Settings > Battery > Battery optimisation > SocialMesh > \"Don\'t optimise\".'**
   String get batteryOptOneplusStep3;
 
   /// UI text: battery opt generic step1
@@ -39793,7 +39793,7 @@ abstract class AppLocalizations {
   /// UI text: battery opt generic step2
   ///
   /// In en, this message translates to:
-  /// **'Select \"Unrestricted\" or \"Don\'t optimize\".'**
+  /// **'Select \"Unrestricted\" or \"Don\'t optimise\".'**
   String get batteryOptGenericStep2;
 
   /// UI text: battery opt generic step3
@@ -39997,13 +39997,13 @@ abstract class AppLocalizations {
   /// UI text: geofence tap to set
   ///
   /// In en, this message translates to:
-  /// **'Please tap on the map to set a geofence center'**
+  /// **'Please tap on the map to set a geofence centre'**
   String get geofenceTapToSet;
 
   /// UI text: geofence tap to set center
   ///
   /// In en, this message translates to:
-  /// **'Tap to set geofence center'**
+  /// **'Tap to set geofence centre'**
   String get geofenceTapToSetCenter;
 
   /// UI text: geofence drag to adjust
@@ -40573,7 +40573,7 @@ abstract class AppLocalizations {
   /// Outcome-driven benefit line for theme pack in bundle card
   ///
   /// In en, this message translates to:
-  /// **'Personalize every screen with premium colors'**
+  /// **'Personalise every screen with premium colours'**
   String get subscriptionAccentColors;
 
   /// Outcome-driven benefit line for widget pack in bundle card
@@ -41089,13 +41089,13 @@ abstract class AppLocalizations {
   /// UI text: theme settings current accent
   ///
   /// In en, this message translates to:
-  /// **'Current accent color'**
+  /// **'Current accent colour'**
   String get themeSettingsCurrentAccent;
 
   /// UI text: theme settings accent color
   ///
   /// In en, this message translates to:
-  /// **'ACCENT COLOR'**
+  /// **'ACCENT COLOUR'**
   String get themeSettingsAccentColor;
 
   /// UI text: theme settings qr code style
@@ -41173,7 +41173,7 @@ abstract class AppLocalizations {
   /// UI text: theme settings apply accent to qr
   ///
   /// In en, this message translates to:
-  /// **'Apply accent color to QR codes'**
+  /// **'Apply accent colour to QR codes'**
   String get themeSettingsApplyAccentToQr;
 
   /// UI text: theme settings buttons
@@ -41911,7 +41911,7 @@ abstract class AppLocalizations {
   /// Text displayed in appearance settings
   ///
   /// In en, this message translates to:
-  /// **'Inter - Optimized for readability'**
+  /// **'Inter - Optimised for readability'**
   String get appearanceFontAccessibilityDesc;
 
   /// Text displayed in appearance settings
@@ -42007,7 +42007,7 @@ abstract class AppLocalizations {
   /// Text displayed in appearance settings
   ///
   /// In en, this message translates to:
-  /// **'Standard color contrast'**
+  /// **'Standard colour contrast'**
   String get appearanceContrastNormalDesc;
 
   /// Text displayed in appearance settings
@@ -42121,7 +42121,7 @@ abstract class AppLocalizations {
   /// Description text in appearance settings
   ///
   /// In en, this message translates to:
-  /// **'Minimize animations throughout the app'**
+  /// **'Minimise animations throughout the app'**
   String get appearanceReduceMotionDesc;
 
   /// Text displayed in appearance settings
@@ -42433,7 +42433,7 @@ abstract class AppLocalizations {
   /// UI text: bg conn battery guide
   ///
   /// In en, this message translates to:
-  /// **'Battery optimization guide'**
+  /// **'Battery optimisation guide'**
   String get bgConnBatteryGuide;
 
   /// Subtitle or secondary text
@@ -42937,7 +42937,7 @@ abstract class AppLocalizations {
   /// UI text: home widgets tip accent color
   ///
   /// In en, this message translates to:
-  /// **'Widget colors match your accent color'**
+  /// **'Widget colours match your accent colour'**
   String get homeWidgetsTipAccentColor;
 
   /// UI text: radio config saved
@@ -44449,7 +44449,7 @@ abstract class AppLocalizations {
   /// Subtitle or secondary text
   ///
   /// In en, this message translates to:
-  /// **'Server used for time synchronization'**
+  /// **'Server used for time synchronisation'**
   String get networkConfigNtpServerSubtitle;
 
   /// UI text: network config section udp broadcast
@@ -45649,7 +45649,7 @@ abstract class AppLocalizations {
   /// Subtitle or secondary text
   ///
   /// In en, this message translates to:
-  /// **'Battery, voltage, utilization logs'**
+  /// **'Battery, voltage, utilisation logs'**
   String get dataExportDeviceMetricsSubtitle;
 
   /// UI text: data export environment metrics
@@ -46805,13 +46805,13 @@ abstract class AppLocalizations {
   /// UI text: display config mode two color
   ///
   /// In en, this message translates to:
-  /// **'Two Color'**
+  /// **'Two Colour'**
   String get displayConfigModeTwoColor;
 
   /// Description text
   ///
   /// In en, this message translates to:
-  /// **'Optimized for two-color displays'**
+  /// **'Optimised for two-colour displays'**
   String get displayConfigModeTwoColorDesc;
 
   /// UI text: display config mode inverted
@@ -46829,13 +46829,13 @@ abstract class AppLocalizations {
   /// UI text: display config mode color
   ///
   /// In en, this message translates to:
-  /// **'Color'**
+  /// **'Colour'**
   String get displayConfigModeColor;
 
   /// Description text
   ///
   /// In en, this message translates to:
-  /// **'Full color display mode'**
+  /// **'Full colour display mode'**
   String get displayConfigModeColorDesc;
 
   /// UI text: display config saved
@@ -47435,7 +47435,7 @@ abstract class AppLocalizations {
   /// UI text: ifttt config center latitude
   ///
   /// In en, this message translates to:
-  /// **'Center Latitude'**
+  /// **'Centre Latitude'**
   String get iftttConfigCenterLatitude;
 
   /// Input field hint text
@@ -47447,7 +47447,7 @@ abstract class AppLocalizations {
   /// UI text: ifttt config center longitude
   ///
   /// In en, this message translates to:
-  /// **'Center Longitude'**
+  /// **'Centre Longitude'**
   String get iftttConfigCenterLongitude;
 
   /// Input field hint text
@@ -48251,7 +48251,7 @@ abstract class AppLocalizations {
   /// Subtitle for the consent-required banner. Instructs the user how to resolve the gate.
   ///
   /// In en, this message translates to:
-  /// **'Tick the consent checkbox under Map Reporting to authorize the unencrypted broadcast of your location, then save.'**
+  /// **'Tick the consent checkbox under Map Reporting to authorise the unencrypted broadcast of your location, then save.'**
   String get mqttProxyBannerConsentRequiredHint;
 
   /// Screen or section title
@@ -48383,7 +48383,7 @@ abstract class AppLocalizations {
   /// Description text
   ///
   /// In en, this message translates to:
-  /// **'Public keys authorized to send admin messages to this node'**
+  /// **'Public keys authorised to send admin messages to this node'**
   String get securityConfigAdminKeysDesc;
 
   /// UI text: security config primary admin key
@@ -50111,7 +50111,7 @@ abstract class AppLocalizations {
   /// Text displayed in map view
   ///
   /// In en, this message translates to:
-  /// **'Center on me'**
+  /// **'Centre on me'**
   String get mapControlsCenterOnMe;
 
   /// Text displayed in map view
@@ -50483,7 +50483,7 @@ abstract class AppLocalizations {
   /// Description for dashboard_overview help topic
   ///
   /// In en, this message translates to:
-  /// **'Your customizable mesh command center'**
+  /// **'Your customizable mesh command centre'**
   String get helpDashboardOverviewDescription;
 
   /// Title for widget_builder_overview help topic
@@ -50543,7 +50543,7 @@ abstract class AppLocalizations {
   /// Description for world_mesh_overview help topic
   ///
   /// In en, this message translates to:
-  /// **'Global mesh network visualization'**
+  /// **'Global mesh network visualisation'**
   String get helpWorldMeshOverviewDescription;
 
   /// Title for routes_overview help topic
@@ -50711,7 +50711,7 @@ abstract class AppLocalizations {
   /// Description for nodedex_constellation help topic
   ///
   /// In en, this message translates to:
-  /// **'A star-map visualization of historical co-seen node relationships'**
+  /// **'A star-map visualisation of historical co-seen node relationships'**
   String get helpNodedexConstellationDescription;
 
   /// Title for the help center screen
@@ -50909,7 +50909,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodes_status
   ///
   /// In en, this message translates to:
-  /// **'**Green dot** means **Online** (heard recently). **Yellow** means **Seen recently**. **Gray** means **Offline**. LoRa has no offline signal-status is inferred.'**
+  /// **'**Green dot** means **Online** (heard recently). **Yellow** means **Seen recently**. **Grey** means **Offline**. LoRa has no offline signal-status is inferred.'**
   String get helpNodesStatusBubble;
 
   /// Help bubble text for step nodes_info
@@ -51161,7 +51161,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step dashboard_intro
   ///
   /// In en, this message translates to:
-  /// **'Welcome to your **Dashboard**! This is your personalized command center. Everything you need, at a glance!'**
+  /// **'Welcome to your **Dashboard**! This is your personalised command center. Everything you need, at a glance!'**
   String get helpDashboardIntroBubble;
 
   /// Help bubble text for step dashboard_widgets
@@ -51191,7 +51191,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step builder_templates
   ///
   /// In en, this message translates to:
-  /// **'Start with a **template** or build from blank. Templates give you gauges, charts, and status cards ready to customize!'**
+  /// **'Start with a **template** or build from blank. Templates give you gauges, charts, and status cards ready to customise!'**
   String get helpBuilderTemplatesBubble;
 
   /// Help bubble text for step builder_bindings
@@ -51413,7 +51413,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step settings_intro
   ///
   /// In en, this message translates to:
-  /// **'Welcome to **Settings**! Here you can customize everything about your app and connected device.'**
+  /// **'Welcome to **Settings**! Here you can customise everything about your app and connected device.'**
   String get helpSettingsIntroBubble;
 
   /// Help bubble text for step settings_device
@@ -51437,13 +51437,13 @@ abstract class AppLocalizations {
   /// Help bubble text for step profile_intro
   ///
   /// In en, this message translates to:
-  /// **'This is **your profile**! Customize your mesh identity with a display name, callsign, and avatar.'**
+  /// **'This is **your profile**! Customise your mesh identity with a display name, callsign, and avatar.'**
   String get helpProfileIntroBubble;
 
   /// Help bubble text for step profile_customize
   ///
   /// In en, this message translates to:
-  /// **'Your profile is **optional and private by default**. Customize it to stand out on the mesh!'**
+  /// **'Your profile is **optional and private by default**. Customise it to stand out on the mesh!'**
   String get helpProfileCustomizeBubble;
 
   /// Help bubble text for step profile_share
@@ -51539,7 +51539,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step presence_inactive
   ///
   /// In en, this message translates to:
-  /// **'**Offline** nodes (gray) haven\'t been heard from in over 2 hours. They might be out of range or powered off.'**
+  /// **'**Offline** nodes (grey) haven\'t been heard from in over 2 hours. They might be out of range or powered off.'**
   String get helpPresenceInactiveBubble;
 
   /// Help bubble text for step presence_chart
@@ -51599,7 +51599,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step health_utilization
   ///
   /// In en, this message translates to:
-  /// **'The **utilization chart** shows how busy your mesh is over time. Spikes might indicate problems.'**
+  /// **'The **utilisation chart** shows how busy your mesh is over time. Spikes might indicate problems.'**
   String get helpHealthUtilizationBubble;
 
   /// Help bubble text for step health_issues
@@ -51677,7 +51677,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_traits
   ///
   /// In en, this message translates to:
-  /// **'Nodes earn **Traits** based on real behavior - **Wanderer** moves between regions, **Beacon** is always online, **Ghost** is rarely seen, **Sentinel** holds a fixed position, **Relay** forwards traffic.'**
+  /// **'Nodes earn **Traits** based on real behaviour - **Wanderer** moves between regions, **Beacon** is always online, **Ghost** is rarely seen, **Sentinel** holds a fixed position, **Relay** forwards traffic.'**
   String get helpNodedexTraitsBubble;
 
   /// Help bubble text for step nodedex_filters
@@ -51737,7 +51737,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_observation_timeline
   ///
   /// In en, this message translates to:
-  /// **'The **Observation Timeline** visualizes this node\'s encounter density over time, with relative labels showing how recently each observation was recorded.'**
+  /// **'The **Observation Timeline** visualises this node\'s encounter density over time, with relative labels showing how recently each observation was recorded.'**
   String get helpNodedexObservationTimelineBubble;
 
   /// Help bubble text for step nodedex_discovery
@@ -51755,7 +51755,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_social_tag
   ///
   /// In en, this message translates to:
-  /// **'The **Social Tag** is a label you assign to categorize this node - friend, relay, base station, or anything else. It\'s your personal metadata, never shared over the mesh.'**
+  /// **'The **Social Tag** is a label you assign to categorise this node - friend, relay, base station, or anything else. It\'s your personal metadata, never shared over the mesh.'**
   String get helpNodedexSocialTagBubble;
 
   /// Help bubble text for step nodedex_note
@@ -51809,7 +51809,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step album_grouping
   ///
   /// In en, this message translates to:
-  /// **'Use the **group chips** to organize cards by **Trait** (Beacon, Relay, Ghost...), **Rarity** (Common through Legendary), or **Region** (geographic area). Each group gets its own album page.'**
+  /// **'Use the **group chips** to organise cards by **Trait** (Beacon, Relay, Ghost...), **Rarity** (Common through Legendary), or **Region** (geographic area). Each group gets its own album page.'**
   String get helpAlbumGroupingBubble;
 
   /// Help bubble text for step album_rarity
@@ -51833,7 +51833,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step album_holographic
   ///
   /// In en, this message translates to:
-  /// **'Higher-rarity cards shimmer with a **holographic effect** - the rarer the card, the brighter the glow. This effect respects your **reduce-motion** setting and uses an optimized painter for grid thumbnails.'**
+  /// **'Higher-rarity cards shimmer with a **holographic effect** - the rarer the card, the brighter the glow. This effect respects your **reduce-motion** setting and uses an optimised painter for grid thumbnails.'**
   String get helpAlbumHolographicBubble;
 
   /// Help bubble text for step album_persistence
@@ -51851,7 +51851,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step constellation_layout
   ///
   /// In en, this message translates to:
-  /// **'The layout is **force-directed** - nodes that are frequently co-seen cluster together, while isolated nodes drift to the edges. The graph stabilizes after a moment so nothing shifts while you explore.'**
+  /// **'The layout is **force-directed** - nodes that are frequently co-seen cluster together, while isolated nodes drift to the edges. The graph stabilises after a moment so nothing shifts while you explore.'**
   String get helpConstellationLayoutBubble;
 
   /// Help bubble text for step constellation_interactions
@@ -51869,7 +51869,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step constellation_search
   ///
   /// In en, this message translates to:
-  /// **'The **search** icon lets you find a specific node by name or hex ID. The view automatically zooms and pans to center the matching node with a pulse highlight.'**
+  /// **'The **search** icon lets you find a specific node by name or hex ID. The view automatically zooms and pans to centre the matching node with a pulse highlight.'**
   String get helpConstellationSearchBubble;
 
   /// Help bubble text for step constellation_atmosphere
@@ -51887,7 +51887,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step cloud_sync_intro
   ///
   /// In en, this message translates to:
-  /// **'**Cloud Sync** is a premium subscription that keeps your mesh data synchronized across all your devices - and serves as your **backup**. Without it, all data lives only on-device and is permanently lost if you delete the app or lose your phone.'**
+  /// **'**Cloud Sync** is a premium subscription that keeps your mesh data synchronised across all your devices - and serves as your **backup**. Without it, all data lives only on-device and is permanently lost if you delete the app or lose your phone.'**
   String get helpCloudSyncIntroBubble;
 
   /// Help bubble text for step cloud_sync_what_syncs
@@ -51971,7 +51971,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step tak_affiliations
   ///
   /// In en, this message translates to:
-  /// **'Every entity is colored by **standard affiliation** - blue for friendly, red for hostile, green for neutral, yellow for unknown. The icon changes by dimension too: ground, air, sea, or space.'**
+  /// **'Every entity is coloured by **standard affiliation** - blue for friendly, red for hostile, green for neutral, yellow for unknown. The icon changes by dimension too: ground, air, sea, or space.'**
   String get helpTakAffiliationsBubble;
 
   /// Help bubble text for step tak_filter
@@ -52157,13 +52157,13 @@ abstract class AppLocalizations {
   /// Section help text for sigil in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A unique procedural glyph generated from this node\'s identity. The shape, symmetry, and color palette are deterministic - the same node always produces the same sigil. Think of it as a visual fingerprint.'**
+  /// **'A unique procedural glyph generated from this node\'s identity. The shape, symmetry, and colour palette are deterministic - the same node always produces the same sigil. Think of it as a visual fingerprint.'**
   String get helpNodeDexSectionSigil;
 
   /// Section help text for trait in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'An inferred personality archetype derived from behavioral signals: movement patterns, encounter frequency, signal consistency, and session duration. Confidence increases as more data is collected over time.'**
+  /// **'An inferred personality archetype derived from behavioural signals: movement patterns, encounter frequency, signal consistency, and session duration. Confidence increases as more data is collected over time.'**
   String get helpNodeDexSectionTrait;
 
   /// Section help text for auto_summary in nodeDexSectionHelp
@@ -52193,7 +52193,7 @@ abstract class AppLocalizations {
   /// Section help text for social_tag in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A personal label you assign to categorize this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organize your network.'**
+  /// **'A personal label you assign to categorise this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.'**
   String get helpNodeDexSectionSocialTag;
 
   /// Section help text for note in nodeDexSectionHelp
@@ -52229,7 +52229,7 @@ abstract class AppLocalizations {
   /// Section help text for device in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Live telemetry from the node: battery percentage, hardware model, firmware version, channel utilization, and uptime. This data is only available when the node is actively heard on the mesh.'**
+  /// **'Live telemetry from the node: battery percentage, hardware model, firmware version, channel utilisation, and uptime. This data is only available when the node is actively heard on the mesh.'**
   String get helpNodeDexSectionDevice;
 
   /// Section help text for trait_evidence in nodeDexSectionHelp
@@ -52241,7 +52241,7 @@ abstract class AppLocalizations {
   /// Section help text for additional_traits in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Other behavioral archetypes that also scored for this node, ranked by confidence. A node rarely fits a single archetype perfectly - secondary traits reveal nuance, like an Anchor that also acts as a Beacon, or a Drifter with Sentinel-like stretches.'**
+  /// **'Other behavioural archetypes that also scored for this node, ranked by confidence. A node rarely fits a single archetype perfectly - secondary traits reveal nuance, like an Anchor that also acts as a Beacon, or a Drifter with Sentinel-like stretches.'**
   String get helpNodeDexSectionAdditionalTraits;
 
   /// Info-sheet copy for the Companion card when the selected node is the user's own node. Explains that the companion is local-first.
@@ -52283,13 +52283,13 @@ abstract class AppLocalizations {
   /// Section help text for album_rarity in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Rarity tiers are computed from encounter count and inferred trait. Common nodes have few encounters, while Legendary nodes combine rare traits with deep observation history. Rarity determines the card border color and holographic shimmer intensity.'**
+  /// **'Rarity tiers are computed from encounter count and inferred trait. Common nodes have few encounters, while Legendary nodes combine rare traits with deep observation history. Rarity determines the card border colour and holographic shimmer intensity.'**
   String get helpNodeDexSectionAlbumRarity;
 
   /// Section help text for album_grouping in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Cards can be grouped by Trait (behavioral archetype), Rarity (encounter-based tier), or Region (geographic area where first seen). Tap the group chips below the cover to switch between views.'**
+  /// **'Cards can be grouped by Trait (behavioural archetype), Rarity (encounter-based tier), or Region (geographic area where first seen). Tap the group chips below the cover to switch between views.'**
   String get helpNodeDexSectionAlbumGrouping;
 
   /// Section help text for album_explorer_title in nodeDexSectionHelp
@@ -52331,19 +52331,19 @@ abstract class AppLocalizations {
   /// Section help text for cot_type in takSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'The CoT type string encodes an entity\'s affiliation, dimension, and function using standard atoms separated by hyphens. For example, \"a-f-G-U-C-I\" is an atom (a), friendly (f), ground (G), unit (U-C), sub-type (I). The icon and color are derived from this string.'**
+  /// **'The CoT type string encodes an entity\'s affiliation, dimension, and function using standard atoms separated by hyphens. For example, \"a-f-G-U-C-I\" is an atom (a), friendly (f), ground (G), unit (U-C), sub-type (I). The icon and colour are derived from this string.'**
   String get helpTakSectionCotType;
 
   /// Section help text for identity in takSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'The UID uniquely identifies this entity across all CoT messages. The callsign is a human-readable label assigned by the TAK server. The type string determines the entity\'s icon, color, and classification.'**
+  /// **'The UID uniquely identifies this entity across all CoT messages. The callsign is a human-readable label assigned by the TAK server. The type string determines the entity\'s icon, colour, and classification.'**
   String get helpTakSectionIdentity;
 
   /// Section help text for position in takSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Latitude and longitude in WGS-84 decimal degrees as reported in the CoT event. Tap the \"Show on Map\" icon in the app bar to center the map on this position.'**
+  /// **'Latitude and longitude in WGS-84 decimal degrees as reported in the CoT event. Tap the \"Show on Map\" icon in the app bar to centre the map on this position.'**
   String get helpTakSectionPosition;
 
   /// Section help text for motion in takSectionHelp
@@ -52535,7 +52535,7 @@ abstract class AppLocalizations {
   /// What's new description for TAK Gateway feature
   ///
   /// In en, this message translates to:
-  /// **'Bridge your mesh into the Team Awareness Kit (TAK) ecosystem. SocialMesh now connects to a TAK Gateway via WebSocket and streams live Cursor-on-Target entities onto your map.\n\nEvery entity is colored by standard affiliation and given a dimension-specific icon. Filter by affiliation, search callsigns, track entities with a long-press, and tap any marker for full CoT details. Find it in the drawer menu under Mesh.'**
+  /// **'Bridge your mesh into the Team Awareness Kit (TAK) ecosystem. SocialMesh now connects to a TAK Gateway via WebSocket and streams live Cursor-on-Target entities onto your map.\n\nEvery entity is coloured by standard affiliation and given a dimension-specific icon. Filter by affiliation, search callsigns, track entities with a long-press, and tap any marker for full CoT details. Find it in the drawer menu under Mesh.'**
   String get whatsNewTakGatewayDescription;
 
   /// What's new subtitle for version 1.27.0
@@ -53244,7 +53244,7 @@ abstract class AppLocalizations {
   /// UI text: connecting status initializing
   ///
   /// In en, this message translates to:
-  /// **'Initializing'**
+  /// **'Initialising'**
   String get connectingStatusInitializing;
 
   /// UI text: connecting status scanning
@@ -53394,7 +53394,7 @@ abstract class AppLocalizations {
   /// Error message in automations
   ///
   /// In en, this message translates to:
-  /// **'Notifications not initialized'**
+  /// **'Notifications not initialised'**
   String get automationErrorNotificationsNotInit;
 
   /// Error message in automations
@@ -55218,7 +55218,7 @@ abstract class AppLocalizations {
   /// Body copy under the Signal panel title explaining the no-audio-on-the-wire model.
   ///
   /// In en, this message translates to:
-  /// **'A short musical phrase or a Morse message - synthesized locally on both sides.'**
+  /// **'A short musical phrase or a Morse message - synthesised locally on both sides.'**
   String get sipSignalPanelSubtitle;
 
   /// Sub-mode label for the musical-phrase composer.
@@ -56502,7 +56502,7 @@ abstract class AppLocalizations {
   /// Keyword for the animated SIP Hub scanning empty state title (gradient-animated).
   ///
   /// In en, this message translates to:
-  /// **'neighbors'**
+  /// **'neighbours'**
   String get sipHubScanningTitleKeyword;
 
   /// Suffix for the animated SIP Hub scanning empty state title.
@@ -58152,7 +58152,7 @@ abstract class AppLocalizations {
   /// Intent-first description for the list capability in the creation flow.
   ///
   /// In en, this message translates to:
-  /// **'Organize items, jobs, or supplies people nearby can work through together.'**
+  /// **'Organise items, jobs, or supplies people nearby can work through together.'**
   String get meshServicesIntentListDescription;
 
   /// Intent-first label for the poll capability in the creation flow.
@@ -58344,7 +58344,7 @@ abstract class AppLocalizations {
   /// Body text shown when a service type is not recognized.
   ///
   /// In en, this message translates to:
-  /// **'Service type \"{serviceType}\" is not recognized by this version of the app.'**
+  /// **'Service type \"{serviceType}\" is not recognised by this version of the app.'**
   String serviceDetailUnknownBody(String serviceType);
 
   /// Error shown when MRRP engine is unavailable and an action cannot be dispatched.
@@ -59592,7 +59592,7 @@ abstract class AppLocalizations {
   /// Shown when device location services are disabled and the user taps center-on-me on the offline map
   ///
   /// In en, this message translates to:
-  /// **'Location services are off. Turn them on to center the map.'**
+  /// **'Location services are off. Turn them on to centre the map.'**
   String get offlineMapLocationOff;
 
   /// Shown when location permission is denied and the user taps center-on-me on the offline map
@@ -63510,7 +63510,7 @@ abstract class AppLocalizations {
   /// Header description on the Reticulum diagnostics screen.
   ///
   /// In en, this message translates to:
-  /// **'SocialMesh observes RNS traffic on the mesh; behavior may be incomplete while the wire format is being characterized.'**
+  /// **'SocialMesh observes RNS traffic on the mesh; behaviour may be incomplete while the wire format is being characterized.'**
   String get reticulumDiagDescription;
 
   /// Section header above the overview info table.
@@ -66012,7 +66012,7 @@ abstract class AppLocalizations {
   /// Suspended-org tagline on the License Org Members sheet. Explains the privacy gate (members hidden) so the admin understands why the list is empty.
   ///
   /// In en, this message translates to:
-  /// **'The group license is suspended. Members are hidden until the license is restored.'**
+  /// **'The group licence is suspended. Members are hidden until the licence is restored.'**
   String get licenseOrgMembersSuspendedTagline;
 
   /// Error-state title prefix on the License Org Members sheet.
@@ -66540,7 +66540,7 @@ abstract class AppLocalizations {
   /// Empty-state title gradient keyword on the License Org Overview screen.
   ///
   /// In en, this message translates to:
-  /// **'group licenses'**
+  /// **'group licences'**
   String get licenseOrgOverviewEmptyTitleKeyword;
 
   /// Empty-state title suffix on the License Org Overview screen.
@@ -66558,7 +66558,7 @@ abstract class AppLocalizations {
   /// Second rotating tagline on the License Org Overview empty state. Highlights the value proposition.
   ///
   /// In en, this message translates to:
-  /// **'Group licenses let you share premium features with teammates.'**
+  /// **'Group licences let you share premium features with teammates.'**
   String get licenseOrgOverviewEmptyTagline2;
 
   /// Third rotating tagline on the License Org Overview empty state. Reinforces transparency across roles.
@@ -66588,7 +66588,7 @@ abstract class AppLocalizations {
   /// Error-state title suffix on the License Org Overview screen.
   ///
   /// In en, this message translates to:
-  /// **'your licenses'**
+  /// **'your licences'**
   String get licenseOrgOverviewErrorTitleSuffix;
 
   /// Single tagline under the error-state title on the License Org Overview screen. Suggests the most likely recovery action.

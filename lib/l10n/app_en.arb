@@ -1025,7 +1025,7 @@
     },
     "description": "Text in ambient lighting Parameters: {milliamps}."
   },
-  "ambientLightingCustomColor": "Custom Color",
+  "ambientLightingCustomColor": "Custom Colour",
   "@ambientLightingCustomColor": {
     "description": "Text displayed in ambient lighting settings"
   },
@@ -1045,7 +1045,7 @@
   "@ambientLightingLedEnabledSubtitle": {
     "description": "Subtitle in ambient lighting settings"
   },
-  "ambientLightingPresetColors": "Preset Colors",
+  "ambientLightingPresetColors": "Preset Colours",
   "@ambientLightingPresetColors": {
     "description": "Text displayed in ambient lighting settings"
   },
@@ -1135,7 +1135,7 @@
   "@arEngineError": {
     "description": "Error overlay title"
   },
-  "arInitializingEngine": "INITIALIZING AR ENGINE",
+  "arInitializingEngine": "INITIALISING AR ENGINE",
   "@arInitializingEngine": {
     "description": "Loading overlay title"
   },
@@ -3017,7 +3017,7 @@
       }
     }
   },
-  "automationTriggerGeofenceCenter": "Geofence Center",
+  "automationTriggerGeofenceCenter": "Geofence Centre",
   "@automationTriggerGeofenceCenter": {
     "description": "Label for the geofence center coordinate inputs"
   },
@@ -5190,7 +5190,7 @@
   "@deviceConfigRoleLostAndFound": {
     "description": "Meshtastic device role: optimized for asset tracking with infrequent position reports."
   },
-  "deviceConfigRoleLostAndFoundDesc": "Optimized for finding lost devices. Sends periodic beacons.",
+  "deviceConfigRoleLostAndFoundDesc": "Optimised for finding lost devices. Sends periodic beacons.",
   "@deviceConfigRoleLostAndFoundDesc": {
     "description": "Lost and Found = device role that sends periodic radio beacons to help locate it."
   },
@@ -5238,7 +5238,7 @@
   "@deviceConfigRoleTracker": {
     "description": "Text displayed in developer tools"
   },
-  "deviceConfigRoleTrackerDesc": "Optimized for GPS tracking. Sends position updates at defined intervals.",
+  "deviceConfigRoleTrackerDesc": "Optimised for GPS tracking. Sends position updates at defined intervals.",
   "@deviceConfigRoleTrackerDesc": {
     "description": "Description text in developer tools"
   },
@@ -7856,7 +7856,7 @@
   "@helpCenterTapToLearn": {
     "description": "Empty state subtitle when no articles have been read yet."
   },
-  "helpCenterTitle": "Help Center",
+  "helpCenterTitle": "Help Centre",
   "@helpCenterTitle": {
     "description": "Title of the help center screen."
   },
@@ -9059,7 +9059,7 @@
   "@mapClusterTapToListSubtitle": {
     "description": "Subtitle explaining how to interact with the cluster contents sheet."
   },
-  "drawerCustomizeTooltip": "Customize sidebar. Long-press any item to enter edit mode.",
+  "drawerCustomizeTooltip": "Customise sidebar. Long-press any item to enter edit mode.",
   "@drawerCustomizeTooltip": {
     "description": "Tooltip on the customize-drawer button next to Settings."
   },
@@ -9067,7 +9067,7 @@
   "@drawerCustomizeDone": {
     "description": "Pill button that exits drawer edit mode."
   },
-  "drawerCustomizeSheetTitle": "Customize sidebar",
+  "drawerCustomizeSheetTitle": "Customise sidebar",
   "@drawerCustomizeSheetTitle": {
     "description": "Title of the bottom sheet shown when the customize button is tapped."
   },
@@ -9130,7 +9130,7 @@
   "@mapTracerouteNoGpsTitle": {
     "description": "Banner shown on the map when 'Show on Map' was tapped for a traceroute whose hops report no valid GPS coordinates."
   },
-  "mapTracerouteNoGpsSubtitle": "None of the hops on this traceroute reported a position. The map is centered on your location instead - open the route again once any hop reports GPS.",
+  "mapTracerouteNoGpsSubtitle": "None of the hops on this traceroute reported a position. The map is centred on your location instead - open the route again once any hop reports GPS.",
   "@mapTracerouteNoGpsSubtitle": {
     "description": "Subtitle for the no-GPS traceroute banner. Explains the fallback behaviour so the user is not confused by a blank map."
   },
@@ -9259,7 +9259,7 @@
   "@meshHealthBatteryUsageTitle": {
     "description": "Battery reminder banner title"
   },
-  "meshHealthChannelUtilization": "Channel Utilization",
+  "meshHealthChannelUtilization": "Channel Utilisation",
   "@meshHealthChannelUtilization": {
     "description": "Utilization chart section header"
   },
@@ -9410,7 +9410,7 @@
   "@meshHealthTopContributors": {
     "description": "Contributors section header"
   },
-  "meshHealthUtilization": "Utilization",
+  "meshHealthUtilization": "Utilisation",
   "@meshHealthUtilization": {
     "description": "Metric card title for channel utilization"
   },
@@ -9554,7 +9554,7 @@
   "@meshcoreAutoRouteFailureDecrement": {
     "description": "D48-A1 - slider label for the per-failure weight decrement (range 0..2, default 0.2)"
   },
-  "meshcoreAutoRouteFailureDecrementSubtitle": "How much to penalize a path that failed; reaches zero = evicted",
+  "meshcoreAutoRouteFailureDecrementSubtitle": "How much to penalise a path that failed; reaches zero = evicted",
   "@meshcoreAutoRouteFailureDecrementSubtitle": {
     "description": "D48-A1 - subtitle for the failure-decrement slider"
   },
@@ -10625,7 +10625,7 @@
   "@meshcoreCancel": {
     "description": "Cancel button label"
   },
-  "meshcoreCenter": "Center",
+  "meshcoreCenter": "Centre",
   "@meshcoreCenter": {
     "description": "Button label to center map on a contact"
   },
@@ -14303,7 +14303,7 @@
   "@meshcoreDashboardEmptyTitle": {
     "description": "Title shown on the MeshCore dashboard when no widgets are present"
   },
-  "meshcoreDashboardEmptyMessage": "Customize your MeshCore dashboard with widgets that matter to you",
+  "meshcoreDashboardEmptyMessage": "Customise your MeshCore dashboard with widgets that matter to you",
   "@meshcoreDashboardEmptyMessage": {
     "description": "Empty-state body copy on the MeshCore dashboard"
   },
@@ -14505,7 +14505,7 @@
       }
     }
   },
-  "meshcoreTimeSynchronized": "Time synchronized",
+  "meshcoreTimeSynchronized": "Time synchronised",
   "@meshcoreTimeSynchronized": {
     "description": "Success snackbar after time sync"
   },
@@ -15836,7 +15836,7 @@
   "@meshCanvasHelpTapToPaintTitle": {
     "description": "Row title in the help sheet for tap-to-paint interaction."
   },
-  "meshCanvasHelpTapToPaintBody": "Tap a cell to paint it with the active color from the strip below. Tap the transparent / eraser swatch on the far left of the strip to clear a cell. One tap, one pixel, one radio frame.",
+  "meshCanvasHelpTapToPaintBody": "Tap a cell to paint it with the active colour from the strip below. Tap the transparent / eraser swatch on the far left of the strip to clear a cell. One tap, one pixel, one radio frame.",
   "@meshCanvasHelpTapToPaintBody": {
     "description": "Row body in the help sheet describing tap-to-paint. Emphasises the one-tap-one-frame /r/place mechanic so users understand each paint is a discrete LoRa broadcast."
   },
@@ -16704,7 +16704,7 @@
   "@nodeAnalyticsBattery": {
     "description": "Text displayed in node management"
   },
-  "nodeAnalyticsChannelUtilization": "Channel Utilization",
+  "nodeAnalyticsChannelUtilization": "Channel Utilisation",
   "@nodeAnalyticsChannelUtilization": {
     "description": "Channel utilization = percentage of radio airtime being used on a mesh channel."
   },
@@ -16736,7 +16736,7 @@
   "@nodeAnalyticsDataUpdated": {
     "description": "Text displayed in node management"
   },
-  "nodeAnalyticsDirectNeighbors": "Direct Neighbors ({count})",
+  "nodeAnalyticsDirectNeighbors": "Direct Neighbours ({count})",
   "@nodeAnalyticsDirectNeighbors": {
     "placeholders": {
       "count": {
@@ -16842,7 +16842,7 @@
   "@nodeAnalyticsNoHistoryYet": {
     "description": "Text displayed in node management"
   },
-  "nodeAnalyticsNoNeighborData": "No neighbor data available",
+  "nodeAnalyticsNoNeighborData": "No neighbour data available",
   "@nodeAnalyticsNoNeighborData": {
     "description": "Text displayed in node management"
   },
@@ -16975,7 +16975,7 @@
     },
     "description": "Text in node management Parameters: {location}."
   },
-  "nodeAnalyticsShareDetailNeighbors": "Neighbors: {count}",
+  "nodeAnalyticsShareDetailNeighbors": "Neighbours: {count}",
   "@nodeAnalyticsShareDetailNeighbors": {
     "placeholders": {
       "count": {
@@ -17175,7 +17175,7 @@
   "@nodeComparisonRowHasLocation": {
     "description": "Text displayed in node management"
   },
-  "nodeComparisonRowNeighbors": "Neighbors",
+  "nodeComparisonRowNeighbors": "Neighbours",
   "@nodeComparisonRowNeighbors": {
     "description": "Text displayed in node management"
   },
@@ -18112,7 +18112,7 @@
   "@nodeIntelligenceActivityQuiet": {
     "description": "Text displayed in node management"
   },
-  "nodeIntelligenceChannelUtil": "Channel Utilization",
+  "nodeIntelligenceChannelUtil": "Channel Utilisation",
   "@nodeIntelligenceChannelUtil": {
     "description": "Channel utilization = percentage of radio airtime currently in use on the mesh radio channel."
   },
@@ -18158,7 +18158,7 @@
   "@nodeIntelligenceMobilityTracker": {
     "description": "Text displayed in node management"
   },
-  "nodeIntelligenceNeighborCount": "{count} neighbors",
+  "nodeIntelligenceNeighborCount": "{count} neighbours",
   "@nodeIntelligenceNeighborCount": {
     "placeholders": {
       "count": {
@@ -18782,11 +18782,11 @@
   "@nodedexEmptyTagline1": {
     "description": "Empty state message in node management"
   },
-  "nodedexEmptyTagline2": "NodeDex catalogs every node you encounter.\nEach one gets a unique procedural identity.",
+  "nodedexEmptyTagline2": "NodeDex catalogues every node you encounter.\nEach one gets a unique procedural identity.",
   "@nodedexEmptyTagline2": {
     "description": "Empty state message in node management"
   },
-  "nodedexEmptyTagline3": "Discover wanderers, sentinels, and ghosts.\nPersonality traits emerge from behavior patterns.",
+  "nodedexEmptyTagline3": "Discover wanderers, sentinels, and ghosts.\nPersonality traits emerge from behaviour patterns.",
   "@nodedexEmptyTagline3": {
     "description": "Empty state message in node management"
   },
@@ -18871,7 +18871,7 @@
     },
     "description": "Text in node management Parameters: {percent}."
   },
-  "nodedexEvidenceChannelUtilization": "Channel utilization {percent}%",
+  "nodedexEvidenceChannelUtilization": "Channel utilisation {percent}%",
   "@nodedexEvidenceChannelUtilization": {
     "placeholders": {
       "percent": {
@@ -19118,7 +19118,7 @@
     },
     "description": "Text in node management Parameters: {coSeen}."
   },
-  "nodedexFieldNoteAnchor1": "Social center of local mesh. Many connections.",
+  "nodedexFieldNoteAnchor1": "Social centre of local mesh. Many connections.",
   "@nodedexFieldNoteAnchor1": {
     "description": "Text displayed in node management"
   },
@@ -19229,7 +19229,7 @@
   "@nodedexFieldNoteCourier1": {
     "description": "Text displayed in node management"
   },
-  "nodedexFieldNoteCourier2": "Active in message exchange. Courier behavior likely.",
+  "nodedexFieldNoteCourier2": "Active in message exchange. Courier behaviour likely.",
   "@nodedexFieldNoteCourier2": {
     "description": "Text displayed in node management"
   },
@@ -19273,7 +19273,7 @@
   "@nodedexFieldNoteDrifter1": {
     "description": "Text displayed in node management"
   },
-  "nodedexFieldNoteDrifter2": "No consistent schedule. Drift behavior confirmed.",
+  "nodedexFieldNoteDrifter2": "No consistent schedule. Drift behaviour confirmed.",
   "@nodedexFieldNoteDrifter2": {
     "description": "Text displayed in node management"
   },
@@ -19335,7 +19335,7 @@
   "@nodedexFieldNoteGhost5": {
     "description": "Text displayed in node management"
   },
-  "nodedexFieldNoteGhost6": "Low encounter density. Behavior difficult to classify.",
+  "nodedexFieldNoteGhost6": "Low encounter density. Behaviour difficult to classify.",
   "@nodedexFieldNoteGhost6": {
     "description": "Text displayed in node management"
   },
@@ -19351,7 +19351,7 @@
   "@nodedexFieldNoteRelay0": {
     "description": "Text displayed in node management"
   },
-  "nodedexFieldNoteRelay1": "Active relay node. Channel utilization elevated.",
+  "nodedexFieldNoteRelay1": "Active relay node. Channel utilisation elevated.",
   "@nodedexFieldNoteRelay1": {
     "description": "Relay node = a mesh device that forwards traffic for other nodes. Channel utilization = radio airtime usage."
   },
@@ -19367,7 +19367,7 @@
   "@nodedexFieldNoteRelay4": {
     "description": "Text displayed in node management"
   },
-  "nodedexFieldNoteRelay5": "Relay behavior consistent across {encounters} sessions.",
+  "nodedexFieldNoteRelay5": "Relay behaviour consistent across {encounters} sessions.",
   "@nodedexFieldNoteRelay5": {
     "placeholders": {
       "encounters": {
@@ -19460,7 +19460,7 @@
     },
     "description": "Text in node management Parameters: {firstSeen}."
   },
-  "nodedexFieldNoteUnknown3": "Identity recorded. Behavioral profile pending.",
+  "nodedexFieldNoteUnknown3": "Identity recorded. Behavioural profile pending.",
   "@nodedexFieldNoteUnknown3": {
     "description": "Text displayed in node management"
   },
@@ -19468,7 +19468,7 @@
   "@nodedexFieldNoteUnknown4": {
     "description": "Text displayed in node management"
   },
-  "nodedexFieldNoteUnknown5": "Cataloged. No behavioral pattern yet established.",
+  "nodedexFieldNoteUnknown5": "Cataloged. No behavioural pattern yet established.",
   "@nodedexFieldNoteUnknown5": {
     "description": "Text displayed in node management"
   },
@@ -22358,7 +22358,7 @@
   "@profileSetup": {
     "description": "Text displayed in user profile"
   },
-  "profileSetupDesc": "Add your name, photo, and bio to personalize your mesh presence.",
+  "profileSetupDesc": "Add your name, photo, and bio to personalise your mesh presence.",
   "@profileSetupDesc": {
     "description": "Description text in user profile"
   },
@@ -23445,7 +23445,7 @@
     },
     "description": "Text in routes Parameters: {minutes} = time duration."
   },
-  "routesColorLabel": "Color",
+  "routesColorLabel": "Colour",
   "@routesColorLabel": {
     "description": "Label in routes"
   },
@@ -24604,7 +24604,7 @@
   "@settingsSearchTakGatewayTitle": {
     "description": "Title for the TAK Gateway search item in the Connection section."
   },
-  "settingsSearchThemePackSubtitle": "Accent colors and visual customization",
+  "settingsSearchThemePackSubtitle": "Accent colours and visual customisation",
   "@settingsSearchThemePackSubtitle": {
     "description": "Subtitle for the theme pack search item."
   },
@@ -24849,7 +24849,7 @@
   "@settingsTileDeviceManagementTitle": {
     "description": "Title of the device management settings tile."
   },
-  "settingsTileDeviceMetricsSubtitle": "Battery, voltage, utilization history",
+  "settingsTileDeviceMetricsSubtitle": "Battery, voltage, utilisation history",
   "@settingsTileDeviceMetricsSubtitle": {
     "description": "Subtitle of the device metrics telemetry log tile."
   },
@@ -24857,7 +24857,7 @@
   "@settingsTileDeviceMetricsTitle": {
     "description": "Title of the device metrics telemetry log tile."
   },
-  "settingsTileDeviceRoleSubtitle": "Configure device behavior and role",
+  "settingsTileDeviceRoleSubtitle": "Configure device behaviour and role",
   "@settingsTileDeviceRoleSubtitle": {
     "description": "Subtitle of the device role settings tile."
   },
@@ -24949,7 +24949,7 @@
   "@settingsTileHelpCenterSubtitle": {
     "description": "Subtitle of the Help Center tile in the About section."
   },
-  "settingsTileHelpCenterTitle": "Help Center",
+  "settingsTileHelpCenterTitle": "Help Centre",
   "@settingsTileHelpCenterTitle": {
     "description": "Title of the Help Center tile in the About section."
   },
@@ -25028,7 +25028,7 @@
   "@settingsTileOpenSourceSubtitle": {
     "description": "Subtitle of the Open Source Licenses tile in the About section."
   },
-  "settingsTileOpenSourceTitle": "Open Source Licenses",
+  "settingsTileOpenSourceTitle": "Open Source Licences",
   "@settingsTileOpenSourceTitle": {
     "description": "Title of the Open Source Licenses tile in the About section."
   },
@@ -25261,7 +25261,7 @@
   "@settingsTileTracerouteHistoryTitle": {
     "description": "Title of the traceroute history telemetry log tile."
   },
-  "settingsTileTrafficManagementSubtitle": "Mesh traffic optimization and filtering",
+  "settingsTileTrafficManagementSubtitle": "Mesh traffic optimisation and filtering",
   "@settingsTileTrafficManagementSubtitle": {
     "description": "Subtitle of the traffic management settings tile."
   },
@@ -26164,7 +26164,7 @@
   "@takSettingsMapLayerTitle": {
     "description": "Settings tile title for the TAK entity map layer visibility toggle"
   },
-  "takSettingsProximitySubtitle": "Notify when unrecognized entities enter radius",
+  "takSettingsProximitySubtitle": "Notify when unrecognised entities enter radius",
   "@takSettingsProximitySubtitle": {
     "description": "Settings tile subtitle for proximity alerts when non-friendly entities are nearby."
   },
@@ -26539,7 +26539,7 @@
   "@telemetryConfigAirtimeWarning": {
     "description": "Airtime = percentage of time the LoRa radio is transmitting. Shorter telemetry intervals use more airtime."
   },
-  "telemetryConfigDeviceMetricsDesc": "Battery level, voltage, channel utilization, air util TX",
+  "telemetryConfigDeviceMetricsDesc": "Battery level, voltage, channel utilisation, air util TX",
   "@telemetryConfigDeviceMetricsDesc": {
     "description": "Channel utilization = mesh radio usage percentage. Air util TX = transmit airtime percentage."
   },
@@ -27598,7 +27598,7 @@
   "@widgetBuilderBindingAirtimeTx": {
     "description": "Data binding label"
   },
-  "widgetBuilderBindingAirtimeTxDesc": "Transmission airtime utilization",
+  "widgetBuilderBindingAirtimeTxDesc": "Transmission airtime utilisation",
   "@widgetBuilderBindingAirtimeTxDesc": {
     "description": "Data binding description"
   },
@@ -27714,11 +27714,11 @@
   "@widgetBuilderBindingCh3VoltageDesc": {
     "description": "Data binding description"
   },
-  "widgetBuilderBindingChannelUtil": "Channel Utilization",
+  "widgetBuilderBindingChannelUtil": "Channel Utilisation",
   "@widgetBuilderBindingChannelUtil": {
     "description": "Data binding label"
   },
-  "widgetBuilderBindingChannelUtilDesc": "Current channel utilization percentage",
+  "widgetBuilderBindingChannelUtilDesc": "Current channel utilisation percentage",
   "@widgetBuilderBindingChannelUtilDesc": {
     "description": "Data binding description"
   },
@@ -27790,7 +27790,7 @@
   "@widgetBuilderBindingHopCount": {
     "description": "Data binding label"
   },
-  "widgetBuilderBindingHopCountDesc": "Number of hops from this node (0 = direct neighbor)",
+  "widgetBuilderBindingHopCountDesc": "Number of hops from this node (0 = direct neighbour)",
   "@widgetBuilderBindingHopCountDesc": {
     "description": "Data binding description"
   },
@@ -28211,11 +28211,11 @@
   "@widgetBuilderChooseAction": {
     "description": "Action selector subtitle"
   },
-  "widgetBuilderChooseColor": "Choose Color",
+  "widgetBuilderChooseColor": "Choose Colour",
   "@widgetBuilderChooseColor": {
     "description": "Color selector header"
   },
-  "widgetBuilderColorSectionLabel": "COLOR",
+  "widgetBuilderColorSectionLabel": "COLOUR",
   "@widgetBuilderColorSectionLabel": {
     "description": "Section label for color picker"
   },
@@ -28331,7 +28331,7 @@
   "@widgetBuilderHelp": {
     "description": "Overflow menu item label"
   },
-  "widgetBuilderHeroDescription": "Build personalized widgets to display mesh data exactly how you want. Monitor battery, signal strength, location, and more at a glance.",
+  "widgetBuilderHeroDescription": "Build personalised widgets to display mesh data exactly how you want. Monitor battery, signal strength, location, and more at a glance.",
   "@widgetBuilderHeroDescription": {
     "description": "Hero section description"
   },
@@ -28651,7 +28651,7 @@
   "@widgetBuilderLabelIcon": {
     "description": "Property field label for icon selector"
   },
-  "widgetBuilderLabelIconColor": "Icon Color",
+  "widgetBuilderLabelIconColor": "Icon Colour",
   "@widgetBuilderLabelIconColor": {
     "description": "Property field label for icon color picker"
   },
@@ -28818,7 +28818,7 @@
   "@widgetBuilderPickNodeToTrace": {
     "description": "Traceroute description with node picker"
   },
-  "widgetBuilderPrebuiltWidgets": "Pre-built widgets ready to customize",
+  "widgetBuilderPrebuiltWidgets": "Pre-built widgets ready to customise",
   "@widgetBuilderPrebuiltWidgets": {
     "description": "Section subtitle"
   },
@@ -29201,7 +29201,7 @@
   "@widgetBuilderWizardStep3TitleData": {
     "description": "Wizard step 3 title for data widgets"
   },
-  "widgetBuilderWizardStep4Subtitle": "Customize colors and layout",
+  "widgetBuilderWizardStep4Subtitle": "Customise colours and layout",
   "@widgetBuilderWizardStep4Subtitle": {
     "description": "Wizard step 4 subtitle"
   },
@@ -29652,7 +29652,7 @@
   "@worldMeshSectionEnvironment": {
     "description": "UI text: world mesh section environment"
   },
-  "worldMeshSectionNeighbors": "Neighbors ({count})",
+  "worldMeshSectionNeighbors": "Neighbours ({count})",
   "@worldMeshSectionNeighbors": {
     "placeholders": {
       "count": {
@@ -30463,7 +30463,7 @@
   "@premiumPreviewRingtones": {
     "description": "Text displayed in premium features"
   },
-  "premiumPreviewThemes": "Preview Mode - Upgrade to unlock all colors",
+  "premiumPreviewThemes": "Preview Mode - Upgrade to unlock all colours",
   "@premiumPreviewThemes": {
     "description": "Text displayed in premium features"
   },
@@ -30732,7 +30732,7 @@
   "@orgCheckoutOrgIdTaken": {
     "description": "Server-side validation error when the entered license org id is already owned by a different user."
   },
-  "orgCheckoutOrgIdSuspended": "That license org is suspended. Contact support to reactivate it.",
+  "orgCheckoutOrgIdSuspended": "That licence org is suspended. Contact support to reactivate it.",
   "@orgCheckoutOrgIdSuspended": {
     "description": "Server-side validation error when the entered license org id exists but has been suspended (typically after a refund cascade)."
   },
@@ -30740,7 +30740,7 @@
   "@orgCheckoutOrgIdBannedWord": {
     "description": "Server-side validation error when the entered license org id matches a banned-words entry."
   },
-  "orgCheckoutEntryAction": "Buy as a group license",
+  "orgCheckoutEntryAction": "Buy as a group licence",
   "@orgCheckoutEntryAction": {
     "description": "Low-emphasis text link on the subscription screen that opens the org-pack checkout sheet. Sits alongside the 'Have an unlock code?' tile."
   },
@@ -30832,7 +30832,7 @@
   "@premiumDescRingtones": {
     "description": "Text displayed in premium features"
   },
-  "premiumDescThemes": "Personalize your app with 12 stunning accent colors.",
+  "premiumDescThemes": "Personalise your app with 12 stunning accent colors.",
   "@premiumDescThemes": {
     "description": "Text displayed in premium features"
   },
@@ -30924,15 +30924,15 @@
   "@premiumBenefitLoggingDesc": {
     "description": "Description text in premium features"
   },
-  "premiumBenefit12Colors": "12 Premium Colors",
+  "premiumBenefit12Colors": "12 Premium Colours",
   "@premiumBenefit12Colors": {
     "description": "Text displayed in premium features"
   },
-  "premiumBenefit12ColorsDesc": "Personalize every screen and button",
+  "premiumBenefit12ColorsDesc": "Personalise every screen and button",
   "@premiumBenefit12ColorsDesc": {
     "description": "Description text in premium features"
   },
-  "premiumBenefit15Colors": "15 Colors",
+  "premiumBenefit15Colors": "15 Colours",
   "@premiumBenefit15Colors": {
     "description": "Text displayed in premium features"
   },
@@ -31008,7 +31008,7 @@
   "@premiumBenefitLiveCharts": {
     "description": "Text displayed in premium features"
   },
-  "premiumBenefitLiveChartsDesc": "Visualize telemetry in real-time",
+  "premiumBenefitLiveChartsDesc": "Visualise telemetry in real-time",
   "@premiumBenefitLiveChartsDesc": {
     "description": "Description text in premium features"
   },
@@ -31016,7 +31016,7 @@
   "@premiumBenefitLiveChartsAlt": {
     "description": "Text displayed in premium features"
   },
-  "premiumBenefitLiveChartsAltDesc": "Real-time data visualization",
+  "premiumBenefitLiveChartsAltDesc": "Real-time data visualisation",
   "@premiumBenefitLiveChartsAltDesc": {
     "description": "Description text in premium features"
   },
@@ -31081,7 +31081,7 @@
     },
     "description": "Text in settings Parameters: {price}."
   },
-  "batteryOptTitle": "Optimize for {oemName}",
+  "batteryOptTitle": "Optimise for {oemName}",
   "@batteryOptTitle": {
     "placeholders": {
       "oemName": {
@@ -31158,7 +31158,7 @@
   "@batteryOptOneplusStep2": {
     "description": "UI text: battery opt oneplus step2"
   },
-  "batteryOptOneplusStep3": "On OnePlus 14+: also check Settings > Battery > Battery optimization > SocialMesh > \"Don't optimize\".",
+  "batteryOptOneplusStep3": "On OnePlus 14+: also check Settings > Battery > Battery optimisation > SocialMesh > \"Don't optimise\".",
   "@batteryOptOneplusStep3": {
     "description": "UI text: battery opt oneplus step3"
   },
@@ -31166,7 +31166,7 @@
   "@batteryOptGenericStep1": {
     "description": "UI text: battery opt generic step1"
   },
-  "batteryOptGenericStep2": "Select \"Unrestricted\" or \"Don't optimize\".",
+  "batteryOptGenericStep2": "Select \"Unrestricted\" or \"Don't optimise\".",
   "@batteryOptGenericStep2": {
     "description": "UI text: battery opt generic step2"
   },
@@ -31340,11 +31340,11 @@
     },
     "description": "Error message Parameters: {error} = error/status message."
   },
-  "geofenceTapToSet": "Please tap on the map to set a geofence center",
+  "geofenceTapToSet": "Please tap on the map to set a geofence centre",
   "@geofenceTapToSet": {
     "description": "UI text: geofence tap to set"
   },
-  "geofenceTapToSetCenter": "Tap to set geofence center",
+  "geofenceTapToSetCenter": "Tap to set geofence centre",
   "@geofenceTapToSetCenter": {
     "description": "UI text: geofence tap to set center"
   },
@@ -31765,7 +31765,7 @@
     },
     "description": "UI text: subscription tones Parameters: {count} = numeric count."
   },
-  "subscriptionAccentColors": "Personalize every screen with premium colors",
+  "subscriptionAccentColors": "Personalise every screen with premium colours",
   "@subscriptionAccentColors": {
     "description": "Outcome-driven benefit line for theme pack in bundle card"
   },
@@ -32176,11 +32176,11 @@
   "@themeSettingsTitle": {
     "description": "Screen or section title"
   },
-  "themeSettingsCurrentAccent": "Current accent color",
+  "themeSettingsCurrentAccent": "Current accent colour",
   "@themeSettingsCurrentAccent": {
     "description": "UI text: theme settings current accent"
   },
-  "themeSettingsAccentColor": "ACCENT COLOR",
+  "themeSettingsAccentColor": "ACCENT COLOUR",
   "@themeSettingsAccentColor": {
     "description": "UI text: theme settings accent color"
   },
@@ -32242,7 +32242,7 @@
   "@themeSettingsUseAccentGradient": {
     "description": "UI text: theme settings use accent gradient"
   },
-  "themeSettingsApplyAccentToQr": "Apply accent color to QR codes",
+  "themeSettingsApplyAccentToQr": "Apply accent colour to QR codes",
   "@themeSettingsApplyAccentToQr": {
     "description": "UI text: theme settings apply accent to qr"
   },
@@ -32754,7 +32754,7 @@
   "@appearanceFontAccessibility": {
     "description": "Text displayed in appearance settings"
   },
-  "appearanceFontAccessibilityDesc": "Inter - Optimized for readability",
+  "appearanceFontAccessibilityDesc": "Inter - Optimised for readability",
   "@appearanceFontAccessibilityDesc": {
     "description": "Text displayed in appearance settings"
   },
@@ -32818,7 +32818,7 @@
   "@appearanceContrastNormal": {
     "description": "Text displayed in appearance settings"
   },
-  "appearanceContrastNormalDesc": "Standard color contrast",
+  "appearanceContrastNormalDesc": "Standard colour contrast",
   "@appearanceContrastNormalDesc": {
     "description": "Text displayed in appearance settings"
   },
@@ -32894,7 +32894,7 @@
   "@appearanceReduceMotion": {
     "description": "Text displayed in appearance settings"
   },
-  "appearanceReduceMotionDesc": "Minimize animations throughout the app",
+  "appearanceReduceMotionDesc": "Minimise animations throughout the app",
   "@appearanceReduceMotionDesc": {
     "description": "Description text in appearance settings"
   },
@@ -33102,7 +33102,7 @@
   "@bgConnSectionBattery": {
     "description": "UI text: bg conn section battery"
   },
-  "bgConnBatteryGuide": "Battery optimization guide",
+  "bgConnBatteryGuide": "Battery optimisation guide",
   "@bgConnBatteryGuide": {
     "description": "UI text: bg conn battery guide"
   },
@@ -33453,7 +33453,7 @@
   "@homeWidgetsTipTapToOpen": {
     "description": "UI text: home widgets tip tap to open"
   },
-  "homeWidgetsTipAccentColor": "Widget colors match your accent color",
+  "homeWidgetsTipAccentColor": "Widget colours match your accent colour",
   "@homeWidgetsTipAccentColor": {
     "description": "UI text: home widgets tip accent color"
   },
@@ -34512,7 +34512,7 @@
   "@networkConfigNtpServer": {
     "description": "UI text: network config ntp server"
   },
-  "networkConfigNtpServerSubtitle": "Server used for time synchronization",
+  "networkConfigNtpServerSubtitle": "Server used for time synchronisation",
   "@networkConfigNtpServerSubtitle": {
     "description": "Subtitle or secondary text"
   },
@@ -35393,7 +35393,7 @@
   "@dataExportDeviceMetrics": {
     "description": "UI text: data export device metrics"
   },
-  "dataExportDeviceMetricsSubtitle": "Battery, voltage, utilization logs",
+  "dataExportDeviceMetricsSubtitle": "Battery, voltage, utilisation logs",
   "@dataExportDeviceMetricsSubtitle": {
     "description": "Subtitle or secondary text"
   },
@@ -36293,11 +36293,11 @@
   "@displayConfigModeDefaultDesc": {
     "description": "Description text"
   },
-  "displayConfigModeTwoColor": "Two Color",
+  "displayConfigModeTwoColor": "Two Colour",
   "@displayConfigModeTwoColor": {
     "description": "UI text: display config mode two color"
   },
-  "displayConfigModeTwoColorDesc": "Optimized for two-color displays",
+  "displayConfigModeTwoColorDesc": "Optimised for two-colour displays",
   "@displayConfigModeTwoColorDesc": {
     "description": "Description text"
   },
@@ -36309,11 +36309,11 @@
   "@displayConfigModeInvertedDesc": {
     "description": "Description text"
   },
-  "displayConfigModeColor": "Color",
+  "displayConfigModeColor": "Colour",
   "@displayConfigModeColor": {
     "description": "UI text: display config mode color"
   },
-  "displayConfigModeColorDesc": "Full color display mode",
+  "displayConfigModeColorDesc": "Full colour display mode",
   "@displayConfigModeColorDesc": {
     "description": "Description text"
   },
@@ -36733,7 +36733,7 @@
   "@iftttConfigGeofenceUnitM": {
     "description": "UI text: ifttt config geofence unit m"
   },
-  "iftttConfigCenterLatitude": "Center Latitude",
+  "iftttConfigCenterLatitude": "Centre Latitude",
   "@iftttConfigCenterLatitude": {
     "description": "UI text: ifttt config center latitude"
   },
@@ -36741,7 +36741,7 @@
   "@iftttConfigCenterLatHint": {
     "description": "Input field hint text"
   },
-  "iftttConfigCenterLongitude": "Center Longitude",
+  "iftttConfigCenterLongitude": "Centre Longitude",
   "@iftttConfigCenterLongitude": {
     "description": "UI text: ifttt config center longitude"
   },
@@ -37292,7 +37292,7 @@
   "@mqttProxyBannerConsentRequiredTitle": {
     "description": "Banner title shown above the MQTT diagnostics card when Map Reporting is on but the user has not opted in to the privacy disclaimer."
   },
-  "mqttProxyBannerConsentRequiredHint": "Tick the consent checkbox under Map Reporting to authorize the unencrypted broadcast of your location, then save.",
+  "mqttProxyBannerConsentRequiredHint": "Tick the consent checkbox under Map Reporting to authorise the unencrypted broadcast of your location, then save.",
   "@mqttProxyBannerConsentRequiredHint": {
     "description": "Subtitle for the consent-required banner. Instructs the user how to resolve the gate."
   },
@@ -37380,7 +37380,7 @@
   "@securityConfigDeleteBackupTooltip": {
     "description": "Tooltip text"
   },
-  "securityConfigAdminKeysDesc": "Public keys authorized to send admin messages to this node",
+  "securityConfigAdminKeysDesc": "Public keys authorised to send admin messages to this node",
   "@securityConfigAdminKeysDesc": {
     "description": "Description text"
   },
@@ -38783,7 +38783,7 @@
     },
     "description": "Label in help center Parameters: {completed}, {total} = numeric count."
   },
-  "mapControlsCenterOnMe": "Center on me",
+  "mapControlsCenterOnMe": "Centre on me",
   "@mapControlsCenterOnMe": {
     "description": "Text displayed in map view"
   },
@@ -39047,7 +39047,7 @@
   "@helpDashboardOverviewTitle": {
     "description": "Title for dashboard_overview help topic"
   },
-  "helpDashboardOverviewDescription": "Your customizable mesh command center",
+  "helpDashboardOverviewDescription": "Your customizable mesh command centre",
   "@helpDashboardOverviewDescription": {
     "description": "Description for dashboard_overview help topic"
   },
@@ -39087,7 +39087,7 @@
   "@helpWorldMeshOverviewTitle": {
     "description": "Title for world_mesh_overview help topic"
   },
-  "helpWorldMeshOverviewDescription": "Global mesh network visualization",
+  "helpWorldMeshOverviewDescription": "Global mesh network visualisation",
   "@helpWorldMeshOverviewDescription": {
     "description": "Description for world_mesh_overview help topic"
   },
@@ -39199,7 +39199,7 @@
   "@helpNodedexConstellationTitle": {
     "description": "Title for nodedex_constellation help topic"
   },
-  "helpNodedexConstellationDescription": "A star-map visualization of historical co-seen node relationships",
+  "helpNodedexConstellationDescription": "A star-map visualisation of historical co-seen node relationships",
   "helpNodedexDetailTitle": "Node Profile",
   "@helpNodedexDetailTitle": {
     "description": "Title for the help center screen"
@@ -39331,7 +39331,7 @@
   "@helpNodesIntroBubble": {
     "description": "Help bubble text for step nodes_intro"
   },
-  "helpNodesStatusBubble": "**Green dot** means **Online** (heard recently). **Yellow** means **Seen recently**. **Gray** means **Offline**. LoRa has no offline signal-status is inferred.",
+  "helpNodesStatusBubble": "**Green dot** means **Online** (heard recently). **Yellow** means **Seen recently**. **Grey** means **Offline**. LoRa has no offline signal-status is inferred.",
   "@helpNodesStatusBubble": {
     "description": "Help bubble text for step nodes_status"
   },
@@ -39499,7 +39499,7 @@
   "@helpAutomationsToggleBubble": {
     "description": "Help bubble text for step automations_toggle"
   },
-  "helpDashboardIntroBubble": "Welcome to your **Dashboard**! This is your personalized command center. Everything you need, at a glance!",
+  "helpDashboardIntroBubble": "Welcome to your **Dashboard**! This is your personalised command center. Everything you need, at a glance!",
   "@helpDashboardIntroBubble": {
     "description": "Help bubble text for step dashboard_intro"
   },
@@ -39519,7 +39519,7 @@
   "@helpBuilderIntroBubble": {
     "description": "Help bubble text for step builder_intro"
   },
-  "helpBuilderTemplatesBubble": "Start with a **template** or build from blank. Templates give you gauges, charts, and status cards ready to customize!",
+  "helpBuilderTemplatesBubble": "Start with a **template** or build from blank. Templates give you gauges, charts, and status cards ready to customise!",
   "@helpBuilderTemplatesBubble": {
     "description": "Help bubble text for step builder_templates"
   },
@@ -39667,7 +39667,7 @@
   "@helpPositionGoodFixBubble": {
     "description": "Help bubble text for step position_good_fix"
   },
-  "helpSettingsIntroBubble": "Welcome to **Settings**! Here you can customize everything about your app and connected device.",
+  "helpSettingsIntroBubble": "Welcome to **Settings**! Here you can customise everything about your app and connected device.",
   "@helpSettingsIntroBubble": {
     "description": "Help bubble text for step settings_intro"
   },
@@ -39683,11 +39683,11 @@
   "@helpSettingsCloudBubble": {
     "description": "Help bubble text for step settings_cloud"
   },
-  "helpProfileIntroBubble": "This is **your profile**! Customize your mesh identity with a display name, callsign, and avatar.",
+  "helpProfileIntroBubble": "This is **your profile**! Customise your mesh identity with a display name, callsign, and avatar.",
   "@helpProfileIntroBubble": {
     "description": "Help bubble text for step profile_intro"
   },
-  "helpProfileCustomizeBubble": "Your profile is **optional and private by default**. Customize it to stand out on the mesh!",
+  "helpProfileCustomizeBubble": "Your profile is **optional and private by default**. Customise it to stand out on the mesh!",
   "@helpProfileCustomizeBubble": {
     "description": "Help bubble text for step profile_customize"
   },
@@ -39751,7 +39751,7 @@
   "@helpPresenceRecentBubble": {
     "description": "Help bubble text for step presence_recent"
   },
-  "helpPresenceInactiveBubble": "**Offline** nodes (gray) haven't been heard from in over 2 hours. They might be out of range or powered off.",
+  "helpPresenceInactiveBubble": "**Offline** nodes (grey) haven't been heard from in over 2 hours. They might be out of range or powered off.",
   "@helpPresenceInactiveBubble": {
     "description": "Help bubble text for step presence_inactive"
   },
@@ -39791,7 +39791,7 @@
   "@helpHealthMetricsBubble": {
     "description": "Help bubble text for step health_metrics"
   },
-  "helpHealthUtilizationBubble": "The **utilization chart** shows how busy your mesh is over time. Spikes might indicate problems.",
+  "helpHealthUtilizationBubble": "The **utilisation chart** shows how busy your mesh is over time. Spikes might indicate problems.",
   "@helpHealthUtilizationBubble": {
     "description": "Help bubble text for step health_utilization"
   },
@@ -39843,7 +39843,7 @@
   "@helpNodedexSigilsBubble": {
     "description": "Help bubble text for step nodedex_sigils"
   },
-  "helpNodedexTraitsBubble": "Nodes earn **Traits** based on real behavior - **Wanderer** moves between regions, **Beacon** is always online, **Ghost** is rarely seen, **Sentinel** holds a fixed position, **Relay** forwards traffic.",
+  "helpNodedexTraitsBubble": "Nodes earn **Traits** based on real behaviour - **Wanderer** moves between regions, **Beacon** is always online, **Ghost** is rarely seen, **Sentinel** holds a fixed position, **Relay** forwards traffic.",
   "@helpNodedexTraitsBubble": {
     "description": "Help bubble text for step nodedex_traits"
   },
@@ -39883,7 +39883,7 @@
   "@helpNodedexAutoSummaryBubble": {
     "description": "Help bubble text for step nodedex_auto_summary"
   },
-  "helpNodedexObservationTimelineBubble": "The **Observation Timeline** visualizes this node's encounter density over time, with relative labels showing how recently each observation was recorded.",
+  "helpNodedexObservationTimelineBubble": "The **Observation Timeline** visualises this node's encounter density over time, with relative labels showing how recently each observation was recorded.",
   "@helpNodedexObservationTimelineBubble": {
     "description": "Help bubble text for step nodedex_observation_timeline"
   },
@@ -39895,7 +39895,7 @@
   "@helpNodedexSignalBubble": {
     "description": "Help bubble text for step nodedex_signal"
   },
-  "helpNodedexSocialTagBubble": "The **Social Tag** is a label you assign to categorize this node - friend, relay, base station, or anything else. It's your personal metadata, never shared over the mesh.",
+  "helpNodedexSocialTagBubble": "The **Social Tag** is a label you assign to categorise this node - friend, relay, base station, or anything else. It's your personal metadata, never shared over the mesh.",
   "@helpNodedexSocialTagBubble": {
     "description": "Help bubble text for step nodedex_social_tag"
   },
@@ -39931,7 +39931,7 @@
   "@helpAlbumCoverBubble": {
     "description": "Help bubble text for step album_cover"
   },
-  "helpAlbumGroupingBubble": "Use the **group chips** to organize cards by **Trait** (Beacon, Relay, Ghost...), **Rarity** (Common through Legendary), or **Region** (geographic area). Each group gets its own album page.",
+  "helpAlbumGroupingBubble": "Use the **group chips** to organise cards by **Trait** (Beacon, Relay, Ghost...), **Rarity** (Common through Legendary), or **Region** (geographic area). Each group gets its own album page.",
   "@helpAlbumGroupingBubble": {
     "description": "Help bubble text for step album_grouping"
   },
@@ -39947,7 +39947,7 @@
   "@helpAlbumGalleryBubble": {
     "description": "Help bubble text for step album_gallery"
   },
-  "helpAlbumHolographicBubble": "Higher-rarity cards shimmer with a **holographic effect** - the rarer the card, the brighter the glow. This effect respects your **reduce-motion** setting and uses an optimized painter for grid thumbnails.",
+  "helpAlbumHolographicBubble": "Higher-rarity cards shimmer with a **holographic effect** - the rarer the card, the brighter the glow. This effect respects your **reduce-motion** setting and uses an optimised painter for grid thumbnails.",
   "@helpAlbumHolographicBubble": {
     "description": "Help bubble text for step album_holographic"
   },
@@ -39959,7 +39959,7 @@
   "@helpConstellationIntroBubble": {
     "description": "Help bubble text for step constellation_intro"
   },
-  "helpConstellationLayoutBubble": "The layout is **force-directed** - nodes that are frequently co-seen cluster together, while isolated nodes drift to the edges. The graph stabilizes after a moment so nothing shifts while you explore.",
+  "helpConstellationLayoutBubble": "The layout is **force-directed** - nodes that are frequently co-seen cluster together, while isolated nodes drift to the edges. The graph stabilises after a moment so nothing shifts while you explore.",
   "@helpConstellationLayoutBubble": {
     "description": "Help bubble text for step constellation_layout"
   },
@@ -39971,7 +39971,7 @@
   "@helpConstellationEdgesBubble": {
     "description": "Help bubble text for step constellation_edges"
   },
-  "helpConstellationSearchBubble": "The **search** icon lets you find a specific node by name or hex ID. The view automatically zooms and pans to center the matching node with a pulse highlight.",
+  "helpConstellationSearchBubble": "The **search** icon lets you find a specific node by name or hex ID. The view automatically zooms and pans to centre the matching node with a pulse highlight.",
   "@helpConstellationSearchBubble": {
     "description": "Help bubble text for step constellation_search"
   },
@@ -39983,7 +39983,7 @@
   "@helpConstellationDataBubble": {
     "description": "Help bubble text for step constellation_data"
   },
-  "helpCloudSyncIntroBubble": "**Cloud Sync** is a premium subscription that keeps your mesh data synchronized across all your devices - and serves as your **backup**. Without it, all data lives only on-device and is permanently lost if you delete the app or lose your phone.",
+  "helpCloudSyncIntroBubble": "**Cloud Sync** is a premium subscription that keeps your mesh data synchronised across all your devices - and serves as your **backup**. Without it, all data lives only on-device and is permanently lost if you delete the app or lose your phone.",
   "@helpCloudSyncIntroBubble": {
     "description": "Help bubble text for step cloud_sync_intro"
   },
@@ -40039,7 +40039,7 @@
   "@helpTakConnectBubble": {
     "description": "Help bubble text for step tak_connect"
   },
-  "helpTakAffiliationsBubble": "Every entity is colored by **standard affiliation** - blue for friendly, red for hostile, green for neutral, yellow for unknown. The icon changes by dimension too: ground, air, sea, or space.",
+  "helpTakAffiliationsBubble": "Every entity is coloured by **standard affiliation** - blue for friendly, red for hostile, green for neutral, yellow for unknown. The icon changes by dimension too: ground, air, sea, or space.",
   "@helpTakAffiliationsBubble": {
     "description": "Help bubble text for step tak_affiliations"
   },
@@ -40163,11 +40163,11 @@
   "@helpFtlUsbBubble": {
     "description": "Help bubble text for step ftl_usb"
   },
-  "helpNodeDexSectionSigil": "A unique procedural glyph generated from this node's identity. The shape, symmetry, and color palette are deterministic - the same node always produces the same sigil. Think of it as a visual fingerprint.",
+  "helpNodeDexSectionSigil": "A unique procedural glyph generated from this node's identity. The shape, symmetry, and colour palette are deterministic - the same node always produces the same sigil. Think of it as a visual fingerprint.",
   "@helpNodeDexSectionSigil": {
     "description": "Section help text for sigil in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionTrait": "An inferred personality archetype derived from behavioral signals: movement patterns, encounter frequency, signal consistency, and session duration. Confidence increases as more data is collected over time.",
+  "helpNodeDexSectionTrait": "An inferred personality archetype derived from behavioural signals: movement patterns, encounter frequency, signal consistency, and session duration. Confidence increases as more data is collected over time.",
   "@helpNodeDexSectionTrait": {
     "description": "Section help text for trait in nodeDexSectionHelp"
   },
@@ -40187,7 +40187,7 @@
   "@helpNodeDexSectionSignal": {
     "description": "Section help text for signal in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionSocialTag": "A personal label you assign to categorize this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organize your network.",
+  "helpNodeDexSectionSocialTag": "A personal label you assign to categorise this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.",
   "@helpNodeDexSectionSocialTag": {
     "description": "Section help text for social_tag in nodeDexSectionHelp"
   },
@@ -40211,7 +40211,7 @@
   "@helpNodeDexSectionCoseen": {
     "description": "Section help text for coseen in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionDevice": "Live telemetry from the node: battery percentage, hardware model, firmware version, channel utilization, and uptime. This data is only available when the node is actively heard on the mesh.",
+  "helpNodeDexSectionDevice": "Live telemetry from the node: battery percentage, hardware model, firmware version, channel utilisation, and uptime. This data is only available when the node is actively heard on the mesh.",
   "@helpNodeDexSectionDevice": {
     "description": "Section help text for device in nodeDexSectionHelp"
   },
@@ -40219,7 +40219,7 @@
   "@helpNodeDexSectionTraitEvidence": {
     "description": "Section help text for trait_evidence in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionAdditionalTraits": "Other behavioral archetypes that also scored for this node, ranked by confidence. A node rarely fits a single archetype perfectly - secondary traits reveal nuance, like an Anchor that also acts as a Beacon, or a Drifter with Sentinel-like stretches.",
+  "helpNodeDexSectionAdditionalTraits": "Other behavioural archetypes that also scored for this node, ranked by confidence. A node rarely fits a single archetype perfectly - secondary traits reveal nuance, like an Anchor that also acts as a Beacon, or a Drifter with Sentinel-like stretches.",
   "@helpNodeDexSectionAdditionalTraits": {
     "description": "Section help text for additional_traits in nodeDexSectionHelp"
   },
@@ -40247,11 +40247,11 @@
   "@nodedexHelpRadioCompatibility": {
     "description": "Help sheet title for the Radio Compatibility section"
   },
-  "helpNodeDexSectionAlbumRarity": "Rarity tiers are computed from encounter count and inferred trait. Common nodes have few encounters, while Legendary nodes combine rare traits with deep observation history. Rarity determines the card border color and holographic shimmer intensity.",
+  "helpNodeDexSectionAlbumRarity": "Rarity tiers are computed from encounter count and inferred trait. Common nodes have few encounters, while Legendary nodes combine rare traits with deep observation history. Rarity determines the card border colour and holographic shimmer intensity.",
   "@helpNodeDexSectionAlbumRarity": {
     "description": "Section help text for album_rarity in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionAlbumGrouping": "Cards can be grouped by Trait (behavioral archetype), Rarity (encounter-based tier), or Region (geographic area where first seen). Tap the group chips below the cover to switch between views.",
+  "helpNodeDexSectionAlbumGrouping": "Cards can be grouped by Trait (behavioural archetype), Rarity (encounter-based tier), or Region (geographic area where first seen). Tap the group chips below the cover to switch between views.",
   "@helpNodeDexSectionAlbumGrouping": {
     "description": "Section help text for album_grouping in nodeDexSectionHelp"
   },
@@ -40279,15 +40279,15 @@
   "@helpTakSectionAffiliation": {
     "description": "Section help text for affiliation in takSectionHelp"
   },
-  "helpTakSectionCotType": "The CoT type string encodes an entity's affiliation, dimension, and function using standard atoms separated by hyphens. For example, \"a-f-G-U-C-I\" is an atom (a), friendly (f), ground (G), unit (U-C), sub-type (I). The icon and color are derived from this string.",
+  "helpTakSectionCotType": "The CoT type string encodes an entity's affiliation, dimension, and function using standard atoms separated by hyphens. For example, \"a-f-G-U-C-I\" is an atom (a), friendly (f), ground (G), unit (U-C), sub-type (I). The icon and colour are derived from this string.",
   "@helpTakSectionCotType": {
     "description": "Section help text for cot_type in takSectionHelp"
   },
-  "helpTakSectionIdentity": "The UID uniquely identifies this entity across all CoT messages. The callsign is a human-readable label assigned by the TAK server. The type string determines the entity's icon, color, and classification.",
+  "helpTakSectionIdentity": "The UID uniquely identifies this entity across all CoT messages. The callsign is a human-readable label assigned by the TAK server. The type string determines the entity's icon, colour, and classification.",
   "@helpTakSectionIdentity": {
     "description": "Section help text for identity in takSectionHelp"
   },
-  "helpTakSectionPosition": "Latitude and longitude in WGS-84 decimal degrees as reported in the CoT event. Tap the \"Show on Map\" icon in the app bar to center the map on this position.",
+  "helpTakSectionPosition": "Latitude and longitude in WGS-84 decimal degrees as reported in the CoT event. Tap the \"Show on Map\" icon in the app bar to centre the map on this position.",
   "@helpTakSectionPosition": {
     "description": "Section help text for position in takSectionHelp"
   },
@@ -40443,7 +40443,7 @@
   "@whatsNewTakGatewayTitle": {
     "description": "What's new feature title: TAK Gateway"
   },
-  "whatsNewTakGatewayDescription": "Bridge your mesh into the Team Awareness Kit (TAK) ecosystem. SocialMesh now connects to a TAK Gateway via WebSocket and streams live Cursor-on-Target entities onto your map.\n\nEvery entity is colored by standard affiliation and given a dimension-specific icon. Filter by affiliation, search callsigns, track entities with a long-press, and tap any marker for full CoT details. Find it in the drawer menu under Mesh.",
+  "whatsNewTakGatewayDescription": "Bridge your mesh into the Team Awareness Kit (TAK) ecosystem. SocialMesh now connects to a TAK Gateway via WebSocket and streams live Cursor-on-Target entities onto your map.\n\nEvery entity is coloured by standard affiliation and given a dimension-specific icon. Filter by affiliation, search callsigns, track entities with a long-press, and tap any marker for full CoT details. Find it in the drawer menu under Mesh.",
   "@whatsNewTakGatewayDescription": {
     "description": "What's new description for TAK Gateway feature"
   },
@@ -41021,7 +41021,7 @@
   "@whatsNewHeadline": {
     "description": "Headline for What's New popup"
   },
-  "connectingStatusInitializing": "Initializing",
+  "connectingStatusInitializing": "Initialising",
   "@connectingStatusInitializing": {
     "description": "UI text: connecting status initializing"
   },
@@ -41126,7 +41126,7 @@
     },
     "description": "Error message in automations Parameters: {error} = error/status message."
   },
-  "automationErrorNotificationsNotInit": "Notifications not initialized",
+  "automationErrorNotificationsNotInit": "Notifications not initialised",
   "@automationErrorNotificationsNotInit": {
     "description": "Error message in automations"
   },
@@ -42487,7 +42487,7 @@
   "@sipSignalPanelTitle": {
     "description": "Header inside the Signal composer panel."
   },
-  "sipSignalPanelSubtitle": "A short musical phrase or a Morse message - synthesized locally on both sides.",
+  "sipSignalPanelSubtitle": "A short musical phrase or a Morse message - synthesised locally on both sides.",
   "@sipSignalPanelSubtitle": {
     "description": "Body copy under the Signal panel title explaining the no-audio-on-the-wire model."
   },
@@ -43477,7 +43477,7 @@
   "@sipHubScanningTitlePrefix": {
     "description": "Prefix for the animated SIP Hub scanning empty state title (trailing space separates from keyword)."
   },
-  "sipHubScanningTitleKeyword": "neighbors",
+  "sipHubScanningTitleKeyword": "neighbours",
   "@sipHubScanningTitleKeyword": {
     "description": "Keyword for the animated SIP Hub scanning empty state title (gradient-animated)."
   },
@@ -44727,7 +44727,7 @@
   "@meshServicesIntentList": {
     "description": "Intent-first label for the list capability in the creation flow."
   },
-  "meshServicesIntentListDescription": "Organize items, jobs, or supplies people nearby can work through together.",
+  "meshServicesIntentListDescription": "Organise items, jobs, or supplies people nearby can work through together.",
   "@meshServicesIntentListDescription": {
     "description": "Intent-first description for the list capability in the creation flow."
   },
@@ -44882,7 +44882,7 @@
   "@serviceDetailUnknownTitle": {
     "description": "Title shown when a service type is not recognized."
   },
-  "serviceDetailUnknownBody": "Service type \"{serviceType}\" is not recognized by this version of the app.",
+  "serviceDetailUnknownBody": "Service type \"{serviceType}\" is not recognised by this version of the app.",
   "@serviceDetailUnknownBody": {
     "description": "Body text shown when a service type is not recognized.",
     "placeholders": {
@@ -45873,7 +45873,7 @@
   "@offlineMapSearchFailed": {
     "description": "Shown when a place search returns no result or fails (e.g. offline)"
   },
-  "offlineMapLocationOff": "Location services are off. Turn them on to center the map.",
+  "offlineMapLocationOff": "Location services are off. Turn them on to centre the map.",
   "@offlineMapLocationOff": {
     "description": "Shown when device location services are disabled and the user taps center-on-me on the offline map"
   },
@@ -48822,7 +48822,7 @@
   "@reticulumDiagExperimental": {
     "description": "Pill label marking the Reticulum diagnostics screen as experimental."
   },
-  "reticulumDiagDescription": "SocialMesh observes RNS traffic on the mesh; behavior may be incomplete while the wire format is being characterized.",
+  "reticulumDiagDescription": "SocialMesh observes RNS traffic on the mesh; behaviour may be incomplete while the wire format is being characterized.",
   "@reticulumDiagDescription": {
     "description": "Header description on the Reticulum diagnostics screen."
   },
@@ -50685,7 +50685,7 @@
   "@licenseOrgMembersSuspendedTitleSuffix": {
     "description": "Suspended-org title suffix on the License Org Members sheet (empty in English so the keyword is the last word)."
   },
-  "licenseOrgMembersSuspendedTagline": "The group license is suspended. Members are hidden until the license is restored.",
+  "licenseOrgMembersSuspendedTagline": "The group licence is suspended. Members are hidden until the licence is restored.",
   "@licenseOrgMembersSuspendedTagline": {
     "description": "Suspended-org tagline on the License Org Members sheet. Explains the privacy gate (members hidden) so the admin understands why the list is empty."
   },
@@ -51139,7 +51139,7 @@
   "@licenseOrgOverviewEmptyTitlePrefix": {
     "description": "Empty-state title prefix on the License Org Overview screen, shown when the user has zero license orgs. Combined with keyword and suffix to form 'No group licenses yet'."
   },
-  "licenseOrgOverviewEmptyTitleKeyword": "group licenses",
+  "licenseOrgOverviewEmptyTitleKeyword": "group licences",
   "@licenseOrgOverviewEmptyTitleKeyword": {
     "description": "Empty-state title gradient keyword on the License Org Overview screen."
   },
@@ -51151,7 +51151,7 @@
   "@licenseOrgOverviewEmptyTagline1": {
     "description": "First rotating tagline under the empty-state title on the License Org Overview screen. Explains the two ways a user becomes a license org member."
   },
-  "licenseOrgOverviewEmptyTagline2": "Group licenses let you share premium features with teammates.",
+  "licenseOrgOverviewEmptyTagline2": "Group licences let you share premium features with teammates.",
   "@licenseOrgOverviewEmptyTagline2": {
     "description": "Second rotating tagline on the License Org Overview empty state. Highlights the value proposition."
   },
@@ -51171,7 +51171,7 @@
   "@licenseOrgOverviewErrorTitleKeyword": {
     "description": "Error-state title gradient keyword on the License Org Overview screen."
   },
-  "licenseOrgOverviewErrorTitleSuffix": "your licenses",
+  "licenseOrgOverviewErrorTitleSuffix": "your licences",
   "@licenseOrgOverviewErrorTitleSuffix": {
     "description": "Error-state title suffix on the License Org Overview screen."
   },
