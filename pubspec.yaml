@@ -18,7 +18,7 @@ dependencies:
   riverpod_annotation: ^4.0.8
 
   # BLE Communication
-  flutter_blue_plus: ^2.3.15
+  flutter_blue_plus: ^2.3.16
   nordic_dfu: ^8.1.0
 
   # USB Serial Communication
