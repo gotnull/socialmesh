@@ -1204,9 +1204,9 @@ PODS:
     - RecaptchaInterop (~> 101.0)
   - audio_session (0.0.1):
     - Flutter
-  - background_fetch (1.7.0):
+  - background_fetch (2.0.1):
     - Flutter
-    - TSBackgroundFetch (~> 4.1.0)
+    - TSBackgroundFetch (~> 4.2)
   - bonsoir_darwin (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -1742,7 +1742,7 @@ PODS:
     - StripeUICore (= 26.13.0)
   - StripeUICore (26.13.0):
     - StripeCore (= 26.13.0)
-  - TSBackgroundFetch (4.1.1)
+  - TSBackgroundFetch (4.2.1)
   - url_launcher_ios (0.0.1):
     - Flutter
   - video_player_avfoundation (0.0.1):
@@ -1982,7 +1982,7 @@ SPEC CHECKSUMS:
   AppAuth: 3a08d0739dfbebc98104f5baa69d23201122bfd9
   AppCheckCore: e215d35177a9cf469927863e69c13e220df32a8b
   audio_session: 9bb7f6c970f21241b19f5a3658097ae459681ba0
-  background_fetch: b273c4b6911fc2e309790b46b5658b7edc40b73b
+  background_fetch: f22ad4e1bf01b28f8c968c7d176a047e59f46583
   bonsoir_darwin: 14bd7429acb51db6a8e51f6574ac3b1ea0037a87
   BoringSSL-GRPC: dded2a44897e45f28f08ae87a55ee4bcd19bc508
   camera_avfoundation: 968a9a5323c79a99c166ad9d7866bfd2047b5a9b
@@ -2083,7 +2083,7 @@ SPEC CHECKSUMS:
   StripePaymentSheet: e250c2518ea55f6c81fa124320343535ccb458a6
   StripePaymentsUI: c15703ef9d7029a771b6888e112ea24ff328cdba
   StripeUICore: 64ea2cd22d214b711cfc39bce86863e1afa9993e
-  TSBackgroundFetch: 18918b6449a1e3f01eb0f5b44d6d79ce6160a5a5
+  TSBackgroundFetch: 1aa0448c432ad1ba117df140e55d11aeedc814cd
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
   video_player_avfoundation: 3453f792138786248960ca029747fcd9f318ef52
   workmanager_apple: 1fc2a64e6a63ed3540fbb91b65f0c0d501881248

@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The private key backup in Security settings is kept in this phone's secure storage and stays on this phone.
 - IFTTT webhook keys and custom webhook URLs are kept in the phone's secure storage and are left out of synced settings.
 - A device configuration backup file holds the radio's settings, channels and admin keys but not its private key. The private key has its own backup in Security settings.
+- English text uses Australian spelling throughout, such as colour, centre, neighbour and optimise.
+
+### Fixed
+
+- The back of a NodeDex card fits its details on a short card, such as a phone held sideways, instead of running past the bottom edge.
+- The help text under the IFTTT key field wraps instead of being cut off.
 
 ## [1.88.0] - 2026-12-01
 

@@ -372,25 +372,41 @@ class _CardBack extends StatelessWidget {
                   _OrnamentLine(color: rarity.borderColor, scale: scale),
                   SizedBox(height: AppTheme.spacing8 * scale),
 
-                  // Encounter stats
-                  _StatsSection(entry: entry, scale: scale),
-                  SizedBox(height: AppTheme.spacing6 * scale),
-
-                  // Trait classification
-                  _TraitSection(traitResult: effectiveTrait, scale: scale),
-                  SizedBox(height: AppTheme.spacing6 * scale),
-
-                  // Patina breakdown (if available)
-                  if (patinaResult != null) ...[
-                    _PatinaSection(
-                      result: patinaResult!,
-                      accentColor: traitColor,
-                      scale: scale,
+                  // Stats, trait and patina keep their natural size and
+                  // shrink as one block, never clip, when the card is short
+                  // (landscape, large text).
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: constraints.maxWidth,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _StatsSection(entry: entry, scale: scale),
+                              SizedBox(height: AppTheme.spacing6 * scale),
+                              _TraitSection(
+                                traitResult: effectiveTrait,
+                                scale: scale,
+                              ),
+                              SizedBox(height: AppTheme.spacing6 * scale),
+                              if (patinaResult != null) ...[
+                                _PatinaSection(
+                                  result: patinaResult!,
+                                  accentColor: traitColor,
+                                  scale: scale,
+                                ),
+                                SizedBox(height: AppTheme.spacing6 * scale),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    SizedBox(height: AppTheme.spacing6 * scale),
-                  ],
-
-                  const Spacer(),
+                  ),
 
                   // Region and co-seen summary
                   _BottomSummary(entry: entry, rarity: rarity, scale: scale),
