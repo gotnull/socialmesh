@@ -2812,9 +2812,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get channelOptionsHideButton => 'Приховати';
 
   @override
-  String get channelOptionsInviteLink => 'Поділитися посиланням-запрошенням';
-
-  @override
   String get channelOptionsKeyCopied => 'Ключ скопійовано до буфера обміну';
 
   @override
@@ -2848,20 +2845,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Відскануйте цей QR-код у SocialMesh, щоб приєднатися до каналу';
 
   @override
-  String get channelShareCreatingInvite => 'Створення посилання-запрошення...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Канал $index';
   }
-
-  @override
-  String get channelShareInviteCopied =>
-      'Посилання-запрошення скопійовано до буфера обміну';
-
-  @override
-  String get channelShareInviteFailed =>
-      'Не вдалося створити посилання-запрошення';
 
   @override
   String get channelShareMessage => 'Приєднуйтесь до мого каналу в SocialMesh!';
@@ -2869,12 +2855,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Відскануйте цей QR-код у SocialMesh, щоб імпортувати цей канал';
-
-  @override
-  String get channelShareSignInAction => 'Увійти';
-
-  @override
-  String get channelShareSignInRequired => 'Увійдіть, щоб ділитися каналами';
 
   @override
   String channelShareSubject(String channelName) {
@@ -29052,7 +29032,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Зробіть резервну копію приватного ключа у захищеному сховищі для відновлення. Ключі зберігаються в зв\'язці ключів пристрою з увімкненою синхронізацією iCloud.';
+      'Збережіть копію приватного ключа в захищеному сховищі цього телефона, щоб пізніше відновити його на радіо. Копія залишається на цьому телефоні й ніколи не синхронізується з іншими пристроями.';
 
   @override
   String get securityConfigBackupBtn => 'Резервне копіювання';

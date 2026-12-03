@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/services/ifttt/ifttt_service.dart';
@@ -13,8 +14,92 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     service = IftttService();
     await service.init();
+  });
+
+  group('credential storage', () {
+    const jsonWithCredentials =
+        '{"enabled":true,"webhookKey":"stored-key",'
+        '"webhookMode":"ifttt","customWebhookUrl":"http://ha.local/hook/abc",'
+        '"batteryThreshold":15}';
+
+    test('moves credentials from preferences into secure storage', () async {
+      SharedPreferences.setMockInitialValues({
+        'ifttt_config': jsonWithCredentials,
+      });
+      FlutterSecureStorage.setMockInitialValues({});
+
+      final moved = IftttService();
+      await moved.init();
+
+      expect(moved.config.webhookKey, 'stored-key');
+      expect(moved.config.customWebhookUrl, 'http://ha.local/hook/abc');
+      expect(moved.config.batteryThreshold, 15);
+
+      const storage = FlutterSecureStorage();
+      expect(await storage.read(key: 'ifttt_webhook_key'), 'stored-key');
+      expect(
+        await storage.read(key: 'ifttt_custom_webhook_url'),
+        'http://ha.local/hook/abc',
+      );
+
+      final prefs = await SharedPreferences.getInstance();
+      final stored = prefs.getString('ifttt_config')!;
+      expect(stored.contains('stored-key'), isFalse);
+      expect(stored.contains('ha.local'), isFalse);
+
+      final reloaded = IftttService();
+      await reloaded.init();
+      expect(reloaded.config.webhookKey, 'stored-key');
+    });
+
+    test('saveConfig keeps credentials out of preferences', () async {
+      await service.saveConfig(
+        const IftttConfig(enabled: true, webhookKey: 'saved-key'),
+      );
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('ifttt_config')!.contains('saved-key'), isFalse);
+      expect(service.toJsonString().contains('saved-key'), isFalse);
+      expect(
+        await const FlutterSecureStorage().read(key: 'ifttt_webhook_key'),
+        'saved-key',
+      );
+    });
+
+    test('clearing the key deletes it from secure storage', () async {
+      await service.saveConfig(const IftttConfig(webhookKey: 'old'));
+      await service.saveConfig(const IftttConfig());
+
+      expect(
+        await const FlutterSecureStorage().read(key: 'ifttt_webhook_key'),
+        isNull,
+      );
+    });
+
+    test(
+      'cloud restore applies settings and ignores cloud credentials',
+      () async {
+        await service.saveConfig(const IftttConfig(webhookKey: 'device-key'));
+
+        await service.loadFromJson(jsonWithCredentials);
+
+        expect(service.config.webhookKey, 'device-key');
+        expect(service.config.customWebhookUrl, isEmpty);
+        expect(service.config.batteryThreshold, 15);
+      },
+    );
+
+    test('jsonCarriesCredentials detects credentials', () {
+      expect(IftttService.jsonCarriesCredentials(jsonWithCredentials), isTrue);
+      expect(
+        IftttService.jsonCarriesCredentials(service.toJsonString()),
+        isFalse,
+      );
+      expect(IftttService.jsonCarriesCredentials('not json'), isFalse);
+    });
   });
 
   group('IftttConfig', () {
@@ -68,7 +153,7 @@ void main() {
       expect(modified.webhookKey, 'key'); // preserved
     });
 
-    test('toJson and fromJson round-trip', () {
+    test('toJson and fromJson round-trip settings, never credentials', () {
       const original = IftttConfig(
         enabled: true,
         webhookKey: 'my-key',
@@ -95,9 +180,11 @@ void main() {
       final restored = IftttConfig.fromJson(json);
 
       expect(restored.enabled, original.enabled);
-      expect(restored.webhookKey, original.webhookKey);
+      expect(json.containsKey('webhookKey'), isFalse);
+      expect(json.containsKey('customWebhookUrl'), isFalse);
+      expect(restored.webhookKey, isEmpty);
       expect(restored.webhookMode, original.webhookMode);
-      expect(restored.customWebhookUrl, original.customWebhookUrl);
+      expect(restored.customWebhookUrl, isEmpty);
       expect(restored.messageReceived, original.messageReceived);
       expect(restored.nodeOnline, original.nodeOnline);
       expect(restored.nodeOffline, original.nodeOffline);
@@ -736,7 +823,7 @@ void main() {
   });
 
   group('IftttService - Cloud Sync', () {
-    test('toJsonString exports full config', () async {
+    test('toJsonString exports settings without credentials', () async {
       await service.saveConfig(
         const IftttConfig(
           enabled: true,
@@ -754,24 +841,24 @@ void main() {
 
       final jsonString = service.toJsonString();
 
-      expect(jsonString, contains('cloud-test-key'));
+      expect(jsonString, isNot(contains('cloud-test-key')));
       expect(jsonString, contains('15'));
       expect(jsonString, contains('Tracked Device'));
       expect(jsonString, contains('"enabled":true'));
       expect(jsonString, contains('"webhookMode":"customUrl"'));
-      expect(jsonString, contains('http://10.0.0.5:8123/hook'));
+      expect(jsonString, isNot(contains('10.0.0.5')));
     });
 
     test('toJsonString exports default config when nothing saved', () async {
       final jsonString = service.toJsonString();
 
       expect(jsonString, contains('"enabled":false'));
-      expect(jsonString, contains('"webhookKey":""'));
+      expect(jsonString, isNot(contains('webhookKey')));
       expect(jsonString, contains('"webhookMode":"ifttt"'));
-      expect(jsonString, contains('"customWebhookUrl":""'));
+      expect(jsonString, isNot(contains('customWebhookUrl')));
     });
 
-    test('loadFromJson restores config', () async {
+    test('loadFromJson restores settings, credentials stay local', () async {
       // First save a config
       await service.saveConfig(
         const IftttConfig(
@@ -794,9 +881,9 @@ void main() {
       // Restore from JSON
       await service.loadFromJson(jsonString);
 
-      // Verify restored
+      // Settings come back; the key cleared on this device stays cleared.
       expect(service.config.enabled, true);
-      expect(service.config.webhookKey, 'restore-key');
+      expect(service.config.webhookKey, '');
       expect(service.config.batteryThreshold, 25);
       expect(service.config.temperatureThreshold, 45.0);
       expect(service.config.geofenceNodeNum, 12345);
@@ -817,7 +904,7 @@ void main() {
     });
 
     test(
-      'toJsonString and loadFromJson round-trip preserves all data',
+      'toJsonString and loadFromJson round-trip preserves all settings',
       () async {
         const original = IftttConfig(
           enabled: true,
@@ -847,12 +934,12 @@ void main() {
         await service.saveConfig(const IftttConfig()); // Reset
         await service.loadFromJson(jsonString);
 
-        // Verify all data preserved
+        // Every setting comes back; credentials never travel in the JSON.
         final restored = service.config;
         expect(restored.enabled, original.enabled);
-        expect(restored.webhookKey, original.webhookKey);
+        expect(restored.webhookKey, isEmpty);
         expect(restored.webhookMode, original.webhookMode);
-        expect(restored.customWebhookUrl, original.customWebhookUrl);
+        expect(restored.customWebhookUrl, isEmpty);
         expect(restored.messageReceived, original.messageReceived);
         expect(restored.nodeOnline, original.nodeOnline);
         expect(restored.nodeOffline, original.nodeOffline);
@@ -884,7 +971,7 @@ void main() {
 
       final json = config.toJson();
       expect(json['webhookMode'], 'customUrl');
-      expect(json['customWebhookUrl'], 'http://192.168.1.1/hook');
+      expect(json.containsKey('customWebhookUrl'), isFalse);
     });
 
     test('toJson serializes ifttt mode as string', () {
@@ -917,9 +1004,9 @@ void main() {
     test('legacy config without webhookMode defaults to ifttt', () async {
       // Simulate a legacy config stored before the webhookMode field existed
       final prefs = await SharedPreferences.getInstance();
-      final legacyJson = jsonEncode({
+      final jsonWithCredentials = jsonEncode({
         'enabled': true,
-        'webhookKey': 'legacy-key',
+        'webhookKey': 'stored-key',
         'messageReceived': true,
         'nodeOnline': true,
         'nodeOffline': true,
@@ -933,14 +1020,14 @@ void main() {
         'geofenceThrottleMinutes': 30,
         // No webhookMode or customWebhookUrl fields
       });
-      await prefs.setString('ifttt_config', legacyJson);
+      await prefs.setString('ifttt_config', jsonWithCredentials);
 
       final service2 = IftttService();
       await service2.init();
 
       expect(service2.config.webhookMode, WebhookMode.ifttt);
       expect(service2.config.customWebhookUrl, '');
-      expect(service2.config.webhookKey, 'legacy-key');
+      expect(service2.config.webhookKey, 'stored-key');
       expect(service2.isActive, true);
     });
   });

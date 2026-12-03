@@ -3948,9 +3948,6 @@
   "@channelOptionsHideButton": {
     "description": "Button label in channel configuration"
   },
-  "@channelOptionsInviteLink": {
-    "description": "Text displayed in channel configuration"
-  },
   "@channelOptionsKeyCopied": {
     "description": "Text displayed in channel configuration"
   },
@@ -3977,9 +3974,6 @@
   "@channelOptionsViewKey": {
     "description": "Text displayed in channel configuration"
   },
-  "@channelShareCreatingInvite": {
-    "description": "Text displayed in channel configuration"
-  },
   "@channelShareDefaultName": {
     "placeholders": {
       "index": {
@@ -3988,22 +3982,10 @@
     },
     "description": "Text in channel configuration Parameters: {index} = numeric index."
   },
-  "@channelShareInviteCopied": {
-    "description": "Text displayed in channel configuration"
-  },
-  "@channelShareInviteFailed": {
-    "description": "Error message in channel configuration"
-  },
   "@channelShareMessage": {
     "description": "Text displayed in channel configuration"
   },
   "@channelShareQrInfo": {
-    "description": "Text displayed in channel configuration"
-  },
-  "@channelShareSignInAction": {
-    "description": "Button label in channel configuration"
-  },
-  "@channelShareSignInRequired": {
     "description": "Text displayed in channel configuration"
   },
   "@channelShareSubject": {
@@ -27869,7 +27851,6 @@
   "channelOptionsDeleted": "Canale eliminato",
   "channelOptionsEdit": "Modifica canale",
   "channelOptionsHideButton": "Nascondi",
-  "channelOptionsInviteLink": "Condividi link di invito",
   "channelOptionsKeyCopied": "Chiave copiata negli appunti",
   "channelOptionsKeySubtitle": "{keyBits} bit · {keyBytes} byte · Base64",
   "channelOptionsKeyTitle": "Chiave di crittografia",
@@ -27880,14 +27861,9 @@
   "channelOptionsViewKey": "Visualizza chiave di crittografia",
   "channelOptionsViewQr": "Mostra codice QR",
   "channelOptionsViewQrInfo": "Scansiona questo codice QR in SocialMesh per unirti a questo canale",
-  "channelShareCreatingInvite": "Creazione link di invito...",
   "channelShareDefaultName": "Canale {index}",
-  "channelShareInviteCopied": "Link di invito copiato negli appunti",
-  "channelShareInviteFailed": "Creazione link di invito fallita",
   "channelShareMessage": "Unisciti al mio canale su SocialMesh!",
   "channelShareQrInfo": "Scansiona questo codice QR in SocialMesh per importare questo canale",
-  "channelShareSignInAction": "Accedi",
-  "channelShareSignInRequired": "Accedi per condividere canali",
   "channelShareSubject": "Canale SocialMesh: {channelName}",
   "channelShareTitle": "Condividi canale",
   "channelWizardBackButton": "Indietro",
@@ -35345,7 +35321,7 @@
   "securityConfigBackedUp": "Chiave privata salvata nell'archivio sicuro",
   "securityConfigBackupBtn": "Backup",
   "securityConfigBackupDeleted": "Backup eliminato",
-  "securityConfigBackupDesc": "Esegui il backup della chiave privata su archivio sicuro per il recupero. Le chiavi vengono salvate nel portachiavi del dispositivo con sincronizzazione iCloud.",
+  "securityConfigBackupDesc": "Conserva una copia della chiave privata nell'archivio sicuro di questo telefono per ripristinarla in seguito sulla radio. La copia resta su questo telefono e non viene mai sincronizzata con altri dispositivi.",
   "securityConfigBackupFailed": "Backup chiave fallito: {error}",
   "securityConfigDebugLogging": "Log di debug",
   "securityConfigDebugLoggingSubtitle": "Abilita output log di debug dettagliato",

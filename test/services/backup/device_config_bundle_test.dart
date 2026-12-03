@@ -14,6 +14,31 @@ import 'package:socialmesh/services/backup/device_config_bundle.dart';
 
 void main() {
   group('DeviceConfigBundle', () {
+    test('encode never writes the private key, keeps admin keys', () {
+      final privateKey = List<int>.generate(32, (i) => i + 1);
+      final adminKey = List<int>.generate(32, (i) => 200 - i);
+      final bundle = DeviceConfigBundle(
+        createdAt: DateTime.utc(2026, 12, 3),
+        security: config_pb.Config_SecurityConfig()
+          ..privateKey = privateKey
+          ..adminKey.add(adminKey)
+          ..serialEnabled = true,
+      );
+
+      final json = bundle.encode();
+      final restored = DeviceConfigBundle.decode(json);
+
+      expect(restored.security!.hasPrivateKey(), isFalse);
+      expect(restored.security!.adminKey.single, adminKey);
+      expect(restored.security!.serialEnabled, isTrue);
+      expect(json.contains(base64Encode(privateKey)), isFalse);
+      expect(
+        bundle.security!.privateKey,
+        privateKey,
+        reason: 'encode must not mutate the live config',
+      );
+    });
+
     test('round-trip encode/decode preserves every section byte-for-byte', () {
       final bundle = _buildFixtureBundle();
       final json = bundle.encode();

@@ -2773,9 +2773,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelOptionsHideButton => 'Hide';
 
   @override
-  String get channelOptionsInviteLink => 'Share Invite Link';
-
-  @override
   String get channelOptionsKeyCopied => 'Key copied to clipboard';
 
   @override
@@ -2809,18 +2806,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scan this QR code in SocialMesh to join this channel';
 
   @override
-  String get channelShareCreatingInvite => 'Creating invite link...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Channel $index';
   }
-
-  @override
-  String get channelShareInviteCopied => 'Invite link copied to clipboard';
-
-  @override
-  String get channelShareInviteFailed => 'Failed to create invite link';
 
   @override
   String get channelShareMessage => 'Join my channel on SocialMesh!';
@@ -2828,12 +2816,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Scan this QR code in SocialMesh to import this channel';
-
-  @override
-  String get channelShareSignInAction => 'Sign In';
-
-  @override
-  String get channelShareSignInRequired => 'Sign in to share channels';
 
   @override
   String channelShareSubject(String channelName) {
@@ -28681,7 +28663,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Backup your private key to secure storage for recovery. Keys are stored in the device keychain with iCloud sync enabled.';
+      'Keep a copy of your private key in this phone\'s secure storage so you can restore it to the radio later. The copy stays on this phone and never syncs to other devices.';
 
   @override
   String get securityConfigBackupBtn => 'Backup';

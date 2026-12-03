@@ -2818,9 +2818,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get channelOptionsHideButton => 'Ausblenden';
 
   @override
-  String get channelOptionsInviteLink => 'Einladungslink teilen';
-
-  @override
   String get channelOptionsKeyCopied =>
       'Schlüssel in die Zwischenablage kopiert';
 
@@ -2857,20 +2854,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Scannen Sie diesen QR-Code in SocialMesh, um diesem Kanal beizutreten';
 
   @override
-  String get channelShareCreatingInvite => 'Einladungslink wird erstellt...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Kanal $index';
   }
-
-  @override
-  String get channelShareInviteCopied =>
-      'Einladungslink in die Zwischenablage kopiert';
-
-  @override
-  String get channelShareInviteFailed =>
-      'Einladungslink konnte nicht erstellt werden';
 
   @override
   String get channelShareMessage =>
@@ -2879,13 +2865,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Scannen Sie diesen QR-Code in SocialMesh, um diesen Kanal zu importieren';
-
-  @override
-  String get channelShareSignInAction => 'Anmelden';
-
-  @override
-  String get channelShareSignInRequired =>
-      'Melden Sie sich an, um Kanäle zu teilen';
 
   @override
   String channelShareSubject(String channelName) {
@@ -29097,7 +29076,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Sichern Sie Ihren privaten Schlüssel zur Wiederherstellung im sicheren Speicher. Schlüssel werden im Geräteschlüsselbund mit aktivierter iCloud-Synchronisierung gespeichert.';
+      'Bewahren Sie eine Kopie Ihres privaten Schlüssels im sicheren Speicher dieses Telefons auf, um ihn später auf dem Funkgerät wiederherzustellen. Die Kopie bleibt auf diesem Telefon und wird nie mit anderen Geräten synchronisiert.';
 
   @override
   String get securityConfigBackupBtn => 'Sichern';

@@ -110,6 +110,7 @@ import 'services/notifications/notification_service.dart';
 import 'services/notifications/push_notification_service.dart';
 import 'services/content_moderation/profanity_checker.dart';
 import 'services/firmware/device_hardware_catalog.dart';
+import 'services/ifttt/ifttt_service.dart' show IftttService;
 import 'features/scanner/scanner_screen.dart';
 import 'features/messaging/messaging_screen.dart';
 import 'features/meshcore/screens/meshcore_chat_screen.dart';
@@ -2261,8 +2262,16 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
     if (prefs.iftttConfigJson != null) {
       try {
         final iftttService = ref.read(iftttServiceProvider);
+        final profileNotifier = ref.read(userProfileProvider.notifier);
         await iftttService.loadFromJson(prefs.iftttConfigJson!);
         AppLogging.ifttt('Loaded IFTTT config from cloud');
+        // The cloud copy holds settings only; replace one that does not.
+        if (IftttService.jsonCarriesCredentials(prefs.iftttConfigJson!)) {
+          await profileNotifier.updatePreferences(
+            UserPreferences(iftttConfigJson: iftttService.toJsonString()),
+          );
+          AppLogging.ifttt('Removed IFTTT credentials from cloud profile');
+        }
       } catch (e) {
         AppLogging.ifttt('Failed to parse IFTTT config: $e');
       }

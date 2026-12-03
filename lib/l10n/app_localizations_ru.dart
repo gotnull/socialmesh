@@ -2803,9 +2803,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get channelOptionsHideButton => 'Скрыть';
 
   @override
-  String get channelOptionsInviteLink => 'Поделиться ссылкой-приглашением';
-
-  @override
   String get channelOptionsKeyCopied => 'Ключ скопирован в буфер обмена';
 
   @override
@@ -2839,20 +2836,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отсканируйте этот QR-код в SocialMesh, чтобы вступить в канал';
 
   @override
-  String get channelShareCreatingInvite => 'Создание ссылки-приглашения...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Канал $index';
   }
-
-  @override
-  String get channelShareInviteCopied =>
-      'Ссылка-приглашение скопирована в буфер обмена';
-
-  @override
-  String get channelShareInviteFailed =>
-      'Не удалось создать ссылку-приглашение';
 
   @override
   String get channelShareMessage =>
@@ -2861,12 +2847,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Отсканируйте этот QR-код в SocialMesh, чтобы импортировать этот канал';
-
-  @override
-  String get channelShareSignInAction => 'Войти';
-
-  @override
-  String get channelShareSignInRequired => 'Войдите, чтобы делиться каналами';
 
   @override
   String channelShareSubject(String channelName) {
@@ -29047,7 +29027,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Сохраните резервную копию приватного ключа в защищенном хранилище для восстановления. Ключи хранятся в keychain устройства с включенной синхронизацией iCloud.';
+      'Сохраните копию приватного ключа в защищенном хранилище этого телефона, чтобы позже восстановить его на радио. Копия остается на этом телефоне и никогда не синхронизируется с другими устройствами.';
 
   @override
   String get securityConfigBackupBtn => 'Резервная копия';

@@ -2829,9 +2829,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelOptionsHideButton => 'Ocultar';
 
   @override
-  String get channelOptionsInviteLink => 'Compartir enlace de invitación';
-
-  @override
   String get channelOptionsKeyCopied => 'Clave copiada al portapapeles';
 
   @override
@@ -2865,20 +2862,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escanee este código QR en SocialMesh para unirse a este canal';
 
   @override
-  String get channelShareCreatingInvite => 'Creando enlace de invitación...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Canal $index';
   }
-
-  @override
-  String get channelShareInviteCopied =>
-      'Enlace de invitación copiado al portapapeles';
-
-  @override
-  String get channelShareInviteFailed =>
-      'No se pudo crear el enlace de invitación';
 
   @override
   String get channelShareMessage => '¡Únase a mi canal en SocialMesh!';
@@ -2886,13 +2872,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Escanee este código QR en SocialMesh para importar este canal';
-
-  @override
-  String get channelShareSignInAction => 'Iniciar sesión';
-
-  @override
-  String get channelShareSignInRequired =>
-      'Inicie sesión para compartir canales';
 
   @override
   String channelShareSubject(String channelName) {
@@ -29149,7 +29128,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Respalde su clave privada en almacenamiento seguro para recuperación. Las claves se guardan en el llavero del dispositivo con sincronización de iCloud activada.';
+      'Guarde una copia de su clave privada en el almacenamiento seguro de este teléfono para restaurarla en la radio más adelante. La copia permanece en este teléfono y nunca se sincroniza con otros dispositivos.';
 
   @override
   String get securityConfigBackupBtn => 'Respaldar';

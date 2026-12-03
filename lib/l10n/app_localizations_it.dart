@@ -2725,9 +2725,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get channelOptionsHideButton => 'Nascondi';
 
   @override
-  String get channelOptionsInviteLink => 'Condividi link di invito';
-
-  @override
   String get channelOptionsKeyCopied => 'Chiave copiata negli appunti';
 
   @override
@@ -2761,18 +2758,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scansiona questo codice QR in SocialMesh per unirti a questo canale';
 
   @override
-  String get channelShareCreatingInvite => 'Creazione link di invito...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Canale $index';
   }
-
-  @override
-  String get channelShareInviteCopied => 'Link di invito copiato negli appunti';
-
-  @override
-  String get channelShareInviteFailed => 'Creazione link di invito fallita';
 
   @override
   String get channelShareMessage => 'Unisciti al mio canale su SocialMesh!';
@@ -2780,12 +2768,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Scansiona questo codice QR in SocialMesh per importare questo canale';
-
-  @override
-  String get channelShareSignInAction => 'Accedi';
-
-  @override
-  String get channelShareSignInRequired => 'Accedi per condividere canali';
 
   @override
   String channelShareSubject(String channelName) {
@@ -28339,7 +28321,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Esegui il backup della chiave privata su archivio sicuro per il recupero. Le chiavi vengono salvate nel portachiavi del dispositivo con sincronizzazione iCloud.';
+      'Conserva una copia della chiave privata nell\'archivio sicuro di questo telefono per ripristinarla in seguito sulla radio. La copia resta su questo telefono e non viene mai sincronizzata con altri dispositivi.';
 
   @override
   String get securityConfigBackupBtn => 'Backup';

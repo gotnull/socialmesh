@@ -13,7 +13,6 @@ import '../../core/widgets/settings_primitives.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/logging.dart';
 import '../../core/theme.dart';
@@ -32,8 +31,8 @@ import 'package:cryptography/cryptography.dart';
 import '../../core/l10n/l10n_extension.dart';
 import '../../core/widgets/loading_indicator.dart';
 import '../../core/widgets/status_banner.dart';
-import '../../core/secure_storage_options.dart';
 import '../../core/widgets/remote_admin_target_banner.dart';
+import 'services/private_key_backup_store.dart';
 
 class SecurityConfigScreen extends ConsumerStatefulWidget {
   const SecurityConfigScreen({super.key});
@@ -93,6 +92,20 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
     _adminKey2Controller = TextEditingController();
     _adminKey3Controller = TextEditingController();
     _loadCurrentConfig();
+    unawaited(_keepBackupOnDevice());
+  }
+
+  /// Reading the backup keeps it in the device-only keychain (see
+  /// [PrivateKeyBackupStore.read]).
+  Future<void> _keepBackupOnDevice() async {
+    final nodeNum = ref.read(protocolServiceProvider).myNodeNum;
+    final store = ref.read(privateKeyBackupStoreProvider);
+    if (nodeNum == null) return;
+    try {
+      await store.read(nodeNum);
+    } catch (e) {
+      AppLogging.settings('Private key backup check failed: $e');
+    }
   }
 
   @override
@@ -650,7 +663,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
           // Key Backup Section
           Row(
             children: [
-              Icon(Icons.cloud_upload, color: context.textSecondary, size: 20),
+              Icon(Icons.key, color: context.textSecondary, size: 20),
               SizedBox(width: AppTheme.spacing8),
               Text(
                 context.l10n.securityConfigKeyBackup,
@@ -674,7 +687,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
                   onPressed: _privateKey.isEmpty || _isKeyOperating
                       ? null
                       : _backupPrivateKey,
-                  icon: Icon(Icons.backup, size: 18),
+                  icon: Icon(Icons.save_outlined, size: 18),
                   label: Text(context.l10n.securityConfigBackupBtn),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: context.accentColor,
@@ -716,6 +729,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
 
     // Capture provider ref before awaits
     final nodeNum = ref.read(protocolServiceProvider).myNodeNum;
+    final store = ref.read(privateKeyBackupStoreProvider);
     final l10n = context.l10n;
 
     safeSetState(() => _isKeyOperating = true);
@@ -725,15 +739,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
         return;
       }
 
-      const storage = FlutterSecureStorage(
-        iOptions: IOSOptions(
-          accessibility: KeychainAccessibility.first_unlock,
-          synchronizable: true, // Enable iCloud Keychain sync
-        ),
-        aOptions: kSecureStorageAndroidOptions,
-      );
-
-      await storage.write(key: 'PrivateKeyNode$nodeNum', value: _privateKey);
+      await store.save(nodeNum, _privateKey);
 
       AppLogging.settings('Backed up private key for node $nodeNum');
       if (!mounted) return;
@@ -752,6 +758,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
     if (_isKeyOperating) return;
     // Capture provider ref before awaits
     final nodeNum = ref.read(protocolServiceProvider).myNodeNum;
+    final store = ref.read(privateKeyBackupStoreProvider);
     final l10n = context.l10n;
 
     safeSetState(() => _isKeyOperating = true);
@@ -761,15 +768,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
         return;
       }
 
-      const storage = FlutterSecureStorage(
-        iOptions: IOSOptions(
-          accessibility: KeychainAccessibility.first_unlock,
-          synchronizable: true,
-        ),
-        aOptions: kSecureStorageAndroidOptions,
-      );
-
-      final storedKey = await storage.read(key: 'PrivateKeyNode$nodeNum');
+      final storedKey = await store.read(nodeNum);
       if (!mounted) return;
       if (storedKey == null) {
         showErrorSnackBar(context, l10n.securityConfigNoBackupFound);
@@ -800,6 +799,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
     if (_isKeyOperating) return;
     // Capture provider ref before awaits
     final nodeNum = ref.read(protocolServiceProvider).myNodeNum;
+    final store = ref.read(privateKeyBackupStoreProvider);
     final l10n = context.l10n;
 
     final confirmed = await AppBottomSheet.showConfirm(
@@ -819,15 +819,7 @@ class _SecurityConfigScreenState extends ConsumerState<SecurityConfigScreen>
         return;
       }
 
-      const storage = FlutterSecureStorage(
-        iOptions: IOSOptions(
-          accessibility: KeychainAccessibility.first_unlock,
-          synchronizable: true,
-        ),
-        aOptions: kSecureStorageAndroidOptions,
-      );
-
-      await storage.delete(key: 'PrivateKeyNode$nodeNum');
+      await store.delete(nodeNum);
 
       AppLogging.settings('Deleted private key backup for node $nodeNum');
       if (!mounted) return;

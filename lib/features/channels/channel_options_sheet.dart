@@ -12,8 +12,6 @@ import '../../core/theme.dart';
 import '../../core/transport.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/qr_share_sheet.dart';
-import '../../generated/meshtastic/channel.pb.dart' as channel_pb;
-import '../../generated/meshtastic/channel.pbenum.dart' as channel_pbenum;
 import '../../models/mesh_models.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/muted_channels_provider.dart';
@@ -77,12 +75,6 @@ Future<void> showChannelOptionsSheet(
       enabled: channel.psk.isNotEmpty,
     ),
     BottomSheetAction(
-      icon: Icons.link,
-      label: context.l10n.channelOptionsInviteLink,
-      value: 'invite',
-      enabled: channel.psk.isNotEmpty,
-    ),
-    BottomSheetAction(
       icon: Icons.swap_vert,
       label: context.l10n.channelsMenuReorder,
       value: 'reorder',
@@ -134,19 +126,7 @@ Future<void> showChannelOptionsSheet(
     case 'key':
       _showEncryptionKey(context, channel);
     case 'qr':
-      showChannelShareSheet(
-        context,
-        channel,
-        ref: ref,
-        displayTitle: displayTitle,
-      );
-    case 'invite':
-      await shareChannelInviteLink(
-        context,
-        channel,
-        ref: ref,
-        displayTitle: displayTitle,
-      );
+      await showChannelShareSheet(context, channel, displayTitle: displayTitle);
     case 'clear_messages':
       await _clearChannelMessages(context, channel, ref, channelName);
     case 'delete':
@@ -183,30 +163,6 @@ Future<void> _clearChannelMessages(
   );
 }
 
-/// Generates a local Meshtastic-compatible channel URL for QR sharing.
-///
-/// Encodes the channel settings (name, PSK, index, role) into a
-/// protobuf-serialised, base64url-encoded URL that can be scanned
-/// by any SocialMesh / Meshtastic client - fully offline.
-String _generateChannelUrl(ChannelConfig channel) {
-  final channelSettings = channel_pb.ChannelSettings()..name = channel.name;
-
-  if (channel.psk.isNotEmpty) {
-    channelSettings.psk = channel.psk;
-  }
-
-  final proto = channel_pb.Channel()
-    ..index = channel.index
-    ..settings = channelSettings
-    ..role = channel.index == 0
-        ? channel_pbenum.Channel_Role.PRIMARY
-        : channel_pbenum.Channel_Role.SECONDARY;
-
-  final bytes = proto.writeToBuffer();
-  final encoded = base64Encode(bytes).replaceAll('+', '-').replaceAll('/', '_');
-  return 'socialmesh://channel/$encoded'; // lint-allow: hardcoded-string
-}
-
 /// Shows the channel QR code bottom sheet for offline sharing.
 void _showChannelQrCode(
   BuildContext context,
@@ -214,7 +170,7 @@ void _showChannelQrCode(
   String channelName,
   String encryptionLabel,
 ) {
-  final channelUrl = _generateChannelUrl(channel);
+  final channelUrl = channelShareUrl(channel);
 
   QrShareSheet.show(
     context: context,
