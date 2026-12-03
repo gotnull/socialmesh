@@ -110,8 +110,28 @@ String generateClientEnv({
   return output.toString();
 }
 
+/// Logging switches a release build must carry as an explicit `false`.
+/// A switch that is missing counts, because some logging getters treat a
+/// missing value as on.
+List<String> releaseLoggingViolations({
+  required String generatedEnv,
+  required Set<String> allowlist,
+}) {
+  final values = <String, String>{};
+  for (final line in generatedEnv.split('\n')) {
+    final match = _envAssignmentPattern.firstMatch(line);
+    if (match != null) values[match.group(1)!] = match.group(2)!.trim();
+  }
+  return allowlist
+      .where((key) => key.contains('LOGGING') && key.endsWith('_ENABLED'))
+      .where((key) => values[key]?.toLowerCase() != 'false')
+      .toList()
+    ..sort();
+}
+
 void main(List<String> args) {
   final checkOnly = args.contains('--check');
+  final release = args.contains('--release');
   final sourceFile = File(defaultClientEnvSource);
   final outputFile = File(defaultClientEnvOutput);
   final allowlistFile = File(defaultClientEnvAllowlist);
@@ -140,6 +160,19 @@ void main(List<String> args) {
       sourceContents: sourceFile.readAsStringSync(),
       allowlist: allowlist,
     );
+
+    if (release) {
+      final violations = releaseLoggingViolations(
+        generatedEnv: generated,
+        allowlist: allowlist,
+      );
+      if (violations.isNotEmpty) {
+        throw StateError(
+          'A release build needs every logging switch set to false in '
+          '${sourceFile.path}: $violations',
+        );
+      }
+    }
 
     if (checkOnly) {
       if (!outputFile.existsSync() ||

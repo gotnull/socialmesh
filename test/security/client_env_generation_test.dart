@@ -19,6 +19,30 @@ void main() {
     expect(generated, isNot(contains('do-not-copy')));
   });
 
+  test('release check passes only when every logging switch is false', () {
+    const allowlist = {
+      'APP_LOGGING_ENABLED',
+      'MESHCORE_LOGGING_LOCATION_ENABLED',
+      'PUBLIC_FLAG',
+    };
+    expect(
+      releaseLoggingViolations(
+        generatedEnv:
+            'APP_LOGGING_ENABLED=false\n'
+            'MESHCORE_LOGGING_LOCATION_ENABLED=FALSE\nPUBLIC_FLAG=true\n',
+        allowlist: allowlist,
+      ),
+      isEmpty,
+    );
+    expect(
+      releaseLoggingViolations(
+        generatedEnv: 'APP_LOGGING_ENABLED=true\nPUBLIC_FLAG=true\n',
+        allowlist: allowlist,
+      ),
+      ['APP_LOGGING_ENABLED', 'MESHCORE_LOGGING_LOCATION_ENABLED'],
+    );
+  });
+
   test('client env allowlist rejects prohibited server configuration', () {
     expect(
       () => parseClientEnvAllowlist('APP_BASE_URL\nADMIN_UIDS\n'),
