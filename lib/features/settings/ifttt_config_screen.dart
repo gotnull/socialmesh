@@ -506,6 +506,7 @@ class _IftttConfigScreenState extends ConsumerState<IftttConfigScreen>
                     hintText: context.l10n.iftttConfigWebhookKeyHint,
                     hintStyle: TextStyle(color: SemanticColors.muted),
                     helperText: context.l10n.iftttConfigWebhookKeyHelper,
+                    helperMaxLines: 3,
                     helperStyle: TextStyle(color: context.textTertiary),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppTheme.radius8),
