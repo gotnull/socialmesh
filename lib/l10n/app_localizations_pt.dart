@@ -2711,9 +2711,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get channelOptionsHideButton => 'Ocultar';
 
   @override
-  String get channelOptionsInviteLink => 'Compartilhar link de convite';
-
-  @override
   String get channelOptionsKeyCopied =>
       'Chave copiada para a área de transferência';
 
@@ -2748,19 +2745,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Digitalize este código QR no SocialMesh para entrar neste canal';
 
   @override
-  String get channelShareCreatingInvite => 'Criando link de convite...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Canal $index';
   }
-
-  @override
-  String get channelShareInviteCopied =>
-      'Link de convite copiado para a área de transferência';
-
-  @override
-  String get channelShareInviteFailed => 'Falha ao criar link de convite';
 
   @override
   String get channelShareMessage => 'Entre no meu canal no SocialMesh!';
@@ -2768,12 +2755,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Escaneie este código QR no SocialMesh para importar este canal';
-
-  @override
-  String get channelShareSignInAction => 'Entrar';
-
-  @override
-  String get channelShareSignInRequired => 'Entre para compartilhar canais';
 
   @override
   String channelShareSubject(String channelName) {
@@ -28330,7 +28311,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Faça backup da chave privada em armazenamento seguro para recuperação. As chaves são salvas no keychain do dispositivo com sincronização iCloud.';
+      'Guarde uma cópia da sua chave privada no armazenamento seguro deste telefone para restaurá-la no rádio mais tarde. A cópia fica neste telefone e nunca é sincronizada com outros dispositivos.';
 
   @override
   String get securityConfigBackupBtn => 'Cópia de segurança';
@@ -32151,8 +32132,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deepLinkInvalidProfileLink => 'Link de perfil inválido';
 
   @override
-  String get deepLinkSignInToJoinChannel =>
-      'Faça login para entrar neste canal';
+  String get deepLinkChannelLinkUnavailable =>
+      'Este link de canal não funciona mais. Peça o código QR do canal a quem o compartilhou.';
 
   @override
   String get deepLinkInvalidInviteLink =>

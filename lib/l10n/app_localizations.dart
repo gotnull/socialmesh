@@ -4695,12 +4695,6 @@ abstract class AppLocalizations {
   /// Text displayed in channel configuration
   ///
   /// In en, this message translates to:
-  /// **'Share Invite Link'**
-  String get channelOptionsInviteLink;
-
-  /// Text displayed in channel configuration
-  ///
-  /// In en, this message translates to:
   /// **'Key copied to clipboard'**
   String get channelOptionsKeyCopied;
 
@@ -4758,29 +4752,11 @@ abstract class AppLocalizations {
   /// **'Scan this QR code in SocialMesh to join this channel'**
   String get channelOptionsViewQrInfo;
 
-  /// Text displayed in channel configuration
-  ///
-  /// In en, this message translates to:
-  /// **'Creating invite link...'**
-  String get channelShareCreatingInvite;
-
   /// Text in channel configuration Parameters: {index} = numeric index.
   ///
   /// In en, this message translates to:
   /// **'Channel {index}'**
   String channelShareDefaultName(int index);
-
-  /// Text displayed in channel configuration
-  ///
-  /// In en, this message translates to:
-  /// **'Invite link copied to clipboard'**
-  String get channelShareInviteCopied;
-
-  /// Error message in channel configuration
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to create invite link'**
-  String get channelShareInviteFailed;
 
   /// Text displayed in channel configuration
   ///
@@ -4793,18 +4769,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan this QR code in SocialMesh to import this channel'**
   String get channelShareQrInfo;
-
-  /// Button label in channel configuration
-  ///
-  /// In en, this message translates to:
-  /// **'Sign In'**
-  String get channelShareSignInAction;
-
-  /// Text displayed in channel configuration
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to share channels'**
-  String get channelShareSignInRequired;
 
   /// Text in channel configuration Parameters: {channelName} = display name.
   ///
@@ -48395,7 +48359,7 @@ abstract class AppLocalizations {
   /// Description text
   ///
   /// In en, this message translates to:
-  /// **'Backup your private key to secure storage for recovery. Keys are stored in the device keychain with iCloud sync enabled.'**
+  /// **'Keep a copy of your private key in this phone\'s secure storage so you can restore it to the radio later. The copy stays on this phone and never syncs to other devices.'**
   String get securityConfigBackupDesc;
 
   /// UI text: security config backup btn
@@ -54645,11 +54609,11 @@ abstract class AppLocalizations {
   /// **'Invalid profile link'**
   String get deepLinkInvalidProfileLink;
 
-  /// Shown when a channel invite requires authentication.
+  /// Shown when a channel link or invite link that refers to a stored channel is opened.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to join this channel'**
-  String get deepLinkSignInToJoinChannel;
+  /// **'This channel link no longer works. Ask whoever shared it for the channel\'s QR code.'**
+  String get deepLinkChannelLinkUnavailable;
 
   /// Shown when a channel invite link is malformed.
   ///

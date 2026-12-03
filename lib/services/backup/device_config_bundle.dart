@@ -83,10 +83,8 @@ BundleModuleType? _moduleTypeFromKey(String key) {
 /// (`writeToBuffer`) so the round-trip is byte-identical to what the device
 /// emits - no proto3-JSON intermediate, no risk of unknown-field loss.
 ///
-/// The DM private key is **not** part of this bundle. It is owned by the
-/// existing FlutterSecureStorage / iCloud-Keychain backup flow in
-/// `security_config_screen.dart` so the file is not a single point of
-/// failure for identity.
+/// The DM private key is never written to the file: [encode] strips it from
+/// the security section. Admin keys (public keys) stay.
 class DeviceConfigBundle {
   final String schemaVersion;
   final DateTime createdAt;
@@ -162,7 +160,8 @@ class DeviceConfigBundle {
       configs['bluetooth'] = base64Encode(bluetooth!.writeToBuffer());
     }
     if (security != null) {
-      configs['security'] = base64Encode(security!.writeToBuffer());
+      final withoutPrivateKey = security!.deepCopy()..clearPrivateKey();
+      configs['security'] = base64Encode(withoutPrivateKey.writeToBuffer());
     }
     if (configs.isNotEmpty) sections['configs'] = configs;
 

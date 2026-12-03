@@ -44,45 +44,30 @@ class RemoteFlagOverridesService {
   /// outbound from admin writes). Add a new entry here whenever an
   /// existing `*_ENABLED` / `*_LOGGING_ENABLED` env key should become
   /// remote-flippable.
+  ///
+  /// A flag that changes how the app finds, connects to or exchanges
+  /// traffic with a radio or mesh peers is never listed: no remote
+  /// document may switch communications on or off in fielded apps. Those
+  /// flags change only with a release.
   static const Set<String> allowedKeys = <String>{
     // AppFeatureFlags (lib/core/constants.dart)
-    'VOICE_MESSAGES_ENABLED',
-    'MESSAGE_TIMELINE_ENABLED',
-    'FILE_TRANSFER_ENABLED',
-    'MESHCORE_ENABLED',
-    'MESHCORE_REPLIES_ENABLED',
-    'NODE_EMISSION_COALESCING_ENABLED',
-    'MQTT_PROXY_LIVENESS_WATCHDOG_ENABLED',
     'MAPBOX_ENABLED',
     'AETHER_ENABLED',
     'OPERATIONS_ENABLED',
     'TAK_GATEWAY_ENABLED',
-    'TAK_MESH_BRIDGE_ENABLED',
     'TAK_PUBLISH_ENABLED',
     'TAK_VIDEO_ENABLED',
     'NODEDEX_CONSTELLATION_ENABLED',
     'SOCIAL_ENABLED',
     'APPLE_WALLET_ENABLED',
-    'HANDSHAKE_ENABLED',
-    'SIP_ENABLED',
-    'MRRP_ENABLED',
-    'MRRP_HARNESS_ENABLED',
-    'MESH_INCIDENTS_ENABLED',
     'MESH_EXPLORER_ENABLED',
-    'MESH_SERVICES_ENABLED',
     'NODEBOARD_ENABLED',
     'PET_ENABLED',
-    'MESH_FEED_ENABLED',
-    'MESH_FEED_RF_ENABLED',
-    'OPPORTUNISTIC_SYNC_ENABLED',
-    'RETICULUM_TUNNEL_ENABLED',
     'TRANSLATION_ENABLED',
     'STRIPE_PURCHASES_ENABLED',
     'BMC_PURCHASE_ENABLED',
     'LICENSE_ORG_FLEET_ENABLED',
     'TEAMS_ENABLED',
-    // SmFeatureFlag (lib/services/protocol/socialmesh/sm_feature_flag.dart)
-    'BLE_RX_STALL_RECOVERY_RECONNECT',
     // AppLogging (lib/core/logging.dart)
     'BLE_LOGGING_ENABLED',
     'MAP_LOGGING_ENABLED',

@@ -3948,9 +3948,6 @@
   "@channelOptionsHideButton": {
     "description": "Button label in channel configuration"
   },
-  "@channelOptionsInviteLink": {
-    "description": "Text displayed in channel configuration"
-  },
   "@channelOptionsKeyCopied": {
     "description": "Text displayed in channel configuration"
   },
@@ -3977,9 +3974,6 @@
   "@channelOptionsViewKey": {
     "description": "Text displayed in channel configuration"
   },
-  "@channelShareCreatingInvite": {
-    "description": "Text displayed in channel configuration"
-  },
   "@channelShareDefaultName": {
     "placeholders": {
       "index": {
@@ -3988,22 +3982,10 @@
     },
     "description": "Text in channel configuration Parameters: {index} = numeric index."
   },
-  "@channelShareInviteCopied": {
-    "description": "Text displayed in channel configuration"
-  },
-  "@channelShareInviteFailed": {
-    "description": "Error message in channel configuration"
-  },
   "@channelShareMessage": {
     "description": "Text displayed in channel configuration"
   },
   "@channelShareQrInfo": {
-    "description": "Text displayed in channel configuration"
-  },
-  "@channelShareSignInAction": {
-    "description": "Button label in channel configuration"
-  },
-  "@channelShareSignInRequired": {
     "description": "Text displayed in channel configuration"
   },
   "@channelShareSubject": {
@@ -5331,9 +5313,6 @@
   },
   "@deepLinkPleaseSignIn": {
     "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkSignInToJoinChannel": {
-    "description": "Shown when a channel invite requires authentication."
   },
   "@deepLinkUnableToLoadNode": {
     "description": "Shown when a node deep link cannot resolve node data."
@@ -27869,7 +27848,6 @@
   "channelOptionsDeleted": "Canale eliminato",
   "channelOptionsEdit": "Modifica canale",
   "channelOptionsHideButton": "Nascondi",
-  "channelOptionsInviteLink": "Condividi link di invito",
   "channelOptionsKeyCopied": "Chiave copiata negli appunti",
   "channelOptionsKeySubtitle": "{keyBits} bit · {keyBytes} byte · Base64",
   "channelOptionsKeyTitle": "Chiave di crittografia",
@@ -27880,14 +27858,9 @@
   "channelOptionsViewKey": "Visualizza chiave di crittografia",
   "channelOptionsViewQr": "Mostra codice QR",
   "channelOptionsViewQrInfo": "Scansiona questo codice QR in SocialMesh per unirti a questo canale",
-  "channelShareCreatingInvite": "Creazione link di invito...",
   "channelShareDefaultName": "Canale {index}",
-  "channelShareInviteCopied": "Link di invito copiato negli appunti",
-  "channelShareInviteFailed": "Creazione link di invito fallita",
   "channelShareMessage": "Unisciti al mio canale su SocialMesh!",
   "channelShareQrInfo": "Scansiona questo codice QR in SocialMesh per importare questo canale",
-  "channelShareSignInAction": "Accedi",
-  "channelShareSignInRequired": "Accedi per condividere canali",
   "channelShareSubject": "Canale SocialMesh: {channelName}",
   "channelShareTitle": "Condividi canale",
   "channelWizardBackButton": "Indietro",
@@ -28335,6 +28308,7 @@
   "deepLinkInvalidAutomationLink": "Link automazione non valido",
   "deepLinkInvalidChannelData": "Dati canale non validi",
   "deepLinkInvalidInviteLink": "Link di invito non valido o incompleto",
+  "deepLinkChannelLinkUnavailable": "Questo link al canale non funziona più. Chiedi il codice QR del canale a chi lo ha condiviso.",
   "deepLinkInvalidLegalDocumentLink": "Link a documento legale non valido",
   "deepLinkInvalidLocationCoordinates": "Coordinate posizione non valide",
   "deepLinkInvalidPostLink": "Link post non valido",
@@ -28350,7 +28324,6 @@
   "deepLinkLoadingFlight": "Caricamento volo",
   "deepLinkNodeAddedSuccess": "Nodo aggiunto con successo",
   "deepLinkPleaseSignIn": "Accedi per unirti",
-  "deepLinkSignInToJoinChannel": "Accedi per unirti a questo canale",
   "deepLinkUnableToLoadNode": "Impossibile caricare i dati del nodo",
   "deepLinkUnableToOpenLink": "Impossibile aprire il link",
   "deliveryExpertToggle": "Mostra dettagli di consegna",
@@ -35345,7 +35318,7 @@
   "securityConfigBackedUp": "Chiave privata salvata nell'archivio sicuro",
   "securityConfigBackupBtn": "Backup",
   "securityConfigBackupDeleted": "Backup eliminato",
-  "securityConfigBackupDesc": "Esegui il backup della chiave privata su archivio sicuro per il recupero. Le chiavi vengono salvate nel portachiavi del dispositivo con sincronizzazione iCloud.",
+  "securityConfigBackupDesc": "Conserva una copia della chiave privata nell'archivio sicuro di questo telefono per ripristinarla in seguito sulla radio. La copia resta su questo telefono e non viene mai sincronizzata con altri dispositivi.",
   "securityConfigBackupFailed": "Backup chiave fallito: {error}",
   "securityConfigDebugLogging": "Log di debug",
   "securityConfigDebugLoggingSubtitle": "Abilita output log di debug dettagliato",

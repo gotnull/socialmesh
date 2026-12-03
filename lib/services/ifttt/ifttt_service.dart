@@ -2,9 +2,12 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/core/logging.dart';
+
+import '../../core/secure_storage_options.dart';
 
 import '../../models/mesh_models.dart';
 import '../../models/presence_confidence.dart';
@@ -179,11 +182,12 @@ class IftttConfig {
     );
   }
 
+  /// Settings only. The webhook key and the custom webhook URL are
+  /// credentials: they live in secure storage on this device and are never
+  /// serialised, so no preference file or cloud copy can carry them.
   Map<String, dynamic> toJson() => {
     'enabled': enabled,
-    'webhookKey': webhookKey,
     'webhookMode': webhookMode.name,
-    'customWebhookUrl': customWebhookUrl,
     'messageReceived': messageReceived,
     'nodeOnline': nodeOnline,
     'nodeOffline': nodeOffline,
@@ -202,6 +206,8 @@ class IftttConfig {
     'protocolFilter': protocolFilter.name,
   };
 
+  /// Accepts `webhookKey` and `customWebhookUrl` when present;
+  /// [IftttService] moves them into secure storage.
   factory IftttConfig.fromJson(Map<String, dynamic> json) {
     return IftttConfig(
       enabled: json['enabled'] as bool? ?? false,
@@ -245,8 +251,23 @@ class IftttConfig {
 /// Webhook integration service (IFTTT and custom URL)
 class IftttService {
   static const String _configKey = 'ifttt_config';
+  static const String _webhookKeyStorageKey = 'ifttt_webhook_key';
+  static const String _customUrlStorageKey = 'ifttt_custom_webhook_url';
   static const String _webhookBaseUrl = 'https://maker.ifttt.com/trigger';
 
+  IftttService({FlutterSecureStorage? secureStorage})
+    : _secureStorage =
+          secureStorage ??
+          const FlutterSecureStorage(
+            aOptions: kSecureStorageAndroidOptions,
+            // Readable after first unlock so webhooks still fire when the
+            // app is woken in the background; never synced or migrated.
+            iOptions: IOSOptions(
+              accessibility: KeychainAccessibility.first_unlock_this_device,
+            ),
+          );
+
+  final FlutterSecureStorage _secureStorage;
   SharedPreferences? _prefs;
   IftttConfig _config = const IftttConfig();
 
@@ -270,40 +291,107 @@ class IftttService {
   }
 
   Future<void> _loadConfig() async {
+    var settings = const IftttConfig();
     final jsonString = _prefs?.getString(_configKey);
     if (jsonString != null && jsonString.isNotEmpty) {
       try {
         final json = jsonDecode(jsonString) as Map<String, dynamic>;
-        _config = IftttConfig.fromJson(json);
+        settings = IftttConfig.fromJson(json);
       } catch (e) {
         AppLogging.ifttt('IFTTT: Error loading config: $e');
       }
     }
+
+    final storedKey = await _readSecret(_webhookKeyStorageKey);
+    final storedUrl = await _readSecret(_customUrlStorageKey);
+    _config = settings.copyWith(
+      webhookKey: storedKey ?? settings.webhookKey,
+      customWebhookUrl: storedUrl ?? settings.customWebhookUrl,
+    );
+
+    // Credentials found in the preference file move into secure storage.
+    // The file is rewritten without them only once both writes succeed.
+    final prefsHoldSecrets =
+        (storedKey == null && settings.webhookKey.isNotEmpty) ||
+        (storedUrl == null && settings.customWebhookUrl.isNotEmpty);
+    if (prefsHoldSecrets && await _writeSecrets(_config)) {
+      await _prefs?.setString(_configKey, jsonEncode(_config.toJson()));
+      AppLogging.ifttt('IFTTT: Moved credentials into secure storage');
+    }
   }
 
-  /// Save configuration
+  /// Save configuration. Credentials go to secure storage, settings to
+  /// preferences.
   Future<void> saveConfig(IftttConfig config) async {
     _config = config;
-    final jsonString = jsonEncode(config.toJson());
-    await _prefs?.setString(_configKey, jsonString);
+    if (!await _writeSecrets(config)) {
+      throw StateError('IFTTT credentials could not be stored');
+    }
+    await _prefs?.setString(_configKey, jsonEncode(config.toJson()));
     AppLogging.ifttt('IFTTT: Config saved');
   }
 
-  /// Export config as JSON string for cloud sync
+  /// Settings as a JSON string for profile sync. Never carries the
+  /// webhook key or the custom webhook URL.
   String toJsonString() {
     return jsonEncode(_config.toJson());
   }
 
-  /// Load config from JSON string (for cloud sync restore)
+  /// Apply settings restored from the cloud profile. Credentials in [jsonString]
+  /// are ignored: they stay whatever this device holds in secure storage.
   Future<void> loadFromJson(String jsonString) async {
     try {
       final json = jsonDecode(jsonString) as Map<String, dynamic>;
-      _config = IftttConfig.fromJson(json);
-      await _prefs?.setString(_configKey, jsonString);
-      AppLogging.ifttt('IFTTT: Loaded config from cloud');
+      final settings = IftttConfig.fromJson(json);
+      _config = settings.copyWith(
+        webhookKey: _config.webhookKey,
+        customWebhookUrl: _config.customWebhookUrl,
+      );
+      await _prefs?.setString(_configKey, jsonEncode(_config.toJson()));
+      AppLogging.ifttt('IFTTT: Loaded settings from cloud');
     } catch (e) {
       AppLogging.ifttt('IFTTT: Error loading from JSON: $e');
     }
+  }
+
+  /// Whether a settings JSON contains credentials, so the caller can
+  /// replace it with [toJsonString].
+  static bool jsonCarriesCredentials(String jsonString) {
+    try {
+      final json = jsonDecode(jsonString) as Map<String, dynamic>;
+      final key = json['webhookKey'];
+      final url = json['customWebhookUrl'];
+      return (key is String && key.isNotEmpty) ||
+          (url is String && url.isNotEmpty);
+    } catch (e) {
+      AppLogging.ifttt('IFTTT: Unreadable cloud settings: $e');
+      return false;
+    }
+  }
+
+  Future<String?> _readSecret(String key) async {
+    try {
+      return await _secureStorage.read(key: key);
+    } catch (e) {
+      AppLogging.ifttt('IFTTT: Secure storage read failed');
+      return null;
+    }
+  }
+
+  Future<bool> _writeSecrets(IftttConfig config) async {
+    try {
+      await _writeOrDelete(_webhookKeyStorageKey, config.webhookKey);
+      await _writeOrDelete(_customUrlStorageKey, config.customWebhookUrl);
+      return true;
+    } catch (e) {
+      AppLogging.ifttt('IFTTT: Secure storage write failed');
+      return false;
+    }
+  }
+
+  Future<void> _writeOrDelete(String key, String value) {
+    if (value.isEmpty) return _secureStorage.delete(key: key);
+    return _secureStorage.write(key: key, value: value);
   }
 
   /// Check if the service is properly configured and enabled.

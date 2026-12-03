@@ -2840,9 +2840,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get channelOptionsHideButton => 'Masquer';
 
   @override
-  String get channelOptionsInviteLink => 'Partager le lien d\'invitation';
-
-  @override
   String get channelOptionsKeyCopied => 'Clé copiée dans le presse-papiers';
 
   @override
@@ -2876,20 +2873,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Scannez ce code QR dans SocialMesh pour rejoindre ce canal';
 
   @override
-  String get channelShareCreatingInvite => 'Création du lien d\'invitation...';
-
-  @override
   String channelShareDefaultName(int index) {
     return 'Canal $index';
   }
-
-  @override
-  String get channelShareInviteCopied =>
-      'Lien d\'invitation copié dans le presse-papiers';
-
-  @override
-  String get channelShareInviteFailed =>
-      'Échec de la création du lien d\'invitation';
 
   @override
   String get channelShareMessage => 'Rejoignez mon canal sur SocialMesh !';
@@ -2897,13 +2883,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get channelShareQrInfo =>
       'Scannez ce code QR dans SocialMesh pour importer ce canal';
-
-  @override
-  String get channelShareSignInAction => 'Se connecter';
-
-  @override
-  String get channelShareSignInRequired =>
-      'Connectez-vous pour partager des canaux';
 
   @override
   String channelShareSubject(String channelName) {
@@ -29226,7 +29205,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get securityConfigBackupDesc =>
-      'Sauvegardez votre clé privée dans un stockage sécurisé pour la récupération. Les clés sont stockées dans le trousseau de l\'appareil avec la synchronisation iCloud activée.';
+      'Conservez une copie de votre clé privée dans le stockage sécurisé de ce téléphone pour la restaurer plus tard sur la radio. La copie reste sur ce téléphone et n\'est jamais synchronisée avec d\'autres appareils.';
 
   @override
   String get securityConfigBackupBtn => 'Sauvegarder';
@@ -33117,8 +33096,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deepLinkInvalidProfileLink => 'Lien de profil invalide';
 
   @override
-  String get deepLinkSignInToJoinChannel =>
-      'Connectez-vous pour rejoindre ce canal';
+  String get deepLinkChannelLinkUnavailable =>
+      'Ce lien de canal ne fonctionne plus. Demandez le code QR du canal à la personne qui l\'a partagé.';
 
   @override
   String get deepLinkInvalidInviteLink =>

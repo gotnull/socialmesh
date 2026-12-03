@@ -3609,10 +3609,6 @@
   "@channelOptionsHideButton": {
     "description": "Button label in channel configuration"
   },
-  "channelOptionsInviteLink": "Share Invite Link",
-  "@channelOptionsInviteLink": {
-    "description": "Text displayed in channel configuration"
-  },
   "channelOptionsKeyCopied": "Key copied to clipboard",
   "@channelOptionsKeyCopied": {
     "description": "Text displayed in channel configuration"
@@ -3661,10 +3657,6 @@
   "@channelOptionsViewQrInfo": {
     "description": "Info text shown below the channel QR code"
   },
-  "channelShareCreatingInvite": "Creating invite link...",
-  "@channelShareCreatingInvite": {
-    "description": "Text displayed in channel configuration"
-  },
   "channelShareDefaultName": "Channel {index}",
   "@channelShareDefaultName": {
     "placeholders": {
@@ -3674,28 +3666,12 @@
     },
     "description": "Text in channel configuration Parameters: {index} = numeric index."
   },
-  "channelShareInviteCopied": "Invite link copied to clipboard",
-  "@channelShareInviteCopied": {
-    "description": "Text displayed in channel configuration"
-  },
-  "channelShareInviteFailed": "Failed to create invite link",
-  "@channelShareInviteFailed": {
-    "description": "Error message in channel configuration"
-  },
   "channelShareMessage": "Join my channel on SocialMesh!",
   "@channelShareMessage": {
     "description": "Text displayed in channel configuration"
   },
   "channelShareQrInfo": "Scan this QR code in SocialMesh to import this channel",
   "@channelShareQrInfo": {
-    "description": "Text displayed in channel configuration"
-  },
-  "channelShareSignInAction": "Sign In",
-  "@channelShareSignInAction": {
-    "description": "Button label in channel configuration"
-  },
-  "channelShareSignInRequired": "Sign in to share channels",
-  "@channelShareSignInRequired": {
     "description": "Text displayed in channel configuration"
   },
   "channelShareSubject": "SocialMesh Channel: {channelName}",
@@ -37388,7 +37364,7 @@
   "@securityConfigKeyBackup": {
     "description": "UI text: security config key backup"
   },
-  "securityConfigBackupDesc": "Backup your private key to secure storage for recovery. Keys are stored in the device keychain with iCloud sync enabled.",
+  "securityConfigBackupDesc": "Keep a copy of your private key in this phone's secure storage so you can restore it to the radio later. The copy stays on this phone and never syncs to other devices.",
   "@securityConfigBackupDesc": {
     "description": "Description text"
   },
@@ -42080,12 +42056,12 @@
     "description": "Shown when a profile deep link is malformed."
   },
   "deepLinkInvalidProfileLink": "Invalid profile link",
-  "@deepLinkSignInToJoinChannel": {
-    "description": "Shown when a channel invite requires authentication."
-  },
-  "deepLinkSignInToJoinChannel": "Sign in to join this channel",
   "@deepLinkInvalidInviteLink": {
     "description": "Shown when a channel invite link is malformed."
+  },
+  "deepLinkChannelLinkUnavailable": "This channel link no longer works. Ask whoever shared it for the channel's QR code.",
+  "@deepLinkChannelLinkUnavailable": {
+    "description": "Shown when a channel link or invite link that refers to a stored channel is opened."
   },
   "deepLinkInvalidInviteLink": "Invalid or incomplete invite link",
   "@deepLinkInvalidChannelData": {
