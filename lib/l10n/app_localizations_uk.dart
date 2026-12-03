@@ -32916,8 +32916,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get deepLinkInvalidProfileLink => 'Недійсне посилання на профіль';
 
   @override
-  String get deepLinkSignInToJoinChannel =>
-      'Увійдіть, щоб приєднатися до цього каналу';
+  String get deepLinkChannelLinkUnavailable =>
+      'Це посилання на канал більше не працює. Попросіть у того, хто ним поділився, QR-код каналу.';
 
   @override
   String get deepLinkInvalidInviteLink =>

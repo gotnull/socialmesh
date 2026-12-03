@@ -32962,8 +32962,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deepLinkInvalidProfileLink => 'Ungültiger Profillink';
 
   @override
-  String get deepLinkSignInToJoinChannel =>
-      'Melden Sie sich an, um diesem Kanal beizutreten';
+  String get deepLinkChannelLinkUnavailable =>
+      'Dieser Kanallink funktioniert nicht mehr. Bitte die Person, die ihn geteilt hat, um den QR-Code des Kanals.';
 
   @override
   String get deepLinkInvalidInviteLink =>

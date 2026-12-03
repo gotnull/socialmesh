@@ -33096,8 +33096,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deepLinkInvalidProfileLink => 'Lien de profil invalide';
 
   @override
-  String get deepLinkSignInToJoinChannel =>
-      'Connectez-vous pour rejoindre ce canal';
+  String get deepLinkChannelLinkUnavailable =>
+      'Ce lien de canal ne fonctionne plus. Demandez le code QR du canal à la personne qui l\'a partagé.';
 
   @override
   String get deepLinkInvalidInviteLink =>

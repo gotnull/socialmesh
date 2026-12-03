@@ -111,7 +111,7 @@ void main() {
   });
 
   group('Channel Invite Deep Link Routing', () {
-    test('routes to /channel-invite with args', () {
+    test('an invite link opens nothing and shows a message', () {
       final link = ParsedDeepLink(
         type: DeepLinkType.channelInvite,
         originalUri: 'socialmesh://channel-invite/inv1#t=sec1',
@@ -121,14 +121,12 @@ void main() {
 
       final route = deepLinkRouter.route(link);
 
-      expect(route.routeName, '/channel-invite');
-      expect(route.requiresAuth, true);
-      expect(route.arguments, isA<Map>());
-      expect((route.arguments as Map)['inviteId'], 'inv1');
-      expect((route.arguments as Map)['inviteSecret'], 'sec1');
+      expect(route.messageOnly, isTrue);
+      expect(route.arguments, isNull);
+      expect(route.fallbackMessage, isNotNull);
     });
 
-    test('routes to fallback when invite data missing', () {
+    test('an incomplete invite link opens nothing either', () {
       final link = ParsedDeepLink(
         type: DeepLinkType.channelInvite,
         originalUri: 'socialmesh://channel-invite/',
@@ -136,21 +134,8 @@ void main() {
 
       final route = deepLinkRouter.route(link);
 
-      // hasChannelInvite is false → fallback
-      expect(route.routeName, '/channels');
+      expect(route.messageOnly, isTrue);
       expect(route.fallbackMessage, isNotNull);
-    });
-
-    test('requiresAuth is true for invite links', () {
-      final link = ParsedDeepLink(
-        type: DeepLinkType.channelInvite,
-        originalUri: 'test',
-        channelInviteId: 'abc',
-        channelInviteSecret: 'xyz',
-      );
-
-      final route = deepLinkRouter.route(link);
-      expect(route.requiresAuth, true);
     });
   });
 }

@@ -32,8 +32,6 @@ import 'firebase_options.dart';
 import 'core/boot_timeline.dart';
 import 'core/constants.dart';
 import 'core/theme.dart';
-import 'core/widgets/glass_scaffold.dart';
-import 'core/widgets/loading_indicator.dart';
 import 'core/transport.dart';
 import 'core/platform/platform_capabilities.dart';
 import 'core/platform/platform_capabilities_provider.dart';
@@ -101,7 +99,6 @@ import 'services/app_intents/app_intents_service.dart';
 import 'services/carplay/carplay_intent_service.dart';
 import 'services/deep_link_manager.dart';
 import 'utils/channel_display_name.dart';
-import 'utils/snackbar.dart';
 import 'utils/text_sanitizer.dart';
 import 'services/profile/profile_cloud_sync_service.dart';
 import 'services/privacy_consent_service.dart';
@@ -115,7 +112,6 @@ import 'features/scanner/scanner_screen.dart';
 import 'features/messaging/messaging_screen.dart';
 import 'features/meshcore/screens/meshcore_chat_screen.dart';
 import 'features/channels/channels_screen.dart';
-import 'features/channels/channel_form_screen.dart';
 import 'features/nodes/nodes_screen.dart';
 import 'features/qr_scanner/universal_qr_scanner_screen.dart';
 import 'features/map/map_screen.dart';
@@ -150,8 +146,6 @@ import 'providers/sip_providers.dart';
 import 'services/protocol/sip/sip_dm.dart';
 import 'services/user_presence_service.dart';
 import 'services/accessibility_preferences_service.dart';
-import 'services/channel_crypto_service.dart';
-import 'services/channel_invite_service.dart';
 import 'features/aether/screens/aether_flight_detail_screen.dart';
 import 'features/aether/providers/aether_providers.dart';
 import 'features/aether/models/aether_flight.dart';
@@ -2538,29 +2532,6 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
               ),
             );
           }
-          if (settings.name == '/channel-import') {
-            final args = settings.arguments as Map<String, dynamic>?;
-            final firestoreId = args?['firestoreId'] as String?;
-            if (firestoreId != null) {
-              return MaterialPageRoute(
-                builder: (context) =>
-                    _ChannelImportLoader(firestoreId: firestoreId),
-              );
-            }
-          }
-          if (settings.name == '/channel-invite') {
-            final args = settings.arguments as Map<String, dynamic>?;
-            final inviteId = args?['inviteId'] as String?;
-            final inviteSecret = args?['inviteSecret'] as String?;
-            if (inviteId != null && inviteSecret != null) {
-              return MaterialPageRoute(
-                builder: (context) => _ChannelInviteRedeemer(
-                  inviteId: inviteId,
-                  inviteSecret: inviteSecret,
-                ),
-              );
-            }
-          }
           if (settings.name == '/widget-import') {
             final args = settings.arguments as Map<String, dynamic>?;
             final base64Data = args?['base64Data'] as String?;
@@ -2746,306 +2717,6 @@ class _AetherFlightDeepLinkLoader extends ConsumerWidget {
           });
 
           return const Center(child: CircularProgressIndicator());
-        },
-      ),
-    );
-  }
-}
-
-/// Loader widget that fetches a shared channel securely from Firestore.
-/// Decrypts the PSK from the user's encrypted key blob.
-class _ChannelImportLoader extends ConsumerWidget {
-  final String firestoreId;
-
-  const _ChannelImportLoader({required this.firestoreId});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cryptoService = ref.read(channelCryptoServiceProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.deepLinkImportChannel)),
-      body: FutureBuilder<ChannelConfig?>(
-        future: cryptoService.fetchSecureChannel(firestoreId),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 48,
-                    color: AppTheme.errorRed,
-                  ),
-                  const SizedBox(height: AppTheme.spacing16),
-                  Text(
-                    context.l10n.deepLinkErrorLoadingChannel(
-                      '${snapshot.error}',
-                    ),
-                  ),
-                  const SizedBox(height: AppTheme.spacing16),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(context.l10n.commonGoBack),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          final channel = snapshot.data;
-          if (channel == null) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock_outline, size: 48),
-                  const SizedBox(height: AppTheme.spacing16),
-                  Text(context.l10n.deepLinkChannelNotAvailable),
-                  const SizedBox(height: AppTheme.spacing8),
-                  Text(
-                    context.l10n.deepLinkChannelNotAvailableDescription,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppTheme.spacing16),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(context.l10n.commonGoBack),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          // Navigate to channel form for import.
-          // Zero out positionPrecision - it is a per-device preference and
-          // must not propagate from the sharer to the recipient.
-          final importChannel = channel.copyWith(positionPrecision: 0);
-
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            final navigator = navigatorKey.currentState;
-            if (navigator == null) return;
-            navigator.pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => ChannelFormScreen(
-                  existingChannel: importChannel,
-                  channelIndex: importChannel.index,
-                ),
-              ),
-            );
-          });
-
-          return const Center(child: CircularProgressIndicator());
-        },
-      ),
-    );
-  }
-}
-
-/// Redeems a channel invite link and joins the channel.
-///
-/// Flow:
-/// 1. Calls `redeemChannelInvite` Cloud Function
-/// 2. On success, fetches the decrypted PSK via `ChannelCryptoService`
-/// 3. Navigates to `ChannelFormScreen` with the imported channel
-class _ChannelInviteRedeemer extends ConsumerStatefulWidget {
-  final String inviteId;
-  final String inviteSecret;
-
-  const _ChannelInviteRedeemer({
-    required this.inviteId,
-    required this.inviteSecret,
-  });
-
-  @override
-  ConsumerState<_ChannelInviteRedeemer> createState() =>
-      _ChannelInviteRedeemerState();
-}
-
-class _ChannelInviteRedeemerState extends ConsumerState<_ChannelInviteRedeemer>
-    with LifecycleSafeMixin<_ChannelInviteRedeemer> {
-  late Future<void> _redeemFuture;
-  Object? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _redeemFuture = _redeem();
-  }
-
-  Future<void> _redeem() async {
-    try {
-      final inviteService = ref.read(channelInviteServiceProvider);
-      final result = await inviteService.redeemInvite(
-        inviteId: widget.inviteId,
-        inviteSecret: widget.inviteSecret,
-      );
-
-      if (!canUpdateUI) return;
-
-      if (result.alreadyMember) {
-        // Check if the channel actually exists locally - user may have
-        // deleted it from the device but their Firestore membership remains.
-        final localChannels = ref.read(channelsProvider);
-        final stillLocal = localChannels.any(
-          (c) =>
-              c.name == result.channel.name &&
-              c.name.isNotEmpty &&
-              c.role != 'DISABLED',
-        );
-
-        if (stillLocal) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            final navigator = navigatorKey.currentState;
-            if (navigator == null) return;
-            navigator.pop();
-            final ctx = navigatorKey.currentContext;
-            if (ctx != null) {
-              showInfoSnackBar(ctx, ctx.l10n.deepLinkAlreadyHaveChannel);
-            }
-          });
-          return;
-        }
-        // Channel was deleted locally - fall through to re-add it
-      }
-
-      // Fetch the decrypted channel (key blob was written by the server)
-      final cryptoService = ref.read(channelCryptoServiceProvider);
-      final channel = await cryptoService.fetchSecureChannel(result.channelId);
-
-      if (!canUpdateUI) return;
-
-      if (channel == null) {
-        setState(() => _error = Exception('could not decrypt'));
-        return;
-      }
-
-      // Navigate to channel form.
-      // Zero out positionPrecision - it is a per-device preference and must
-      // not propagate from the sharer to the recipient.
-      final importChannel = channel.copyWith(positionPrecision: 0);
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final navigator = navigatorKey.currentState;
-        if (navigator == null) return;
-        navigator.pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => ChannelFormScreen(
-              existingChannel: importChannel,
-              channelIndex: importChannel.index,
-            ),
-          ),
-        );
-      });
-    } catch (e) {
-      AppLogging.channels('[ChannelInvite] Redemption failed: $e');
-      if (!canUpdateUI) return;
-      setState(() => _error = e);
-    }
-  }
-
-  String _friendlyError(Object error, AppLocalizations l10n) {
-    final msg = error.toString().toLowerCase();
-    if (msg.contains('expired')) return l10n.deepLinkInviteExpired;
-    if (msg.contains('revoked')) return l10n.deepLinkInviteRevoked;
-    if (msg.contains('maximum')) {
-      return l10n.deepLinkInviteUsageLimitReached;
-    }
-    if (msg.contains('invalid invite secret')) {
-      return l10n.deepLinkInviteLinkInvalid;
-    }
-    if (msg.contains('channel no longer exists') ||
-        msg.contains('channel not found')) {
-      return l10n.deepLinkChannelNoLongerExists;
-    }
-    if (msg.contains('not-found') || msg.contains('not found')) {
-      return l10n.deepLinkInviteNotFound;
-    }
-    if (msg.contains('unauthenticated')) return l10n.deepLinkPleaseSignIn;
-    return l10n.deepLinkFailedToJoinChannel;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassScaffold.body(
-      title: context.l10n.deepLinkJoinChannel,
-      body: FutureBuilder<void>(
-        future: _redeemFuture,
-        builder: (context, snapshot) {
-          if (_error != null) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: SnackBarType.error.iconColor.withValues(
-                          alpha: 0.15,
-                        ),
-                        borderRadius: BorderRadius.circular(AppTheme.radius20),
-                      ),
-                      child: Icon(
-                        Icons.error_outline_rounded,
-                        size: 32,
-                        color: SnackBarType.error.iconColor,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spacing20),
-                    Text(
-                      _friendlyError(_error!, context.l10n),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: context.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spacing24),
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: context.textPrimary,
-                        side: BorderSide(color: context.border),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 32,
-                          vertical: 14,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppTheme.radius12,
-                          ),
-                        ),
-                      ),
-                      child: Text(context.l10n.commonGoBack),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const LoadingIndicator(size: 32, strokeWidth: 3),
-                const SizedBox(height: AppTheme.spacing20),
-                Text(
-                  context.l10n.deepLinkJoiningChannel,
-                  style: TextStyle(fontSize: 15, color: context.textSecondary),
-                ),
-              ],
-            ),
-          );
         },
       ),
     );

@@ -54609,11 +54609,11 @@ abstract class AppLocalizations {
   /// **'Invalid profile link'**
   String get deepLinkInvalidProfileLink;
 
-  /// Shown when a channel invite requires authentication.
+  /// Shown when a channel link or invite link that refers to a stored channel is opened.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to join this channel'**
-  String get deepLinkSignInToJoinChannel;
+  /// **'This channel link no longer works. Ask whoever shared it for the channel\'s QR code.'**
+  String get deepLinkChannelLinkUnavailable;
 
   /// Shown when a channel invite link is malformed.
   ///

@@ -88,20 +88,11 @@ class DeepLinkRouter {
     );
   }
 
-  /// Route a channel deep link.
-  /// Handles both Firestore-based (cloud-stored) and base64-encoded (legacy) channel links.
+  /// Route a channel deep link. Channel links carry the channel in the
+  /// link itself; a link that names a stored channel by id opens nothing.
   DeepLinkRouteResult _routeChannel(ParsedDeepLink link) {
-    // Cloud-stored channel via Firestore ID (from QR code sharing)
-    if (link.hasChannelFirestoreId) {
-      return DeepLinkRouteResult(
-        routeName: '/channel-import',
-        arguments: {'firestoreId': link.channelFirestoreId},
-        requiresDevice: true,
-        fallbackMessage: _l10n.deepLinkConnectToImportChannel,
-      );
-    }
+    if (link.hasChannelFirestoreId) return _channelLinkUnavailable;
 
-    // Direct import via base64-encoded protobuf data (legacy)
     if (link.hasChannelBase64Data) {
       return DeepLinkRouteResult(
         routeName: '/qr-scanner',
@@ -117,25 +108,16 @@ class DeepLinkRouter {
     );
   }
 
-  /// Route a channel invite deep link.
-  DeepLinkRouteResult _routeChannelInvite(ParsedDeepLink link) {
-    if (!link.hasChannelInvite) {
-      return DeepLinkRouteResult(
-        routeName: '/channels',
-        fallbackMessage: _l10n.deepLinkInvalidInviteLink,
-      );
-    }
+  /// Channel invite links open nothing; channels are shared with
+  /// self-contained links.
+  DeepLinkRouteResult _routeChannelInvite(ParsedDeepLink link) =>
+      _channelLinkUnavailable;
 
-    return DeepLinkRouteResult(
-      routeName: '/channel-invite',
-      arguments: {
-        'inviteId': link.channelInviteId,
-        'inviteSecret': link.channelInviteSecret,
-      },
-      requiresAuth: true,
-      fallbackMessage: _l10n.deepLinkSignInToJoinChannel,
-    );
-  }
+  DeepLinkRouteResult get _channelLinkUnavailable => DeepLinkRouteResult(
+    routeName: '/channels',
+    fallbackMessage: _l10n.deepLinkChannelLinkUnavailable,
+    messageOnly: true,
+  );
 
   /// Route a Help Circle invite deep link. Local-only (no auth/device); the
   /// target screen gates the actual add behind an explicit user confirm.

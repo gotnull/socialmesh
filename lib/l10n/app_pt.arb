@@ -5314,9 +5314,6 @@
   "@deepLinkPleaseSignIn": {
     "description": "Text displayed in deep link handling"
   },
-  "@deepLinkSignInToJoinChannel": {
-    "description": "Shown when a channel invite requires authentication."
-  },
   "@deepLinkUnableToLoadNode": {
     "description": "Shown when a node deep link cannot resolve node data."
   },
@@ -28311,6 +28308,7 @@
   "deepLinkInvalidAutomationLink": "Link de automação inválido",
   "deepLinkInvalidChannelData": "Dados do canal inválidos",
   "deepLinkInvalidInviteLink": "Link de convite inválido ou incompleto",
+  "deepLinkChannelLinkUnavailable": "Este link de canal não funciona mais. Peça o código QR do canal a quem o compartilhou.",
   "deepLinkInvalidLegalDocumentLink": "Link de documento legal inválido",
   "deepLinkInvalidLocationCoordinates": "Coordenadas de localização inválidas",
   "deepLinkInvalidPostLink": "Link de publicação inválido",
@@ -28326,7 +28324,6 @@
   "deepLinkLoadingFlight": "Carregando voo",
   "deepLinkNodeAddedSuccess": "Nó adicionado com sucesso",
   "deepLinkPleaseSignIn": "Faça login para entrar",
-  "deepLinkSignInToJoinChannel": "Faça login para entrar neste canal",
   "deepLinkUnableToLoadNode": "Não foi possível carregar os dados do nó",
   "deepLinkUnableToOpenLink": "Não foi possível abrir o link",
   "deliveryExpertToggle": "Mostrar detalhes de entrega",

@@ -42056,12 +42056,12 @@
     "description": "Shown when a profile deep link is malformed."
   },
   "deepLinkInvalidProfileLink": "Invalid profile link",
-  "@deepLinkSignInToJoinChannel": {
-    "description": "Shown when a channel invite requires authentication."
-  },
-  "deepLinkSignInToJoinChannel": "Sign in to join this channel",
   "@deepLinkInvalidInviteLink": {
     "description": "Shown when a channel invite link is malformed."
+  },
+  "deepLinkChannelLinkUnavailable": "This channel link no longer works. Ask whoever shared it for the channel's QR code.",
+  "@deepLinkChannelLinkUnavailable": {
+    "description": "Shown when a channel link or invite link that refers to a stored channel is opened."
   },
   "deepLinkInvalidInviteLink": "Invalid or incomplete invite link",
   "@deepLinkInvalidChannelData": {

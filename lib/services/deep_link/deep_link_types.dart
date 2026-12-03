@@ -313,6 +313,7 @@ class DeepLinkRouteResult {
     this.requiresAuth = false,
     this.requiresDevice = false,
     this.fallbackMessage,
+    this.messageOnly = false,
   });
 
   /// The route name to navigate to.
@@ -329,6 +330,9 @@ class DeepLinkRouteResult {
 
   /// Message to show if navigation fails.
   final String? fallbackMessage;
+
+  /// When true the link opens nothing: [fallbackMessage] is shown instead.
+  final bool messageOnly;
 
   /// Fallback route when the primary route cannot be reached.
   static DeepLinkRouteResult get fallback => DeepLinkRouteResult(

@@ -421,6 +421,15 @@ class DeepLinkManager {
         'args=${routeResult.arguments}, requiresDevice=${routeResult.requiresDevice}',
       );
 
+      if (routeResult.messageOnly) {
+        _showSnackBar(
+          routeResult.fallbackMessage ??
+              'Unable to open this link', // lint-allow: hardcoded-string
+          isError: true,
+        );
+        return;
+      }
+
       if (routeResult.requiresDevice) {
         // Check if device is connected
         final isConnected = _ref.read(isDeviceConnectedProvider);

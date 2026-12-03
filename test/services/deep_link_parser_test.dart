@@ -434,7 +434,7 @@ void main() {
       expect(result.requiresDevice, true);
     });
 
-    test('routes channel link with Firestore ID to /channel-import', () {
+    test('channel link with a stored-channel id opens nothing', () {
       final link = ParsedDeepLink(
         type: DeepLinkType.channel,
         originalUri: 'socialmesh://channel/id:abc123',
@@ -443,9 +443,13 @@ void main() {
 
       final result = deepLinkRouter.route(link);
 
-      expect(result.routeName, '/channel-import');
-      expect(result.arguments?['firestoreId'], 'abc123');
-      expect(result.requiresDevice, true);
+      expect(result.messageOnly, isTrue);
+      expect(result.arguments, isNull);
+      expect(
+        result.fallbackMessage,
+        "This channel link no longer works. Ask whoever shared it for the "
+        "channel's QR code.",
+      );
     });
 
     test('routes channel link without data to /channels fallback', () {
@@ -580,7 +584,7 @@ void main() {
       expect(result.requiresDevice, true);
     });
 
-    test('channel link with Firestore ID requiresDevice is true', () {
+    test('universal channel link with a stored-channel id opens nothing', () {
       final link = ParsedDeepLink(
         type: DeepLinkType.channel,
         originalUri: 'https://socialmesh.app/share/channel/doc123',
@@ -589,7 +593,8 @@ void main() {
 
       final result = deepLinkRouter.route(link);
 
-      expect(result.requiresDevice, true);
+      expect(result.messageOnly, isTrue);
+      expect(result.requiresDevice, isFalse);
     });
 
     test('profile link requiresDevice is false', () {
