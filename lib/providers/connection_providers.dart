@@ -3453,15 +3453,15 @@ final isBackgroundServiceRunningProvider = Provider<bool>((ref) {
 /// [BackgroundBleService] owns the notification text but is Riverpod-free by
 /// design, so it cannot read the node set or message history itself. This
 /// notifier watches those providers and pushes the stats to the service,
-/// debounced to coalesce the NodeInfo burst the radio dumps on connect.
+/// coalescing the NodeInfo burst the radio dumps on connect.
 ///
 /// No-op wherever the host has no foreground service (everything but
 /// Android); the check reads the capability bundle rather than `Platform`,
 /// which throws on web. Kept alive at app level via a `ref.watch` in the
 /// root widget.
 class BackgroundNotificationUpdaterNotifier extends Notifier<bool> {
-  Timer? _debounce;
-  static const _debounceDelay = Duration(milliseconds: 750);
+  Timer? _refreshTimer;
+  static const _refreshDelay = Duration(milliseconds: 750);
 
   @override
   bool build() {
@@ -3469,11 +3469,13 @@ class BackgroundNotificationUpdaterNotifier extends Notifier<bool> {
       return false;
     }
 
-    ref.onDispose(() => _debounce?.cancel());
+    ref.onDispose(() => _refreshTimer?.cancel());
 
-    // Re-render when the node set changes or a new message arrives. Both are
-    // debounced so the connect-time NodeInfo storm coalesces into one update.
-    ref.listen(nodesProvider, (_, _) => _scheduleRefresh());
+    // Node telemetry updates also emit here. Only a change to the count
+    // affects the notification.
+    ref.listen(nodesProvider.select((nodes) => nodes.length), (_, _) {
+      _scheduleRefresh();
+    });
     ref.listen(messagesProvider, (_, _) => _scheduleRefresh());
 
     // Push immediately when the service starts so Detailed isn't left on the
@@ -3486,8 +3488,12 @@ class BackgroundNotificationUpdaterNotifier extends Notifier<bool> {
   }
 
   void _scheduleRefresh() {
-    _debounce?.cancel();
-    _debounce = Timer(_debounceDelay, refreshNow);
+    // Keep the first deadline during a packet burst so mesh activity cannot
+    // keep postponing the notification.
+    _refreshTimer ??= Timer(_refreshDelay, () {
+      _refreshTimer = null;
+      refreshNow();
+    });
   }
 
   /// Compute the current mesh stats and push them to the foreground service.
@@ -3496,7 +3502,10 @@ class BackgroundNotificationUpdaterNotifier extends Notifier<bool> {
     if (!ref.read(platformCapabilitiesProvider).supportsForegroundService) {
       return;
     }
-    if (!BackgroundBleService.instance.isRunning) return;
+    if (!BackgroundBleService.instance.isRunning ||
+        !ref.read(isLinkConnectedProvider)) {
+      return;
+    }
 
     final nodes = ref.read(nodesProvider);
     final messages = ref.read(messagesProvider);

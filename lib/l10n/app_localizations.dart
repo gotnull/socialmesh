@@ -42448,6 +42448,18 @@ abstract class AppLocalizations {
   /// **'Minimal'**
   String get bgConnStyleMinimal;
 
+  /// Number of known nodes in the connected radio's node list, shown in the Android connection notification.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} known node} other{{count} known nodes}}'**
+  String bgConnNotificationKnownNodes(int count);
+
+  /// Absolute time of the latest message in the Android connection notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Last message {timestamp}'**
+  String bgConnNotificationLastMessage(String timestamp);
+
   /// UI text: bg conn style detailed
   ///
   /// In en, this message translates to:

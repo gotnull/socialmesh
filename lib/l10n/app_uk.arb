@@ -1091,6 +1091,8 @@
   "bgConnSectionConnection": "З'ЄДНАННЯ",
   "bgConnSectionLiveActivity": "ЖИВА АКТИВНІСТЬ",
   "bgConnSectionPersistentNotification": "ПОСТІЙНЕ СПОВІЩЕННЯ",
+  "bgConnNotificationKnownNodes": "{count, plural, one{{count} відомий вузол} few{{count} відомі вузли} many{{count} відомих вузлів} other{{count} відомих вузлів}}",
+  "bgConnNotificationLastMessage": "Останнє повідомлення {timestamp}",
   "bgConnStyleDetailed": "Детальний",
   "bgConnStyleDetailedDesc": "Показує стан підключення з кількістю вузлів та часом останнього повідомлення",
   "bgConnStyleMinimal": "Мінімальний",

@@ -1107,6 +1107,8 @@
   "bgConnSectionConnection": "ПОДКЛЮЧЕНИЕ",
   "bgConnSectionLiveActivity": "ЛАЙВ-АКТИВНОСТЬ",
   "bgConnSectionPersistentNotification": "ПОСТОЯННОЕ УВЕДОМЛЕНИЕ",
+  "bgConnNotificationKnownNodes": "{count, plural, one{{count} известный узел} few{{count} известных узла} many{{count} известных узлов} other{{count} известных узлов}}",
+  "bgConnNotificationLastMessage": "Последнее сообщение {timestamp}",
   "bgConnStyleDetailed": "Подробный",
   "bgConnStyleDetailedDesc": "Показывает статус подключения с количеством узлов и временем последнего сообщения",
   "bgConnStyleMinimal": "Минимальный",

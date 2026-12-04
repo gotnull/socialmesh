@@ -27669,6 +27669,8 @@
   "bgConnSectionConnection": "CONEXÃO",
   "bgConnSectionLiveActivity": "ATIVIDADE AO VIVO",
   "bgConnSectionPersistentNotification": "NOTIFICAÇÃO PERSISTENTE",
+  "bgConnNotificationKnownNodes": "{count, plural, =1{{count} nó conhecido} other{{count} nós conhecidos}}",
+  "bgConnNotificationLastMessage": "Última mensagem {timestamp}",
   "bgConnStyleDetailed": "Detalhado",
   "bgConnStyleDetailedDesc": "Mostra o status da conexão com contagem de nós e hora da última mensagem",
   "bgConnStyleMinimal": "Mínimo",

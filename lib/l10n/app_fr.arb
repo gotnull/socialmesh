@@ -1091,6 +1091,8 @@
   "bgConnSectionConnection": "CONNEXION",
   "bgConnSectionLiveActivity": "ACTIVITÉ EN DIRECT",
   "bgConnSectionPersistentNotification": "NOTIFICATION PERSISTANTE",
+  "bgConnNotificationKnownNodes": "{count, plural, =1{{count} nœud connu} other{{count} nœuds connus}}",
+  "bgConnNotificationLastMessage": "Dernier message {timestamp}",
   "bgConnStyleDetailed": "Détaillé",
   "bgConnStyleDetailedDesc": "Affiche l'état de la connexion avec le nombre de nœuds et l'heure du dernier message",
   "bgConnStyleMinimal": "Minimal",

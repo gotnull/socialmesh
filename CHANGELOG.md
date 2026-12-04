@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On Android, the Devices screen lists attached USB serial radios so you can connect over a data cable.
 
+### Fixed
+
+- The detailed Android connection notification shows the radio's known node count and the actual time of its last message.
+
 ## [1.89.0] - 2026-12-03
 
 ### Changed

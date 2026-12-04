@@ -32,7 +32,7 @@ enum NotificationStyle {
   /// "Connected to [device name]"
   minimal(0),
 
-  /// "Connected to [device name] -- 12 nodes heard, last message 3m ago"
+  /// Shows the connected radio, its known nodes and the last message time.
   detailed(1);
 
   const NotificationStyle(this.value);

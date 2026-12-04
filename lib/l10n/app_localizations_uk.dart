@@ -25629,6 +25629,28 @@ class AppLocalizationsUk extends AppLocalizations {
   String get bgConnStyleMinimal => 'Мінімальний';
 
   @override
+  String bgConnNotificationKnownNodes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString відомих вузлів',
+      many: '$countString відомих вузлів',
+      few: '$countString відомі вузли',
+      one: '$countString відомий вузол',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bgConnNotificationLastMessage(String timestamp) {
+    return 'Останнє повідомлення $timestamp';
+  }
+
+  @override
   String get bgConnStyleDetailed => 'Детальний';
 
   @override

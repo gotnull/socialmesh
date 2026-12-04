@@ -1091,6 +1091,8 @@
   "bgConnSectionConnection": "VERBINDUNG",
   "bgConnSectionLiveActivity": "LIVE-AKTIVITÄT",
   "bgConnSectionPersistentNotification": "DAUERHAFTE BENACHRICHTIGUNG",
+  "bgConnNotificationKnownNodes": "{count, plural, one{{count} bekannter Knoten} other{{count} bekannte Knoten}}",
+  "bgConnNotificationLastMessage": "Letzte Nachricht {timestamp}",
   "bgConnStyleDetailed": "Detailliert",
   "bgConnStyleDetailedDesc": "Zeigt Verbindungsstatus mit Knotenanzahl und Zeitpunkt der letzten Nachricht",
   "bgConnStyleMinimal": "Minimal",

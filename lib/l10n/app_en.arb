@@ -33114,6 +33114,26 @@
   "@bgConnStyleMinimal": {
     "description": "UI text: bg conn style minimal"
   },
+  "bgConnNotificationKnownNodes": "{count, plural, one{{count} known node} other{{count} known nodes}}",
+  "@bgConnNotificationKnownNodes": {
+    "description": "Number of known nodes in the connected radio's node list, shown in the Android connection notification.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bgConnNotificationLastMessage": "Last message {timestamp}",
+  "@bgConnNotificationLastMessage": {
+    "description": "Absolute time of the latest message in the Android connection notification.",
+    "placeholders": {
+      "timestamp": {
+        "type": "String",
+        "example": "4 Dec 2026 13:40"
+      }
+    }
+  },
   "bgConnStyleDetailed": "Detailed",
   "@bgConnStyleDetailed": {
     "description": "UI text: bg conn style detailed"

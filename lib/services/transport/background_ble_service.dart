@@ -5,10 +5,13 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/logging.dart';
 import '../../core/transport.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_utils.dart';
 import 'background_message_processor.dart';
 
 /// SharedPreferences key tracking whether the battery optimization prompt has
@@ -219,19 +222,18 @@ class BackgroundBleService {
     styleValue: _notifStyleValue,
     nodeCount: _nodeCount,
     lastMessageAt: _lastMessageAt,
-    now: DateTime.now(),
+    l10n: safeL10n(),
   );
 
-  /// Build the notification body for the given style and stats. Detailed
-  /// shows node count and last-message age; it falls back to the minimal text
-  /// until the provider layer has fed at least one stat. Pure and clock-
-  /// injectable so the format is unit-testable without the platform plugin.
+  /// Builds the notification from the current radio's known nodes and the
+  /// local time of its last message. The timestamp stays accurate while the
+  /// notification is idle because Android displays the body as static text.
   @visibleForTesting
   static String buildNotificationBody({
     required int styleValue,
     required int? nodeCount,
     required DateTime? lastMessageAt,
-    required DateTime now,
+    required AppLocalizations l10n,
   }) {
     const minimal =
         'Mesh radio connection active'; // lint-allow: hardcoded-string
@@ -239,31 +241,15 @@ class BackgroundBleService {
 
     final parts = <String>[];
     if (nodeCount != null) {
-      parts.add(
-        nodeCount == 1
-            ? '1 node heard' // lint-allow: hardcoded-string
-            : '$nodeCount nodes heard', // lint-allow: hardcoded-string
-      );
+      parts.add(l10n.bgConnNotificationKnownNodes(nodeCount));
     }
     if (lastMessageAt != null) {
-      // lint-allow: hardcoded-string
-      parts.add('last message ${_relativeAgo(lastMessageAt, now)}');
+      final timestamp = DateFormat.yMMMd(l10n.localeName)
+          .add_jm()
+          .format(lastMessageAt.toLocal());
+      parts.add(l10n.bgConnNotificationLastMessage(timestamp));
     }
     return parts.isEmpty ? minimal : parts.join(', ');
-  }
-
-  /// Compact "time ago" label for the detailed notification (e.g. "3m ago").
-  static String _relativeAgo(DateTime time, DateTime now) {
-    final seconds = now.difference(time).inSeconds;
-    if (seconds < 5) return 'just now'; // lint-allow: hardcoded-string
-    if (seconds < 60) return '${seconds}s ago'; // lint-allow: hardcoded-string
-    if (seconds < 3600) {
-      return '${seconds ~/ 60}m ago'; // lint-allow: hardcoded-string
-    }
-    if (seconds < 86400) {
-      return '${seconds ~/ 3600}h ago'; // lint-allow: hardcoded-string
-    }
-    return '${seconds ~/ 86400}d ago'; // lint-allow: hardcoded-string
   }
 
   /// Show a "Reconnecting" notification while the radio link is down, so the
@@ -291,6 +277,8 @@ class BackgroundBleService {
     messageProcessor.stop();
 
     if (!Platform.isAndroid) return;
+    _nodeCount = null;
+    _lastMessageAt = null;
     if (!_isRunning) {
       AppLogging.ble('BackgroundBleService: stop() called but not running');
       return;

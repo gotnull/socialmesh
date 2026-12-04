@@ -25303,6 +25303,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bgConnStyleMinimal => 'Minimal';
 
   @override
+  String bgConnNotificationKnownNodes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString known nodes',
+      one: '$countString known node',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bgConnNotificationLastMessage(String timestamp) {
+    return 'Last message $timestamp';
+  }
+
+  @override
   String get bgConnStyleDetailed => 'Detailed';
 
   @override
