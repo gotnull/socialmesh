@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The detailed Android connection notification shows the radio's known node count and the actual time of its last message.
+- First-run setup saves progress after pairing and hands the connection back to automatic reconnect.
 
 ## [1.89.0] - 2026-12-03
 

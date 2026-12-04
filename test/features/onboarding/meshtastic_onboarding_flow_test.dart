@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:socialmesh/features/onboarding/meshtastic_onboarding_flow.dart';
 import 'package:socialmesh/features/onboarding/meshtastic_onboarding_state.dart';
+import 'package:socialmesh/providers/app_providers.dart';
 import 'package:socialmesh/providers/connection_providers.dart';
 
 import '_onboarding_test_harness.dart';
@@ -68,6 +69,29 @@ void main() {
       );
     },
   );
+
+  test('first-run pairing leaves onboarding in charge of completion', () {
+    final protocol = FakeOnboardingProtocolService();
+    final container = buildOnboardingTestContainer(protocol: protocol);
+    addTearDown(container.dispose);
+    container
+        .read(appInitProvider.notifier)
+        .debugForceStateForTesting(AppInitState.needsOnboarding);
+
+    final device = testDevice();
+    container.read(meshtasticOnboardingFlowProvider.notifier).connect(device);
+    setConnectionState(
+      container,
+      state: DevicePairingState.connected,
+      device: device,
+    );
+
+    expect(
+      container.read(meshtasticOnboardingFlowProvider),
+      isA<OnboardingReady>(),
+    );
+    expect(container.read(appInitProvider), AppInitState.needsOnboarding);
+  });
 
   test(
     'device switch: prev=connected (other device) -> next=connected (target) '

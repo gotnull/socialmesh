@@ -2237,8 +2237,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
 
       if (!mounted || attempt != _connectAttempt) return;
 
-      // If onboarding, return the device and let onboarding handle navigation
+      final int? manualSession = !isAutoReconnect ? _activeManualSession : null;
+
+      // Return to first-run onboarding with reconnect available for region setup.
       if (widget.isOnboarding) {
+        if (manualSession != null) {
+          _clearManualConnectIfCurrent(
+            manualSession,
+            reason: 'first_run_onboarding_handoff',
+          );
+        }
         safeNavigatorPop(device);
         return;
       }
@@ -2307,13 +2315,6 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       }
 
       if (!mounted) return;
-
-      // Capture the manual-connect session id once. The region-UNSET
-      // branch hands off to auto-reconnect (clearing the latch early
-      // with reason=region_apply_handoff). The post-promotion success
-      // call below uses this same snapshot - the helper is idempotent
-      // when invoked twice for the same session.
-      final int? manualSession = !isAutoReconnect ? _activeManualSession : null;
 
       // Check current app state - if we're shown from needsScanner, update provider
       // These reads are after mounted check and need fresh state, safe with LifecycleSafeMixin

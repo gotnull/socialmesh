@@ -27,10 +27,8 @@
 /// from the canonical wire signals rather than from Scanner-side
 /// widget callbacks.
 ///
-/// `appInitProvider.setInitialized()` is called from this file in
-/// exactly one place (the ready transition) when the feature flag
-/// is on, replacing the five legacy callsites in the onboarding
-/// path.
+/// The ready transition promotes the root scanner. First-run onboarding
+/// finishes through the result of its own scanner route.
 library;
 
 import 'dart:async';
@@ -486,8 +484,9 @@ class MeshtasticOnboardingFlow extends Notifier<MeshtasticOnboardingState> {
 
   void _completeReady(DeviceInfo target) {
     _transitionTo(OnboardingReady(target), reason: 'complete_ready');
-    // Promote the app router. The single canonical setInitialized
-    // call for the onboarding path lives here and only here.
+    // The first-run screen needs to stay mounted until it receives the
+    // scanner result and saves onboarding completion.
+    if (ref.read(appInitProvider) == AppInitState.needsOnboarding) return;
     try {
       ref.read(appInitProvider.notifier).setInitialized();
     } catch (e) {
