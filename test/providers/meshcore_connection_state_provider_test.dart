@@ -67,8 +67,17 @@ Future<(ProviderContainer, _SwitchableCoordinator)> _boot() async {
   return (container, coordinator);
 }
 
-Future<void> _settle() =>
-    Future<void>.delayed(const Duration(milliseconds: 10));
+Future<void> _waitForConnectedLink(ProviderContainer container) async {
+  final connected = Completer<void>();
+  final subscription = container.listen(linkStatusProvider, (_, next) {
+    if (next.isConnected && !connected.isCompleted) connected.complete();
+  });
+  try {
+    await connected.future.timeout(const Duration(seconds: 2));
+  } finally {
+    subscription.close();
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -79,8 +88,9 @@ void main() {
     expect(container.read(linkStatusProvider).isConnected, isFalse);
 
     // Same turn as the build: before any microtask has run.
+    final connected = _waitForConnectedLink(container);
     coordinator.announceConnected();
-    await _settle();
+    await connected;
 
     expect(
       container.read(meshCoreConnectionStateProvider).value,
@@ -91,11 +101,15 @@ void main() {
 
   test('a connect announced later reaches the link status', () async {
     final (container, coordinator) = await _boot();
-    await _settle();
+    expect(
+      await container.read(meshCoreConnectionStateProvider.future),
+      MeshConnectionState.disconnected,
+    );
     expect(container.read(linkStatusProvider).isConnected, isFalse);
 
+    final connected = _waitForConnectedLink(container);
     coordinator.announceConnected();
-    await _settle();
+    await connected;
 
     expect(container.read(linkStatusProvider).isConnected, isTrue);
   });
