@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - On Android, the Devices screen lists attached USB serial radios so you can connect over a data cable.
+- Swipe a message to reply in Meshtastic channel and direct chats.
 
 ### Fixed
 

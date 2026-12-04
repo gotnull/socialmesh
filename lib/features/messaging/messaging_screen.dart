@@ -59,6 +59,7 @@ import '../../core/widgets/glass_scaffold.dart';
 import '../../core/widgets/search_filter_header.dart';
 import '../../core/widgets/ico_help_system.dart';
 import '../../core/widgets/jump_to_latest_pill.dart';
+import '../../core/widgets/swipe_to_reply.dart';
 
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_filter_chip.dart';
@@ -3229,6 +3230,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     ),
                   ),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(Icons.reply, size: 18, color: context.accentColor),
                       const SizedBox(width: AppTheme.spacing8),
@@ -3248,14 +3250,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                               ),
                             ),
                             const SizedBox(height: AppTheme.spacing2),
-                            Text(
-                              safeSubstring(_replyingTo!.text, 80),
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: context.textSecondary,
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxHeight: AppTheme.spacing64,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              child: SingleChildScrollView(
+                                child: Text(
+                                  sanitizeExternalText(_replyingTo!.text),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.textSecondary,
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -3639,6 +3646,13 @@ class _MessageBubble extends ConsumerWidget {
     final isRetrying = message.isRetrying;
     final isPending = message.isPending;
     final sourceBadge = _buildSourceBadge(context);
+    final reply = onReply;
+    final onSwipeReply = reply == null
+        ? null
+        : () {
+            ref.haptics.trigger(HapticType.light);
+            reply();
+          };
 
     // Translation state for this message
     final translationState = ref.watch(messageTranslationProvider(message.id));
@@ -3694,7 +3708,8 @@ class _MessageBubble extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Flexible(
-                  child: GestureDetector(
+                  child: SwipeToReply(
+                    onReply: onSwipeReply,
                     onTap: onToggleTechInfo,
                     onLongPress: () => _showContextMenu(context, ref),
                     child: Container(
@@ -3976,7 +3991,8 @@ class _MessageBubble extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
+                SwipeToReply(
+                  onReply: onSwipeReply,
                   onTap: onToggleTechInfo,
                   onLongPress: () => _showContextMenu(context, ref),
                   child: Container(
