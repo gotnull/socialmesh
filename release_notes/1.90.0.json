@@ -1,0 +1,7 @@
+{
+  "app_store_whats_new": "Swipe right on a message to open a quoted reply in Meshtastic channel and direct chats.\n\nFirst-run setup now saves your progress after pairing and hands the radio connection back to automatic reconnect.",
+  "play": {
+    "en-GB": "Swipe right to reply in Meshtastic channel and direct chats.\nConnect USB serial radios from the Devices screen.\nThe detailed connection notification shows known nodes and the time of the last message.\nFirst-run setup saves progress after pairing."
+  },
+  "testflight_what_to_test": "Swipe right on a message in a Meshtastic channel or direct chat. Check that the quoted message appears in the composer.\n\nOn a fresh install, pair a radio and check that setup stays complete after reopening the app.\n\nThis build also has everything released before 1.90.0."
+}
