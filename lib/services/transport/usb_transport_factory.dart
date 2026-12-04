@@ -18,4 +18,4 @@
 
 export 'usb_transport_stub.dart'
     if (dart.library.io) 'usb_transport.dart'
-    show createUsbTransport;
+    show createUsbTransport, watchUsbDevices;

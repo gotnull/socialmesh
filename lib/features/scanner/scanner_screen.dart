@@ -1749,6 +1749,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
   /// renders above all groups without a header.
   List<Widget> _buildProtocolGroupSlivers({
     required Map<MeshProtocolType, List<DeviceInfo>> grouped,
+    required List<DeviceInfo> usbDevices,
     required DeviceInfo? placeholder,
     required bool showAllDevices,
   }) {
@@ -1768,20 +1769,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
         ),
       );
     }
-    for (final protocol in const [
-      MeshProtocolType.meshtastic,
-      MeshProtocolType.meshcore,
-      MeshProtocolType.unknown,
+    for (final (title, devices) in [
+      (context.l10n.scannerTransportUsb, usbDevices),
+      for (final protocol in MeshProtocolType.values)
+        (_protocolGroupLabel(context, protocol), grouped[protocol]),
     ]) {
-      final devices = grouped[protocol];
       if (devices == null || devices.isEmpty) continue;
       slivers.add(
         SliverPersistentHeader(
           pinned: true,
-          delegate: SectionHeaderDelegate(
-            title: _protocolGroupLabel(context, protocol),
-            count: devices.length,
-          ),
+          delegate: SectionHeaderDelegate(title: title, count: devices.length),
         ),
       );
       slivers.add(
@@ -1807,7 +1804,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
 
   Widget _buildDeviceItem(DeviceInfo device, bool showAllDevices) {
     final detection = device.detectProtocol();
-    final isUnknown = detection.protocolType == MeshProtocolType.unknown;
+    final isUnknown =
+        device.type != TransportType.usb &&
+        detection.protocolType == MeshProtocolType.unknown;
     return Column(
       children: [
         _DeviceCard(
@@ -1876,31 +1875,30 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     );
     final autoReconnectNotifier = ref.read(autoReconnectStateProvider.notifier);
 
-    // Detect protocol from device info
-    final detection = device.detectProtocol();
-    AppLogging.connection(
-      'SCANNER: Detected protocol: ${detection.protocolType} (confidence: ${detection.confidence})',
-    );
+    // USB exposes a serial port without an advertisement. Selecting it starts
+    // the framed Meshtastic connection, whose handshake confirms the radio.
+    if (device.type != TransportType.usb) {
+      final detection = device.detectProtocol();
+      AppLogging.connection(
+        'SCANNER: Detected protocol: ${detection.protocolType} (confidence: ${detection.confidence})',
+      );
 
-    // Route connection based on detected protocol
-    switch (detection.protocolType) {
-      case MeshProtocolType.meshcore:
-        await _connectMeshCore(device, detection);
-        return;
-      case MeshProtocolType.meshtastic:
-        // Continue with Meshtastic connect below
-        break;
-      case MeshProtocolType.unknown:
-        // Should not reach here - unknown devices go through warning dialog
-        // But if we do, show error and don't attempt Meshtastic connect
-        AppLogging.connection('SCANNER: Unknown protocol - not connecting');
-        if (mounted) {
-          showErrorSnackBar(
-            context,
-            'Unknown device protocol - cannot connect', // lint-allow: hardcoded-string
-          );
-        }
-        return;
+      switch (detection.protocolType) {
+        case MeshProtocolType.meshcore:
+          await _connectMeshCore(device, detection);
+          return;
+        case MeshProtocolType.meshtastic:
+          break;
+        case MeshProtocolType.unknown:
+          AppLogging.connection('SCANNER: Unknown protocol - not connecting');
+          if (mounted) {
+            showErrorSnackBar(
+              context,
+              'Unknown device protocol - cannot connect', // lint-allow: hardcoded-string
+            );
+          }
+          return;
+      }
     }
 
     // Clear userDisconnected flag since user is explicitly connecting.
@@ -2222,7 +2220,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
           'Scanner: No config received - authentication may have failed',
         );
         await transport.disconnect();
-        throw Exception(pinRequiredError);
+        throw Exception(
+          device.type == TransportType.usb
+              ? 'USB handshake timed out'
+              : pinRequiredError,
+        );
       }
 
       // Mark connection as fully established in the device connection provider
@@ -2374,9 +2376,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
           errorStr.contains('gatt_error') ||
           errorStr.contains('android-code: 133') ||
           errorStr.contains('device is disconnected') ||
-          errorStr.contains('discovery failed');
+          errorStr.contains('discovery failed') ||
+          (device.type == TransportType.usb && e is PlatformException);
       if (!isExpectedError) {
-        AppErrorHandler.reportError(e, stack, context: 'BLE connection');
+        AppErrorHandler.reportError(
+          e,
+          stack,
+          context: device.type == TransportType.usb
+              ? 'USB connection'
+              : 'BLE connection',
+        );
       }
 
       // Force cleanup on error to ensure clean state for retry. Re-read
@@ -2409,7 +2418,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       final isDiscoveryFailed = errorLower.contains('discovery failed');
 
       String userMessage;
-      if (pairingInvalidation) {
+      if (device.type == TransportType.usb) {
+        userMessage = context.l10n.scannerDeviceNotFoundSubtitleUsb;
+      } else if (pairingInvalidation) {
         userMessage = pairingMessage;
       } else if (isGattError || isDiscoveryFailed) {
         // GATT_ERROR 133 can happen when:
@@ -2566,6 +2577,17 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     final filteredDevices = _buildDisplayDevices(
       showAllDevices: showAllBleDevices,
     );
+    final usbDevices = ref
+        .watch(usbDevicesProvider)
+        .when(
+          data: (devices) => devices,
+          loading: () => const <DeviceInfo>[],
+          error: (error, stack) {
+            AppLogging.connection('USB discovery failed: $error');
+            return const <DeviceInfo>[];
+          },
+        );
+    final deviceCount = filteredDevices.length + usbDevices.length;
     DeviceInfo? placeholder;
     final groupedDevices = <MeshProtocolType, List<DeviceInfo>>{};
     for (final device in filteredDevices) {
@@ -3040,7 +3062,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                   ),
 
                 // Device list header and count - wrapped in Consumer for filtering
-                if (filteredDevices.isNotEmpty)
+                if (deviceCount > 0)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
@@ -3067,7 +3089,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                             ),
                           ),
                           child: Text(
-                            context.formatCount(filteredDevices.length),
+                            context.formatCount(deviceCount),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -3108,6 +3130,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
           // scroll within a group.
           ..._buildProtocolGroupSlivers(
             grouped: groupedDevices,
+            usbDevices: usbDevices,
             placeholder: placeholder,
             showAllDevices: showAllBleDevices,
           ),
@@ -3314,7 +3337,9 @@ class _DeviceCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        device.name,
+                        device.type == TransportType.usb && device.name.isEmpty
+                            ? context.l10n.scannerDetailUsbSerial
+                            : device.name,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -3340,8 +3365,9 @@ class _DeviceCard extends StatelessWidget {
                           ),
                           // Always show protocol badge for Meshtastic/MeshCore
                           // Show for unknown devices only in debug mode
-                          if (protocolType != MeshProtocolType.unknown ||
-                              showDebugInfo) ...[
+                          if (device.type != TransportType.usb &&
+                              (protocolType != MeshProtocolType.unknown ||
+                                  showDebugInfo)) ...[
                             const SizedBox(width: AppTheme.spacing8),
                             ProtocolBadge(protocolType: protocolType),
                           ],

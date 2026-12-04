@@ -1,11 +1,13 @@
 package com.gotnull.socialmesh
 
 import android.content.Intent
+import android.hardware.usb.UsbManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
 import androidx.activity.enableEdgeToEdge
+import dev.bessems.usbserial.vendored.driver.UsbSerialProber
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -26,6 +28,11 @@ class MainActivity : FlutterFragmentActivity() {
         // Register settings method channel
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SETTINGS_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
+                "getUsbSerialDeviceIds" -> {
+                    val manager = getSystemService(UsbManager::class.java)
+                    val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(manager)
+                    result.success(drivers.map { it.device.deviceId })
+                }
                 "openBluetoothSettings" -> {
                     try {
                         val intent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS)

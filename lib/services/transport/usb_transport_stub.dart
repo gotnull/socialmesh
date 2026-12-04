@@ -9,3 +9,5 @@ import '../../core/transport.dart';
 /// factory keeps the web build green while preserving runtime parity on
 /// mobile via the conditional import in `usb_transport_factory.dart`.
 DeviceTransport createUsbTransport() => NoopDeviceTransport(TransportType.usb);
+
+Stream<List<DeviceInfo>> watchUsbDevices() => const Stream.empty();

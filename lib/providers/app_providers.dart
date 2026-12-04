@@ -973,7 +973,9 @@ final transportProvider = Provider<DeviceTransport>((ref) {
     case TransportType.ble:
       return BleTransport();
     case TransportType.usb:
-      return createUsbTransport();
+      final transport = createUsbTransport();
+      ref.onDispose(transport.dispose);
+      return transport;
     case TransportType.network:
       final host = ref.watch(networkTransportHostProvider);
       final port = ref.watch(networkTransportPortProvider);
@@ -1053,6 +1055,11 @@ final bleScanTransportProvider = Provider<DeviceTransport>((ref) {
   final transport = BleTransport();
   ref.onDispose(transport.dispose);
   return transport;
+});
+
+final usbDevicesProvider = StreamProvider.autoDispose<List<DeviceInfo>>((ref) {
+  final caps = ref.watch(platformCapabilitiesProvider);
+  return caps.supportsSerial ? watchUsbDevices() : const Stream.empty();
 });
 
 // Connection state - create a stream that emits current state immediately,
