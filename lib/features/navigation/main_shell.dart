@@ -1462,11 +1462,13 @@ class _MainDrawerState extends ConsumerState<_MainDrawer>
     if (AppFeatureFlags.isHandshakeEnabled)
       DrawerMenuItem(
         id: 'sip',
-        icon: Icons.wifi_tethering,
+        icon: Icons.handshake_outlined,
         label: l10n.sipBadgeLabel,
         screen: const SipHubScreen(),
         iconColor: AccentColors.teal,
-        requiresConnection: true,
+        // Handshake stays readable without a radio and says so itself;
+        // its send controls follow the link state.
+        requiresConnection: false,
         whatsNewBadgeKey: 'sip',
         badgeProviderKey: 'handshake',
       ),

@@ -23,16 +23,9 @@ class HandshakeEmptyState extends StatelessWidget {
   final bool scanning;
   final VoidCallback? onLookForPeople;
 
-  static const List<IconData> _icons = [
-    Icons.handshake_outlined,
-    Icons.people_outline,
-    Icons.person_search,
-    Icons.chat_bubble_outline,
-    Icons.draw_outlined,
-    Icons.sports_esports_outlined,
-    Icons.music_note_outlined,
-    Icons.cell_tower,
-  ];
+  // The one Handshake mark, used by the drawer, the request button and
+  // this screen.
+  static const List<IconData> _icons = [Icons.handshake_outlined];
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +44,10 @@ class HandshakeEmptyState extends StatelessWidget {
     return AnimatedEmptyState(
       config: AnimatedEmptyStateConfig(
         icons: _icons,
-        taglines: [
-          l10n.sipHubScanningTagline1,
-          l10n.sipHubScanningTagline2,
-          l10n.sipHubScanningTagline3,
-          l10n.sipHubScanningTagline4,
-        ],
+        // One fixed instruction: it is the only thing to do here, so it
+        // never rotates away.
+        taglines: [l10n.sipHubScanningTagline1],
+        footnote: l10n.handshakeBrandLine,
         titlePrefix: l10n.sipHubScanningTitlePrefix,
         titleKeyword: l10n.sipHubScanningTitleKeyword,
         titleSuffix: l10n.sipHubScanningTitleSuffix,

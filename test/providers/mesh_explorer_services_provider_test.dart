@@ -92,7 +92,7 @@ MrrpFrame _advertFrame(int serviceId) {
 ///
 /// Overrides:
 /// - [meshServicesEnabledProvider] -> true
-/// - [meshExplorerEnabledProvider] -> true
+/// - [sharedNearbyEnabledProvider] -> true
 /// - [mrrpServiceRegistryProvider] -> real [MrrpServiceRegistry] (in-memory)
 /// - [mrrpAdvertEngineProvider]    -> real [MrrpAdvertEngine] (no send wired)
 /// - [mrrpCachedServicesProvider]  -> derived directly from the test engine,
@@ -112,7 +112,7 @@ _createContainer() {
   final container = ProviderContainer(
     overrides: [
       meshServicesEnabledProvider.overrideWithValue(true),
-      meshExplorerEnabledProvider.overrideWithValue(true),
+      sharedNearbyEnabledProvider.overrideWithValue(true),
       mrrpServiceRegistryProvider.overrideWithValue(registry),
       mrrpAdvertEngineProvider.overrideWithValue(advertEngine),
       // Override the cached-services provider to read directly from the test

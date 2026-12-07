@@ -10,9 +10,12 @@
 // out only from explicit buttons, through HandshakeRequestController.
 // Scanning is airtime-aware: periodic ticks honour the discovery engine's
 // soft gates and jitter, and only explicit taps force a send.
+//
+// The radio counts as connected only through isLinkConnectedProvider.
+// Without a radio, every list stays readable and every send control is
+// disabled, with a status line saying why.
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -23,10 +26,10 @@ import '../../core/l10n/l10n_extension.dart';
 import '../../core/logging.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/theme.dart';
-import '../../core/utils/reduce_motion.dart';
 import '../../core/widgets/app_bar_overflow_menu.dart';
 import '../../core/widgets/glass_scaffold.dart';
 import '../../core/widgets/ico_help_system.dart';
+import '../../core/widgets/platform_text_scale.dart';
 import '../../core/widgets/section_header.dart';
 import '../../providers/age_eligibility_provider.dart';
 import '../../providers/app_providers.dart';
@@ -67,28 +70,28 @@ class SipHubScreen extends ConsumerStatefulWidget {
 /// Auto-scan interval for background peer discovery.
 const Duration _kAutoScanInterval = Duration(seconds: 60);
 
-/// Overflow menu values.
-enum _HubMenu { lookForPeople, autoScan, settings, diagnostics, harness, help }
+/// Overflow menu values. Look for people is the app bar action, so it is
+/// not repeated here.
+enum _HubMenu { autoScan, settings, diagnostics, harness, help }
 
 class _SipHubScreenState extends ConsumerState<SipHubScreen>
-    with SingleTickerProviderStateMixin, LifecycleSafeMixin<SipHubScreen> {
+    with LifecycleSafeMixin<SipHubScreen> {
   bool _scanning = false;
   Timer? _autoScanTimer;
   Timer? _scanTimeoutTimer;
   int _scanStartEpoch = -1;
   String _lastLogSignature = '';
 
-  // Rotates while a scan is in flight (manual or auto-scan tick), unless
-  // reduced motion is on.
-  late final AnimationController _radarController;
+  /// When the current scan started, for counting who answered it.
+  int _scanStartedAtMs = 0;
+
+  /// The current scan came from an explicit tap, so its result is told
+  /// to the user. Automatic scans stay quiet.
+  bool _reportScanResult = false;
 
   @override
   void initState() {
     super.initState();
-    _radarController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -132,7 +135,6 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
 
   @override
   void dispose() {
-    _radarController.dispose();
     _autoScanTimer?.cancel();
     _scanTimeoutTimer?.cancel();
     super.dispose();
@@ -176,13 +178,20 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
 
   void _performScan({required bool force}) {
     final discovery = ref.read(sipDiscoveryProvider);
+    final connected = ref.read(isLinkConnectedProvider);
     AppLogging.sip(
-      'SIP_HUB: scan triggered, discovery=${discovery != null} force=$force',
+      'SIP_HUB: scan triggered, discovery=${discovery != null} '
+      'connected=$connected force=$force',
     );
-    if (discovery == null) return;
+    if (discovery == null || !connected) return;
 
     final outbound = discovery.buildRollcallReq(force: force);
-    if (outbound == null) return;
+    if (outbound == null) {
+      // Held by the airtime budget. Only a tap is told; an automatic tick
+      // simply tries again later.
+      if (force) showInfoSnackBar(context, context.l10n.handshakeScanRadioBusy);
+      return;
+    }
 
     final protocol = ref.read(protocolServiceProvider);
     protocol.sendSipPacket(outbound.encoded);
@@ -190,7 +199,8 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
       'SIP_HUB: ROLLCALL_REQ dispatched ${outbound.encoded.length}B',
     );
     setState(() => _scanning = true);
-    if (!shouldReduceMotion(context)) _radarController.repeat();
+    _scanStartedAtMs = DateTime.now().millisecondsSinceEpoch;
+    _reportScanResult = force;
     // Record epoch at scan start; stop scanning when it bumps (peers arrive).
     _scanStartEpoch = ref.read(sipPeerCacheEpochProvider);
     // Follow the discovery engine's real scan window rather than a fixed
@@ -210,8 +220,17 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
   void _stopScan() {
     if (!_scanning) return;
     setState(() => _scanning = false);
-    _radarController.stop();
-    _radarController.reset();
+    if (!_reportScanResult) return;
+    _reportScanResult = false;
+    final l10n = context.l10n;
+    final found = ref
+        .read(sipDiscoveredPeersProvider)
+        .where((p) => p.lastSeenMs >= _scanStartedAtMs)
+        .length;
+    showInfoSnackBar(
+      context,
+      found > 0 ? l10n.handshakeScanFound(found) : l10n.handshakeScanNoneFound,
+    );
   }
 
   /// Called from build: stops the scan indicator once people arrive.
@@ -231,8 +250,6 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
 
   void _onMenu(_HubMenu value) {
     switch (value) {
-      case _HubMenu.lookForPeople:
-        _onLookForPeople();
       case _HubMenu.autoScan:
         _toggleAutoScan();
       case _HubMenu.settings:
@@ -277,7 +294,15 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final connected = ref.watch(sipDiscoveryProvider) != null;
+    final available = ref.watch(sipDiscoveryProvider) != null;
+    final connected = available && ref.watch(isLinkConnectedProvider);
+    // People found while the user is looking at the list are already seen.
+    ref.listen<int>(newMeshPeerCountProvider, (_, next) {
+      if (next == 0) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(newMeshPeerCountProvider.notifier).clear();
+      });
+    });
     final peers = ref.watch(sipDiscoveredPeersProvider);
     final sessions = ref.watch(sipActiveSessionsProvider);
     final peerEpoch = ref.watch(sipPeerCacheEpochProvider);
@@ -327,9 +352,13 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
         )
         .toList(growable: false);
     final outgoingSet = outgoing.toSet();
-    final expired = ledger.expiredIncomingAtMs.keys
-        .where((id) => !blockedSet.contains(id) && !pendingSet.contains(id))
-        .toList(growable: false);
+    final expired = restricted
+        ? const <int>[]
+        : ledger.expiredIncomingAtMs.keys
+              .where(
+                (id) => !blockedSet.contains(id) && !pendingSet.contains(id),
+              )
+              .toList(growable: false);
     final unconnectedPeers =
         peers
             .where(
@@ -341,10 +370,7 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
             )
             .toList()
           ..sort((a, b) => b.lastSeenMs.compareTo(a.lastSeenMs));
-    final sharedServices = AppFeatureFlags.isMeshServicesEnabled
-        ? ref.watch(meshExplorerServicesProvider)
-        : const <MeshExplorerServiceInfo>[];
-    final lastSeenByNode = {for (final p in peers) p.nodeId: p.lastSeenMs};
+    final sharedServices = ref.watch(meshExplorerServicesProvider);
 
     final hasRequests =
         filteredPendingRequests.isNotEmpty ||
@@ -357,180 +383,199 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
         sharedServices.isEmpty &&
         blockedNodeIds.isEmpty;
 
-    final reduceMotion = shouldReduceMotion(context);
+    // Live requests only: an expired row is not something to answer.
+    final actionableRequests = filteredPendingRequests.length + outgoing.length;
+    // A status line above the lists: why sending is off, or that a look
+    // for people is under way. Announced when it changes.
+    final statusLine = !connected
+        ? l10n.handshakeNotConnectedStatus
+        : _scanning
+        ? l10n.sipScanningIndicator
+        : null;
 
     // lint-allow: haptic-feedback - keyboard dismissal, not interactive action
-    return HelpTourController(
-      topicId: 'sip_hub_overview',
-      stepKeys: const {},
-      child: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: GlassScaffold(
-          title: l10n.sipHubTitle,
-          actions: [
-            IconButton(
-              icon: AnimatedBuilder(
-                animation: _radarController,
-                builder: (context, child) => Transform.rotate(
-                  angle: reduceMotion
-                      ? 0
-                      : _radarController.value * 2 * math.pi,
-                  child: child,
-                ),
-                child: const Icon(Icons.radar),
+    return FullSystemTextScale(
+      child: HelpTourController(
+        topicId: 'sip_hub_overview',
+        stepKeys: const {},
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: GlassScaffold(
+            title: l10n.sipHubTitle,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.person_search),
+                tooltip: _scanning
+                    ? l10n.sipScanningIndicator
+                    : l10n.sipDiscoveryScanButton,
+                onPressed: (!connected || _scanning) ? null : _onLookForPeople,
               ),
-              tooltip: _scanning
-                  ? l10n.sipScanningIndicator
-                  : l10n.sipDiscoveryScanButton,
-              onPressed: (!connected || _scanning) ? null : _onLookForPeople,
-            ),
-            AppBarOverflowMenu<_HubMenu>(
-              onSelected: _onMenu,
-              itemBuilder: (context) => [
-                _menuItem(
-                  _HubMenu.lookForPeople,
-                  Icons.person_search,
-                  l10n.sipDiscoveryScanButton,
-                  enabled: connected && !_scanning,
-                ),
-                _menuItem(
-                  _HubMenu.autoScan,
-                  autoScanEnabled ? Icons.sync : Icons.sync_disabled,
-                  autoScanEnabled
-                      ? l10n.handshakeMenuAutoScanOn
-                      : l10n.handshakeMenuAutoScanOff,
-                ),
-                _menuItem(
-                  _HubMenu.settings,
-                  Icons.settings_outlined,
-                  l10n.handshakeSettingsTitle,
-                ),
-                if (kDebugMode)
+              AppBarOverflowMenu<_HubMenu>(
+                onSelected: _onMenu,
+                itemBuilder: (context) => [
                   _menuItem(
-                    _HubMenu.diagnostics,
-                    Icons.analytics_outlined,
-                    l10n.handshakeDiagnosticsTitle,
+                    _HubMenu.autoScan,
+                    autoScanEnabled ? Icons.sync : Icons.sync_disabled,
+                    autoScanEnabled
+                        ? l10n.handshakeMenuAutoScanOn
+                        : l10n.handshakeMenuAutoScanOff,
                   ),
-                if (AppFeatureFlags.isMrrpHarnessEnabled)
                   _menuItem(
-                    _HubMenu.harness,
-                    Icons.hub,
-                    l10n.mrrpHarnessDrawerLabel,
+                    _HubMenu.settings,
+                    Icons.settings_outlined,
+                    l10n.handshakeSettingsTitle,
                   ),
-                const PopupMenuDivider(),
-                _menuItem(_HubMenu.help, Icons.help_outline, l10n.sipHubHelp),
-              ],
-            ),
-          ],
-          slivers: !connected
-              ? [
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: HandshakeEmptyState(
-                      connected: false,
-                      scanning: false,
+                  if (kDebugMode)
+                    _menuItem(
+                      _HubMenu.diagnostics,
+                      Icons.analytics_outlined,
+                      l10n.handshakeDiagnosticsTitle,
                     ),
-                  ),
-                ]
-              : isEmpty
-              ? [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: HandshakeEmptyState(
-                      connected: true,
-                      scanning: _scanning,
-                      onLookForPeople: _onLookForPeople,
+                  if (AppFeatureFlags.isMrrpHarnessEnabled)
+                    _menuItem(
+                      _HubMenu.harness,
+                      Icons.hub,
+                      l10n.mrrpHarnessDrawerLabel,
                     ),
-                  ),
-                ]
-              : [
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppTheme.spacing8),
-                  ),
-                  if (hasRequests) ...[
-                    _sectionHeader(
-                      l10n.handshakeSectionRequests,
-                      count:
-                          filteredPendingRequests.length +
-                          outgoing.length +
-                          expired.length,
-                    ),
-                    _sectionList([
-                      for (final id in filteredPendingRequests)
-                        HandshakeIncomingRequestRow(
-                          key: ValueKey(
-                            'in-$id',
-                          ), // lint-allow: hardcoded-string
-                          peerNodeId: id,
-                        ),
-                      for (final id in outgoing)
-                        HandshakeOutgoingRequestRow(
-                          key: ValueKey(
-                            'out-$id',
-                          ), // lint-allow: hardcoded-string
-                          peerNodeId: id,
-                        ),
-                      for (final id in expired)
-                        HandshakeExpiredRequestRow(
-                          key: ValueKey(
-                            'exp-$id',
-                          ), // lint-allow: hardcoded-string
-                          peerNodeId: id,
-                        ),
-                    ]),
-                  ],
-                  if (filteredSessions.isNotEmpty) ...[
-                    _sectionHeader(l10n.sipHubSectionConversations),
-                    _sectionList([
-                      for (final session in filteredSessions)
-                        HandshakeConversationTile(
-                          key: ValueKey(session.sessionTag),
-                          session: session,
-                          lastSeenMs: lastSeenByNode[session.peerNodeId],
-                        ),
-                    ]),
-                  ],
-                  if (unconnectedPeers.isNotEmpty) ...[
-                    _sectionHeader(l10n.handshakeSectionPeopleNearby),
-                    _sectionList([
-                      for (final peer in unconnectedPeers)
-                        _PersonNearbyTile(
-                          key: ValueKey(peer.nodeId),
-                          peer: peer,
-                          onTap: () => _openProfile(peer.nodeId),
-                        ),
-                    ]),
-                  ],
-                  if (sharedServices.isNotEmpty) ...[
-                    _sectionHeader(l10n.handshakeSectionSharedNearby),
-                    _sectionList([
-                      for (final service in sharedServices)
-                        HandshakeSharedServiceCard(service: service),
-                    ]),
-                  ],
-                  ...buildYourServicesSlivers(context, ref),
-                  if (blockedNodeIds.isNotEmpty)
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppTheme.spacing16,
-                        AppTheme.spacing12,
-                        AppTheme.spacing16,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: HandshakeBlockedSection(
-                          blockedPeerNodeIds: blockedNodeIds,
-                        ),
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height:
-                          MediaQuery.of(context).padding.bottom +
-                          AppTheme.spacing16,
-                    ),
-                  ),
+                  const PopupMenuDivider(),
+                  _menuItem(_HubMenu.help, Icons.help_outline, l10n.sipHubHelp),
                 ],
+              ),
+            ],
+            slivers: isEmpty
+                ? [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: HandshakeEmptyState(
+                        connected: connected,
+                        scanning: _scanning,
+                        onLookForPeople: _onLookForPeople,
+                      ),
+                    ),
+                  ]
+                : [
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppTheme.spacing8),
+                    ),
+                    if (statusLine != null)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTheme.spacing16,
+                          0,
+                          AppTheme.spacing16,
+                          AppTheme.spacing8,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              statusLine,
+                              style: context.bodyStyle?.copyWith(
+                                color: context.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (hasRequests) ...[
+                      _sectionHeader(
+                        l10n.handshakeSectionRequests,
+                        count: actionableRequests > 0
+                            ? actionableRequests
+                            : null,
+                      ),
+                      _sectionList([
+                        for (final id in filteredPendingRequests)
+                          HandshakeIncomingRequestRow(
+                            key: ValueKey(
+                              'in-$id',
+                            ), // lint-allow: hardcoded-string
+                            peerNodeId: id,
+                            emphasiseAccept:
+                                filteredPendingRequests.length == 1,
+                          ),
+                        for (final id in outgoing)
+                          HandshakeOutgoingRequestRow(
+                            key: ValueKey(
+                              'out-$id',
+                            ), // lint-allow: hardcoded-string
+                            peerNodeId: id,
+                          ),
+                        for (final id in expired)
+                          HandshakeExpiredRequestRow(
+                            key: ValueKey(
+                              'exp-$id',
+                            ), // lint-allow: hardcoded-string
+                            peerNodeId: id,
+                          ),
+                      ]),
+                    ],
+                    if (filteredSessions.isNotEmpty) ...[
+                      _sectionHeader(l10n.sipHubSectionConversations),
+                      _sectionList([
+                        for (final session in filteredSessions)
+                          HandshakeConversationTile(
+                            key: ValueKey(session.sessionTag),
+                            session: session,
+                          ),
+                      ]),
+                    ],
+                    if (unconnectedPeers.isNotEmpty) ...[
+                      _sectionHeader(l10n.handshakeSectionPeopleNearby),
+                      _sectionList([
+                        // Until there is a request or a conversation, say
+                        // what a row leads to.
+                        if (!hasRequests && filteredSessions.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppTheme.spacing8,
+                            ),
+                            child: Text(
+                              l10n.handshakePeopleNearbyHint,
+                              style: context.bodySmallStyle?.copyWith(
+                                color: context.textSecondary,
+                              ),
+                            ),
+                          ),
+                        for (final peer in unconnectedPeers)
+                          _PersonNearbyTile(
+                            key: ValueKey(peer.nodeId),
+                            peer: peer,
+                            onTap: () => _openProfile(peer.nodeId),
+                          ),
+                      ]),
+                    ],
+                    if (sharedServices.isNotEmpty) ...[
+                      _sectionHeader(l10n.handshakeSectionSharedNearby),
+                      _sectionList([
+                        for (final service in sharedServices)
+                          HandshakeSharedServiceCard(service: service),
+                      ]),
+                    ],
+                    ...buildYourServicesSlivers(context, ref),
+                    if (blockedNodeIds.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTheme.spacing16,
+                          AppTheme.spacing12,
+                          AppTheme.spacing16,
+                          0,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: HandshakeBlockedSection(
+                            blockedPeerNodeIds: blockedNodeIds,
+                          ),
+                        ),
+                      ),
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height:
+                            MediaQuery.of(context).padding.bottom +
+                            AppTheme.spacing16,
+                      ),
+                    ),
+                  ],
+          ),
         ),
       ),
     );
@@ -544,12 +589,13 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
     _ => false,
   };
 
+  // Not pinned: a pinned header has a fixed height, and these must grow
+  // and wrap at the largest text sizes.
   Widget _sectionHeader(String title, {int? count}) {
-    return SliverSemantics(
-      header: true,
-      sliver: SliverPersistentHeader(
-        pinned: true,
-        delegate: SectionHeaderDelegate(title: title, count: count),
+    return SliverToBoxAdapter(
+      child: Semantics(
+        header: true,
+        child: SectionHeader(title: title, count: count),
       ),
     );
   }
@@ -580,7 +626,7 @@ class _PersonNearbyTile extends ConsumerWidget {
         ?state,
         if (view.isCoolingDown) handshakeCooldownLabel(l10n, view.cooldown),
       ],
-      lastSeenMs: peer.lastSeenMs,
+      showLastHeard: true,
       onTap: onTap,
     );
   }

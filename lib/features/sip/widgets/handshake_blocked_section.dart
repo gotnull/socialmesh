@@ -167,6 +167,7 @@ class _BlockedPersonRow extends ConsumerWidget {
           TextButton(
             onPressed: () => _onUnblock(context, ref),
             style: TextButton.styleFrom(
+              foregroundColor: context.accentTextColor,
               minimumSize: const Size(0, kMinInteractiveDimension),
             ),
             child: Text(l10n.sipHubUnblockAction),

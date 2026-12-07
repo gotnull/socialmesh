@@ -32217,11 +32217,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sipDmTitle => 'DM effimero';
 
   @override
-  String sipDmExpiry(String time) {
-    return 'Scade tra $time';
-  }
-
-  @override
   String get sipDmInputHint => 'Messaggio…';
 
   @override
@@ -32274,16 +32269,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sipDmMenuRemove => 'Rimuovi conversazione';
-
-  @override
-  String get sipDmBlockConfirmTitle => 'Bloccare questo nodo?';
-
-  @override
-  String get sipDmBlockConfirmBody =>
-      'I messaggi futuri e le richieste di handshake da questo nodo verranno scartati silenziosamente. Non riceveranno notifiche. La cronologia delle conversazioni esistenti rimane su questo dispositivo - usa Rimuovi conversazione per cancellarla.';
-
-  @override
-  String get sipDmBlockConfirmAction => 'Blocca';
 
   @override
   String get sipDmResetConfirmTitle => 'Reimpostare la sessione sicura?';
@@ -33204,26 +33189,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sipHubScanningTitlePrefix => 'In cerca di ';
 
   @override
-  String get sipHubScanningTitleKeyword => 'vicini';
+  String get sipHubScanningTitleKeyword => 'persone';
 
   @override
-  String get sipHubScanningTitleSuffix => '';
+  String get sipHubScanningTitleSuffix => 'nelle vicinanze';
 
   @override
   String get sipHubScanningTagline1 =>
-      'Handshake mostra le persone vicine che usano anche SocialMesh.\nTieni la radio collegata e compariranno qui.';
-
-  @override
-  String get sipHubScanningTagline2 =>
-      'Tocca Cerca persone per chiedere chi è nelle vicinanze.\nDi solito le persone vicine rispondono in pochi secondi.';
-
-  @override
-  String get sipHubScanningTagline3 =>
-      'Le persone compaiono anche da sole quando le loro radio vengono sentite,\nsenza che tu debba toccare nulla.';
-
-  @override
-  String get sipHubScanningTagline4 =>
-      'La ricerca automatica riprova ogni minuto finché questa schermata è aperta.\nSpostati o cerca di nuovo se non c\'è ancora nessuno nelle vicinanze.';
+      'Tocca Cerca persone per chiedere chi è nelle vicinanze. Le persone che usano anche SocialMesh e sono rintracciabili di solito rispondono in pochi secondi.';
 
   @override
   String get sipHubHelp => 'Aiuto';
@@ -33258,7 +33231,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sipAutoScanDisabled => 'Scansione automatica disattivata';
 
   @override
-  String get sipScanningIndicator => 'Scansione…';
+  String get sipScanningIndicator => 'Ricerca di persone nelle vicinanze';
 
   @override
   String get sipDmReplyingTo => 'Risposta a';
@@ -40566,12 +40539,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String handshakeTimeLeftMinutes(int minutes) {
-    return 'ancora $minutes min';
-  }
-
-  @override
-  String handshakeTimeLeftSeconds(int seconds) {
-    return 'ancora $seconds s';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Mancano $minutes minuti',
+      one: 'Manca 1 minuto',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -40598,12 +40572,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String handshakeCooldownWaitMinutes(int minutes) {
-    return 'Potrai chiedere di nuovo tra $minutes min';
-  }
-
-  @override
-  String handshakeCooldownWaitSeconds(int seconds) {
-    return 'Potrai chiedere di nuovo tra $seconds s';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Potrai chiedere di nuovo tra $minutes minuti',
+      one: 'Potrai chiedere di nuovo tra 1 minuto',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -40615,12 +40590,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String handshakeLastHeardMinutes(int minutes) {
-    return 'Sentito $minutes min fa';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Sentito $minutes minuti fa',
+      one: 'Sentito 1 minuto fa',
+    );
+    return '$_temp0';
   }
 
   @override
   String handshakeLastHeardHours(int hours) {
-    return 'Sentito $hours h fa';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Sentito $hours ore fa',
+      one: 'Sentito 1 ora fa',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -40628,12 +40615,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String handshakeChatEndsInHours(int hours) {
-    return 'La chat termina tra $hours h';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'La chat termina tra $hours ore',
+      one: 'La chat termina tra 1 ora',
+    );
+    return '$_temp0';
   }
 
   @override
   String handshakeChatEndsInMinutes(int minutes) {
-    return 'La chat termina tra $minutes min';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'La chat termina tra $minutes minuti',
+      one: 'La chat termina tra 1 minuto',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -40648,10 +40647,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get handshakeWithdraw => 'Ritira richiesta';
-
-  @override
-  String get handshakeWithdrawHint =>
-      'Smette di attendere su questo telefono. Una richiesta già inviata non può essere annullata.';
 
   @override
   String get handshakeOpenConversation => 'Apri conversazione';
@@ -40703,8 +40698,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Handshake non è disponibile al momento. Controlla che la radio sia connessa.';
 
   @override
-  String get handshakeRequestExpiredFeedback =>
-      'Questa richiesta è scaduta. Chiedi di inviarne una nuova.';
+  String get handshakeRequestExpiredFeedback => 'Questa richiesta è scaduta.';
 
   @override
   String get handshakeDismiss => 'Ignora';
@@ -40713,10 +40707,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get handshakeOpenProfileHint => 'Apre il profilo';
 
   @override
-  String get handshakeMenuAutoScanOn => 'Ricerca automatica: attiva';
+  String get handshakeMenuAutoScanOn => 'Cerca persone automaticamente: attivo';
 
   @override
-  String get handshakeMenuAutoScanOff => 'Ricerca automatica: disattiva';
+  String get handshakeMenuAutoScanOff =>
+      'Cerca persone automaticamente: disattivo';
 
   @override
   String get handshakeSettingsTitle => 'Impostazioni Handshake';
@@ -40787,6 +40782,135 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String handshakeRequestMayHaveStoppedWaiting(int minutes) {
-    return 'Richiesto $minutes min fa. Potrebbe non essere più in attesa.';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Richiesto $minutes minuti fa. Potrebbe non essere più in attesa.',
+      one: 'Richiesto 1 minuto fa. Potrebbe non essere più in attesa.',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get handshakeTimeLeftUnderAMinute => 'Manca meno di un minuto';
+
+  @override
+  String get handshakeCooldownWaitUnderAMinute =>
+      'Potrai chiedere di nuovo tra meno di un minuto';
+
+  @override
+  String get handshakeStateWaitingForAirtime =>
+      'In attesa di tempo di trasmissione';
+
+  @override
+  String get handshakeWaitingForAirtimeHint =>
+      'La radio ha esaurito per ora la sua quota di tempo di trasmissione. La richiesta partirà quando ci sarà spazio, oppure terminerà dopo un minuto.';
+
+  @override
+  String get handshakeStateWithdrawn => 'Hai ritirato la tua richiesta';
+
+  @override
+  String get handshakeStateDeclinedByYou => 'Hai rifiutato la sua richiesta';
+
+  @override
+  String get handshakeStateDidNotFinish =>
+      'La connessione non è stata completata. Potrebbe non essere più in attesa.';
+
+  @override
+  String get handshakeConnectingHint =>
+      'I telefoni stanno completando la connessione via radio. Ci vuole fino a un minuto.';
+
+  @override
+  String handshakeWithdrawHintWithWait(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other:
+          'Smette di attendere su questo telefono. Una richiesta già inviata non può essere annullata. Potrai chiedere di nuovo $minutes minuti dopo averla ritirata.',
+      one: 'Smette di attendere su questo telefono. Una richiesta già inviata non può essere annullata. Potrai chiedere di nuovo 1 minuto dopo averla ritirata.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeNotConnectedStatus =>
+      'Collega una radio per usare Handshake.';
+
+  @override
+  String get handshakeRestrictedReason =>
+      'Le richieste Handshake non sono disponibili per questo account.';
+
+  @override
+  String handshakeAcceptFrom(String name) {
+    return 'Accetta la richiesta di $name';
+  }
+
+  @override
+  String handshakeDeclineFrom(String name) {
+    return 'Rifiuta la richiesta di $name';
+  }
+
+  @override
+  String handshakeBlockPerson(String name) {
+    return 'Blocca $name';
+  }
+
+  @override
+  String handshakeWithdrawTo(String name) {
+    return 'Ritira la richiesta a $name';
+  }
+
+  @override
+  String handshakeDismissFrom(String name) {
+    return 'Ignora la richiesta scaduta di $name';
+  }
+
+  @override
+  String get handshakeSendThemRequest => 'Invia una richiesta';
+
+  @override
+  String handshakeSendRequestTo(String name) {
+    return 'Invia una richiesta a $name';
+  }
+
+  @override
+  String handshakeScanFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trovate $count persone nelle vicinanze',
+      one: 'Trovata 1 persona nelle vicinanze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeScanNoneFound =>
+      'Nessuna nuova risposta. Le persone potrebbero essere fuori portata o non rintracciabili.';
+
+  @override
+  String get handshakeScanRadioBusy =>
+      'La radio è occupata. Riprova tra un momento.';
+
+  @override
+  String get handshakePeopleNearbyHint =>
+      'Tocca una persona per vedere cosa potete fare insieme.';
+
+  @override
+  String get handshakeBrandLine =>
+      'Esclusiva di SocialMesh. Non serve internet. Servono altri utenti SocialMesh e impostazioni radio compatibili.';
+
+  @override
+  String handshakeMessagePreviewYou(String message) {
+    return 'Tu: $message';
+  }
+
+  @override
+  String get handshakeUnread => 'Non letto';
+
+  @override
+  String get notificationHandshakeMessageBody => 'Nuovo messaggio Handshake';
+
+  @override
+  String get handshakeOpenConversationHint => 'Apre la conversazione';
 }

@@ -103,8 +103,13 @@ class _AnimatedTaglineState extends State<AnimatedTagline>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // A single tagline has nothing to rotate to, and a screen reader
+    // must not have text change under it, so both hold the first line.
+    final mediaQuery = MediaQuery.maybeOf(context);
     final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+        (mediaQuery?.disableAnimations ?? false) ||
+        (mediaQuery?.accessibleNavigation ?? false) ||
+        widget.taglines.length < 2;
     if (reduceMotion == _reduceMotion) return;
     _reduceMotion = reduceMotion;
     if (_reduceMotion) {

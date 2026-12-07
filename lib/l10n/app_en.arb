@@ -42140,15 +42140,6 @@
   "@sipDmTitle": {
     "description": "Title for the SIP ephemeral DM screen."
   },
-  "sipDmExpiry": "Expires in {time}",
-  "@sipDmExpiry": {
-    "description": "Label showing session time remaining.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "sipDmInputHint": "Message…",
   "@sipDmInputHint": {
     "description": "Hint text for the DM message input field."
@@ -42218,18 +42209,6 @@
   "sipDmMenuRemove": "Remove conversation",
   "@sipDmMenuRemove": {
     "description": "Overflow menu item that wipes the local DM history with this peer and tears down the local session. Emits no wire frame - peer is not notified. Local-only."
-  },
-  "sipDmBlockConfirmTitle": "Block this node?",
-  "@sipDmBlockConfirmTitle": {
-    "description": "Title of the confirmation sheet for the Block action in the DM overflow menu."
-  },
-  "sipDmBlockConfirmBody": "Future messages and handshake requests from this node will be silently dropped. They won't be notified. Your existing conversation history stays on this device - use Remove conversation to clear it.",
-  "@sipDmBlockConfirmBody": {
-    "description": "Body of the DM overflow Block confirmation. Calls out that history is preserved (different from Remove)."
-  },
-  "sipDmBlockConfirmAction": "Block",
-  "@sipDmBlockConfirmAction": {
-    "description": "Destructive confirm button label inside the DM Block confirmation sheet."
   },
   "sipDmResetConfirmTitle": "Reset secure session?",
   "@sipDmResetConfirmTitle": {
@@ -43346,29 +43325,17 @@
   "@sipHubScanningTitlePrefix": {
     "description": "Prefix for the animated SIP Hub scanning empty state title (trailing space separates from keyword)."
   },
-  "sipHubScanningTitleKeyword": "neighbours",
+  "sipHubScanningTitleKeyword": "people",
   "@sipHubScanningTitleKeyword": {
     "description": "Keyword for the animated SIP Hub scanning empty state title (gradient-animated)."
   },
-  "sipHubScanningTitleSuffix": "",
+  "sipHubScanningTitleSuffix": "nearby",
   "@sipHubScanningTitleSuffix": {
-    "description": "Suffix for the animated SIP Hub scanning empty state title."
+    "description": "Text after the gradient keyword in the Handshake empty-state title (\"Looking for people nearby\")."
   },
-  "sipHubScanningTagline1": "Handshake shows people nearby who also use SocialMesh.\nKeep your radio connected and they appear here.",
+  "sipHubScanningTagline1": "Tap Look for people to ask who is nearby. People who also use SocialMesh and are discoverable usually answer within a few seconds.",
   "@sipHubScanningTagline1": {
-    "description": "SIP Hub animated scanning state tagline 1. Two lines separated by \\n; describes the passive-listening behaviour."
-  },
-  "sipHubScanningTagline2": "Tap Look for people to ask who is nearby.\nPeople nearby usually answer within a few seconds.",
-  "@sipHubScanningTagline2": {
-    "description": "SIP Hub animated scanning state tagline 2. Two lines separated by \\n; prompts the user to take an action."
-  },
-  "sipHubScanningTagline3": "People also appear on their own when their radios are heard,\nwithout you tapping anything.",
-  "@sipHubScanningTagline3": {
-    "description": "SIP Hub animated scanning state tagline 3. Two lines separated by \\n; explains background discovery."
-  },
-  "sipHubScanningTagline4": "Auto-scan looks again every minute while this screen is open.\nMove around or look again if nobody is nearby yet.",
-  "@sipHubScanningTagline4": {
-    "description": "SIP Hub animated scanning state tagline 4. Two lines separated by \\n; offers a tip when the area is quiet."
+    "description": "The one instruction under the Handshake empty-state title. Single sentence pair, no line breaks; the layout wraps it."
   },
   "sipHubHelp": "Help",
   "@sipHubHelp": {
@@ -43406,9 +43373,9 @@
   "@sipAutoScanDisabled": {
     "description": "Snackbar confirmation when auto-scan is turned off."
   },
-  "sipScanningIndicator": "Scanning…",
+  "sipScanningIndicator": "Looking for people nearby",
   "@sipScanningIndicator": {
-    "description": "Label shown while a SIP scan is in progress."
+    "description": "Status line while Handshake looks for people nearby."
   },
   "sipDmReplyingTo": "Replying to",
   "@sipDmReplyingTo": {
@@ -52497,21 +52464,11 @@
   "@handshakeSectionSharedNearby": {
     "description": "Handshake screen section header for services people nearby are sharing."
   },
-  "handshakeTimeLeftMinutes": "{minutes} min left",
+  "handshakeTimeLeftMinutes": "{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}",
   "@handshakeTimeLeftMinutes": {
     "description": "Time left on a Handshake request, in whole minutes.",
     "placeholders": {
       "minutes": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
-  "handshakeTimeLeftSeconds": "{seconds} s left",
-  "@handshakeTimeLeftSeconds": {
-    "description": "Time left on a Handshake request, in seconds, shown under one minute.",
-    "placeholders": {
-      "seconds": {
         "type": "int",
         "example": "4"
       }
@@ -52545,21 +52502,11 @@
   "@handshakeStateBlocked": {
     "description": "Relationship state: the user blocked this person."
   },
-  "handshakeCooldownWaitMinutes": "You can ask again in {minutes} min",
+  "handshakeCooldownWaitMinutes": "{minutes, plural, =1{You can ask again in 1 minute} other{You can ask again in {minutes} minutes}}",
   "@handshakeCooldownWaitMinutes": {
     "description": "When the user can send another Handshake request after one failed, in whole minutes.",
     "placeholders": {
       "minutes": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
-  "handshakeCooldownWaitSeconds": "You can ask again in {seconds} s",
-  "@handshakeCooldownWaitSeconds": {
-    "description": "When the user can send another Handshake request after one failed, in seconds.",
-    "placeholders": {
-      "seconds": {
         "type": "int",
         "example": "4"
       }
@@ -52573,7 +52520,7 @@
   "@handshakeLastHeardJustNow": {
     "description": "Reachability as history: the person was heard less than a minute ago."
   },
-  "handshakeLastHeardMinutes": "Last heard {minutes} min ago",
+  "handshakeLastHeardMinutes": "{minutes, plural, =1{Last heard 1 minute ago} other{Last heard {minutes} minutes ago}}",
   "@handshakeLastHeardMinutes": {
     "description": "Reachability as history: minutes since the person's radio was last heard.",
     "placeholders": {
@@ -52583,7 +52530,7 @@
       }
     }
   },
-  "handshakeLastHeardHours": "Last heard {hours} h ago",
+  "handshakeLastHeardHours": "{hours, plural, =1{Last heard 1 hour ago} other{Last heard {hours} hours ago}}",
   "@handshakeLastHeardHours": {
     "description": "Reachability as history: hours since the person's radio was last heard (under two hours).",
     "placeholders": {
@@ -52597,7 +52544,7 @@
   "@handshakeNotHeardRecently": {
     "description": "Reachability as history: the person's radio has not been heard for more than two hours."
   },
-  "handshakeChatEndsInHours": "Chat ends in {hours} h",
+  "handshakeChatEndsInHours": "{hours, plural, =1{Chat ends in 1 hour} other{Chat ends in {hours} hours}}",
   "@handshakeChatEndsInHours": {
     "description": "When a Handshake conversation ends, in whole hours.",
     "placeholders": {
@@ -52607,7 +52554,7 @@
       }
     }
   },
-  "handshakeChatEndsInMinutes": "Chat ends in {minutes} min",
+  "handshakeChatEndsInMinutes": "{minutes, plural, =1{Chat ends in 1 minute} other{Chat ends in {minutes} minutes}}",
   "@handshakeChatEndsInMinutes": {
     "description": "When a Handshake conversation ends, in minutes, shown under one hour.",
     "placeholders": {
@@ -52632,10 +52579,6 @@
   "handshakeWithdraw": "Withdraw request",
   "@handshakeWithdraw": {
     "description": "Action that stops waiting for an answer to the user's Handshake request. Local only."
-  },
-  "handshakeWithdrawHint": "This stops waiting on this phone. A request that has already gone out cannot be recalled.",
-  "@handshakeWithdrawHint": {
-    "description": "Explains that withdrawing is local and cannot recall a request already transmitted."
   },
   "handshakeOpenConversation": "Open conversation",
   "@handshakeOpenConversation": {
@@ -52697,7 +52640,7 @@
   "@handshakeSendUnavailable": {
     "description": "Shown when Handshake is not running, for example with no radio connected."
   },
-  "handshakeRequestExpiredFeedback": "This request has expired. Ask them to send a new one.",
+  "handshakeRequestExpiredFeedback": "This request has expired.",
   "@handshakeRequestExpiredFeedback": {
     "description": "Shown when the user taps Accept on a request that expired a moment earlier."
   },
@@ -52709,11 +52652,11 @@
   "@handshakeOpenProfileHint": {
     "description": "Screen reader hint on a person row: tapping opens the person's profile."
   },
-  "handshakeMenuAutoScanOn": "Auto-scan: on",
+  "handshakeMenuAutoScanOn": "Look for people automatically: on",
   "@handshakeMenuAutoScanOn": {
     "description": "Handshake overflow menu item showing that auto-scan is on; tapping turns it off."
   },
-  "handshakeMenuAutoScanOff": "Auto-scan: off",
+  "handshakeMenuAutoScanOff": "Look for people automatically: off",
   "@handshakeMenuAutoScanOff": {
     "description": "Handshake overflow menu item showing that auto-scan is off; tapping turns it on."
   },
@@ -52797,7 +52740,7 @@
   "@notificationChannelHandshakeMessages": {
     "description": "Android notification channel name for Handshake conversation messages."
   },
-  "handshakeRequestMayHaveStoppedWaiting": "Asked {minutes} min ago. They may have stopped waiting.",
+  "handshakeRequestMayHaveStoppedWaiting": "{minutes, plural, =1{Asked 1 minute ago. They may have stopped waiting.} other{Asked {minutes} minutes ago. They may have stopped waiting.}}",
   "@handshakeRequestMayHaveStoppedWaiting": {
     "description": "Shown on an incoming Handshake request once the sender's own answer window has passed. Accept is still offered.",
     "placeholders": {
@@ -52806,5 +52749,167 @@
         "example": "3"
       }
     }
+  },
+  "handshakeTimeLeftUnderAMinute": "Less than a minute left",
+  "@handshakeTimeLeftUnderAMinute": {
+    "description": "Time left on a Handshake request when under a minute remains."
+  },
+  "handshakeCooldownWaitUnderAMinute": "You can ask again in less than a minute",
+  "@handshakeCooldownWaitUnderAMinute": {
+    "description": "When the user can ask again, when the wait is under a minute."
+  },
+  "handshakeStateWaitingForAirtime": "Waiting for airtime",
+  "@handshakeStateWaitingForAirtime": {
+    "description": "State of a request the airtime budget is holding back; it has not gone out yet."
+  },
+  "handshakeWaitingForAirtimeHint": "The radio has used its share of airtime for now. Your request goes out when there is room, or ends after a minute.",
+  "@handshakeWaitingForAirtimeHint": {
+    "description": "Explains Waiting for airtime on the profile."
+  },
+  "handshakeStateWithdrawn": "You withdrew your request",
+  "@handshakeStateWithdrawn": {
+    "description": "Outcome after the user withdrew their own request."
+  },
+  "handshakeStateDeclinedByYou": "You declined their request",
+  "@handshakeStateDeclinedByYou": {
+    "description": "Outcome after the user declined the other person's request. Nothing was sent to them."
+  },
+  "handshakeStateDidNotFinish": "They did not finish connecting. They may have stopped waiting.",
+  "@handshakeStateDidNotFinish": {
+    "description": "Outcome when the user accepted but the connection was not finished."
+  },
+  "handshakeConnectingHint": "Your phones are finishing the connection over the radio. This takes up to a minute.",
+  "@handshakeConnectingHint": {
+    "description": "Explains the Connecting state on the profile."
+  },
+  "handshakeWithdrawHintWithWait": "{minutes, plural, =1{This stops waiting on this phone. A request that has already gone out cannot be recalled. You can ask again 1 minute after withdrawing.} other{This stops waiting on this phone. A request that has already gone out cannot be recalled. You can ask again {minutes} minutes after withdrawing.}}",
+  "@handshakeWithdrawHintWithWait": {
+    "description": "Shown wherever Withdraw request appears. Withdrawing is local and starts the wait before asking again.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "handshakeNotConnectedStatus": "Connect a radio to use Handshake.",
+  "@handshakeNotConnectedStatus": {
+    "description": "Status line and reason a Handshake action is unavailable while no radio is connected."
+  },
+  "handshakeRestrictedReason": "Handshake requests are not available on this account.",
+  "@handshakeRestrictedReason": {
+    "description": "Shown on a profile when the account cannot send or receive Handshake requests."
+  },
+  "handshakeAcceptFrom": "Accept request from {name}",
+  "@handshakeAcceptFrom": {
+    "description": "Screen reader label for Accept, naming the person.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "handshakeDeclineFrom": "Decline request from {name}",
+  "@handshakeDeclineFrom": {
+    "description": "Screen reader label for Decline, naming the person.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "handshakeBlockPerson": "Block {name}",
+  "@handshakeBlockPerson": {
+    "description": "Screen reader label for Block, naming the person.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "handshakeWithdrawTo": "Withdraw request to {name}",
+  "@handshakeWithdrawTo": {
+    "description": "Screen reader label for Withdraw request, naming the person.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "handshakeDismissFrom": "Dismiss expired request from {name}",
+  "@handshakeDismissFrom": {
+    "description": "Screen reader label for Dismiss on an expired request, naming the person.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "handshakeSendThemRequest": "Send them a request",
+  "@handshakeSendThemRequest": {
+    "description": "Button on an expired request and the expired feedback: send your own request instead."
+  },
+  "handshakeSendRequestTo": "Send a request to {name}",
+  "@handshakeSendRequestTo": {
+    "description": "Screen reader label for Send them a request, naming the person.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "handshakeScanFound": "{count, plural, =1{Found 1 person nearby} other{Found {count} people nearby}}",
+  "@handshakeScanFound": {
+    "description": "Said after an explicit look for people, with how many people answered.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "handshakeScanNoneFound": "No one new answered. People may be out of range or not discoverable.",
+  "@handshakeScanNoneFound": {
+    "description": "Said after an explicit look for people when nobody answered."
+  },
+  "handshakeScanRadioBusy": "The radio is busy. Try again in a moment.",
+  "@handshakeScanRadioBusy": {
+    "description": "Said when an explicit look for people is held back by the shared airtime budget."
+  },
+  "handshakePeopleNearbyHint": "Tap someone to see what you can do together.",
+  "@handshakePeopleNearbyHint": {
+    "description": "Guidance under People nearby until the user has a request or conversation."
+  },
+  "handshakeBrandLine": "Exclusive to SocialMesh. No internet required. Compatible SocialMesh peers and radio settings required.",
+  "@handshakeBrandLine": {
+    "description": "Approved Handshake brand line, used on the empty state and for someone never contacted. SocialMesh is a brand name."
+  },
+  "handshakeMessagePreviewYou": "You: {message}",
+  "@handshakeMessagePreviewYou": {
+    "description": "Conversation row preview when the newest message is the user's own.",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "See you at the gate"
+      }
+    }
+  },
+  "handshakeUnread": "Unread",
+  "@handshakeUnread": {
+    "description": "Screen reader word for a conversation with a message the user has not opened."
+  },
+  "notificationHandshakeMessageBody": "New Handshake message",
+  "@notificationHandshakeMessageBody": {
+    "description": "Body of a Handshake message notification. Message content is never shown in notifications."
+  },
+  "handshakeOpenConversationHint": "Opens the conversation",
+  "@handshakeOpenConversationHint": {
+    "description": "Screen reader hint on a conversation row."
   }
 }

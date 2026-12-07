@@ -651,9 +651,20 @@ final sipDmManagerProvider = Provider<SipDmManager?>((ref) {
   final protocol = ref.read(protocolServiceProvider);
   protocol.attachSipDm(manager);
 
+  // Every Handshake notification checks the user's per-person mute.
+  final notifications = NotificationService();
+  bool isMuted(int peerNodeId) => safetyGate.isMuted(peerNodeId);
+  int? peerForSession(int tag) => manager.getSession(tag)?.peerNodeId;
+  notifications.isHandshakePeerMuted = isMuted;
+  notifications.handshakePeerForSession = peerForSession;
+
   ref.onDispose(() {
     manager.onPlayMoveYourTurn = null;
     protocol.attachSipDm(null);
+    if (notifications.handshakePeerForSession == peerForSession) {
+      notifications.isHandshakePeerMuted = null;
+      notifications.handshakePeerForSession = null;
+    }
   });
 
   return manager;

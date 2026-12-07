@@ -73,7 +73,7 @@ void main() {
   });
 
   group('Block action', () {
-    test('persists via PeerSafetyManager.block, NOT closeSession', () {
+    test('goes through the shared Handshake block, NOT closeSession', () {
       final start = src.indexOf('Future<void> _onBlockPeer(');
       expect(start, greaterThan(0));
       final next = src.indexOf('Future<void> _onResetSecureSession(', start);
@@ -81,9 +81,13 @@ void main() {
       final body = src.substring(start, next);
 
       expect(
-        RegExp(r'\.block\(\s*session\.peerNodeId').hasMatch(body),
+        RegExp(
+          r'confirmHandshakeBlock\(\s*context,\s*ref,\s*session\.peerNodeId',
+        ).hasMatch(body),
         isTrue,
-        reason: 'Block must call peerSafetyManager.block(peerNodeId, ...)',
+        reason:
+            'Block must use the one Handshake block (same confirm, same '
+            'controller path) as the profile and Requests',
       );
       expect(
         body.contains('closeSession'),
@@ -106,9 +110,13 @@ void main() {
       );
     });
 
-    test('Block is gated by an isDestructive confirm sheet', () {
-      expect(src.contains('l10n.sipDmBlockConfirmTitle'), isTrue);
-      expect(src.contains('l10n.sipDmBlockConfirmBody'), isTrue);
+    test('Block is gated by the shared isDestructive confirm sheet', () {
+      final shared = File(
+        'lib/features/sip/widgets/handshake_block_action.dart',
+      ).readAsStringSync();
+      expect(shared.contains('l10n.sipHubBlockConfirmTitle'), isTrue);
+      expect(shared.contains('isDestructive: true'), isTrue);
+      expect(src.contains('sipDmBlockConfirm'), isFalse);
     });
   });
 
@@ -294,7 +302,7 @@ void main() {
       // grouping refactor must not have collapsed them into one
       // generic confirm path. Verify by scanning each handler body
       // for its dedicated ARB title key.
-      expect(src.contains('l10n.sipDmBlockConfirmTitle'), isTrue);
+      expect(src.contains('confirmHandshakeBlock('), isTrue);
       expect(src.contains('l10n.sipDmResetConfirmTitle'), isTrue);
       expect(src.contains('l10n.sipDmRemoveConfirmTitle'), isTrue);
     });

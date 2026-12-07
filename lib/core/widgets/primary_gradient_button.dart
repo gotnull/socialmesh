@@ -15,6 +15,10 @@ class PrimaryGradientButton extends StatelessWidget {
   final bool isLoading;
   final Color? accentColor;
 
+  /// What a screen reader says instead of [label], for example with the
+  /// person's name when several identical buttons are on screen.
+  final String? semanticLabel;
+
   const PrimaryGradientButton({
     super.key,
     required this.label,
@@ -23,6 +27,7 @@ class PrimaryGradientButton extends StatelessWidget {
     this.enabled = true,
     this.isLoading = false,
     this.accentColor,
+    this.semanticLabel,
   });
 
   @override
@@ -30,7 +35,10 @@ class PrimaryGradientButton extends StatelessWidget {
     final active = enabled && !isLoading && onPressed != null;
     final accent = accentColor ?? context.accentColor;
 
+    // container keeps explanatory text beside the button out of the
+    // button's own label.
     return Semantics(
+      container: true,
       button: true,
       enabled: active,
       child: BouncyTap(
@@ -90,14 +98,18 @@ class PrimaryGradientButton extends StatelessWidget {
                   ),
                   const SizedBox(width: AppTheme.spacing8),
                 ],
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: active
-                        ? SemanticColors.onAccent
-                        : context.textTertiary,
+                Flexible(
+                  child: Text(
+                    label,
+                    semanticsLabel: semanticLabel,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: active
+                          ? SemanticColors.onAccent
+                          : context.textTertiary,
+                    ),
                   ),
                 ),
               ],

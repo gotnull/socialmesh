@@ -54717,12 +54717,6 @@ abstract class AppLocalizations {
   /// **'Mesh message'**
   String get sipDmTitle;
 
-  /// Label showing session time remaining.
-  ///
-  /// In en, this message translates to:
-  /// **'Expires in {time}'**
-  String sipDmExpiry(String time);
-
   /// Hint text for the DM message input field.
   ///
   /// In en, this message translates to:
@@ -54818,24 +54812,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove conversation'**
   String get sipDmMenuRemove;
-
-  /// Title of the confirmation sheet for the Block action in the DM overflow menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Block this node?'**
-  String get sipDmBlockConfirmTitle;
-
-  /// Body of the DM overflow Block confirmation. Calls out that history is preserved (different from Remove).
-  ///
-  /// In en, this message translates to:
-  /// **'Future messages and handshake requests from this node will be silently dropped. They won\'t be notified. Your existing conversation history stays on this device - use Remove conversation to clear it.'**
-  String get sipDmBlockConfirmBody;
-
-  /// Destructive confirm button label inside the DM Block confirmation sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Block'**
-  String get sipDmBlockConfirmAction;
 
   /// Title of the confirmation sheet for the Reset Secure Session action in the DM overflow menu.
   ///
@@ -56346,38 +56322,20 @@ abstract class AppLocalizations {
   /// Keyword for the animated SIP Hub scanning empty state title (gradient-animated).
   ///
   /// In en, this message translates to:
-  /// **'neighbours'**
+  /// **'people'**
   String get sipHubScanningTitleKeyword;
 
-  /// Suffix for the animated SIP Hub scanning empty state title.
+  /// Text after the gradient keyword in the Handshake empty-state title ("Looking for people nearby").
   ///
   /// In en, this message translates to:
-  /// **''**
+  /// **'nearby'**
   String get sipHubScanningTitleSuffix;
 
-  /// SIP Hub animated scanning state tagline 1. Two lines separated by \n; describes the passive-listening behaviour.
+  /// The one instruction under the Handshake empty-state title. Single sentence pair, no line breaks; the layout wraps it.
   ///
   /// In en, this message translates to:
-  /// **'Handshake shows people nearby who also use SocialMesh.\nKeep your radio connected and they appear here.'**
+  /// **'Tap Look for people to ask who is nearby. People who also use SocialMesh and are discoverable usually answer within a few seconds.'**
   String get sipHubScanningTagline1;
-
-  /// SIP Hub animated scanning state tagline 2. Two lines separated by \n; prompts the user to take an action.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap Look for people to ask who is nearby.\nPeople nearby usually answer within a few seconds.'**
-  String get sipHubScanningTagline2;
-
-  /// SIP Hub animated scanning state tagline 3. Two lines separated by \n; explains background discovery.
-  ///
-  /// In en, this message translates to:
-  /// **'People also appear on their own when their radios are heard,\nwithout you tapping anything.'**
-  String get sipHubScanningTagline3;
-
-  /// SIP Hub animated scanning state tagline 4. Two lines separated by \n; offers a tip when the area is quiet.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-scan looks again every minute while this screen is open.\nMove around or look again if nobody is nearby yet.'**
-  String get sipHubScanningTagline4;
 
   /// Help overflow menu item label for the SIP Hub screen.
   ///
@@ -56433,10 +56391,10 @@ abstract class AppLocalizations {
   /// **'Auto-discovery off'**
   String get sipAutoScanDisabled;
 
-  /// Label shown while a SIP scan is in progress.
+  /// Status line while Handshake looks for people nearby.
   ///
   /// In en, this message translates to:
-  /// **'Scanning…'**
+  /// **'Looking for people nearby'**
   String get sipScanningIndicator;
 
   /// Label shown above the input field when replying to a message.
@@ -68394,14 +68352,8 @@ abstract class AppLocalizations {
   /// Time left on a Handshake request, in whole minutes.
   ///
   /// In en, this message translates to:
-  /// **'{minutes} min left'**
+  /// **'{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}'**
   String handshakeTimeLeftMinutes(int minutes);
-
-  /// Time left on a Handshake request, in seconds, shown under one minute.
-  ///
-  /// In en, this message translates to:
-  /// **'{seconds} s left'**
-  String handshakeTimeLeftSeconds(int seconds);
 
   /// Relationship state: the user sent a Handshake request and the other person has not answered yet.
   ///
@@ -68448,14 +68400,8 @@ abstract class AppLocalizations {
   /// When the user can send another Handshake request after one failed, in whole minutes.
   ///
   /// In en, this message translates to:
-  /// **'You can ask again in {minutes} min'**
+  /// **'{minutes, plural, =1{You can ask again in 1 minute} other{You can ask again in {minutes} minutes}}'**
   String handshakeCooldownWaitMinutes(int minutes);
-
-  /// When the user can send another Handshake request after one failed, in seconds.
-  ///
-  /// In en, this message translates to:
-  /// **'You can ask again in {seconds} s'**
-  String handshakeCooldownWaitSeconds(int seconds);
 
   /// One-sentence reason for the wait between Handshake requests to the same person.
   ///
@@ -68472,13 +68418,13 @@ abstract class AppLocalizations {
   /// Reachability as history: minutes since the person's radio was last heard.
   ///
   /// In en, this message translates to:
-  /// **'Last heard {minutes} min ago'**
+  /// **'{minutes, plural, =1{Last heard 1 minute ago} other{Last heard {minutes} minutes ago}}'**
   String handshakeLastHeardMinutes(int minutes);
 
   /// Reachability as history: hours since the person's radio was last heard (under two hours).
   ///
   /// In en, this message translates to:
-  /// **'Last heard {hours} h ago'**
+  /// **'{hours, plural, =1{Last heard 1 hour ago} other{Last heard {hours} hours ago}}'**
   String handshakeLastHeardHours(int hours);
 
   /// Reachability as history: the person's radio has not been heard for more than two hours.
@@ -68490,13 +68436,13 @@ abstract class AppLocalizations {
   /// When a Handshake conversation ends, in whole hours.
   ///
   /// In en, this message translates to:
-  /// **'Chat ends in {hours} h'**
+  /// **'{hours, plural, =1{Chat ends in 1 hour} other{Chat ends in {hours} hours}}'**
   String handshakeChatEndsInHours(int hours);
 
   /// When a Handshake conversation ends, in minutes, shown under one hour.
   ///
   /// In en, this message translates to:
-  /// **'Chat ends in {minutes} min'**
+  /// **'{minutes, plural, =1{Chat ends in 1 minute} other{Chat ends in {minutes} minutes}}'**
   String handshakeChatEndsInMinutes(int minutes);
 
   /// Profile primary action that sends a Handshake request over the radio.
@@ -68522,12 +68468,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdraw request'**
   String get handshakeWithdraw;
-
-  /// Explains that withdrawing is local and cannot recall a request already transmitted.
-  ///
-  /// In en, this message translates to:
-  /// **'This stops waiting on this phone. A request that has already gone out cannot be recalled.'**
-  String get handshakeWithdrawHint;
 
   /// Profile primary action that opens the existing Handshake conversation.
   ///
@@ -68622,7 +68562,7 @@ abstract class AppLocalizations {
   /// Shown when the user taps Accept on a request that expired a moment earlier.
   ///
   /// In en, this message translates to:
-  /// **'This request has expired. Ask them to send a new one.'**
+  /// **'This request has expired.'**
   String get handshakeRequestExpiredFeedback;
 
   /// Removes an expired request row from the Handshake screen.
@@ -68640,13 +68580,13 @@ abstract class AppLocalizations {
   /// Handshake overflow menu item showing that auto-scan is on; tapping turns it off.
   ///
   /// In en, this message translates to:
-  /// **'Auto-scan: on'**
+  /// **'Look for people automatically: on'**
   String get handshakeMenuAutoScanOn;
 
   /// Handshake overflow menu item showing that auto-scan is off; tapping turns it on.
   ///
   /// In en, this message translates to:
-  /// **'Auto-scan: off'**
+  /// **'Look for people automatically: off'**
   String get handshakeMenuAutoScanOff;
 
   /// Title of the Handshake settings screen and its overflow menu item.
@@ -68772,8 +68712,170 @@ abstract class AppLocalizations {
   /// Shown on an incoming Handshake request once the sender's own answer window has passed. Accept is still offered.
   ///
   /// In en, this message translates to:
-  /// **'Asked {minutes} min ago. They may have stopped waiting.'**
+  /// **'{minutes, plural, =1{Asked 1 minute ago. They may have stopped waiting.} other{Asked {minutes} minutes ago. They may have stopped waiting.}}'**
   String handshakeRequestMayHaveStoppedWaiting(int minutes);
+
+  /// Time left on a Handshake request when under a minute remains.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute left'**
+  String get handshakeTimeLeftUnderAMinute;
+
+  /// When the user can ask again, when the wait is under a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask again in less than a minute'**
+  String get handshakeCooldownWaitUnderAMinute;
+
+  /// State of a request the airtime budget is holding back; it has not gone out yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for airtime'**
+  String get handshakeStateWaitingForAirtime;
+
+  /// Explains Waiting for airtime on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio has used its share of airtime for now. Your request goes out when there is room, or ends after a minute.'**
+  String get handshakeWaitingForAirtimeHint;
+
+  /// Outcome after the user withdrew their own request.
+  ///
+  /// In en, this message translates to:
+  /// **'You withdrew your request'**
+  String get handshakeStateWithdrawn;
+
+  /// Outcome after the user declined the other person's request. Nothing was sent to them.
+  ///
+  /// In en, this message translates to:
+  /// **'You declined their request'**
+  String get handshakeStateDeclinedByYou;
+
+  /// Outcome when the user accepted but the connection was not finished.
+  ///
+  /// In en, this message translates to:
+  /// **'They did not finish connecting. They may have stopped waiting.'**
+  String get handshakeStateDidNotFinish;
+
+  /// Explains the Connecting state on the profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phones are finishing the connection over the radio. This takes up to a minute.'**
+  String get handshakeConnectingHint;
+
+  /// Shown wherever Withdraw request appears. Withdrawing is local and starts the wait before asking again.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{This stops waiting on this phone. A request that has already gone out cannot be recalled. You can ask again 1 minute after withdrawing.} other{This stops waiting on this phone. A request that has already gone out cannot be recalled. You can ask again {minutes} minutes after withdrawing.}}'**
+  String handshakeWithdrawHintWithWait(int minutes);
+
+  /// Status line and reason a Handshake action is unavailable while no radio is connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a radio to use Handshake.'**
+  String get handshakeNotConnectedStatus;
+
+  /// Shown on a profile when the account cannot send or receive Handshake requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake requests are not available on this account.'**
+  String get handshakeRestrictedReason;
+
+  /// Screen reader label for Accept, naming the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept request from {name}'**
+  String handshakeAcceptFrom(String name);
+
+  /// Screen reader label for Decline, naming the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline request from {name}'**
+  String handshakeDeclineFrom(String name);
+
+  /// Screen reader label for Block, naming the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}'**
+  String handshakeBlockPerson(String name);
+
+  /// Screen reader label for Withdraw request, naming the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw request to {name}'**
+  String handshakeWithdrawTo(String name);
+
+  /// Screen reader label for Dismiss on an expired request, naming the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss expired request from {name}'**
+  String handshakeDismissFrom(String name);
+
+  /// Button on an expired request and the expired feedback: send your own request instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Send them a request'**
+  String get handshakeSendThemRequest;
+
+  /// Screen reader label for Send them a request, naming the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a request to {name}'**
+  String handshakeSendRequestTo(String name);
+
+  /// Said after an explicit look for people, with how many people answered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Found 1 person nearby} other{Found {count} people nearby}}'**
+  String handshakeScanFound(int count);
+
+  /// Said after an explicit look for people when nobody answered.
+  ///
+  /// In en, this message translates to:
+  /// **'No one new answered. People may be out of range or not discoverable.'**
+  String get handshakeScanNoneFound;
+
+  /// Said when an explicit look for people is held back by the shared airtime budget.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio is busy. Try again in a moment.'**
+  String get handshakeScanRadioBusy;
+
+  /// Guidance under People nearby until the user has a request or conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap someone to see what you can do together.'**
+  String get handshakePeopleNearbyHint;
+
+  /// Approved Handshake brand line, used on the empty state and for someone never contacted. SocialMesh is a brand name.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive to SocialMesh. No internet required. Compatible SocialMesh peers and radio settings required.'**
+  String get handshakeBrandLine;
+
+  /// Conversation row preview when the newest message is the user's own.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {message}'**
+  String handshakeMessagePreviewYou(String message);
+
+  /// Screen reader word for a conversation with a message the user has not opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get handshakeUnread;
+
+  /// Body of a Handshake message notification. Message content is never shown in notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'New Handshake message'**
+  String get notificationHandshakeMessageBody;
+
+  /// Screen reader hint on a conversation row.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the conversation'**
+  String get handshakeOpenConversationHint;
 }
 
 class _AppLocalizationsDelegate

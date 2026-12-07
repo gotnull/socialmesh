@@ -128,6 +128,8 @@ import 'features/navigation/app_root_shell.dart';
 import 'features/legal/legal_acceptance_screen.dart';
 import 'features/legal/eligibility_gate_screen.dart';
 import 'core/widgets/legal_document_sheet.dart';
+import 'core/widgets/platform_text_scale.dart';
+import 'features/sip/providers/handshake_people_providers.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/screens/mesh_brain_emotion_test_screen.dart';
 import 'features/timeline/timeline_screen.dart';
@@ -2292,6 +2294,15 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
     // Watch telemetry logger to automatically save telemetry data
     ref.watch(telemetryLoggerProvider);
 
+    // The Handshake request ledger runs from app start so an incoming
+    // request is timed from its arrival, not from when the screen opens,
+    // and one that lapses unseen still leaves a row. listen, not watch:
+    // its changes never rebuild the app.
+    ref.listen<HandshakeRequestLedgerState>(
+      handshakeRequestLedgerProvider,
+      (_, _) {},
+    );
+
     // Watch accent color for dynamic theme (with default fallback)
     // Using when() to handle all states including errors gracefully
     final accentColor = ref
@@ -2356,18 +2367,18 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
               : TextScaler.linear(
                   effectiveTextScale.clamp(0.8, 1.3).toDouble(),
                 );
-          final disableAnimations =
-              mediaQuery.disableAnimations ||
-              accessibilityPrefs.reduceMotionMode.shouldReduceMotion;
+          // AppMediaQueryScope folds the platform's two reduce-motion
+          // signals and the app's own setting into disableAnimations, and
+          // keeps the unclamped platform scaler for screens that follow
+          // the full system text size (FullSystemTextScale).
           // ConfirmingUnlockOverlay sits above every route so the
           // post-redirect "Confirming your unlock…" state can surface
           // regardless of which screen the user is on when the deep
           // link arrives. Idle stage renders nothing.
-          return MediaQuery(
-            data: mediaQuery.copyWith(
-              textScaler: appTextScaler,
-              disableAnimations: disableAnimations,
-            ),
+          return AppMediaQueryScope(
+            textScaler: appTextScaler,
+            reduceMotionPreference:
+                accessibilityPrefs.reduceMotionMode.shouldReduceMotion,
             child: ConfirmingUnlockOverlay(child: child!),
           );
         },

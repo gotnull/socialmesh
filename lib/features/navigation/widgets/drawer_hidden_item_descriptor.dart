@@ -106,7 +106,7 @@ DrawerHiddenItemDescriptor? drawerHiddenItemDescriptor(
       );
     case 'sip':
       return DrawerHiddenItemDescriptor(
-        icon: Icons.wifi_tethering,
+        icon: Icons.handshake_outlined,
         label: l10n.sipBadgeLabel,
         iconColor: AccentColors.teal,
       );

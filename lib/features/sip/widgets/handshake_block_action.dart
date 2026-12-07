@@ -11,6 +11,7 @@ import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../services/haptic_service.dart';
+import '../providers/handshake_people_providers.dart';
 import '../providers/handshake_request_controller.dart';
 
 /// Asks the user to confirm, then blocks [peerNodeId]. Returns true when
@@ -51,20 +52,25 @@ class HandshakeBlockButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final name = ref.watch(handshakeDisplayNameProvider(peerNodeId));
     return TextButton.icon(
       onPressed: () async {
         final blocked = await confirmHandshakeBlock(context, ref, peerNodeId);
         if (blocked) onBlocked?.call();
       },
       style: TextButton.styleFrom(
-        foregroundColor: SemanticColors.error,
+        foregroundColor: context.errorTextColor,
         minimumSize: const Size(0, kMinInteractiveDimension),
         // No horizontal padding so the icon lines up with the section's
         // other content; the minimum size keeps the 48dp target.
         padding: EdgeInsets.zero,
       ),
       icon: const Icon(Icons.block),
-      label: Text(context.l10n.sipHubBlock),
+      label: Text(
+        l10n.sipHubBlock,
+        semanticsLabel: l10n.handshakeBlockPerson(name),
+      ),
     );
   }
 }

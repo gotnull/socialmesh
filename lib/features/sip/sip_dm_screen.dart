@@ -37,6 +37,10 @@ import '../../features/sip/signal/sip_signal_composer_panel.dart';
 import '../../features/sip/play/sip_play_picker.dart';
 import '../../features/sip/sketch/sip_ink_bubble.dart';
 import '../../features/sip/sketch/sip_ink_composer.dart';
+import '../../features/sip/providers/handshake_people_providers.dart';
+import '../../features/sip/widgets/handshake_block_action.dart';
+import '../../features/sip/widgets/handshake_status_text.dart';
+import '../../core/widgets/platform_text_scale.dart';
 import '../../features/nodedex/models/nodedex_entry.dart';
 import '../../features/nodedex/models/sigil_evolution.dart';
 import '../../features/nodedex/providers/nodedex_providers.dart';
@@ -540,30 +544,20 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     }
   }
 
+  // One Block for every Handshake surface: the same confirm, the same
+  // words and the same controller path, which sends nothing.
   Future<void> _onBlockPeer(SipDmSession session) async {
-    final l10n = context.l10n;
-    final manager = ref.read(peerSafetyManagerProvider.notifier);
     final navigator = Navigator.of(context);
-    ref.read(hapticServiceProvider).trigger(HapticType.heavy);
-
-    final confirmed = await AppBottomSheet.showConfirm(
-      context: context,
-      title: l10n.sipDmBlockConfirmTitle,
-      message: l10n.sipDmBlockConfirmBody,
-      confirmLabel: l10n.sipDmBlockConfirmAction,
-      cancelLabel: l10n.sipDmConfirmCancel,
-      isDestructive: true,
+    final blocked = await confirmHandshakeBlock(
+      context,
+      ref,
+      session.peerNodeId,
     );
-    if (confirmed != true) return;
-
+    if (!blocked) return;
     AppLogging.sip(
       'SIP_DM: Block confirmed via overflow for '
-      'peer=0x${session.peerNodeId.toRadixString(16)} '
-      '- history preserved, no wire frame',
+      'peer=0x${session.peerNodeId.toRadixString(16)}, no wire frame',
     );
-    // History is intentionally preserved per Phase 9 spec. The user
-    // must explicitly Remove to wipe local conversation.
-    await manager.block(session.peerNodeId, reasonCode: 'dm_overflow_block');
     if (!mounted) return;
     navigator.pop();
   }
@@ -1067,147 +1061,160 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
       });
     }
     _lastHistoryLength = history.length;
+    // Everything on screen has been seen; the Handshake list stops showing
+    // this conversation as unread.
+    if (history.isNotEmpty) {
+      final newestMs = history.last.timestampMs;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(handshakeConversationReadMarksProvider.notifier)
+            .markRead(widget.sessionTag, newestMs);
+      });
+    }
 
     final hasContent = history.isNotEmpty || peerIsTyping;
 
-    return GestureDetector(
-      onTap: _dismissKeyboard,
-      child: GlassScaffold.body(
-        title: title,
-        hasScrollBody: true,
-        resizeToAvoidBottomInset:
-            false, // We handle keyboard insets manually in _buildInputBar
-        bottomNavigationBar: _buildInputBar(context, session),
-        actions: [if (session != null) _buildOverflowMenu(context, session)],
-        // Body layout mirrors the messaging screen: a Column with the
-        // session info bar fixed at top, then an Expanded Stack that
-        // holds the chat list with the JumpToLatestPill overlaid on
-        // top. The pill is a Positioned sibling of the list so the
-        // chat extends right up to the input bar - the pill floats
-        // transparently above the most recent messages, identical to
-        // how the messaging screen handles its jump affordance.
-        body: Column(
-          children: [
-            if (session != null)
-              ClipRect(
-                clipBehavior: Clip.hardEdge,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: _kInfoBarBlurSigma,
-                    sigmaY: _kInfoBarBlurSigma,
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: context.background.withValues(
-                        alpha: _kInfoBarBackgroundAlpha,
-                      ),
-                      border: Border(
-                        bottom: BorderSide(
-                          color: context.border.withValues(alpha: 0.3),
-                        ),
-                      ),
+    return FullSystemTextScale(
+      child: GestureDetector(
+        onTap: _dismissKeyboard,
+        child: GlassScaffold.body(
+          title: title,
+          hasScrollBody: true,
+          resizeToAvoidBottomInset:
+              false, // We handle keyboard insets manually in _buildInputBar
+          bottomNavigationBar: _buildInputBar(context, session),
+          actions: [if (session != null) _buildOverflowMenu(context, session)],
+          // Body layout mirrors the messaging screen: a Column with the
+          // session info bar fixed at top, then an Expanded Stack that
+          // holds the chat list with the JumpToLatestPill overlaid on
+          // top. The pill is a Positioned sibling of the list so the
+          // chat extends right up to the input bar - the pill floats
+          // transparently above the most recent messages, identical to
+          // how the messaging screen handles its jump affordance.
+          body: Column(
+            children: [
+              if (session != null)
+                ClipRect(
+                  clipBehavior: Clip.hardEdge,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: _kInfoBarBlurSigma,
+                      sigmaY: _kInfoBarBlurSigma,
                     ),
-                    child: _SessionInfoBar(session: session),
-                  ),
-                ),
-              ),
-            if (session != null)
-              _FirstContactBanner(peerNodeId: session.peerNodeId),
-            Expanded(
-              // Tap-to-dismiss-keyboard. Standard chat UX - when the
-              // text input is focused (keyboard up), tapping anywhere
-              // in the chat list dismisses the keyboard AND absorbs
-              // that first tap so a tic-tac-toe cell or bubble
-              // underneath the user's finger doesn't fire on the same
-              // gesture. The user has to tap again to interact with
-              // the bubble, which matches iOS / iMessage / WhatsApp.
-              //
-              // When the keyboard is down, the GestureDetector has no
-              // tap handler and AbsorbPointer is transparent, so child
-              // bubble gestures (cell taps, long-press, reply-quote
-              // taps) all flow through unimpeded.
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: _inputHasFocus
-                    ? () => FocusScope.of(context).unfocus()
-                    : null,
-                child: AbsorbPointer(
-                  // Absorb child gestures (cell taps, bubble taps)
-                  // ONLY while focused - the parent GestureDetector
-                  // above eats the tap to dismiss the keyboard, and
-                  // AbsorbPointer makes sure the same tap doesn't also
-                  // route to the game cell underneath. When unfocused,
-                  // AbsorbPointer is transparent and all child
-                  // gestures fire normally.
-                  absorbing: _inputHasFocus,
-                  child: Stack(
-                    children: [
-                      if (hasContent)
-                        ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.all(AppTheme.spacing16),
-                          itemCount: history.length + (peerIsTyping ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (index == history.length) {
-                              return const _TypingIndicatorBubble();
-                            }
-                            final entry = history[index];
-                            // SIP Play bubbles own their own affordances
-                            // (Accept / Decline / Resign / cell taps) and
-                            // are not reaction / reply / delete targets.
-                            // Suppress the generic message-action sheet
-                            // for them - the actions don't apply, and
-                            // letting users delete a play entry leaves
-                            // the engine state log incoherent (later
-                            // entries reference the deleted offer).
-                            final suppressLongPress =
-                                entry.contentType == SipDmContentType.play;
-                            return GestureDetector(
-                              // GlobalObjectKey lets _onReplyQuoteTap find
-                              // and ensureVisible this bubble even when
-                              // it's off-screen. Keyed on the entry
-                              // instance (identity) rather than
-                              // `entry.timestampMs` because two messages
-                              // sent in the same second collide on the
-                              // millisecond-rounded timestamp and Flutter
-                              // throws "Multiple widgets used the same
-                              // GlobalKey" - see logs.txt regression.
-                              key: GlobalObjectKey(entry),
-                              onLongPress: suppressLongPress
-                                  ? null
-                                  : () => _showMessageMenu(entry),
-                              child: _MessageBubble(
-                                entry: entry,
-                                peerNodeId: session!.peerNodeId,
-                                sessionTag: widget.sessionTag,
-                                isHighlighted:
-                                    entry.timestampMs ==
-                                    _highlightedTimestampMs,
-                                onReplyQuoteTap: entry.replyToText != null
-                                    ? () => _onReplyQuoteTap(entry, history)
-                                    : null,
-                              ),
-                            );
-                          },
-                        )
-                      else
-                        _buildEmptyState(context),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: AppTheme.spacing12,
-                        child: JumpToLatestPill(
-                          visible: _showJumpToLatest,
-                          onTap: _jumpToLatest,
-                          label: l10n.sipDmJumpToLatest,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: context.background.withValues(
+                          alpha: _kInfoBarBackgroundAlpha,
+                        ),
+                        border: Border(
+                          bottom: BorderSide(
+                            color: context.border.withValues(alpha: 0.3),
+                          ),
                         ),
                       ),
-                    ],
+                      child: _SessionInfoBar(session: session),
+                    ),
+                  ),
+                ),
+              if (session != null)
+                _FirstContactBanner(peerNodeId: session.peerNodeId),
+              Expanded(
+                // Tap-to-dismiss-keyboard. Standard chat UX - when the
+                // text input is focused (keyboard up), tapping anywhere
+                // in the chat list dismisses the keyboard AND absorbs
+                // that first tap so a tic-tac-toe cell or bubble
+                // underneath the user's finger doesn't fire on the same
+                // gesture. The user has to tap again to interact with
+                // the bubble, which matches iOS / iMessage / WhatsApp.
+                //
+                // When the keyboard is down, the GestureDetector has no
+                // tap handler and AbsorbPointer is transparent, so child
+                // bubble gestures (cell taps, long-press, reply-quote
+                // taps) all flow through unimpeded.
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _inputHasFocus
+                      ? () => FocusScope.of(context).unfocus()
+                      : null,
+                  child: AbsorbPointer(
+                    // Absorb child gestures (cell taps, bubble taps)
+                    // ONLY while focused - the parent GestureDetector
+                    // above eats the tap to dismiss the keyboard, and
+                    // AbsorbPointer makes sure the same tap doesn't also
+                    // route to the game cell underneath. When unfocused,
+                    // AbsorbPointer is transparent and all child
+                    // gestures fire normally.
+                    absorbing: _inputHasFocus,
+                    child: Stack(
+                      children: [
+                        if (hasContent)
+                          ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.all(AppTheme.spacing16),
+                            itemCount: history.length + (peerIsTyping ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index == history.length) {
+                                return const _TypingIndicatorBubble();
+                              }
+                              final entry = history[index];
+                              // SIP Play bubbles own their own affordances
+                              // (Accept / Decline / Resign / cell taps) and
+                              // are not reaction / reply / delete targets.
+                              // Suppress the generic message-action sheet
+                              // for them - the actions don't apply, and
+                              // letting users delete a play entry leaves
+                              // the engine state log incoherent (later
+                              // entries reference the deleted offer).
+                              final suppressLongPress =
+                                  entry.contentType == SipDmContentType.play;
+                              return GestureDetector(
+                                // GlobalObjectKey lets _onReplyQuoteTap find
+                                // and ensureVisible this bubble even when
+                                // it's off-screen. Keyed on the entry
+                                // instance (identity) rather than
+                                // `entry.timestampMs` because two messages
+                                // sent in the same second collide on the
+                                // millisecond-rounded timestamp and Flutter
+                                // throws "Multiple widgets used the same
+                                // GlobalKey" - see logs.txt regression.
+                                key: GlobalObjectKey(entry),
+                                onLongPress: suppressLongPress
+                                    ? null
+                                    : () => _showMessageMenu(entry),
+                                child: _MessageBubble(
+                                  entry: entry,
+                                  peerNodeId: session!.peerNodeId,
+                                  sessionTag: widget.sessionTag,
+                                  isHighlighted:
+                                      entry.timestampMs ==
+                                      _highlightedTimestampMs,
+                                  onReplyQuoteTap: entry.replyToText != null
+                                      ? () => _onReplyQuoteTap(entry, history)
+                                      : null,
+                                ),
+                              );
+                            },
+                          )
+                        else
+                          _buildEmptyState(context),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: AppTheme.spacing12,
+                          child: JumpToLatestPill(
+                            visible: _showJumpToLatest,
+                            onTap: _jumpToLatest,
+                            label: l10n.sipDmJumpToLatest,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -2393,7 +2400,15 @@ class _SessionInfoBar extends ConsumerWidget {
   }
 
   Widget _buildStatusBadge(BuildContext context, dynamic l10n) {
-    final expiryText = l10n.sipDmExpiry(_formatTtl(session));
+    final expiryText = handshakeChatEndsLabel(
+      l10n,
+      Duration(
+        milliseconds:
+            session.createdAtMs +
+            session.ttlS * 1000 -
+            DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppTheme.spacing6,
@@ -2448,20 +2463,6 @@ class _SessionInfoBar extends ConsumerWidget {
         color: context.accentColor.withValues(alpha: 0.7),
       ),
     );
-  }
-
-  static String _formatTtl(SipDmSession session) {
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final expiresAtMs = session.createdAtMs + (session.ttlS * 1000);
-    final remainingS = ((expiresAtMs - nowMs) / 1000).clamp(0, double.infinity);
-
-    if (remainingS > 3600) {
-      return '${(remainingS / 3600).floor()}h';
-    } else if (remainingS > 60) {
-      return '${(remainingS / 60).floor()}m';
-    } else {
-      return '${remainingS.floor()}s';
-    }
   }
 }
 

@@ -1466,6 +1466,64 @@ extension ThemeAwareColors on BuildContext {
     }
     return hsl.withLightness(lo).toColor();
   }
+
+  /// Accent colour for text only (labels, links, state words). Reaches
+  /// [TextContrast.minimumTextContrast] against both the screen background
+  /// and the card surface in the current theme. Fills, icons and borders
+  /// keep [accentColor].
+  Color get accentTextColor =>
+      TextContrast.readableOn(accentColor, surfaces: [background, card]);
+
+  /// Error colour for text only. Reaches
+  /// [TextContrast.minimumTextContrast] against both the screen background
+  /// and the card surface. Fills and icons keep [SemanticColors.error].
+  Color get errorTextColor => TextContrast.readableOn(
+    SemanticColors.error,
+    surfaces: [background, card],
+  );
+}
+
+/// WCAG 2.2 contrast helpers for text colours.
+class TextContrast {
+  TextContrast._();
+
+  /// Minimum contrast for normal-size text (WCAG 2.2 success criterion
+  /// 1.4.3, level AA).
+  static const double minimumTextContrast = 4.5;
+
+  /// Contrast ratio between [a] and [b], from 1 (none) to 21.
+  static double ratio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final lighter = la > lb ? la : lb;
+    final darker = la > lb ? lb : la;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  /// [color] itself when it already reaches [minimumTextContrast] on every
+  /// one of [surfaces]; otherwise the closest colour of the same hue and
+  /// saturation that does, lighter on dark surfaces and darker on light
+  /// ones.
+  static Color readableOn(Color color, {required List<Color> surfaces}) {
+    bool passes(Color c) =>
+        surfaces.every((s) => ratio(c, s) >= minimumTextContrast);
+    if (passes(color)) return color;
+    final darkSurfaces = surfaces.every((s) => s.computeLuminance() < 0.5);
+    final hsl = HSLColor.fromColor(color);
+    // Search the lightness between the colour and white (dark surfaces) or
+    // black (light surfaces); the far end always passes.
+    var failing = hsl.lightness;
+    var passing = darkSurfaces ? 1.0 : 0.0;
+    for (var i = 0; i < 16; i++) {
+      final mid = (failing + passing) / 2;
+      if (passes(hsl.withLightness(mid).toColor())) {
+        passing = mid;
+      } else {
+        failing = mid;
+      }
+    }
+    return hsl.withLightness(passing).toColor();
+  }
 }
 
 /// Semantic color constants for intentional white usage on colored backgrounds.

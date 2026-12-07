@@ -15,6 +15,7 @@ import '../../../core/theme.dart';
 import '../../../core/widgets/animations.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/glass_scaffold.dart';
+import '../../../core/widgets/platform_text_scale.dart';
 import '../../../core/widgets/settings_primitives.dart';
 import '../../../providers/sip_providers.dart';
 import '../../../services/haptic_service.dart';
@@ -39,85 +40,63 @@ class _HandshakeSettingsScreenState
     final profileSharing = ref.watch(meshPrivacyProfileSharingProvider);
     final requestsOn = ref.watch(meshPrivacyDmAvailableProvider);
 
-    return GlassScaffold(
-      title: l10n.handshakeSettingsTitle,
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
-          sliver: SliverList.list(
-            children: [
-              SettingsSectionHeader(
-                title: l10n.meshExplorerPrivacySectionVisibility,
-              ),
-              SettingsTile(
-                icon: Icons.visibility_outlined,
-                title: l10n.meshExplorerPrivacyDiscoverable,
-                subtitle: l10n.handshakeSettingsDiscoverableSub,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                trailing: ThemedSwitch(
+    return FullSystemTextScale(
+      child: GlassScaffold(
+        title: l10n.handshakeSettingsTitle,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
+            sliver: SliverList.list(
+              children: [
+                SettingsSectionHeader(
+                  title: l10n.meshExplorerPrivacySectionVisibility,
+                ),
+                _SwitchTile(
+                  icon: Icons.visibility_outlined,
+                  title: l10n.meshExplorerPrivacyDiscoverable,
+                  subtitle: l10n.handshakeSettingsDiscoverableSub,
                   value: discoverable,
-                  onChanged: (value) {
-                    ref
-                        .read(hapticServiceProvider)
-                        .trigger(HapticType.selection);
-                    ref
-                        .read(meshPrivacyDiscoverableProvider.notifier)
-                        .setEnabled(value);
-                  },
+                  onChanged: (value) => ref
+                      .read(meshPrivacyDiscoverableProvider.notifier)
+                      .setEnabled(value),
                 ),
-              ),
-              const SizedBox(height: AppTheme.spacing16),
-              SettingsSectionHeader(
-                title: l10n.meshExplorerPrivacySectionSharing,
-              ),
-              SettingsTile(
-                icon: Icons.handshake_outlined,
-                title: l10n.handshakeSettingsRequests,
-                subtitle: l10n.handshakeSettingsRequestsSub,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                trailing: ThemedSwitch(
+                const SizedBox(height: AppTheme.spacing16),
+                SettingsSectionHeader(
+                  title: l10n.meshExplorerPrivacySectionSharing,
+                ),
+                _SwitchTile(
+                  icon: Icons.handshake_outlined,
+                  title: l10n.handshakeSettingsRequests,
+                  subtitle: l10n.handshakeSettingsRequestsSub,
                   value: requestsOn,
-                  onChanged: (value) {
-                    ref
-                        .read(hapticServiceProvider)
-                        .trigger(HapticType.selection);
-                    ref
-                        .read(meshPrivacyDmAvailableProvider.notifier)
-                        .setEnabled(value);
-                  },
+                  onChanged: (value) => ref
+                      .read(meshPrivacyDmAvailableProvider.notifier)
+                      .setEnabled(value),
                 ),
-              ),
-              SettingsTile(
-                icon: Icons.person_outline,
-                title: l10n.handshakeSettingsProfileSharing,
-                subtitle: l10n.handshakeSettingsProfileSharingSub,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                trailing: ThemedSwitch(
+                _SwitchTile(
+                  icon: Icons.person_outline,
+                  title: l10n.handshakeSettingsProfileSharing,
+                  subtitle: l10n.handshakeSettingsProfileSharingSub,
                   value: profileSharing,
-                  onChanged: (value) {
-                    ref
-                        .read(hapticServiceProvider)
-                        .trigger(HapticType.selection);
-                    ref
-                        .read(meshPrivacyProfileSharingProvider.notifier)
-                        .setEnabled(value);
-                  },
+                  onChanged: (value) => ref
+                      .read(meshPrivacyProfileSharingProvider.notifier)
+                      .setEnabled(value),
                 ),
-              ),
-              const SizedBox(height: AppTheme.spacing16),
-              SettingsSectionHeader(title: l10n.handshakeSectionPeopleNearby),
-              SettingsTile(
-                icon: Icons.delete_outline,
-                iconColor: SemanticColors.error,
-                title: l10n.handshakeSettingsClearPeople,
-                subtitle: l10n.handshakeSettingsClearPeopleSub,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                onTap: _confirmClear,
-              ),
-            ],
+                const SizedBox(height: AppTheme.spacing16),
+                SettingsSectionHeader(title: l10n.handshakeSectionPeopleNearby),
+                SettingsTile(
+                  icon: Icons.delete_outline,
+                  iconColor: SemanticColors.error,
+                  title: l10n.handshakeSettingsClearPeople,
+                  subtitle: l10n.handshakeSettingsClearPeopleSub,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  onTap: _confirmClear,
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -136,5 +115,42 @@ class _HandshakeSettingsScreenState
     ref.read(sipDiscoveryProvider)?.clearPeerCache();
     ref.read(hapticServiceProvider).trigger(HapticType.success);
     showSuccessSnackBar(context, l10n.handshakeSettingsCleared);
+  }
+}
+
+/// A setting with a switch. The whole row toggles it, and a screen reader
+/// hears the title, the explanation and the on or off state as one item.
+class _SwitchTile extends ConsumerWidget {
+  const _SwitchTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void toggle(bool next) {
+      ref.read(hapticServiceProvider).trigger(HapticType.selection);
+      onChanged(next);
+    }
+
+    return MergeSemantics(
+      child: SettingsTile(
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        onTap: () => toggle(!value),
+        trailing: ThemedSwitch(value: value, onChanged: toggle),
+      ),
+    );
   }
 }

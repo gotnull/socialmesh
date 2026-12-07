@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// Every Handshake state has distinct words, and reachability is history
-// ("Last heard"), never presence.
+// Every Handshake state has distinct words in full (no abbreviated units),
+// and reachability is history ("Last heard"), never presence.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +28,10 @@ void main() {
         HandshakeRelationship.requestExpired,
         HandshakeRelationship.noAnswer,
         HandshakeRelationship.declined,
+        HandshakeRelationship.declinedByYou,
+        HandshakeRelationship.withdrawn,
         HandshakeRelationship.couldNotReach,
+        HandshakeRelationship.didNotFinish,
         HandshakeRelationship.blocked,
       ])
         r: label(r),
@@ -47,16 +50,33 @@ void main() {
     expect(label(HandshakeRelationship.none), isNull);
   });
 
-  test('time left reads in minutes, then seconds', () {
+  test('a request held by the airtime budget says so, not waiting', () {
     expect(
-      handshakeTimeLeftLabel(l10n, const Duration(minutes: 4, seconds: 1)),
-      '5 min left',
+      handshakeRelationshipLabel(
+        l10n,
+        const HandshakeRelationshipView(
+          relationship: HandshakeRelationship.requestSent,
+          waitingForAirtime: true,
+        ),
+      ),
+      'Waiting for airtime',
+    );
+  });
+
+  test('time left reads in whole minutes, rounded down, then "less than a '
+      'minute"', () {
+    expect(
+      handshakeTimeLeftLabel(l10n, const Duration(minutes: 4, seconds: 59)),
+      '4 minutes left',
+    );
+    expect(
+      handshakeTimeLeftLabel(l10n, const Duration(minutes: 1)),
+      '1 minute left',
     );
     expect(
       handshakeTimeLeftLabel(l10n, const Duration(seconds: 45)),
-      '45 s left',
+      'Less than a minute left',
     );
-    expect(handshakeTimeLeftLabel(l10n, Duration.zero), '1 s left');
     expect(handshakeTimeLeftLabel(l10n, null), isNull);
   });
 
@@ -68,7 +88,7 @@ void main() {
       nowMs: seenAt + 15 * 1000,
     );
     expect(fresh.relationship, HandshakeRelationship.requestReceived);
-    expect(handshakeRequestTimingLabel(l10n, fresh), '45 s left');
+    expect(handshakeRequestTimingLabel(l10n, fresh), 'Less than a minute left');
     expect(fresh.askedAgo, isNull);
 
     final stale = handshakeIncomingRequestView(
@@ -79,7 +99,7 @@ void main() {
     expect(stale.timeLeft, isNull);
     expect(
       handshakeRequestTimingLabel(l10n, stale),
-      'Asked 3 min ago. They may have stopped waiting.',
+      'Asked 3 minutes ago. They may have stopped waiting.',
     );
   });
 
@@ -91,63 +111,105 @@ void main() {
     );
     expect(
       handshakeLastHeardLabel(l10n, now - 4 * 60 * 1000, now),
-      'Last heard 4 min ago',
+      'Last heard 4 minutes ago',
     );
     expect(
       handshakeLastHeardLabel(l10n, now - 90 * 60 * 1000, now),
-      'Last heard 1 h ago',
+      'Last heard 1 hour ago',
     );
     expect(
       handshakeLastHeardLabel(l10n, now - 121 * 60 * 1000, now),
       'Not heard recently',
     );
+    expect(handshakeLastHeardLabel(l10n, null, now), 'Not heard recently');
   });
 
   test('chat expiry is said in words', () {
     expect(
       handshakeChatEndsLabel(l10n, const Duration(hours: 23, minutes: 5)),
-      'Chat ends in 23 h',
+      'Chat ends in 23 hours',
     );
     expect(
       handshakeChatEndsLabel(l10n, const Duration(minutes: 40)),
-      'Chat ends in 40 min',
+      'Chat ends in 40 minutes',
     );
   });
 
-  test(
-    'a finished request keeps its outcome; withdrawing is not a failure',
-    () {
+  group('outcome of an outgoing request', () {
+    const sentAt = 1000000;
+    const window = 60 * 1000;
+    HandshakeRelationship? outcome(
+      SipHandshakeState state, {
+      int after = 0,
+      bool held = false,
+    }) => handshakeOutcomeFor(
+      state,
+      requestedAtMs: sentAt,
+      nowMs: sentAt + after,
+      held: held,
+    );
+
+    test('declined and timed out keep their words', () {
       expect(
-        handshakeOutcomeFor(SipHandshakeState.declined, withdrawn: false),
+        outcome(SipHandshakeState.declined),
         HandshakeRelationship.declined,
       );
       expect(
-        handshakeOutcomeFor(SipHandshakeState.timedOut, withdrawn: false),
+        outcome(SipHandshakeState.timedOut, after: window),
+        HandshakeRelationship.noAnswer,
+      );
+    });
+
+    test('a failure once the answer window has passed is no answer, not '
+        '"could not reach"', () {
+      expect(
+        outcome(SipHandshakeState.failed, after: window),
         HandshakeRelationship.noAnswer,
       );
       expect(
-        handshakeOutcomeFor(SipHandshakeState.failed, withdrawn: false),
+        outcome(SipHandshakeState.failed, after: 5000),
+        HandshakeRelationship.couldNotReach,
+      );
+    });
+
+    test('a request the airtime budget held is never called unanswered', () {
+      expect(
+        outcome(SipHandshakeState.failed, after: window, held: true),
         HandshakeRelationship.couldNotReach,
       );
       expect(
-        handshakeOutcomeFor(SipHandshakeState.failed, withdrawn: true),
-        isNull,
+        outcome(SipHandshakeState.timedOut, after: window, held: true),
+        HandshakeRelationship.couldNotReach,
       );
-      expect(
-        handshakeOutcomeFor(SipHandshakeState.helloSent, withdrawn: false),
-        isNull,
-      );
-    },
-  );
+    });
 
-  test('cooldown says when the user can ask again', () {
+    test('in progress has no outcome', () {
+      expect(outcome(SipHandshakeState.helloSent), isNull);
+      expect(outcome(SipHandshakeState.accepted), isNull);
+    });
+  });
+
+  test('an accepted request that never finishes is explained', () {
+    expect(
+      handshakeAcceptOutcomeFor(SipHandshakeState.failed),
+      HandshakeRelationship.didNotFinish,
+    );
+    expect(handshakeAcceptOutcomeFor(SipHandshakeState.challengeSent), isNull);
+    expect(handshakeAcceptOutcomeFor(SipHandshakeState.accepted), isNull);
+  });
+
+  test('cooldown says when the user can ask again, never understated', () {
     expect(
       handshakeCooldownLabel(l10n, const Duration(seconds: 110)),
-      'You can ask again in 2 min',
+      'You can ask again in 2 minutes',
+    );
+    expect(
+      handshakeCooldownLabel(l10n, const Duration(seconds: 61)),
+      'You can ask again in 2 minutes',
     );
     expect(
       handshakeCooldownLabel(l10n, const Duration(seconds: 30)),
-      'You can ask again in 30 s',
+      'You can ask again in less than a minute',
     );
   });
 }

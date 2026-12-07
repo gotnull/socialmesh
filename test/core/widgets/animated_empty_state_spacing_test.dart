@@ -3,7 +3,7 @@
 
 // Pins the boundary-whitespace contract for AnimatedEmptyState title
 // rendering. The widget composes three runs (plain prefix + gradient
-// keyword + plain suffix) into a RichText with adjacent spans; if a
+// keyword + plain suffix) into a Text.rich with adjacent spans; if a
 // caller or locale string omits the trailing/leading space, the spans
 // render concatenated ("Nodiscoverednodes yet"). The widget normalises
 // at the boundary so every caller is safe.
@@ -33,10 +33,10 @@ void main() {
         ),
       );
 
-      final richText = tester.widget<RichText>(
+      final richText = tester.widget<Text>(
         find.byWidgetPredicate((w) {
-          if (w is! RichText) return false;
-          final span = w.text;
+          if (w is! Text) return false;
+          final span = w.textSpan;
           if (span is! TextSpan) return false;
           final children = span.children;
           if (children == null) return false;
@@ -45,7 +45,7 @@ void main() {
           );
         }),
       );
-      final spans = (richText.text as TextSpan).children!;
+      final spans = (richText.textSpan! as TextSpan).children!;
       final prefixSpan = spans.first as TextSpan;
       expect(
         prefixSpan.text,
@@ -75,10 +75,10 @@ void main() {
         ),
       );
 
-      final richText = tester.widget<RichText>(
+      final richText = tester.widget<Text>(
         find.byWidgetPredicate((w) {
-          if (w is! RichText) return false;
-          final span = w.text;
+          if (w is! Text) return false;
+          final span = w.textSpan;
           if (span is! TextSpan) return false;
           final children = span.children;
           if (children == null) return false;
@@ -87,7 +87,7 @@ void main() {
           );
         }),
       );
-      final spans = (richText.text as TextSpan).children!;
+      final spans = (richText.textSpan! as TextSpan).children!;
       final suffixSpan = spans.last as TextSpan;
       expect(
         suffixSpan.text,
@@ -118,10 +118,10 @@ void main() {
         ),
       );
 
-      final richText = tester.widget<RichText>(
+      final richText = tester.widget<Text>(
         find.byWidgetPredicate((w) {
-          if (w is! RichText) return false;
-          final span = w.text;
+          if (w is! Text) return false;
+          final span = w.textSpan;
           if (span is! TextSpan) return false;
           final children = span.children;
           if (children == null) return false;
@@ -130,7 +130,7 @@ void main() {
           );
         }),
       );
-      final spans = (richText.text as TextSpan).children!;
+      final spans = (richText.textSpan! as TextSpan).children!;
       final prefixSpan = spans.first as TextSpan;
       final suffixSpan = spans.last as TextSpan;
       expect(prefixSpan.text, equals('No '));
@@ -155,17 +155,17 @@ void main() {
       );
 
       // Only the keyword should render; no leading/trailing TextSpan.
-      final richText = tester.widget<RichText>(
+      final richText = tester.widget<Text>(
         find.byWidgetPredicate((w) {
-          if (w is! RichText) return false;
-          final span = w.text;
+          if (w is! Text) return false;
+          final span = w.textSpan;
           if (span is! TextSpan) return false;
           final children = span.children;
           if (children == null) return false;
           return children.any((c) => c is WidgetSpan);
         }),
       );
-      final spans = (richText.text as TextSpan).children!;
+      final spans = (richText.textSpan! as TextSpan).children!;
       // Only the WidgetSpan (the gradient keyword) should be present.
       final textSpans = spans.whereType<TextSpan>().toList();
       expect(

@@ -13,9 +13,10 @@ import '../features/mesh_services/models/mesh_service_template.dart';
 import '../services/protocol/sip/mrrp_types.dart';
 import 'mrrp_providers.dart';
 
-/// Whether the shared-services list is available (feature flag check).
-final meshExplorerEnabledProvider = Provider<bool>((ref) {
-  return AppFeatureFlags.isMeshExplorerEnabled;
+/// Whether services shared nearby are listed: the mesh services feature
+/// flag, the one flag that governs sharing services.
+final sharedNearbyEnabledProvider = Provider<bool>((ref) {
+  return AppFeatureFlags.isMeshServicesEnabled;
 });
 
 /// A single service entry shared by someone nearby.
@@ -65,7 +66,7 @@ class MeshExplorerServiceInfo {
 final meshExplorerServicesProvider = Provider<List<MeshExplorerServiceInfo>>((
   ref,
 ) {
-  final enabled = ref.watch(meshExplorerEnabledProvider);
+  final enabled = ref.watch(sharedNearbyEnabledProvider);
   if (!enabled) return const [];
 
   ref.watch(mrrpAdvertEpochProvider);

@@ -5,10 +5,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/legal/age_group.dart';
 import 'package:socialmesh/core/legal/age_safety_policy.dart';
 import 'package:socialmesh/features/sip/providers/handshake_request_controller.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
+import 'package:socialmesh/models/mesh_models.dart';
+import 'package:socialmesh/providers/app_providers.dart';
 import 'package:socialmesh/providers/peer_safety_providers.dart';
 import 'package:socialmesh/providers/sip_providers.dart';
 import 'package:socialmesh/services/protocol/sip/sip_discovery.dart';
@@ -47,6 +50,12 @@ class DmAvailableStub extends MeshPrivacyDmAvailableNotifier {
   bool build() => _value;
 }
 
+/// The radio's node list, empty and inert.
+class NodesStub extends NodesNotifier {
+  @override
+  Map<int, MeshNode> build() => const {};
+}
+
 class PeerSafetyStub extends PeerSafetyManager {
   PeerSafetyStub([this._state = PeerSafetyManagerState.empty]);
   final PeerSafetyManagerState _state;
@@ -74,13 +83,32 @@ class RecordingRequestController implements HandshakeRequestController {
   Future<void> block(int peerNodeId) async => calls.add('block:$peerNodeId');
 }
 
-Widget testApp(Widget child, {required List overrides}) {
+Widget testApp(
+  Widget child, {
+  required List overrides,
+  TextScaler textScaler = TextScaler.noScaling,
+}) {
   return ProviderScope(
     overrides: overrides.cast(),
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: child!,
+      ),
       home: Scaffold(body: child),
     ),
   );
 }
+
+/// Sets a phone-sized test surface: [width] logical points wide.
+void usePhoneSurface(WidgetTester tester, {double width = 375}) {
+  tester.view.physicalSize = Size(width, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+/// The largest text size exercised: 300 per cent, near the largest iOS
+/// accessibility size.
+const TextScaler largestTextScaler = TextScaler.linear(3.0);

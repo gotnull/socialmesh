@@ -15,6 +15,39 @@ import 'animated_tagline.dart';
 import 'animated_gradient_mask.dart';
 import 'animated_gradient_background.dart';
 
+/// Radius of the empty-state illustration box. Every orb and glow is
+/// drawn inside it (narrower screens shrink it to fit).
+const double kEmptyStateIllustrationRadius = 130;
+
+/// How far beyond its centre an orb of [size] can paint: its own radius,
+/// the glow's [glowSpread], three standard deviations of the glow blur
+/// (a [BoxShadow] with `blurRadius` equal to [size]) and three of the
+/// orb's own [blurSigma].
+double floatingOrbReach({
+  required double size,
+  required double glowSpread,
+  required double blurSigma,
+}) {
+  final glowSigma = Shadow.convertRadiusToSigma(size);
+  return size / 2 + glowSpread + 3 * glowSigma + 3 * blurSigma;
+}
+
+/// Scales an orb's [raw] offset from the illustration centre so that,
+/// for any raw offset up to [maxRawDistance] long, everything the orb
+/// paints ([reach]) stays inside a circle of [boxRadius].
+Offset floatingOrbOffset({
+  required Offset raw,
+  required double maxRawDistance,
+  required double reach,
+  required double boxRadius,
+}) {
+  final allowed = max(0.0, boxRadius - reach);
+  final scaled = raw * (allowed / maxRawDistance);
+  final distance = scaled.distance;
+  if (distance <= allowed || distance == 0) return scaled;
+  return scaled * (allowed / distance);
+}
+
 /// Configuration for the animated empty state.
 class AnimatedEmptyStateConfig {
   /// Icons to cycle through in the center radar
@@ -55,6 +88,10 @@ class AnimatedEmptyStateConfig {
   /// Optional override color for the accent (defaults to context.accentColor)
   final Color? accentColor;
 
+  /// Optional fixed line under the taglines, for a fact that must stay
+  /// on screen rather than rotate.
+  final String? footnote;
+
   const AnimatedEmptyStateConfig({
     required this.icons,
     required this.taglines,
@@ -69,6 +106,7 @@ class AnimatedEmptyStateConfig {
     this.actionEnabled = true,
     this.actionDisabledReason,
     this.accentColor,
+    this.footnote,
   });
 }
 
@@ -134,6 +172,22 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
   static const double _gyroFriction = 0.94;
   static const double _gyroMax = 12.0;
   static const double _iconSize = 48.0;
+  static const double _scrollPadding = AppTheme.spacing32;
+  static const double _minOrbBaseRadius = 30;
+  static const double _maxOrbBaseRadius = 110;
+  static const double _minOrbWobble = 0.08;
+  static const double _maxOrbWobble = 0.2;
+  static const double _minDepthScale = 0.4;
+  static const double _depthDivisor = 140;
+  static const double _orbGlowSpread = 2;
+
+  /// Longest unscaled orb offset: the widest wobbling orbit plus the
+  /// largest tilt and gyro parallax at the deepest depth.
+  static final double _maxRawOrbDistance =
+      _maxOrbBaseRadius * (1 + _maxOrbWobble) +
+      sqrt2 *
+          (_tiltAmplitude + _gyroMax * 0.4) *
+          (_minDepthScale + _maxOrbBaseRadius / _depthDivisor);
   bool _reduceMotion = true;
 
   /// Sensor sampling period. 50ms (20Hz) is sufficient for smooth parallax
@@ -174,13 +228,17 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
       final isSoft = random.nextDouble() < 0.35;
       return _FloatingNode(
         angle: random.nextDouble() * 2 * pi,
-        radius: 30 + random.nextDouble() * 80,
+        radius:
+            _minOrbBaseRadius +
+            random.nextDouble() * (_maxOrbBaseRadius - _minOrbBaseRadius),
         speed: 0.25 + random.nextDouble() * 0.35,
         size: 8 + random.nextDouble() * 8,
         opacity: isSoft
             ? 0.14 + random.nextDouble() * 0.16
             : 0.2 + random.nextDouble() * 0.3,
-        wobble: 0.08 + random.nextDouble() * 0.12,
+        wobble:
+            _minOrbWobble +
+            random.nextDouble() * (_maxOrbWobble - _minOrbWobble),
         wobbleSpeed: 0.4 + random.nextDouble() * 0.6,
         sweep: 0.6 + random.nextDouble() * 0.6,
         color: palette[index],
@@ -356,205 +414,245 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTheme.spacing32),
+        padding: const EdgeInsets.all(_scrollPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Animated radar with floating nodes
-            SizedBox(
-              width: 200,
-              height: 200,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Breathing field
-                  if (_reduceMotion)
-                    Container(
-                      width: 200,
-                      height: 200,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            accentColor.withValues(alpha: 0.12),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.7],
-                        ),
-                      ),
-                    )
-                  else
-                    AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (context, child) {
-                        final breathe = 0.9 + (_pulseController.value * 0.15);
-                        final alpha = 0.08 + (_pulseController.value * 0.08);
-                        return Transform.scale(
-                          scale: breathe,
-                          child: Container(
-                            width: 200,
-                            height: 200,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [
-                                  accentColor.withValues(alpha: alpha),
-                                  Colors.transparent,
-                                ],
-                                stops: const [0.0, 0.7],
-                              ),
+            // Animated radar with floating nodes. The box is as large as
+            // the furthest pixel any orb or glow can paint, so nothing
+            // leaves it: the title below never overlaps the orbs and the
+            // scroll view never slices a glow.
+            // Sized from the screen width (the empty state is always full
+            // width) rather than a LayoutBuilder, which cannot report the
+            // intrinsic height a SliverFillRemaining asks for.
+            Builder(
+              builder: (context) {
+                final fit =
+                    (MediaQuery.sizeOf(context).width - _scrollPadding * 2) / 2;
+                // A zero-sized MediaQuery (no view yet) gets the full size.
+                final boxRadius = fit > 0
+                    ? min(kEmptyStateIllustrationRadius, fit)
+                    : kEmptyStateIllustrationRadius;
+                return SizedBox(
+                  width: boxRadius * 2,
+                  height: boxRadius * 2,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Breathing field
+                      if (_reduceMotion)
+                        Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                accentColor.withValues(alpha: 0.12),
+                                Colors.transparent,
+                              ],
+                              stops: const [0.0, 0.7],
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  // Pulse rings
-                  if (_reduceMotion)
-                    Container(
-                      width: 180,
-                      height: 180,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: accentColor.withValues(alpha: 0.2),
-                          width: 1.5,
+                        )
+                      else
+                        AnimatedBuilder(
+                          animation: _pulseController,
+                          builder: (context, child) {
+                            final breathe =
+                                0.9 + (_pulseController.value * 0.15);
+                            final alpha =
+                                0.08 + (_pulseController.value * 0.08);
+                            return Transform.scale(
+                              scale: breathe,
+                              child: Container(
+                                width: 200,
+                                height: 200,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      accentColor.withValues(alpha: alpha),
+                                      Colors.transparent,
+                                    ],
+                                    stops: const [0.0, 0.7],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      // Pulse rings
+                      if (_reduceMotion)
+                        Container(
+                          width: 180,
+                          height: 180,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: accentColor.withValues(alpha: 0.2),
+                              width: 1.5,
+                            ),
+                          ),
+                        )
+                      else
+                        ...List.generate(3, (index) {
+                          return AnimatedBuilder(
+                            animation: _pulseController,
+                            builder: (context, child) {
+                              final delay = index * 0.33;
+                              final progress =
+                                  ((_pulseController.value + delay) % 1.0);
+                              final opacity = (1.0 - progress) * 0.4;
+                              final scale = 0.3 + (progress * 0.7);
+
+                              return Transform.scale(
+                                scale: scale,
+                                child: Container(
+                                  width: 180,
+                                  height: 180,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: accentColor.withValues(
+                                        alpha: opacity,
+                                      ),
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        }),
+
+                      // Center icon
+                      Container(
+                        padding: const EdgeInsets.all(AppTheme.spacing24),
+                        decoration: BoxDecoration(
+                          color: context.card,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: accentColor.withValues(alpha: 0.2),
+                              blurRadius: 20,
+                              spreadRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: _AnimatedIconCycle(
+                          icons: widget.config.icons,
+                          builder: (icon) =>
+                              _buildGradientIcon(context, icon, animate: true),
                         ),
                       ),
-                    )
-                  else
-                    ...List.generate(3, (index) {
-                      return AnimatedBuilder(
-                        animation: _pulseController,
-                        builder: (context, child) {
-                          final delay = index * 0.33;
-                          final progress =
-                              ((_pulseController.value + delay) % 1.0);
-                          final opacity = (1.0 - progress) * 0.4;
-                          final scale = 0.3 + (progress * 0.7);
 
-                          return Transform.scale(
-                            scale: scale,
-                            child: Container(
-                              width: 180,
-                              height: 180,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: accentColor.withValues(alpha: opacity),
-                                  width: 1.5,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    }),
-
-                  // Center icon
-                  Container(
-                    padding: const EdgeInsets.all(AppTheme.spacing24),
-                    decoration: BoxDecoration(
-                      color: context.card,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: accentColor.withValues(alpha: 0.2),
-                          blurRadius: 20,
-                          spreadRadius: 5,
-                        ),
-                      ],
-                    ),
-                    child: _AnimatedIconCycle(
-                      icons: widget.config.icons,
-                      builder: (icon) =>
-                          _buildGradientIcon(context, icon, animate: true),
-                    ),
-                  ),
-
-                  // Floating nodes - wrapped in RepaintBoundary to isolate
-                  // repaints from the rest of the widget subtree. The
-                  // AnimatedBuilder observes both _floatController (for time-
-                  // based motion) and _convergeController (for the converge
-                  // tap effect) so it rebuilds only this layer, not the
-                  // entire empty-state tree.
-                  RepaintBoundary(
-                    child: AnimatedBuilder(
-                      animation: Listenable.merge([
-                        _floatController,
-                        _convergeController,
-                      ]),
-                      builder: (context, child) {
-                        final floatTime = _floatTime;
-                        final converge = 1 - (_convergeController.value * 0.25);
-                        return Stack(
-                          alignment: Alignment.center,
-                          children: _floatingNodes.map((node) {
-                            final oscillation = sin(
-                              floatTime * 2 * pi * node.speed * activityFactor +
-                                  node.phaseOffset,
-                            );
-                            final angle =
-                                node.angle + (oscillation * node.sweep);
-                            final wobblePhase =
-                                floatTime * 2 * pi * node.wobbleSpeed +
-                                node.phaseOffset;
-                            final radius =
-                                node.radius *
-                                converge *
-                                (1 +
-                                    sin(wobblePhase + node.angle) *
-                                        node.wobble);
-                            final depthScale = 0.4 + (node.radius / 140);
-                            final parallax =
-                                (_tiltOffset + (_gyroOffset * 0.4)) *
-                                activityFactor;
-                            final x =
-                                cos(angle) * radius + parallax.dx * depthScale;
-                            final y =
-                                sin(angle) * radius + parallax.dy * depthScale;
-                            final opacity =
-                                node.opacity *
-                                (widget.config.actionEnabled ? 1.0 : 0.6);
-
-                            Widget orb = Container(
-                              width: node.size,
-                              height: node.size,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: node.color.withValues(alpha: opacity),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: node.color.withValues(
-                                      alpha: opacity * 0.5,
-                                    ),
-                                    blurRadius: node.size,
-                                    spreadRadius: 2,
+                      // Floating nodes - wrapped in RepaintBoundary to isolate
+                      // repaints from the rest of the widget subtree. The
+                      // AnimatedBuilder observes both _floatController (for time-
+                      // based motion) and _convergeController (for the converge
+                      // tap effect) so it rebuilds only this layer, not the
+                      // entire empty-state tree.
+                      RepaintBoundary(
+                        child: AnimatedBuilder(
+                          animation: Listenable.merge([
+                            _floatController,
+                            _convergeController,
+                          ]),
+                          builder: (context, child) {
+                            final floatTime = _floatTime;
+                            final converge =
+                                1 - (_convergeController.value * 0.25);
+                            return Stack(
+                              alignment: Alignment.center,
+                              children: _floatingNodes.map((node) {
+                                final oscillation = sin(
+                                  floatTime *
+                                          2 *
+                                          pi *
+                                          node.speed *
+                                          activityFactor +
+                                      node.phaseOffset,
+                                );
+                                final angle =
+                                    node.angle + (oscillation * node.sweep);
+                                final wobblePhase =
+                                    floatTime * 2 * pi * node.wobbleSpeed +
+                                    node.phaseOffset;
+                                final radius =
+                                    node.radius *
+                                    converge *
+                                    (1 +
+                                        sin(wobblePhase + node.angle) *
+                                            node.wobble);
+                                final depthScale =
+                                    _minDepthScale +
+                                    (node.radius / _depthDivisor);
+                                final parallax =
+                                    (_tiltOffset + (_gyroOffset * 0.4)) *
+                                    activityFactor;
+                                final offset = floatingOrbOffset(
+                                  raw: Offset(
+                                    cos(angle) * radius +
+                                        parallax.dx * depthScale,
+                                    sin(angle) * radius +
+                                        parallax.dy * depthScale,
                                   ),
-                                ],
-                              ),
-                            );
+                                  maxRawDistance: _maxRawOrbDistance,
+                                  reach: floatingOrbReach(
+                                    size: node.size,
+                                    glowSpread: _orbGlowSpread,
+                                    blurSigma: node.blurSigma,
+                                  ),
+                                  boxRadius: boxRadius,
+                                );
+                                final opacity =
+                                    node.opacity *
+                                    (widget.config.actionEnabled ? 1.0 : 0.6);
 
-                            if (node.blurSigma > 0) {
-                              orb = ImageFiltered(
-                                imageFilter: ImageFilter.blur(
-                                  sigmaX: node.blurSigma,
-                                  sigmaY: node.blurSigma,
-                                ),
-                                child: orb,
-                              );
-                            }
+                                Widget orb = Container(
+                                  width: node.size,
+                                  height: node.size,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: node.color.withValues(
+                                      alpha: opacity,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: node.color.withValues(
+                                          alpha: opacity * 0.5,
+                                        ),
+                                        blurRadius: node.size,
+                                        spreadRadius: _orbGlowSpread,
+                                      ),
+                                    ],
+                                  ),
+                                );
 
-                            return Transform.translate(
-                              offset: Offset(x, y),
-                              child: orb,
+                                if (node.blurSigma > 0) {
+                                  orb = ImageFiltered(
+                                    imageFilter: ImageFilter.blur(
+                                      sigmaX: node.blurSigma,
+                                      sigmaY: node.blurSigma,
+                                    ),
+                                    child: orb,
+                                  );
+                                }
+
+                                return Transform.translate(
+                                  offset: offset,
+                                  child: orb,
+                                );
+                              }).toList(),
                             );
-                          }).toList(),
-                        );
-                      },
-                    ),
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
 
             const SizedBox(height: AppTheme.spacing24),
@@ -618,11 +716,14 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
                   spaceAfter: false,
                 );
 
+                // The paragraph scales its WidgetSpans by the text scaler,
+                // so the keyword itself is laid out unscaled.
                 Widget gradientWord(String word) => AnimatedGradientMask(
                   gradient: gradient,
                   animate: true,
                   child: Text(
                     word,
+                    textScaler: TextScaler.noScaling,
                     style: baseStyle.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -630,9 +731,12 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
                   ),
                 );
 
-                return RichText(
+                // Text.rich (not RichText) so every run takes the font and
+                // text scaler of the surrounding DefaultTextStyle and
+                // MediaQuery.
+                return Text.rich(
                   textAlign: TextAlign.center,
-                  text: TextSpan(
+                  TextSpan(
                     style: baseStyle,
                     children: [
                       if (normalisedPrefix.isNotEmpty)
@@ -704,6 +808,25 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
               ),
             ),
 
+            if (widget.config.footnote != null) ...[
+              const SizedBox(height: AppTheme.spacing12),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spacing24,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: Text(
+                    widget.config.footnote!,
+                    textAlign: TextAlign.center,
+                    style: context.bodySmallStyle?.copyWith(
+                      color: context.textTertiary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+
             if (hasAction) ...[
               const SizedBox(height: AppTheme.spacing32),
 
@@ -770,6 +893,7 @@ class _AnimatedIconCycleState extends State<_AnimatedIconCycle>
 
   void _startCycling() {
     _cycleTimer?.cancel();
+    if (widget.icons.length < 2) return;
     _cycleTimer = Timer(AnimatedTagline.displayDuration, () {
       if (!mounted) return;
       _cycleToNext();
@@ -885,69 +1009,76 @@ class _AnimatedActionButtonState extends State<_AnimatedActionButton>
 
     return Tooltip(
       message: widget.disabledReason ?? '',
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedBuilder(
-          animation: _glowController,
-          builder: (context, child) {
-            final glowIntensity = widget.enabled
-                ? _glowController.value * 0.3
-                : 0.0;
+      child: Semantics(
+        button: true,
+        enabled: widget.enabled,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedBuilder(
+            animation: _glowController,
+            builder: (context, child) {
+              final glowIntensity = widget.enabled
+                  ? _glowController.value * 0.3
+                  : 0.0;
 
-            return AnimatedGradientBackground(
-              gradient: gradient,
-              animate: widget.enabled,
-              enabled: widget.enabled,
-              borderRadius: BorderRadius.circular(AppTheme.radius24),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: widget.enabled
-                      ? null
-                      : context.border.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(AppTheme.radius24),
-                  boxShadow: widget.enabled
-                      ? [
-                          BoxShadow(
-                            color: widget.accentColor.withValues(
-                              alpha: 0.3 + glowIntensity,
+              return AnimatedGradientBackground(
+                gradient: gradient,
+                animate: widget.enabled,
+                enabled: widget.enabled,
+                borderRadius: BorderRadius.circular(AppTheme.radius24),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: widget.enabled
+                        ? null
+                        : context.border.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(AppTheme.radius24),
+                    boxShadow: widget.enabled
+                        ? [
+                            BoxShadow(
+                              color: widget.accentColor.withValues(
+                                alpha: 0.3 + glowIntensity,
+                              ),
+                              blurRadius: 12 + (glowIntensity * 8),
+                              spreadRadius: glowIntensity * 4,
                             ),
-                            blurRadius: 12 + (glowIntensity * 8),
-                            spreadRadius: glowIntensity * 4,
+                          ]
+                        : null,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.icon != null) ...[
+                        Icon(
+                          widget.icon,
+                          color: widget.enabled
+                              ? Colors.white
+                              : context.textTertiary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppTheme.spacing8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: widget.enabled
+                                ? Colors.white
+                                : context.textTertiary,
+                            fontWeight: FontWeight.w600,
                           ),
-                        ]
-                      : null,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.icon != null) ...[
-                      Icon(
-                        widget.icon,
-                        color: widget.enabled
-                            ? Colors.white
-                            : context.textTertiary,
-                        size: 20,
+                        ),
                       ),
-                      const SizedBox(width: AppTheme.spacing8),
                     ],
-                    Text(
-                      widget.label,
-                      style: TextStyle(
-                        color: widget.enabled
-                            ? Colors.white
-                            : context.textTertiary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

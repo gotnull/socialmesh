@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// The Handshake screen: not-connected state, one empty state, Requests
-// with time left, and blocked people kept out of every active list.
+// The Handshake screen: connected only through the link provider, lists
+// readable without a radio, one empty state, Requests with time left and
+// an actionable count, blocked people kept out of every active list, and
+// every section laid out at the largest text size on a 375pt phone.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,12 +16,20 @@ import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
 import 'package:socialmesh/features/sip/providers/handshake_people_providers.dart';
 import 'package:socialmesh/features/sip/sip_hub_screen.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
+import 'package:socialmesh/providers/accessibility_providers.dart';
 import 'package:socialmesh/providers/age_eligibility_provider.dart';
 import 'package:socialmesh/providers/app_providers.dart';
+import 'package:socialmesh/providers/mesh_explorer_providers.dart';
 import 'package:socialmesh/providers/peer_safety_providers.dart';
+import 'package:socialmesh/providers/sip_hub_services_providers.dart';
 import 'package:socialmesh/providers/sip_providers.dart';
+import 'package:socialmesh/services/protocol/protocol_service.dart';
 import 'package:socialmesh/services/protocol/sip/sip_discovery.dart';
+import 'package:socialmesh/services/protocol/sip/sip_dm.dart';
+import 'package:socialmesh/services/protocol/sip/sip_handshake.dart';
 import 'package:socialmesh/services/protocol/sip/sip_rate_limiter.dart';
+import 'package:socialmesh/services/protocol/sip/sip_replay_cache.dart';
+import 'package:socialmesh/services/protocol/sip/sip_types.dart';
 import 'package:socialmesh/services/storage/storage_service.dart';
 
 import 'widgets/handshake_test_harness.dart';
@@ -26,36 +37,74 @@ import 'widgets/handshake_test_harness.dart';
 const _alice = 0xA1;
 const _bob = 0xB2;
 const _carol = 0xC3;
+const _dan = 0xD4;
 
-Future<void> _pump(
+/// Records every frame any path would put on the radio.
+class _RecordingProtocol extends Fake implements ProtocolService {
+  int transmissions = 0;
+
+  @override
+  Future<bool> sendSipGated(
+    Uint8List encoded,
+    SipMessageType type, {
+    int channelIndex = 0,
+  }) async {
+    transmissions++;
+    return true;
+  }
+
+  @override
+  Future<bool> sendSipPacket(Uint8List payload, {int channelIndex = 0}) async {
+    transmissions++;
+    return true;
+  }
+}
+
+Future<_RecordingProtocol> _pump(
   WidgetTester tester, {
   bool connected = true,
   List<SipPeerCapability> peers = const [],
   List<int> pending = const [],
   List<int> blocked = const [],
+  List<SipDmSession> sessions = const [],
+  Map<int, int> expired = const {},
+  bool restricted = false,
   Map<int, HandshakeRelationshipView> views = const {},
+  double width = 1200,
+  TextScaler textScaler = TextScaler.noScaling,
 }) async {
-  tester.view.physicalSize = const Size(1200, 4000);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  final names = {_alice: 'Alice', _bob: 'Bob', _carol: 'Carol'};
+  usePhoneSurface(tester, width: width);
+  final protocol = _RecordingProtocol();
+  final names = {_alice: 'Alice', _bob: 'Bob', _carol: 'Carol', _dan: 'Dan'};
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         settingsServiceProvider.overrideWith(
           (_) => Completer<SettingsService>().future,
         ),
+        protocolServiceProvider.overrideWithValue(protocol),
+        isLinkConnectedProvider.overrideWith((_) => connected),
+        useSystemTextScaleProvider.overrideWith((_) => false),
         sipDiscoveryProvider.overrideWith(
-          (_) => connected
-              ? SipDiscovery(rateLimiter: SipRateLimiter(), localNodeId: 1)
-              : null,
+          (_) => SipDiscovery(rateLimiter: SipRateLimiter(), localNodeId: 1),
         ),
         sipDiscoveredPeersProvider.overrideWith((_) => peers),
-        sipActiveSessionsProvider.overrideWith((_) => const []),
+        sipActiveSessionsProvider.overrideWith((_) => sessions),
+        sipDmManagerProvider.overrideWith((_) => null),
         sipPendingHandshakeProvider.overrideWith((_) => pending),
-        sipHandshakeProvider.overrideWith((_) => null),
+        sipHandshakeProvider.overrideWith(
+          (_) => SipHandshakeManager(
+            replayCache: SipReplayCache(),
+            localNodeId: 1,
+          ),
+        ),
+        handshakeRequestLedgerProvider.overrideWith(() => _LedgerStub(expired)),
+        nodesProvider.overrideWith(NodesStub.new),
+        meshExplorerServicesProvider.overrideWith((_) => const []),
         blockedPeerNodeIdsProvider.overrideWith((_) => blocked),
-        ageSafetyPolicyProvider.overrideWith((_) => adultPolicy),
+        ageSafetyPolicyProvider.overrideWith(
+          (_) => restricted ? teenPolicy : adultPolicy,
+        ),
         meshPrivacyDmAvailableProvider.overrideWith(
           () => DmAvailableStub(true),
         ),
@@ -63,6 +112,7 @@ Future<void> _pump(
         for (final id in names.keys) ...[
           handshakeDisplayNameProvider(id).overrideWith((_) => names[id]!),
           nodeDexEntryProvider(id).overrideWith((_) => null),
+          peerServicesFullProvider(id).overrideWith((_) => const []),
           handshakeRelationshipProvider(id).overrideWith(
             (_) =>
                 views[id] ??
@@ -75,16 +125,36 @@ Future<void> _pump(
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child!,
+        ),
         home: const SipHubScreen(),
       ),
     ),
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
+  return protocol;
 }
 
+class _LedgerStub extends HandshakeRequestLedger {
+  _LedgerStub(this._expired);
+  final Map<int, int> _expired;
+  @override
+  HandshakeRequestLedgerState build() =>
+      HandshakeRequestLedgerState(expiredIncomingAtMs: _expired);
+}
+
+const _incoming = HandshakeRelationshipView(
+  relationship: HandshakeRelationship.requestReceived,
+  timeLeft: Duration(minutes: 3),
+);
+
 void main() {
-  testWidgets('not connected: says to connect a radio', (tester) async {
+  testWidgets('no radio and nothing to show: says to connect a radio', (
+    tester,
+  ) async {
     await _pump(tester, connected: false);
     expect(
       find.textContaining('Connect a radio to use', findRichText: true),
@@ -93,40 +163,78 @@ void main() {
     expect(find.text('Requests'.toUpperCase()), findsNothing);
   });
 
+  testWidgets('no radio: the lists stay readable, a status line says why, '
+      'and looking for people is off', (tester) async {
+    await _pump(tester, connected: false, peers: [testPeer(nodeId: _bob)]);
+    expect(find.text('Bob'), findsOneWidget);
+    expect(find.text('Connect a radio to use Handshake.'), findsOneWidget);
+    final scan = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.person_search),
+    );
+    expect(scan.onPressed, isNull);
+  });
+
   testWidgets('connected with nothing to show: one empty state with Look '
-      'for people', (tester) async {
+      'for people and the brand line', (tester) async {
     await _pump(tester);
     expect(find.text('Look for people'), findsWidgets);
+    expect(find.textContaining('Exclusive to SocialMesh'), findsOneWidget);
     expect(find.text('People nearby'.toUpperCase()), findsNothing);
   });
 
   testWidgets('an incoming request shows who, the time left and the '
       'Accept / Decline pair', (tester) async {
-    await _pump(
-      tester,
-      pending: const [_alice],
-      views: const {
-        _alice: HandshakeRelationshipView(
-          relationship: HandshakeRelationship.requestReceived,
-          timeLeft: Duration(minutes: 3),
-        ),
-      },
-    );
+    await _pump(tester, pending: const [_alice], views: {_alice: _incoming});
     expect(find.text('Requests'.toUpperCase()), findsOneWidget);
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Wants to connect'), findsOneWidget);
-    expect(find.text('3 min left'), findsOneWidget);
+    expect(find.text('3 minutes left'), findsOneWidget);
     expect(find.text('Accept'), findsOneWidget);
     expect(find.text('Decline'), findsOneWidget);
+    expect(find.bySemanticsLabel('Accept request from Alice'), findsOneWidget);
   });
 
-  testWidgets('people nearby show last heard, never Online or Connected', (
+  testWidgets('the Requests count shows only requests to answer', (
     tester,
   ) async {
+    await _pump(
+      tester,
+      pending: const [_alice],
+      expired: const {_bob: 1},
+      views: {_alice: _incoming},
+    );
+    expect(find.text('Request expired'), findsOneWidget);
+    expect(
+      find.text('1'),
+      findsOneWidget,
+      reason: 'the expired row is not counted',
+    );
+  });
+
+  testWidgets('a restricted account sees no expired request rows', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      restricted: true,
+      expired: const {_bob: 1},
+      peers: [testPeer(nodeId: _carol)],
+    );
+    expect(find.text('Request expired'), findsNothing);
+    expect(find.text('Requests'.toUpperCase()), findsNothing);
+  });
+
+  testWidgets('people nearby show last heard, never Online or Connected, '
+      'and say what a row leads to', (tester) async {
     await _pump(tester, peers: [testPeer(nodeId: _bob)]);
     expect(find.text('People nearby'.toUpperCase()), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
     expect(find.text('Last heard just now'), findsOneWidget);
+    expect(
+      find.text('Tap someone to see what you can do together.'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     expect(find.textContaining('Online'), findsNothing);
     expect(find.text('Connected'), findsNothing);
     expect(find.textContaining('!'), findsNothing, reason: 'no hex ids');
@@ -165,13 +273,70 @@ void main() {
     expect(find.text('You will not hear from them'), findsOneWidget);
   });
 
-  testWidgets('tapping a person opens the profile and sends nothing', (
+  testWidgets('tapping a person opens the profile and transmits nothing', (
     tester,
   ) async {
-    await _pump(tester, peers: [testPeer(nodeId: _bob)]);
+    final protocol = await _pump(tester, peers: [testPeer(nodeId: _bob)]);
     await tester.tap(find.text('Bob'));
     await tester.pumpAndSettle();
     expect(find.text('Send Handshake request'), findsOneWidget);
     expect(find.text('This sends a request over the radio.'), findsOneWidget);
+    expect(protocol.transmissions, 0);
+  });
+
+  testWidgets('every section lays out at the largest text size on a 375pt '
+      'phone', (tester) async {
+    await _pump(
+      tester,
+      width: 375,
+      textScaler: largestTextScaler,
+      peers: [
+        testPeer(nodeId: _bob),
+        testPeer(nodeId: _dan),
+      ],
+      pending: const [_alice],
+      expired: const {_dan: 1},
+      blocked: const [_carol],
+      sessions: [
+        SipDmSession(
+          sessionTag: 42,
+          peerNodeId: _bob,
+          createdAtMs: DateTime.now().millisecondsSinceEpoch,
+          ttlS: 3600,
+        ),
+      ],
+      views: {_alice: _incoming},
+    );
+    expect(tester.takeException(), isNull);
+    for (final header in ['Requests', 'Conversations', 'People nearby']) {
+      await tester.scrollUntilVisible(
+        find.text(header.toUpperCase()),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull, reason: header);
+    }
+    await tester.scrollUntilVisible(
+      find.text('Blocked'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Blocked'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the empty states lay out at the largest text size', (
+    tester,
+  ) async {
+    await _pump(tester, width: 375, textScaler: largestTextScaler);
+    expect(tester.takeException(), isNull);
+    await _pump(
+      tester,
+      width: 375,
+      textScaler: largestTextScaler,
+      connected: false,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

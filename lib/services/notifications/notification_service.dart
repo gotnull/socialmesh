@@ -198,6 +198,27 @@ class NotificationService {
   final Map<String, int> _lastFiredMsByEventPeer = {};
   static const Duration _kEventDedupeWindow = Duration(seconds: 30);
 
+  /// Whether the user muted Handshake notifications from a person, by node
+  /// id. Wired by the SIP providers; null means nobody is muted.
+  bool Function(int peerNodeId)? isHandshakePeerMuted;
+
+  /// The person in a Handshake conversation, by session tag, or null when
+  /// the conversation is unknown. Wired by the SIP providers.
+  int? Function(int sessionTag)? handshakePeerForSession;
+
+  /// Whether a Handshake notification about [peerNodeId], or about the
+  /// conversation [sessionTag], is muted. Mute is checked before every
+  /// Handshake notification: message, request, connection and game turn.
+  bool isHandshakeNotificationMuted({int? peerNodeId, int? sessionTag}) {
+    final muted = isHandshakePeerMuted;
+    if (muted == null) return false;
+    final peer =
+        peerNodeId ??
+        (sessionTag == null ? null : handshakePeerForSession?.call(sessionTag));
+    if (peer == null) return false;
+    return muted(peer);
+  }
+
   bool _shouldSuppressForDedupe(String eventName, int peerNodeId) {
     final key = '$eventName:$peerNodeId';
     final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -1983,6 +2004,9 @@ class NotificationService {
   // ============================================================
 
   /// Show notification for an incoming SIP ephemeral DM message.
+  ///
+  /// The notification names the sender only. [message] is never shown:
+  /// Handshake message content stays inside the app.
   Future<void> showSipDmNotification({
     required String peerName,
     required String message,
@@ -1991,6 +2015,10 @@ class NotificationService {
     bool vibrate = true,
   }) async {
     if (!_initialized) return;
+    if (isHandshakeNotificationMuted(sessionTag: sessionTag)) {
+      AppLogging.notifications('Handshake message notification muted');
+      return;
+    }
 
     final androidDetails = AndroidNotificationDetails(
       'sip_messages',
@@ -2018,9 +2046,6 @@ class NotificationService {
       macOS: iosDetails,
     );
 
-    // Truncate message if too long
-    final truncatedMessage = safeSubstring(message, 100);
-
     // Use session tag modulo to keep ID within 32-bit signed int range.
     // Offset by 4000000 to avoid collision with other notification IDs.
     final notificationId = (sessionTag.abs() % 1000000) + 4000000;
@@ -2028,7 +2053,7 @@ class NotificationService {
     await _notifications.show(
       id: notificationId,
       title: _l10n.notificationSipDmTitle(peerName),
-      body: truncatedMessage,
+      body: _l10n.notificationHandshakeMessageBody,
       notificationDetails: notificationDetails,
       payload: 'sip_dm:$sessionTag',
     );
@@ -2045,6 +2070,7 @@ class NotificationService {
     bool vibrate = true,
   }) async {
     if (!_initialized) return;
+    if (isHandshakeNotificationMuted(peerNodeId: peerNodeId)) return;
 
     final androidDetails = AndroidNotificationDetails(
       'sip_handshakes',
@@ -2097,6 +2123,7 @@ class NotificationService {
     bool vibrate = true,
   }) async {
     if (!_initialized) return;
+    if (isHandshakeNotificationMuted(peerNodeId: peerNodeId)) return;
 
     final androidDetails = AndroidNotificationDetails(
       'sip_handshakes',
@@ -2203,6 +2230,7 @@ class NotificationService {
     required int peerNodeId,
   }) async {
     if (!_initialized) return;
+    if (isHandshakeNotificationMuted(peerNodeId: peerNodeId)) return;
     if (_shouldSuppressForDedupe('sip_handshake_declined', peerNodeId)) {
       return;
     }
@@ -2328,6 +2356,7 @@ class NotificationService {
     required int gameTypeCode,
   }) async {
     if (!_initialized) return;
+    if (isHandshakeNotificationMuted(peerNodeId: peerNodeId)) return;
     if (_shouldSuppressForDedupe('sip_play_turn', peerNodeId)) return;
 
     final game = SipPlayGameType.fromCode(gameTypeCode);

@@ -30,6 +30,9 @@ enum HandshakeSendOutcome {
   /// The protocol layer retries the request on its own schedule.
   radioBusy,
 
+  /// No radio is connected, so nothing was built or sent.
+  notConnected,
+
   /// A conversation already exists; open it instead.
   alreadyConnected,
 
@@ -61,7 +64,8 @@ class HandshakeRequestController {
   /// Sends a Handshake request to [peerNodeId] after an explicit tap.
   ///
   /// Uses the gated send path so the shared airtime budget applies, and
-  /// never overrides the per-person wait after a failed request.
+  /// never overrides the per-person wait after a failed request. With no
+  /// radio connected nothing is built, so no request waits to time out.
   Future<HandshakeSendOutcome> send(int peerNodeId) async {
     if (_ref.read(blockedPeerNodeIdsProvider).contains(peerNodeId)) {
       return HandshakeSendOutcome.notAllowed;
@@ -71,6 +75,9 @@ class HandshakeRequestController {
     }
     if (!_ref.read(meshPrivacyDmAvailableProvider)) {
       return HandshakeSendOutcome.turnedOff;
+    }
+    if (!_ref.read(isLinkConnectedProvider)) {
+      return HandshakeSendOutcome.notConnected;
     }
     final handshake = _ref.read(sipHandshakeProvider);
     if (handshake == null) return HandshakeSendOutcome.unavailable;
@@ -94,12 +101,15 @@ class HandshakeRequestController {
       return HandshakeSendOutcome.coolingDown;
     }
 
+    // Taken before the protocol session starts, so the answer window is
+    // never judged to have passed early.
+    final requestedAtMs = DateTime.now().millisecondsSinceEpoch;
     final frame = handshake.initiateHandshake(peerNodeId);
     if (frame == null) return HandshakeSendOutcome.unavailable;
     final encoded = SipCodec.encode(frame);
     if (encoded == null) return HandshakeSendOutcome.unavailable;
 
-    _ref.read(handshakeRequestLedgerProvider.notifier).recordSent(peerNodeId);
+    final ledger = _ref.read(handshakeRequestLedgerProvider.notifier);
     final protocol = _ref.read(protocolServiceProvider);
     final counters = _ref.read(sipCountersProvider);
     final transmitted = await protocol.sendSipGated(
@@ -107,13 +117,22 @@ class HandshakeRequestController {
       SipMessageType.hsHello,
     );
     counters.recordHandshakeInitiated();
+    // A false result is either the airtime budget or a transport that
+    // dropped during the send; the link state tells them apart.
+    final linkUp = _ref.read(isLinkConnectedProvider);
+    ledger.recordSent(
+      peerNodeId,
+      requestedAtMs: requestedAtMs,
+      held: !transmitted,
+    );
     AppLogging.sip(
       'HANDSHAKE_UI: request to peer=0x${peerNodeId.toRadixString(16)} '
-      'transmitted=$transmitted',
+      'transmitted=$transmitted linkUp=$linkUp',
     );
-    return transmitted
-        ? HandshakeSendOutcome.sent
-        : HandshakeSendOutcome.radioBusy;
+    if (transmitted) return HandshakeSendOutcome.sent;
+    return linkUp
+        ? HandshakeSendOutcome.radioBusy
+        : HandshakeSendOutcome.notConnected;
   }
 
   /// Stops waiting for [peerNodeId]'s answer on this phone.
@@ -136,9 +155,16 @@ class HandshakeRequestController {
   }
 
   /// Declines [peerNodeId]'s pending request after an explicit tap.
+  ///
+  /// Transmits nothing: the request is cleared on this phone only, and
+  /// the other person's request simply runs out of time.
   void decline(int peerNodeId) {
-    _ref.read(handshakeRequestLedgerProvider.notifier).markAnswered(peerNodeId);
-    _ref.read(protocolServiceProvider).declineSipHandshake(peerNodeId);
+    _ref.read(handshakeRequestLedgerProvider.notifier).markDeclined(peerNodeId);
+    _ref.read(protocolServiceProvider).cancelSipHandshake(peerNodeId);
+    AppLogging.sip(
+      'HANDSHAKE_UI: request from peer=0x${peerNodeId.toRadixString(16)} '
+      'declined on this phone, no reply sent',
+    );
   }
 
   /// Blocks [peerNodeId] after the user confirmed.
@@ -156,8 +182,7 @@ class HandshakeRequestController {
     );
     await manager.block(peerNodeId, reasonCode: 'consent_block');
     ledger.markAnswered(peerNodeId);
-    ledger.clearSent(peerNodeId);
-    ledger.dismissExpired(peerNodeId);
+    ledger.forget(peerNodeId);
     protocol.cancelSipHandshake(peerNodeId);
   }
 }

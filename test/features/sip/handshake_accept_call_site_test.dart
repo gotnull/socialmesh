@@ -39,13 +39,19 @@ void main() {
     expect(call, greaterThan(handler));
     expect(call, lessThan(handlerEnd));
 
-    // _onAccept is referenced once, from the Accept button's onPressed.
+    // _onAccept is referenced once, from the one Accept tap handler,
+    // which both Accept styles (gradient, outlined) use as onPressed.
     final references = RegExp(r'_onAccept\(').allMatches(src).length;
-    expect(references, 2, reason: 'one declaration, one onPressed');
+    expect(references, 2, reason: 'one declaration, one tap handler');
     expect(
-      RegExp(
-        r'label: l10n\.sipHubAccept,[\s\S]{0,120}onPressed: \(\) => _onAccept\(',
-      ).hasMatch(src),
+      RegExp(r'final onAccept = connected \? \(\) => _onAccept\(')
+          .hasMatch(src),
+      isTrue,
+    );
+    expect(RegExp(r'onPressed: onAccept,').allMatches(src).length, 2);
+    expect(
+      RegExp(r'l10n\.sipHubAccept,[\s\S]{0,200}onPressed: onAccept')
+          .hasMatch(src),
       isTrue,
     );
   });

@@ -99,6 +99,9 @@ class AppBottomSheet extends StatelessWidget {
 
     return showModalBottomSheet<T>(
       context: context,
+      // Screen readers announce the area above the sheet with this label
+      // and dismiss the sheet when it is activated.
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       backgroundColor: Colors.transparent,
       isScrollControlled: isScrollControlled,
       isDismissible: isDismissible,
@@ -131,6 +134,9 @@ class AppBottomSheet extends StatelessWidget {
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return showModalBottomSheet<T>(
       context: context,
+      // Screen readers announce the area above the sheet with this label
+      // and dismiss the sheet when it is activated.
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       backgroundColor: Colors.transparent,
       isScrollControlled: isScrollControlled,
       isDismissible: isDismissible,
@@ -160,6 +166,9 @@ class AppBottomSheet extends StatelessWidget {
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return showModalBottomSheet<T>(
       context: context,
+      // Screen readers announce the area above the sheet with this label
+      // and dismiss the sheet when it is activated.
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (context) => _BounceInWrapper(

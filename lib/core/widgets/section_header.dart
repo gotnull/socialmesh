@@ -145,21 +145,25 @@ class SectionHeader extends StatelessWidget {
 
   const SectionHeader({super.key, required this.title, this.count});
 
+  // Grows with the text and wraps, so it holds the largest accessibility
+  // text sizes; the pinned SectionHeaderDelegate has a fixed extent.
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 40,
+      constraints: const BoxConstraints(minHeight: 40),
       color: context.background,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: context.textSecondary,
-              letterSpacing: 0.5,
+          Flexible(
+            child: Text(
+              title.toUpperCase(),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: context.textSecondary,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
           if (count != null) ...[

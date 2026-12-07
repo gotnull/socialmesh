@@ -32983,11 +32983,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sipDmTitle => 'Сообщение в сети';
 
   @override
-  String sipDmExpiry(String time) {
-    return 'Истекает через $time';
-  }
-
-  @override
   String get sipDmInputHint => 'Сообщение…';
 
   @override
@@ -33040,16 +33035,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sipDmMenuRemove => 'Удалить разговор';
-
-  @override
-  String get sipDmBlockConfirmTitle => 'Заблокировать этот узел?';
-
-  @override
-  String get sipDmBlockConfirmBody =>
-      'Будущие сообщения и запросы рукопожатия от этого узла будут молча отброшены. Узел не получит уведомления. История вашего разговора остаётся на этом устройстве - используйте «Удалить разговор», чтобы её очистить.';
-
-  @override
-  String get sipDmBlockConfirmAction => 'Заблокировать';
 
   @override
   String get sipDmResetConfirmTitle => 'Сбросить защищённую сессию?';
@@ -33961,26 +33946,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sipHubScanningTitlePrefix => 'Поиск ';
 
   @override
-  String get sipHubScanningTitleKeyword => 'соседей';
+  String get sipHubScanningTitleKeyword => 'людей';
 
   @override
-  String get sipHubScanningTitleSuffix => '';
+  String get sipHubScanningTitleSuffix => 'рядом';
 
   @override
   String get sipHubScanningTagline1 =>
-      'Handshake показывает людей рядом, которые тоже пользуются SocialMesh.\nДержите радио подключённым, и они появятся здесь.';
-
-  @override
-  String get sipHubScanningTagline2 =>
-      'Нажмите «Найти людей», чтобы узнать, кто рядом.\nЛюди рядом обычно отвечают за несколько секунд.';
-
-  @override
-  String get sipHubScanningTagline3 =>
-      'Люди также появляются сами, когда их радио слышно,\nбез каких-либо нажатий.';
-
-  @override
-  String get sipHubScanningTagline4 =>
-      'Автопоиск повторяется каждую минуту, пока этот экран открыт.\nПереместитесь или поищите снова, если рядом пока никого нет.';
+      'Нажмите «Найти людей», чтобы узнать, кто рядом. Люди, которые тоже пользуются SocialMesh и доступны для обнаружения, обычно отвечают за несколько секунд.';
 
   @override
   String get sipHubHelp => 'Помощь';
@@ -34015,7 +33988,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sipAutoScanDisabled => 'Автообнаружение выкл';
 
   @override
-  String get sipScanningIndicator => 'Сканирование…';
+  String get sipScanningIndicator => 'Поиск людей рядом';
 
   @override
   String get sipDmReplyingTo => 'Ответ на';
@@ -41344,12 +41317,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String handshakeTimeLeftMinutes(int minutes) {
-    return 'осталось $minutes мин';
-  }
-
-  @override
-  String handshakeTimeLeftSeconds(int seconds) {
-    return 'осталось $seconds с';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'осталось $minutes минуты',
+      many: 'осталось $minutes минут',
+      few: 'осталось $minutes минуты',
+      one: 'осталась $minutes минута',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -41375,12 +41351,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String handshakeCooldownWaitMinutes(int minutes) {
-    return 'Повторный запрос через $minutes мин';
-  }
-
-  @override
-  String handshakeCooldownWaitSeconds(int seconds) {
-    return 'Повторный запрос через $seconds с';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Повторный запрос через $minutes минуты',
+      many: 'Повторный запрос через $minutes минут',
+      few: 'Повторный запрос через $minutes минуты',
+      one: 'Повторный запрос через $minutes минуту',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -41392,12 +41371,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String handshakeLastHeardMinutes(int minutes) {
-    return 'Последний раз слышно $minutes мин назад';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Последний раз слышно $minutes минуты назад',
+      many: 'Последний раз слышно $minutes минут назад',
+      few: 'Последний раз слышно $minutes минуты назад',
+      one: 'Последний раз слышно $minutes минуту назад',
+    );
+    return '$_temp0';
   }
 
   @override
   String handshakeLastHeardHours(int hours) {
-    return 'Последний раз слышно $hours ч назад';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Последний раз слышно $hours часа назад',
+      many: 'Последний раз слышно $hours часов назад',
+      few: 'Последний раз слышно $hours часа назад',
+      one: 'Последний раз слышно $hours час назад',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -41405,12 +41400,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String handshakeChatEndsInHours(int hours) {
-    return 'Чат закончится через $hours ч';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Чат закончится через $hours часа',
+      many: 'Чат закончится через $hours часов',
+      few: 'Чат закончится через $hours часа',
+      one: 'Чат закончится через $hours час',
+    );
+    return '$_temp0';
   }
 
   @override
   String handshakeChatEndsInMinutes(int minutes) {
-    return 'Чат закончится через $minutes мин';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Чат закончится через $minutes минуты',
+      many: 'Чат закончится через $minutes минут',
+      few: 'Чат закончится через $minutes минуты',
+      one: 'Чат закончится через $minutes минуту',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -41424,10 +41435,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get handshakeWithdraw => 'Отозвать запрос';
-
-  @override
-  String get handshakeWithdrawHint =>
-      'Ожидание прекратится на этом телефоне. Уже отправленный запрос отозвать нельзя.';
 
   @override
   String get handshakeOpenConversation => 'Открыть разговор';
@@ -41479,8 +41486,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Handshake сейчас недоступен. Проверьте, что радио подключено.';
 
   @override
-  String get handshakeRequestExpiredFeedback =>
-      'Срок этого запроса истёк. Попросите отправить новый.';
+  String get handshakeRequestExpiredFeedback => 'Срок этого запроса истёк.';
 
   @override
   String get handshakeDismiss => 'Скрыть';
@@ -41489,10 +41495,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get handshakeOpenProfileHint => 'Открывает профиль';
 
   @override
-  String get handshakeMenuAutoScanOn => 'Автопоиск: вкл.';
+  String get handshakeMenuAutoScanOn => 'Искать людей автоматически: вкл.';
 
   @override
-  String get handshakeMenuAutoScanOff => 'Автопоиск: выкл.';
+  String get handshakeMenuAutoScanOff => 'Искать людей автоматически: выкл.';
 
   @override
   String get handshakeSettingsTitle => 'Настройки Handshake';
@@ -41564,6 +41570,143 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String handshakeRequestMayHaveStoppedWaiting(int minutes) {
-    return 'Запрос $minutes мин назад. Возможно, человек уже не ждёт.';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Запрос $minutes минуты назад. Возможно, человек уже не ждёт.',
+      many: 'Запрос $minutes минут назад. Возможно, человек уже не ждёт.',
+      few: 'Запрос $minutes минуты назад. Возможно, человек уже не ждёт.',
+      one: 'Запрос $minutes минуту назад. Возможно, человек уже не ждёт.',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get handshakeTimeLeftUnderAMinute => 'осталось меньше минуты';
+
+  @override
+  String get handshakeCooldownWaitUnderAMinute =>
+      'Повторный запрос меньше чем через минуту';
+
+  @override
+  String get handshakeStateWaitingForAirtime => 'Ожидание эфирного времени';
+
+  @override
+  String get handshakeWaitingForAirtimeHint =>
+      'Радио пока израсходовало свою долю эфирного времени. Запрос уйдёт, когда появится место, или завершится через минуту.';
+
+  @override
+  String get handshakeStateWithdrawn => 'Вы отозвали свой запрос';
+
+  @override
+  String get handshakeStateDeclinedByYou => 'Вы отклонили запрос';
+
+  @override
+  String get handshakeStateDidNotFinish =>
+      'Подключение не завершилось. Возможно, человек уже не ждёт.';
+
+  @override
+  String get handshakeConnectingHint =>
+      'Телефоны завершают подключение по радио. Это занимает до минуты.';
+
+  @override
+  String handshakeWithdrawHintWithWait(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other:
+          'Ожидание прекратится на этом телефоне. Уже отправленный запрос отозвать нельзя. Повторный запрос возможен через $minutes минуты после отзыва.',
+      many:
+          'Ожидание прекратится на этом телефоне. Уже отправленный запрос отозвать нельзя. Повторный запрос возможен через $minutes минут после отзыва.',
+      few:
+          'Ожидание прекратится на этом телефоне. Уже отправленный запрос отозвать нельзя. Повторный запрос возможен через $minutes минуты после отзыва.',
+      one:
+          'Ожидание прекратится на этом телефоне. Уже отправленный запрос отозвать нельзя. Повторный запрос возможен через $minutes минуту после отзыва.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeNotConnectedStatus =>
+      'Подключите радио, чтобы использовать Handshake.';
+
+  @override
+  String get handshakeRestrictedReason =>
+      'Запросы Handshake недоступны для этой учётной записи.';
+
+  @override
+  String handshakeAcceptFrom(String name) {
+    return 'Принять запрос от $name';
+  }
+
+  @override
+  String handshakeDeclineFrom(String name) {
+    return 'Отклонить запрос от $name';
+  }
+
+  @override
+  String handshakeBlockPerson(String name) {
+    return 'Заблокировать $name';
+  }
+
+  @override
+  String handshakeWithdrawTo(String name) {
+    return 'Отозвать запрос к $name';
+  }
+
+  @override
+  String handshakeDismissFrom(String name) {
+    return 'Скрыть истёкший запрос от $name';
+  }
+
+  @override
+  String get handshakeSendThemRequest => 'Отправить запрос';
+
+  @override
+  String handshakeSendRequestTo(String name) {
+    return 'Отправить запрос $name';
+  }
+
+  @override
+  String handshakeScanFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдено $count человека рядом',
+      many: 'Найдено $count человек рядом',
+      few: 'Найдено $count человека рядом',
+      one: 'Найден $count человек рядом',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeScanNoneFound =>
+      'Никто новый не ответил. Возможно, люди вне зоны досягаемости или скрыты.';
+
+  @override
+  String get handshakeScanRadioBusy =>
+      'Радио занято. Повторите попытку чуть позже.';
+
+  @override
+  String get handshakePeopleNearbyHint =>
+      'Нажмите на человека, чтобы увидеть, что вы можете делать вместе.';
+
+  @override
+  String get handshakeBrandLine =>
+      'Только в SocialMesh. Интернет не нужен. Нужны совместимые пользователи SocialMesh и настройки радио.';
+
+  @override
+  String handshakeMessagePreviewYou(String message) {
+    return 'Вы: $message';
+  }
+
+  @override
+  String get handshakeUnread => 'Не прочитано';
+
+  @override
+  String get notificationHandshakeMessageBody => 'Новое сообщение Handshake';
+
+  @override
+  String get handshakeOpenConversationHint => 'Открывает беседу';
 }
