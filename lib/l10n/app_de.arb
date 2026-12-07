@@ -12187,5 +12187,11 @@
   "mqttRootTopicProblemEmptySegment": "Themen dürfen keine zwei Schrägstriche hintereinander enthalten.",
   "mqttRootTopicProblemEndsWithVersion": "Themen dürfen nicht auf /2 enden.",
   "mqttRootTopicProblemTooLong": "Themen sind auf 31 Zeichen begrenzt.",
-  "mqttTopicFinderRungTitle": "{level}: {place}"
+  "mqttTopicFinderRungTitle": "{level}: {place}",
+  "settingsTileProvideLocationIntervalTitle": "Intervall für Standortaktualisierung",
+  "settingsProvideLocationIntervalHint": "Wie oft dein Telefon seinen Standort an dein Funkgerät sendet. Die Positionseinstellungen des Funkgeräts bestimmen, wie oft er im Mesh gesendet wird.",
+  "settingsProvideLocationIntervalSeconds": "{seconds} Sekunden",
+  "settingsProvideLocationIntervalMinutes": "{minutes, plural, =1{1 Minute} other{{minutes} Minuten}}",
+  "positionConfigPhoneFeedRadioNote": "Dein Telefon liefert den Standort dieses Funkgeräts alle {interval}. Die Einstellungen unten bestimmen, wie oft das Funkgerät ihn sendet. Aktuelle Firmware wartet mindestens 5 Minuten zwischen Sendungen, wenn deine Position auf einem Standardkanal geteilt wird.",
+  "positionConfigPhoneFeedAppNote": "Dein Telefon liefert den Standort dieses Funkgeräts, und SocialMesh sendet ihn höchstens alle 5 Minuten, nachdem du dich 150 m bewegt hast. Die Einstellungen unten ändern daran nichts."
 }

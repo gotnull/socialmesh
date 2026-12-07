@@ -41193,4 +41193,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String mqttTopicFinderRungTitle(String level, String place) {
     return '$level: $place';
   }
+
+  @override
+  String get settingsTileProvideLocationIntervalTitle =>
+      'Location update interval';
+
+  @override
+  String get settingsProvideLocationIntervalHint =>
+      'How often your phone sends its location to your radio. Your radio\'s Position settings decide how often it goes out on the mesh.';
+
+  @override
+  String settingsProvideLocationIntervalSeconds(int seconds) {
+    return '$seconds seconds';
+  }
+
+  @override
+  String settingsProvideLocationIntervalMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String positionConfigPhoneFeedRadioNote(String interval) {
+    return 'Your phone supplies this radio\'s location every $interval. The settings below decide how often the radio broadcasts it. Recent firmware waits at least 5 minutes between broadcasts when your position is shared on a default channel.';
+  }
+
+  @override
+  String get positionConfigPhoneFeedAppNote =>
+      'Your phone supplies this radio\'s location, and SocialMesh broadcasts it at most every 5 minutes after you move 150 m. The settings below do not change that.';
 }

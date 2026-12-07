@@ -41746,4 +41746,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String mqttTopicFinderRungTitle(String level, String place) {
     return '$level: $place';
   }
+
+  @override
+  String get settingsTileProvideLocationIntervalTitle =>
+      'Intervall für Standortaktualisierung';
+
+  @override
+  String get settingsProvideLocationIntervalHint =>
+      'Wie oft dein Telefon seinen Standort an dein Funkgerät sendet. Die Positionseinstellungen des Funkgeräts bestimmen, wie oft er im Mesh gesendet wird.';
+
+  @override
+  String settingsProvideLocationIntervalSeconds(int seconds) {
+    return '$seconds Sekunden';
+  }
+
+  @override
+  String settingsProvideLocationIntervalMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes Minuten',
+      one: '1 Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String positionConfigPhoneFeedRadioNote(String interval) {
+    return 'Dein Telefon liefert den Standort dieses Funkgeräts alle $interval. Die Einstellungen unten bestimmen, wie oft das Funkgerät ihn sendet. Aktuelle Firmware wartet mindestens 5 Minuten zwischen Sendungen, wenn deine Position auf einem Standardkanal geteilt wird.';
+  }
+
+  @override
+  String get positionConfigPhoneFeedAppNote =>
+      'Dein Telefon liefert den Standort dieses Funkgeräts, und SocialMesh sendet ihn höchstens alle 5 Minuten, nachdem du dich 150 m bewegt hast. Die Einstellungen unten ändern daran nichts.';
 }

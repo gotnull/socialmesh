@@ -12187,5 +12187,11 @@
   "mqttRootTopicProblemEmptySegment": "Топики не могут содержать две косые черты подряд.",
   "mqttRootTopicProblemEndsWithVersion": "Топики не могут заканчиваться на /2.",
   "mqttRootTopicProblemTooLong": "Длина топика ограничена 31 символом.",
-  "mqttTopicFinderRungTitle": "{level}: {place}"
+  "mqttTopicFinderRungTitle": "{level}: {place}",
+  "settingsTileProvideLocationIntervalTitle": "Интервал обновления местоположения",
+  "settingsProvideLocationIntervalHint": "Как часто телефон отправляет своё местоположение на радио. Настройки позиции радио определяют, как часто оно передаётся в сеть.",
+  "settingsProvideLocationIntervalSeconds": "{seconds} секунд",
+  "settingsProvideLocationIntervalMinutes": "{minutes, plural, =1{1 минута} few{{minutes} минуты} many{{minutes} минут} other{{minutes} минуты}}",
+  "positionConfigPhoneFeedRadioNote": "Телефон передаёт местоположение этого радио каждые {interval}. Настройки ниже определяют, как часто радио его транслирует. Новые прошивки выдерживают не менее 5 минут между трансляциями, если позиция передаётся по стандартному каналу.",
+  "positionConfigPhoneFeedAppNote": "Телефон передаёт местоположение этого радио, а SocialMesh транслирует его не чаще раза в 5 минут после перемещения на 150 м. Настройки ниже на это не влияют."
 }

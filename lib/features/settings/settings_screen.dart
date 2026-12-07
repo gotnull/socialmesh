@@ -28,6 +28,7 @@ import '../../models/subscription_models.dart';
 import '../../services/storage/storage_service.dart';
 import '../../services/nodes/stale_node_cleanup.dart';
 import '../../services/haptic_service.dart';
+import '../../services/location/location_service.dart';
 import 'background_connection_screen.dart';
 import '../../core/theme.dart';
 import '../../core/units/byte_format.dart';
@@ -75,6 +76,7 @@ import 'external_notification_config_screen.dart';
 import 'account_subscriptions_screen.dart';
 import 'linked_devices_screen.dart';
 import 'data_export_screen.dart';
+import 'widgets/phone_location_interval.dart';
 import 'widgets/stale_node_days_slider.dart';
 import '../device/serial_config_screen.dart';
 import 'traffic_management_config_screen.dart';
@@ -2787,6 +2789,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                               },
                             ),
                           ),
+                          if (AppFeatureFlags.isPhonePositionToRadioEnabled &&
+                              settingsService.providePhoneLocation)
+                            SettingsNavTile(
+                              icon: Icons.timer_outlined,
+                              title: context
+                                  .l10n
+                                  .settingsTileProvideLocationIntervalTitle,
+                              subtitle: phoneLocationIntervalLabel(
+                                context,
+                                settingsService
+                                    .providePhoneLocationIntervalSeconds,
+                              ),
+                              onTap: () => _showLocationIntervalPicker(
+                                context,
+                                settingsService,
+                              ),
+                            ),
 
                           const SizedBox(height: AppTheme.spacing16),
 
@@ -4063,6 +4082,78 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
               },
             );
           }),
+          const SizedBox(height: AppTheme.spacing16),
+        ],
+      ),
+    );
+  }
+
+  void _showLocationIntervalPicker(
+    BuildContext context,
+    SettingsService settingsService,
+  ) {
+    final current = settingsService.providePhoneLocationIntervalSeconds;
+
+    AppBottomSheet.show<void>(
+      context: context,
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.spacing16,
+              AppTheme.spacing16,
+              AppTheme.spacing16,
+              AppTheme.spacing4,
+            ),
+            child: Text(
+              context.l10n.settingsTileProvideLocationIntervalTitle,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: context.textPrimary,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing16),
+            child: Text(
+              context.l10n.settingsProvideLocationIntervalHint,
+              style: TextStyle(color: context.textTertiary, fontSize: 12),
+            ),
+          ),
+          for (final seconds in LocationService.feedIntervalOptionsSeconds)
+            ListTile(
+              leading: Icon(
+                seconds == current
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: seconds == current
+                    ? context.accentColor
+                    : context.textTertiary,
+              ),
+              title: Text(
+                phoneLocationIntervalLabel(context, seconds),
+                style: TextStyle(
+                  color: seconds == current
+                      ? context.textPrimary
+                      : context.textSecondary,
+                  fontWeight: seconds == current
+                      ? FontWeight.w600
+                      : FontWeight.normal,
+                ),
+              ),
+              onTap: () async {
+                HapticFeedback.selectionClick();
+                await settingsService.setProvidePhoneLocationIntervalSeconds(
+                  seconds,
+                );
+                safeSetState(() {});
+                if (context.mounted) Navigator.pop(context);
+              },
+            ),
           const SizedBox(height: AppTheme.spacing16),
         ],
       ),

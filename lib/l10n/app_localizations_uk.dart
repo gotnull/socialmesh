@@ -41700,4 +41700,39 @@ class AppLocalizationsUk extends AppLocalizations {
   String mqttTopicFinderRungTitle(String level, String place) {
     return '$level: $place';
   }
+
+  @override
+  String get settingsTileProvideLocationIntervalTitle =>
+      'Інтервал оновлення місцезнаходження';
+
+  @override
+  String get settingsProvideLocationIntervalHint =>
+      'Як часто телефон надсилає своє місцезнаходження на радіо. Налаштування позиції радіо визначають, як часто воно передається в мережу.';
+
+  @override
+  String settingsProvideLocationIntervalSeconds(int seconds) {
+    return '$seconds секунд';
+  }
+
+  @override
+  String settingsProvideLocationIntervalMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes хвилини',
+      many: '$minutes хвилин',
+      few: '$minutes хвилини',
+      one: '1 хвилина',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String positionConfigPhoneFeedRadioNote(String interval) {
+    return 'Телефон передає місцезнаходження цього радіо кожні $interval. Налаштування нижче визначають, як часто радіо його транслює. Нові прошивки витримують щонайменше 5 хвилин між трансляціями, якщо позиція передається стандартним каналом.';
+  }
+
+  @override
+  String get positionConfigPhoneFeedAppNote =>
+      'Телефон передає місцезнаходження цього радіо, а SocialMesh транслює його не частіше ніж раз на 5 хвилин після переміщення на 150 м. Налаштування нижче на це не впливають.';
 }

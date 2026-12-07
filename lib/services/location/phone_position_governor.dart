@@ -57,6 +57,10 @@ enum PublishDecision {
 /// Manual user actions (dashboard share, widget share, command) use a
 /// shorter minimum interval but still enforce a floor to prevent spam.
 ///
+/// With [isRadioFeedEnabled] on, automatic publishes go only to the
+/// connected radio (gates 2 and 3 do not apply to them) and the radio's
+/// Position config governs broadcasts; manual actions still broadcast.
+///
 /// The ProtocolService 20-second rate limiter remains as a secondary
 /// safety net but is NOT relied upon as the primary gate.
 class PhonePositionGovernor {
@@ -65,6 +69,14 @@ class PhonePositionGovernor {
   /// Callback returning whether `providePhoneLocation` is enabled.
   /// Evaluated on every publish request. When `null`, defaults to `false`.
   final bool Function()? isLocationSharingEnabled;
+
+  /// Callback returning whether automatic publishes are fed only to the
+  /// connected radio instead of broadcast. When it returns `true`, automatic
+  /// reasons skip the broadcast gates and are limited only by
+  /// [radioFeedMinInterval]; the radio's Position config then decides what
+  /// goes over the air. Manual reasons always broadcast. Evaluated on every
+  /// request. When `null`, defaults to `false`.
+  final bool Function()? isRadioFeedEnabled;
 
   // -----------------------------------------------------------------------
   // Configuration constants
@@ -84,12 +96,22 @@ class PhonePositionGovernor {
   /// Manual actions bypass this gate.
   static const double minDistanceMeters = 150.0;
 
+  /// Minimum interval between automatic feeds to the connected radio when
+  /// [isRadioFeedEnabled] is on. A feed stays on the local link, so this
+  /// only stops bursts (resume, reconnect and a timer tick together); the
+  /// user's feed interval in LocationService (10 s at the shortest) sets
+  /// the cadence.
+  static const Duration radioFeedMinInterval = Duration(seconds: 5);
+
   // -----------------------------------------------------------------------
   // State
   // -----------------------------------------------------------------------
 
-  /// Timestamp of last successful publish (any reason).
+  /// Timestamp of last successful broadcast publish (any reason).
   DateTime? _lastPublishedAt;
+
+  /// Timestamp of last successful feed to the connected radio.
+  DateTime? _lastFedAt;
 
   /// Latitude of last successfully published position.
   double? _lastPublishedLat;
@@ -103,14 +125,23 @@ class PhonePositionGovernor {
   /// Total number of requests denied during this governor's lifetime.
   int _denyCount = 0;
 
-  PhonePositionGovernor(this._protocolService, {this.isLocationSharingEnabled});
+  PhonePositionGovernor(
+    this._protocolService, {
+    this.isLocationSharingEnabled,
+    this.isRadioFeedEnabled,
+  });
 
   // -----------------------------------------------------------------------
   // Public API
   // -----------------------------------------------------------------------
 
-  /// Timestamp of last successful publish. Exposed for testing/diagnostics.
+  /// Timestamp of last successful broadcast publish. Exposed for
+  /// testing/diagnostics.
   DateTime? get lastPublishedAt => _lastPublishedAt;
+
+  /// Timestamp of last successful feed to the connected radio. Exposed for
+  /// testing/diagnostics.
+  DateTime? get lastFedAt => _lastFedAt;
 
   /// Last published latitude. Exposed for testing/diagnostics.
   double? get lastPublishedLat => _lastPublishedLat;
@@ -131,12 +162,21 @@ class PhonePositionGovernor {
   ///
   /// All callers should use this instead of calling
   /// `ProtocolService.sendPosition()` directly for phone GPS.
+  ///
+  /// [fixTime], [groundSpeedKmh] and [groundTrack] describe the GPS fix and
+  /// are carried only on feeds to the connected radio.
   Future<PublishDecision> requestPublish({
     required double latitude,
     required double longitude,
     int? altitude,
+    DateTime? fixTime,
+    int? groundSpeedKmh,
+    int? groundTrack,
     required PositionPublishReason reason,
   }) async {
+    final toRadio =
+        !_isManualReason(reason) && (isRadioFeedEnabled?.call() ?? false);
+
     // Gate 1: providePhoneLocation must be enabled.
     if (!(isLocationSharingEnabled?.call() ?? false)) {
       _logDecision(
@@ -144,9 +184,22 @@ class PhonePositionGovernor {
         decision: PublishDecision.blockedDisabled,
         lat: latitude,
         lon: longitude,
+        toRadio: toRadio,
       );
       _denyCount++;
       return PublishDecision.blockedDisabled;
+    }
+
+    if (toRadio) {
+      return _feedRadio(
+        latitude: latitude,
+        longitude: longitude,
+        altitude: altitude,
+        fixTime: fixTime,
+        groundSpeedKmh: groundSpeedKmh,
+        groundTrack: groundTrack,
+        reason: reason,
+      );
     }
 
     // Gate 2: time-based rate limit.
@@ -221,6 +274,7 @@ class PhonePositionGovernor {
   /// starts fresh.
   void reset() {
     _lastPublishedAt = null;
+    _lastFedAt = null;
     _lastPublishedLat = null;
     _lastPublishedLon = null;
     _publishCount = 0;
@@ -244,9 +298,66 @@ class PhonePositionGovernor {
     _lastPublishedLon = lon;
   }
 
+  /// Override the last-fed timestamp for testing.
+  set lastFedAtOverride(DateTime? value) {
+    _lastFedAt = value;
+  }
+
   // -----------------------------------------------------------------------
   // Private
   // -----------------------------------------------------------------------
+
+  /// Feed an automatic position to the connected radio. Only the burst
+  /// floor applies: the radio's Smart Broadcast distance and interval
+  /// decide whether anything is transmitted.
+  Future<PublishDecision> _feedRadio({
+    required double latitude,
+    required double longitude,
+    int? altitude,
+    DateTime? fixTime,
+    int? groundSpeedKmh,
+    int? groundTrack,
+    required PositionPublishReason reason,
+  }) async {
+    if (_lastFedAt != null) {
+      final elapsed = DateTime.now().difference(_lastFedAt!);
+      if (elapsed < radioFeedMinInterval) {
+        _logDecision(
+          reason: reason,
+          decision: PublishDecision.blockedInterval,
+          lat: latitude,
+          lon: longitude,
+          elapsed: elapsed,
+          minInterval: radioFeedMinInterval,
+          toRadio: true,
+        );
+        _denyCount++;
+        return PublishDecision.blockedInterval;
+      }
+    }
+
+    await _protocolService.sendPhonePositionToRadio(
+      latitude: latitude,
+      longitude: longitude,
+      altitude: altitude,
+      fixTime: fixTime,
+      groundSpeedKmh: groundSpeedKmh,
+      groundTrack: groundTrack,
+    );
+
+    _lastFedAt = DateTime.now();
+    _publishCount++;
+
+    _logDecision(
+      reason: reason,
+      decision: PublishDecision.allowed,
+      lat: latitude,
+      lon: longitude,
+      toRadio: true,
+    );
+
+    return PublishDecision.allowed;
+  }
 
   /// Returns `true` for user-initiated reasons that should use the shorter
   /// manual interval and bypass the distance gate.
@@ -294,11 +405,13 @@ class PhonePositionGovernor {
     Duration? elapsed,
     Duration? minInterval,
     double? distance,
+    bool toRadio = false,
   }) {
     final buffer = StringBuffer()
       ..write('PhonePositionGovernor: ')
       ..write(decision == PublishDecision.allowed ? 'ALLOW' : 'DENY')
       ..write(' reason=${reason.name}')
+      ..write(toRadio ? ' target=radio' : ' target=mesh')
       ..write(' pos=(${lat.toStringAsFixed(4)}, ${lon.toStringAsFixed(4)})');
 
     if (elapsed != null) {

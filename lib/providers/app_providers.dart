@@ -4165,6 +4165,7 @@ final phonePositionGovernorProvider = Provider<PhonePositionGovernor>((ref) {
     isLocationSharingEnabled: () {
       return _cachedSettingsService?.providePhoneLocation ?? false;
     },
+    isRadioFeedEnabled: () => AppFeatureFlags.isPhonePositionToRadioEnabled,
   );
   return governor;
 });
@@ -4186,6 +4187,13 @@ final locationServiceProvider = Provider<LocationService>((ref) {
       // mirroring the standard Meshtastic companion app pattern where
       // the location-sharing preference is checked on every tick.
       return _cachedSettingsService?.providePhoneLocation ?? false;
+    },
+    tickIntervalSeconds: () {
+      if (!AppFeatureFlags.isPhonePositionToRadioEnabled) {
+        return LocationService.positionUpdateIntervalSeconds;
+      }
+      return _cachedSettingsService?.providePhoneLocationIntervalSeconds ??
+          LocationService.positionUpdateIntervalSeconds;
     },
     governor: governor,
   );

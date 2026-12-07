@@ -68960,6 +68960,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{level}: {place}'**
   String mqttTopicFinderRungTitle(String level, String place);
+
+  /// Title of the settings tile and picker sheet for how often the phone sends its GPS position to the connected radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Location update interval'**
+  String get settingsTileProvideLocationIntervalTitle;
+
+  /// Explanation at the top of the location update interval picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'How often your phone sends its location to your radio. Your radio\'s Position settings decide how often it goes out on the mesh.'**
+  String get settingsProvideLocationIntervalHint;
+
+  /// Location update interval shorter than a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds'**
+  String settingsProvideLocationIntervalSeconds(int seconds);
+
+  /// Location update interval in whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String settingsProvideLocationIntervalMinutes(int minutes);
+
+  /// Position config note shown when the phone feeds its location to a radio without GPS and the radio decides broadcasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone supplies this radio\'s location every {interval}. The settings below decide how often the radio broadcasts it. Recent firmware waits at least 5 minutes between broadcasts when your position is shared on a default channel.'**
+  String positionConfigPhoneFeedRadioNote(String interval);
+
+  /// Position config note shown when the phone supplies location to a radio without GPS and the app broadcasts it itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone supplies this radio\'s location, and SocialMesh broadcasts it at most every 5 minutes after you move 150 m. The settings below do not change that.'**
+  String get positionConfigPhoneFeedAppNote;
 }
 
 class _AppLocalizationsDelegate

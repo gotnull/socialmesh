@@ -786,8 +786,12 @@ class ProtocolService {
   // authoritative last-mile enforcement point for position airtime.
   DateTime? _lastPositionBroadcastAt;
   DateTime? _lastPositionDirectAt;
+  DateTime? _lastPositionFeedAt;
   static const Duration _positionBroadcastMinInterval = Duration(seconds: 20);
   static const Duration _positionDirectMinInterval = Duration(seconds: 10);
+  // Phone-to-radio feeds stay on the local link and cost no airtime; this
+  // floor only stops bursts and sits below the shortest feed interval.
+  static const Duration _positionFeedMinInterval = Duration(seconds: 5);
 
   void Function({
     required int nodeNum,
@@ -8601,14 +8605,7 @@ class ProtocolService {
 
       AppLogging.protocol('Sending position: $latitude, $longitude');
 
-      final position = pb.Position()
-        ..latitudeI = (latitude * 1e7).toInt()
-        ..longitudeI = (longitude * 1e7).toInt()
-        ..time = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-
-      if (altitude != null) {
-        position.altitude = altitude;
-      }
+      final position = _phonePosition(latitude, longitude, altitude);
 
       final data = pb.Data()
         ..portnum = pn.PortNum.POSITION_APP
@@ -8627,28 +8624,118 @@ class ProtocolService {
       await _transport.send(_prepareForSend(bytes));
       _lastPositionBroadcastAt = DateTime.now();
 
-      // Also update our own node's position locally immediately
-      // This ensures the map shows our position right away without waiting for echo
-      if (_myNodeNum != null) {
-        final myNode = _nodes[_myNodeNum];
-        if (myNode != null) {
-          final updatedNode = myNode.copyWith(
-            latitude: latitude,
-            longitude: longitude,
-            altitude: altitude,
-            lastHeard: DateTime.now(),
-          );
-          _nodes[_myNodeNum!] = updatedNode;
-          _nodeController.add(updatedNode);
-          AppLogging.debug(
-            'Updated MY node position locally: $latitude, $longitude',
-          );
-        }
-      }
+      // Show our own position on the map right away, without waiting for an
+      // echo from the radio.
+      _applyOwnPositionLocally(latitude, longitude, altitude);
     } catch (e) {
       AppLogging.protocol('Error sending position: $e');
       rethrow;
     }
+  }
+
+  /// Feed the phone's GPS position to the connected radio only.
+  ///
+  /// The packet is addressed to our own node, so nothing goes over the air
+  /// from this call. The firmware adopts the position as its own (unless
+  /// `fixed_position` is set) and its Position config decides when to
+  /// broadcast it. Rate-limited to one feed every [_positionFeedMinInterval]
+  /// (5 s); returns silently if the cooldown has not elapsed or the local
+  /// node number is not known yet.
+  ///
+  /// `time` is the phone's clock now (the radio sets its clock from it);
+  /// [fixTime] goes in `timestamp`, since a stationary phone's fix can be
+  /// older. [groundSpeedKmh] (km/h) and [groundTrack] (1e-5 degrees) are
+  /// left unset when null.
+  Future<void> sendPhonePositionToRadio({
+    required double latitude,
+    required double longitude,
+    int? altitude,
+    DateTime? fixTime,
+    int? groundSpeedKmh,
+    int? groundTrack,
+  }) async {
+    try {
+      final myNodeNum = _myNodeNum;
+      if (myNodeNum == null) {
+        AppLogging.protocol('POSITION_APP feed skipped: local node unknown');
+        return;
+      }
+      if (_lastPositionFeedAt != null) {
+        final elapsed = DateTime.now().difference(_lastPositionFeedAt!);
+        if (elapsed < _positionFeedMinInterval) {
+          AppLogging.protocol(
+            'POSITION_APP feed rate-limited '
+            '(${elapsed.inSeconds}s < ${_positionFeedMinInterval.inSeconds}s)',
+          );
+          return;
+        }
+      }
+
+      AppLogging.protocol('Feeding phone position to radio');
+
+      final position = _phonePosition(latitude, longitude, altitude)
+        ..locationSource = pb.Position_LocSource.LOC_EXTERNAL;
+      if (fixTime != null) {
+        position.timestamp = fixTime.millisecondsSinceEpoch ~/ 1000;
+      }
+      if (groundSpeedKmh != null) position.groundSpeed = groundSpeedKmh;
+      if (groundTrack != null) position.groundTrack = groundTrack;
+
+      final data = pb.Data()
+        ..portnum = pn.PortNum.POSITION_APP
+        ..payload = position.writeToBuffer();
+
+      final packet = MeshPacketBuilder.userPayload(
+        myNodeNum: myNodeNum,
+        to: myNodeNum,
+        data: data,
+        packetId: _generatePacketId(),
+      );
+
+      final toRadio = pb.ToRadio()..packet = packet;
+      await _transport.send(_prepareForSend(toRadio.writeToBuffer()));
+      _lastPositionFeedAt = DateTime.now();
+
+      // The firmware ignores a fed position while fixed_position is set, so
+      // the local node only moves when the radio will.
+      if (_currentPositionConfig?.fixedPosition != true) {
+        _applyOwnPositionLocally(latitude, longitude, altitude);
+      }
+    } catch (e) {
+      AppLogging.protocol('Error feeding position to radio: $e');
+      rethrow;
+    }
+  }
+
+  pb.Position _phonePosition(double latitude, double longitude, int? altitude) {
+    final position = pb.Position()
+      ..latitudeI = (latitude * 1e7).toInt()
+      ..longitudeI = (longitude * 1e7).toInt()
+      ..time = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    if (altitude != null) {
+      position.altitude = altitude;
+    }
+    return position;
+  }
+
+  void _applyOwnPositionLocally(
+    double latitude,
+    double longitude,
+    int? altitude,
+  ) {
+    final myNodeNum = _myNodeNum;
+    if (myNodeNum == null) return;
+    final myNode = _nodes[myNodeNum];
+    if (myNode == null) return;
+    final updatedNode = myNode.copyWith(
+      latitude: latitude,
+      longitude: longitude,
+      altitude: altitude,
+      lastHeard: DateTime.now(),
+    );
+    _nodes[myNodeNum] = updatedNode;
+    _nodeController.add(updatedNode);
+    AppLogging.debug('Updated MY node position locally: $latitude, $longitude');
   }
 
   /// Broadcast a Meshtastic waypoint (WAYPOINT_APP).
@@ -8754,14 +8841,7 @@ class ProtocolService {
         'Sending position to node $nodeNum: $latitude, $longitude',
       );
 
-      final position = pb.Position()
-        ..latitudeI = (latitude * 1e7).toInt()
-        ..longitudeI = (longitude * 1e7).toInt()
-        ..time = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-
-      if (altitude != null) {
-        position.altitude = altitude;
-      }
+      final position = _phonePosition(latitude, longitude, altitude);
 
       final data = pb.Data()
         ..portnum = pn.PortNum.POSITION_APP

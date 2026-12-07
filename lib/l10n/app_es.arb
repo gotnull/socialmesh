@@ -12187,5 +12187,11 @@
   "mqttRootTopicProblemEmptySegment": "Los temas no pueden contener dos barras seguidas.",
   "mqttRootTopicProblemEndsWithVersion": "Los temas no pueden terminar en /2.",
   "mqttRootTopicProblemTooLong": "Los temas están limitados a 31 caracteres.",
-  "mqttTopicFinderRungTitle": "{level}: {place}"
+  "mqttTopicFinderRungTitle": "{level}: {place}",
+  "settingsTileProvideLocationIntervalTitle": "Intervalo de actualización de ubicación",
+  "settingsProvideLocationIntervalHint": "Con qué frecuencia tu teléfono envía su ubicación a tu radio. Los ajustes de posición de la radio deciden con qué frecuencia se emite en la malla.",
+  "settingsProvideLocationIntervalSeconds": "{seconds} segundos",
+  "settingsProvideLocationIntervalMinutes": "{minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+  "positionConfigPhoneFeedRadioNote": "Tu teléfono proporciona la ubicación de esta radio cada {interval}. Los ajustes de abajo deciden con qué frecuencia la radio la emite. El firmware reciente espera al menos 5 minutos entre emisiones cuando tu posición se comparte en un canal predeterminado.",
+  "positionConfigPhoneFeedAppNote": "Tu teléfono proporciona la ubicación de esta radio, y SocialMesh la emite como máximo cada 5 minutos después de que te desplaces 150 m. Los ajustes de abajo no cambian eso."
 }

@@ -32,6 +32,7 @@ const Set<String> _communicationsFlags = <String>{
   'OPPORTUNISTIC_SYNC_ENABLED',
   'RETICULUM_TUNNEL_ENABLED',
   'BLE_RX_STALL_RECOVERY_RECONNECT',
+  'PHONE_POSITION_TO_RADIO_ENABLED',
 };
 
 void main() {

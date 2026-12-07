@@ -1329,6 +1329,16 @@ class SettingsService {
 
   bool get providePhoneLocation =>
       _preferences.getBool('provide_phone_location') ?? false;
+
+  // Seconds between phone GPS feeds to the connected radio, used when the
+  // phone-to-radio feed is enabled. One of
+  // LocationService.feedIntervalOptionsSeconds.
+  Future<void> setProvidePhoneLocationIntervalSeconds(int seconds) async {
+    await _preferences.setInt('provide_phone_location_interval_s', seconds);
+  }
+
+  int get providePhoneLocationIntervalSeconds =>
+      _preferences.getInt('provide_phone_location_interval_s') ?? 30;
 }
 
 /// Device favorites storage service - persists favorite node numbers
