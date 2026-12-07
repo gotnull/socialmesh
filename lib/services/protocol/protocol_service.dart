@@ -3613,19 +3613,13 @@ class ProtocolService {
   /// Handle decoded SM_IDENTITY: request/response routing.
   void _handleSmIdentity(SmIdentity identity, int senderNodeNum) {
     if (identity.isRequest) {
+      // Inbound requests never trigger a transmission: a remote node
+      // must not be able to make this radio transmit, and the sender
+      // node number on a channel packet is not authenticated.
       AppLogging.protocol(
-        'SM_IDENTITY request from ${senderNodeNum.toRadixString(16)}',
+        'SM_IDENTITY request from ${senderNodeNum.toRadixString(16)} '
+        'ignored',
       );
-      // Auto-respond if rate limit allows
-      if (_smIdentityRateLimiter.canRequest(senderNodeNum)) {
-        _smIdentityRateLimiter.recordRequest(senderNodeNum);
-        _sendSmIdentityResponse(senderNodeNum);
-      } else {
-        AppLogging.protocol(
-          'SM_IDENTITY request rate-limited for '
-          '${senderNodeNum.toRadixString(16)}',
-        );
-      }
     } else {
       // Response or unsolicited broadcast
       AppLogging.protocol(
@@ -3708,7 +3702,7 @@ class ProtocolService {
       'file=${offer.filename}, ${offer.totalBytes} bytes, '
       '${offer.chunkCount} chunks, v=$version',
     );
-    _fileTransferController.add(
+    _emitFileTransferEvent(
       SmFileTransferEvent(
         type: SmPacketType.fileOffer,
         packet: offer,
@@ -3718,6 +3712,22 @@ class ProtocolService {
     );
   }
 
+  // Hands an inbound file-transfer event to its consumers only while
+  // the file-transfer feature is enabled. With the feature off, inbound
+  // offers, chunks and negotiation frames reach no consumer, so they
+  // cannot cause a transmission or write a file.
+  void _emitFileTransferEvent(SmFileTransferEvent event) {
+    if (!AppFeatureFlags.isFileTransferEnabled) {
+      AppLogging.fileTransfer(
+        'RX ${event.type.name} from '
+        '${event.senderNodeNum.toRadixString(16)} dropped: '
+        'file transfer disabled',
+      );
+      return;
+    }
+    _fileTransferController.add(event);
+  }
+
   /// Handle incoming FILE_CHUNK.
   void _handleSmFileChunk(SmFileChunk chunk, int senderNodeNum) {
     AppLogging.protocol(
@@ -3725,7 +3735,7 @@ class ProtocolService {
       'idx=${chunk.chunkIndex}/${chunk.chunkCount}, '
       '${chunk.payload.length} bytes',
     );
-    _fileTransferController.add(
+    _emitFileTransferEvent(
       SmFileTransferEvent(
         type: SmPacketType.fileChunk,
         packet: chunk,
@@ -3740,7 +3750,7 @@ class ProtocolService {
       'SM_FILE_NACK from ${senderNodeNum.toRadixString(16)}: '
       '${nack.missingIndexes.length} missing chunks',
     );
-    _fileTransferController.add(
+    _emitFileTransferEvent(
       SmFileTransferEvent(
         type: SmPacketType.fileNack,
         packet: nack,
@@ -3755,7 +3765,7 @@ class ProtocolService {
       'SM_FILE_ACK from ${senderNodeNum.toRadixString(16)}: '
       'status=${ack.status.name}',
     );
-    _fileTransferController.add(
+    _emitFileTransferEvent(
       SmFileTransferEvent(
         type: SmPacketType.fileAck,
         packet: ack,
@@ -3767,7 +3777,7 @@ class ProtocolService {
   /// Handle incoming SPP_ACCEPT.
   void _handleSppAccept(Object accept, int senderNodeNum) {
     AppLogging.spp('SPP_ACCEPT from ${senderNodeNum.toRadixString(16)}');
-    _fileTransferController.add(
+    _emitFileTransferEvent(
       SmFileTransferEvent(
         type: SmPacketType.sppAccept,
         packet: accept,
@@ -3779,7 +3789,7 @@ class ProtocolService {
   /// Handle incoming SPP_DECLINE.
   void _handleSppDecline(Object decline, int senderNodeNum) {
     AppLogging.spp('SPP_DECLINE from ${senderNodeNum.toRadixString(16)}');
-    _fileTransferController.add(
+    _emitFileTransferEvent(
       SmFileTransferEvent(
         type: SmPacketType.sppDecline,
         packet: decline,
@@ -3791,7 +3801,7 @@ class ProtocolService {
   /// Handle incoming SPP_ABORT.
   void _handleSppAbort(Object abort, int senderNodeNum) {
     AppLogging.spp('SPP_ABORT from ${senderNodeNum.toRadixString(16)}');
-    _fileTransferController.add(
+    _emitFileTransferEvent(
       SmFileTransferEvent(
         type: SmPacketType.sppAbort,
         packet: abort,
@@ -8317,40 +8327,6 @@ class ProtocolService {
       'packetId=$packetId',
     );
     return packetId;
-  }
-
-  /// Send an SM_IDENTITY response to a requesting node (unicast).
-  void _sendSmIdentityResponse(int targetNodeNum) async {
-    if (_myNodeNum == null || !_transport.isConnected) return;
-
-    final identity = SmIdentity(
-      sigilHash: SmIdentity.computeSigilHash(_myNodeNum!),
-      isResponse: true,
-      // trait and encounterCount left null until NodeDex integration
-    );
-
-    final encoded = SmCodec.encodeIdentity(identity);
-    if (encoded == null) return;
-
-    final packetId = _generatePacketId();
-
-    final data = _createDataWithPortnum(SmPortnum.identity, encoded);
-
-    final packet = MeshPacketBuilder.userPayload(
-      myNodeNum: _myNodeNum!,
-      to: targetNodeNum,
-      data: data,
-      packetId: packetId,
-    );
-    packet.hopLimit = SmTransport.identityRequestHopLimit;
-
-    final toRadio = pb.ToRadio()..packet = packet;
-    await _transport.send(_prepareForSend(toRadio.writeToBuffer()));
-
-    AppLogging.protocol(
-      'SM_IDENTITY response sent to ${targetNodeNum.toRadixString(16)}, '
-      'packetId=$packetId',
-    );
   }
 
   /// Send a text message with pre-tracking callback

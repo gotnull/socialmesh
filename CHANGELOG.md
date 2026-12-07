@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - With Provide phone location on, your phone's position goes to your connected radio, and the radio's Position settings, Smart Broadcast included, decide how often it is broadcast. Settings has a new Location update interval for how often the phone updates the radio, from 10 seconds to 15 minutes.
 - Position settings for a radio without GPS say when your phone supplies its location.
+- SocialMesh sends identity information over the radio only when you act, never in reply to a request from another node.
+- While file transfer is turned off, SocialMesh ignores incoming file offers and transfer packets.
 
 ## [1.90.0] - 2026-12-04
 
