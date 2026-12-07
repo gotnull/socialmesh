@@ -731,33 +731,50 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
                   ),
                 );
 
+                // The keywords are widgets inside the paragraph, which a
+                // screen reader skips, so the title is announced as one
+                // heading built from every run.
+                final spoken = [
+                  normalisedPrefix,
+                  keyword,
+                  normalisedMid,
+                  if (hasSecond) keyword2,
+                  normalisedSuffix,
+                ].join();
+
                 // Text.rich (not RichText) so every run takes the font and
                 // text scaler of the surrounding DefaultTextStyle and
                 // MediaQuery.
-                return Text.rich(
-                  textAlign: TextAlign.center,
-                  TextSpan(
-                    style: baseStyle,
-                    children: [
-                      if (normalisedPrefix.isNotEmpty)
-                        TextSpan(text: normalisedPrefix),
-                      if (keyword.isNotEmpty)
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.baseline,
-                          baseline: TextBaseline.alphabetic,
-                          child: gradientWord(keyword),
-                        ),
-                      if (normalisedMid.isNotEmpty)
-                        TextSpan(text: normalisedMid),
-                      if (hasSecond)
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.baseline,
-                          baseline: TextBaseline.alphabetic,
-                          child: gradientWord(keyword2),
-                        ),
-                      if (normalisedSuffix.isNotEmpty)
-                        TextSpan(text: normalisedSuffix),
-                    ],
+                return Semantics(
+                  header: true,
+                  label: spoken,
+                  child: ExcludeSemantics(
+                    child: Text.rich(
+                      textAlign: TextAlign.center,
+                      TextSpan(
+                        style: baseStyle,
+                        children: [
+                          if (normalisedPrefix.isNotEmpty)
+                            TextSpan(text: normalisedPrefix),
+                          if (keyword.isNotEmpty)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.baseline,
+                              baseline: TextBaseline.alphabetic,
+                              child: gradientWord(keyword),
+                            ),
+                          if (normalisedMid.isNotEmpty)
+                            TextSpan(text: normalisedMid),
+                          if (hasSecond)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.baseline,
+                              baseline: TextBaseline.alphabetic,
+                              child: gradientWord(keyword2),
+                            ),
+                          if (normalisedSuffix.isNotEmpty)
+                            TextSpan(text: normalisedSuffix),
+                        ],
+                      ),
+                    ),
                   ),
                 );
               },

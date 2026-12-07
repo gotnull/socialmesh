@@ -3,7 +3,8 @@
 
 // AnimatedEmptyState: every orb and glow is drawn inside the illustration
 // box, the title starts below that box, and the title is one typeface
-// (the surrounding DefaultTextStyle) across its plain and gradient runs.
+// (the surrounding DefaultTextStyle) across its plain and gradient runs,
+// and a screen reader hears the whole title, keyword included.
 
 import 'dart:math';
 
@@ -136,5 +137,17 @@ void main() {
     for (final paragraph in paragraphs) {
       expect(paragraph.text.style?.fontFamily, 'BrandFont');
     }
+  });
+
+  testWidgets('a screen reader hears the whole title as one heading', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+    final title = find.bySemanticsLabel('Looking for people nearby');
+    expect(title, findsOneWidget);
+    expect(tester.getSemantics(title).flagsCollection.isHeader, isTrue);
+    expect(find.bySemanticsLabel(RegExp(r'^people$')), findsNothing);
+    semantics.dispose();
   });
 }
