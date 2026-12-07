@@ -433,14 +433,17 @@ void main() {
       );
       await tester.showKeyboard(find.byType(TextField));
       await tester.pump();
-      final list = find.descendant(
-        of: find.byType(ListView),
-        matching: find.byType(Scrollable),
+      // The conversation is the one list that scrolls up from the
+      // composer.
+      final list = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.up,
       );
       final position = tester.state<ScrollableState>(list).position;
       final before = position.pixels;
-      final atEnd = before >= position.maxScrollExtent;
-      await tester.drag(list, Offset(0, atEnd ? 300 : -300));
+      // Newest first: the conversation opens at offset 0, and dragging
+      // down reads earlier messages.
+      expect(before, position.minScrollExtent);
+      await tester.drag(list, const Offset(0, 300));
       await tester.pump();
       expect(position.maxScrollExtent, greaterThan(0));
       expect(position.pixels, isNot(before));
@@ -490,38 +493,54 @@ void main() {
       ),
     ];
 
-    Future<void> arrive(
-      WidgetTester tester,
-      SipDmManager dm,
-      SipDmHistoryEntry entry,
-    ) async {
-      dm.getSession(_tag)!.messages.add(entry);
-      ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)))
-          .read(sipDmEpochProvider.notifier)
-          .bump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-    }
-
-    Finder list() => find.descendant(
-      of: find.byType(ListView),
-      matching: find.byType(Scrollable),
+    // The conversation is the one list that scrolls up from the composer.
+    Finder list() => find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.up,
     );
 
     ScrollPosition position(WidgetTester tester) =>
         tester.state<ScrollableState>(list()).position;
 
+    /// Adds [entry] as the router would, then checks [still] after every
+    /// frame for half a second, so a single bad frame fails the test.
+    Future<void> arrive(
+      WidgetTester tester,
+      SipDmManager dm,
+      SipDmHistoryEntry entry, {
+      required Finder still,
+    }) async {
+      final at = tester.getTopLeft(still);
+      dm.getSession(_tag)!.messages.add(entry);
+      ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)))
+          .read(sipDmEpochProvider.notifier)
+          .bump();
+      for (var frame = 0; frame < 30; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          tester.getTopLeft(still),
+          at,
+          reason: 'frame $frame of ${entry.contentType.name}',
+        );
+      }
+    }
+
+    testWidgets('opens at the newest message, with the board against the '
+        'composer', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _pump(tester, dm: _manager(history: chatThenGame(now)));
+      final p = position(tester);
+      expect(p.pixels, p.minScrollExtent);
+      expect(p.maxScrollExtent, greaterThan(0));
+      expect(find.byKey(const ValueKey<String>('ttt_cell_0')), findsOneWidget);
+    });
+
     testWidgets('a game move at the newest message updates the board in '
-        'place: no scroll, no movement', (tester) async {
+        'place: no scroll, no movement in any frame', (tester) async {
       final now = DateTime.now().millisecondsSinceEpoch;
       final dm = _manager(history: chatThenGame(now));
       await _pump(tester, dm: dm);
-      await tester.pump(const Duration(milliseconds: 400));
       final cell = find.byKey(const ValueKey<String>('ttt_cell_0'));
-      expect(cell, findsOneWidget);
       final pixels = position(tester).pixels;
-      expect(pixels, greaterThan(0));
-      final cellAt = tester.getTopLeft(cell);
 
       await arrive(
         tester,
@@ -533,10 +552,10 @@ void main() {
           gamePayload: [0x10],
           timestampMs: now,
         ),
+        still: cell,
       );
       expect(find.text('Your turn'), findsOneWidget);
       expect(position(tester).pixels, pixels);
-      expect(tester.getTopLeft(cell), cellAt);
 
       await arrive(
         tester,
@@ -548,30 +567,28 @@ void main() {
           gamePayload: [8],
           timestampMs: now + 1000,
         ),
+        still: cell,
       );
       expect(find.text("Waiting for Sam's move"), findsOneWidget);
       expect(position(tester).pixels, pixels);
-      expect(tester.getTopLeft(cell), cellAt);
     });
 
-    testWidgets('reading earlier messages: a new message or a move never '
-        'moves the reader', (tester) async {
+    testWidgets('reading earlier messages: a new message, a move or a '
+        'reaction out of view below never moves the reader in any frame', (
+      tester,
+    ) async {
       final now = DateTime.now().millisecondsSinceEpoch;
-      final dm = _manager(history: chatThenGame(now));
+      final history = chatThenGame(now);
+      final dm = _manager(history: history);
       await _pump(tester, dm: dm);
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.drag(list(), const Offset(0, 400));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.drag(list(), const Offset(0, 500));
+      await tester.pump(const Duration(milliseconds: 600));
       final reading = find.text('message 34');
       expect(reading, findsOneWidget);
-      final pixels = position(tester).pixels;
-      expect(pixels, lessThan(position(tester).maxScrollExtent - 200));
-      final readingAt = tester.getTopLeft(reading);
+      expect(position(tester).pixels, greaterThan(200));
 
-      await arrive(tester, dm, _text('a new message', atMs: now));
-      expect(position(tester).pixels, pixels);
-      expect(tester.getTopLeft(reading), readingAt);
-
+      final newest = _text('a new message', atMs: now);
+      await arrive(tester, dm, newest, still: reading);
       await arrive(
         tester,
         dm,
@@ -582,9 +599,39 @@ void main() {
           gamePayload: [0x10],
           timestampMs: now + 1000,
         ),
+        still: reading,
       );
-      expect(position(tester).pixels, pixels);
-      expect(tester.getTopLeft(reading), readingAt);
+      // A reaction lands on the newest message, out of view below.
+      expect(find.text('a new message'), findsNothing);
+      newest.peerReaction = 0;
+      ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)))
+          .read(sipDmEpochProvider.notifier)
+          .bump();
+      final at = tester.getTopLeft(reading);
+      for (var frame = 0; frame < 30; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.getTopLeft(reading), at, reason: 'frame $frame');
+      }
+    });
+
+    testWidgets('at the newest message, a new message from them lands at the '
+        'composer with no scroll', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dm = _manager(history: chatThenGame(now));
+      await _pump(tester, dm: dm);
+      dm.getSession(_tag)!.messages.add(_text('a new message', atMs: now));
+      ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)))
+          .read(sipDmEpochProvider.notifier)
+          .bump();
+      await tester.pump();
+      final p = position(tester);
+      expect(p.pixels, p.minScrollExtent);
+      expect(find.text('a new message'), findsOneWidget);
+      final composer = tester.getTopLeft(find.byType(TextField));
+      expect(
+        tester.getBottomLeft(find.text('a new message')).dy,
+        lessThan(composer.dy),
+      );
     });
   });
 

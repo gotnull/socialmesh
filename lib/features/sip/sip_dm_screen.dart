@@ -43,6 +43,7 @@ import '../../services/protocol/sip/sip_types.dart';
 import '../../utils/snackbar.dart';
 import 'conversation/handshake_composer.dart';
 import 'conversation/handshake_conversation_actions.dart';
+import 'conversation/handshake_conversation_anchor.dart';
 import 'conversation/handshake_conversation_empty_state.dart';
 import 'conversation/handshake_conversation_header.dart';
 import 'conversation/handshake_message_item.dart';
@@ -70,7 +71,7 @@ class SipDmScreen extends ConsumerStatefulWidget {
 enum _ConversationMenu { mute, deleteConversation, endConversation, block }
 
 class _SipDmScreenState extends ConsumerState<SipDmScreen>
-    with LifecycleSafeMixin, WidgetsBindingObserver {
+    with LifecycleSafeMixin {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _inputFocusNode = FocusNode();
@@ -99,13 +100,14 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
   /// History length at the first build. Only messages after it are
   /// announced, so opening the screen does not read out old messages.
   int? _initialLength;
-  int? _lastTimelineLength;
+
+  /// Keeps a scrolled-up reader's message in place (K-C26).
+  final HandshakeConversationAnchor _anchor = HandshakeConversationAnchor();
 
   SipDmHistoryEntry? _highlighted;
   Timer? _highlightClearTimer;
 
   static const double _atBottomThresholdPx = 120;
-  static const int _scrollToBottomMaxAttempts = 30;
   static const Duration _scrollDuration = Duration(milliseconds: 200);
   static const Duration _jumpDuration = Duration(milliseconds: 350);
   static const Duration _highlightDuration = Duration(milliseconds: 1800);
@@ -113,15 +115,12 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
     _inputFocusNode.addListener(_onInputFocusChanged);
-    _scrollToBottom(animate: false);
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _scrollController.removeListener(_onScroll);
     _inputFocusNode.removeListener(_onInputFocusChanged);
     _messageController.dispose();
@@ -131,15 +130,6 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     super.dispose();
   }
 
-  @override
-  void didChangeMetrics() {
-    super.didChangeMetrics();
-    // The keyboard changes the list's extent; a reader anchored at the
-    // newest message stays anchored there.
-    if (!mounted || _showJumpToLatest) return;
-    _scrollToBottom(animate: false);
-  }
-
   void _onInputFocusChanged() {
     final hasFocus = _inputFocusNode.hasFocus;
     if (hasFocus != _inputHasFocus && mounted) {
@@ -147,39 +137,36 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     }
   }
 
+  // The list is reversed: offset 0 is the newest message, just above the
+  // composer, so "at the bottom" is near the minimum extent.
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
-    final shouldShow =
-        position.maxScrollExtent - position.pixels > _atBottomThresholdPx;
+    final fromBottom = position.pixels - position.minScrollExtent;
+    _anchor.record(
+      pixels: position.pixels,
+      atBottom: fromBottom <= position.physics.toleranceFor(position).distance,
+    );
+    final shouldShow = fromBottom > _atBottomThresholdPx;
     if (shouldShow != _showJumpToLatest && mounted) {
       setState(() => _showJumpToLatest = shouldShow);
     }
   }
 
-  void _scrollToBottom({bool animate = true, int attempt = 0}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final ready =
-          _scrollController.hasClients &&
-          _scrollController.position.maxScrollExtent > 0;
-      if (!ready) {
-        if (attempt < _scrollToBottomMaxAttempts) {
-          _scrollToBottom(animate: animate, attempt: attempt + 1);
-        }
-        return;
-      }
-      final end = _scrollController.position.maxScrollExtent;
-      if (animate && !shouldReduceMotion(context)) {
-        _scrollController.animateTo(
-          end,
-          duration: _scrollDuration,
-          curve: Curves.easeOut,
-        );
-      } else {
-        _scrollController.jumpTo(end);
-      }
-    });
+  /// Takes the reader to the newest message. Only ever the user's own
+  /// action: sending, or tapping the jump to latest pill.
+  void _scrollToBottom() {
+    if (!_scrollController.hasClients) return;
+    _anchor.clear();
+    if (shouldReduceMotion(context)) {
+      _scrollController.jumpTo(0);
+    } else {
+      _scrollController.animateTo(
+        0,
+        duration: _scrollDuration,
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   void _jumpToLatest() {
@@ -343,6 +330,9 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     });
     final still = shouldReduceMotion(context);
     final duration = still ? Duration.zero : _jumpDuration;
+    // The reader asked to move, so the old anchor no longer applies; the
+    // scroll that follows records a new one.
+    _anchor.clear();
     final key = GlobalObjectKey(target);
     final targetContext = key.currentContext;
     if (targetContext != null) {
@@ -358,11 +348,11 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     final timeline = handshakeTimelineEntries(_history);
     final index = timeline.indexOf(target);
     if (index < 0) return;
+    // Newest first: the newest message is at offset 0.
+    final fromNewest = timeline.length - 1 - index;
     final maxOffset = _scrollController.position.maxScrollExtent;
-    final approx = (maxOffset * index / math.max(timeline.length - 1, 1)).clamp(
-      0.0,
-      maxOffset,
-    );
+    final approx = (maxOffset * fromNewest / math.max(timeline.length - 1, 1))
+        .clamp(0.0, maxOffset);
     _scrollController.jumpTo(approx);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final later = key.currentContext;
@@ -611,15 +601,10 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     // place and add no row, so only a new row can move the reader.
     final timeline = handshakeTimelineEntries(history);
 
+    // A new message from the other person needs no scroll: the reversed
+    // list lays it out at the composer when the reader is at the newest
+    // message, and the anchor keeps a scrolled-up reader where they are.
     _initialLength ??= timeline.length;
-    final lastLength = _lastTimelineLength;
-    if (lastLength != null &&
-        timeline.length > lastLength &&
-        timeline.last.direction == SipDmDirection.inbound &&
-        !_showJumpToLatest) {
-      _scrollToBottom();
-    }
-    _lastTimelineLength = timeline.length;
     if (history.isNotEmpty && !ended) {
       final newestMs = history.last.timestampMs;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -696,44 +681,86 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
       }
     }
     final initial = _initialLength ?? history.length;
-    return ListView.builder(
+    final endedRows = ended ? 1 : 0;
+    // Newest first: list index 0 is the ended row when there is one,
+    // then the newest message, so offset 0 sits at the composer.
+    final indexOfEntry = Map<SipDmHistoryEntry, int>.identity();
+    for (var i = 0; i < history.length; i++) {
+      indexOfEntry[history[i]] = i;
+    }
+    int listIndexOf(int historyIndex) =>
+        endedRows + history.length - 1 - historyIndex;
+    _anchor.entryAt = (listIndex) {
+      final historyIndex = endedRows + history.length - 1 - listIndex;
+      if (historyIndex < 0 || historyIndex >= history.length) return null;
+      return history[historyIndex];
+    };
+    return CustomScrollView(
       controller: _scrollController,
-      padding: const EdgeInsets.all(AppTheme.spacing16),
-      itemCount: history.length + (ended ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == history.length) {
-          return HandshakeConversationEndedRow(
-            endedByYou: _endedHere,
-            historyGone: history.isEmpty,
-          );
-        }
-        final entry = history[index];
-        final current = DateTime.fromMillisecondsSinceEpoch(entry.timestampMs);
-        final previous = index == 0
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(
-                history[index - 1].timestampMs,
-              );
-        final item = HandshakeMessageItem(
-          key: GlobalObjectKey(entry),
-          entry: entry,
-          sessionTag: widget.sessionTag,
-          peerNodeId: peerNodeId,
-          peerName: peerName,
-          callbacks: callbacks,
-          interactive: !_inputHasFocus && !ended,
-          announce: index == newestInbound && index >= initial,
-          isHighlighted: identical(entry, _highlighted),
-        );
-        if (!showsMessageDateSeparator(previous, current)) return item;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MessageDateSeparator(timestamp: current),
-            item,
-          ],
-        );
-      },
+      reverse: true,
+      physics: HandshakeAnchoredScrollPhysics(anchor: _anchor),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.all(AppTheme.spacing16),
+          sliver: SliverList(
+            key: _anchor.sliverKey,
+            delegate: SliverChildBuilderDelegate(
+              childCount: history.length + endedRows,
+              // Entries keep their element (and any replay or board
+              // state) when a new message shifts every index.
+              findChildIndexCallback: (key) {
+                if (key is! ObjectKey) return null;
+                final historyIndex = indexOfEntry[key.value];
+                return historyIndex == null ? null : listIndexOf(historyIndex);
+              },
+              (context, listIndex) {
+                if (listIndex < endedRows) {
+                  return HandshakeConversationEndedRow(
+                    endedByYou: _endedHere,
+                    historyGone: history.isEmpty,
+                  );
+                }
+                final index = endedRows + history.length - 1 - listIndex;
+                final entry = history[index];
+                final current = DateTime.fromMillisecondsSinceEpoch(
+                  entry.timestampMs,
+                );
+                final previous = index == 0
+                    ? null
+                    : DateTime.fromMillisecondsSinceEpoch(
+                        history[index - 1].timestampMs,
+                      );
+                final item = HandshakeMessageItem(
+                  key: GlobalObjectKey(entry),
+                  entry: entry,
+                  sessionTag: widget.sessionTag,
+                  peerNodeId: peerNodeId,
+                  peerName: peerName,
+                  callbacks: callbacks,
+                  interactive: !_inputHasFocus && !ended,
+                  announce: index == newestInbound && index >= initial,
+                  isHighlighted: identical(entry, _highlighted),
+                );
+                // The entry's key is on the outermost widget, with the
+                // date separator inside it, so the separator never
+                // changes which element an entry is.
+                return KeyedSubtree(
+                  key: ObjectKey(entry),
+                  child: showsMessageDateSeparator(previous, current)
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            MessageDateSeparator(timestamp: current),
+                            item,
+                          ],
+                        )
+                      : item,
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 
