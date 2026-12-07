@@ -3613,19 +3613,13 @@ class ProtocolService {
   /// Handle decoded SM_IDENTITY: request/response routing.
   void _handleSmIdentity(SmIdentity identity, int senderNodeNum) {
     if (identity.isRequest) {
+      // Inbound requests never trigger a transmission: a remote node
+      // must not be able to make this radio transmit, and the sender
+      // node number on a channel packet is not authenticated.
       AppLogging.protocol(
-        'SM_IDENTITY request from ${senderNodeNum.toRadixString(16)}',
+        'SM_IDENTITY request from ${senderNodeNum.toRadixString(16)} '
+        'ignored',
       );
-      // Auto-respond if rate limit allows
-      if (_smIdentityRateLimiter.canRequest(senderNodeNum)) {
-        _smIdentityRateLimiter.recordRequest(senderNodeNum);
-        _sendSmIdentityResponse(senderNodeNum);
-      } else {
-        AppLogging.protocol(
-          'SM_IDENTITY request rate-limited for '
-          '${senderNodeNum.toRadixString(16)}',
-        );
-      }
     } else {
       // Response or unsolicited broadcast
       AppLogging.protocol(
@@ -8317,40 +8311,6 @@ class ProtocolService {
       'packetId=$packetId',
     );
     return packetId;
-  }
-
-  /// Send an SM_IDENTITY response to a requesting node (unicast).
-  void _sendSmIdentityResponse(int targetNodeNum) async {
-    if (_myNodeNum == null || !_transport.isConnected) return;
-
-    final identity = SmIdentity(
-      sigilHash: SmIdentity.computeSigilHash(_myNodeNum!),
-      isResponse: true,
-      // trait and encounterCount left null until NodeDex integration
-    );
-
-    final encoded = SmCodec.encodeIdentity(identity);
-    if (encoded == null) return;
-
-    final packetId = _generatePacketId();
-
-    final data = _createDataWithPortnum(SmPortnum.identity, encoded);
-
-    final packet = MeshPacketBuilder.userPayload(
-      myNodeNum: _myNodeNum!,
-      to: targetNodeNum,
-      data: data,
-      packetId: packetId,
-    );
-    packet.hopLimit = SmTransport.identityRequestHopLimit;
-
-    final toRadio = pb.ToRadio()..packet = packet;
-    await _transport.send(_prepareForSend(toRadio.writeToBuffer()));
-
-    AppLogging.protocol(
-      'SM_IDENTITY response sent to ${targetNodeNum.toRadixString(16)}, '
-      'packetId=$packetId',
-    );
   }
 
   /// Send a text message with pre-tracking callback
