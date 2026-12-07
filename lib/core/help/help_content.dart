@@ -2131,68 +2131,32 @@ class HelpContent {
 
   static final HelpTopic sipHubOverview = HelpTopic(
     id: 'sip_hub_overview',
-    title: 'SocialMesh',
-    description: 'Discover and chat with nearby SocialMesh peers',
-    icon: Icons.sensors,
+    title: 'Handshake',
+    description: "Find people nearby who use SocialMesh and chat with them",
+    icon: Icons.handshake_outlined,
     category: catNetwork,
     priority: 7,
     steps: [
       HelpStep(
         id: 'sip_hub_intro',
-        bubbleText: "Welcome to **SocialMesh**! This is your peer discovery hub. Nearby devices running SocialMesh appear here once they beacon or respond to a rollcall.",
+        bubbleText: "This is **Handshake**. People nearby who also use SocialMesh appear here when their radios are heard.",
         icoMood: MeshBrainMood.excited,
         canGoBack: false,
       ),
       HelpStep(
         id: 'sip_hub_scan',
-        bubbleText: "Tap the **scan icon** to send a rollcall request. Nearby peers will respond within seconds. Auto-scan fires every 60 seconds in the background.",
+        bubbleText: "Tap **Look for people** to ask who is nearby. Replies usually arrive within seconds. Auto-scan looks again every minute while this screen is open.",
         icoMood: MeshBrainMood.speaking,
       ),
       HelpStep(
         id: 'sip_hub_handshake',
-        bubbleText: "Once you see a peer, tap **Handshake** to exchange identity. After the handshake you can open an **end-to-end encrypted** ephemeral DM - no servers, no accounts.",
+        bubbleText: "Tap a person to see their profile. **Send Handshake request** asks them to connect. Once they accept, you can chat, sketch, play games and send Morse and tunes.",
         icoMood: MeshBrainMood.approving,
       ),
       HelpStep(
         id: 'sip_hub_privacy',
-        bubbleText: "All discovery is **anonymous by default**. Peers only reveal a rotating 4-byte ambient ID until you mutually agree to a handshake.",
+        bubbleText: "Every Handshake request waits for your answer. You choose **Accept** or **Decline**, and you can **Block** anyone from their profile.",
         icoMood: MeshBrainMood.playful,
-      ),
-    ],
-  );
-
-  // ============================================================================
-  // MESH EXPLORER HELP
-  // ============================================================================
-
-  static final HelpTopic meshExplorerOverview = HelpTopic(
-    id: 'mesh_explorer_overview',
-    title: 'Mesh Explorer',
-    description: 'Explore nearby peers and mesh services',
-    icon: Icons.explore_outlined,
-    category: catNetwork,
-    priority: 8,
-    steps: [
-      HelpStep(
-        id: 'mesh_explorer_intro',
-        bubbleText: "Welcome to **Mesh Explorer**! This shows all SocialMesh-capable peers currently in radio range. Anonymous peers appear instantly - no handshake needed.",
-        icoMood: MeshBrainMood.excited,
-        canGoBack: false,
-      ),
-      HelpStep(
-        id: 'mesh_explorer_peers',
-        bubbleText: "Each tile shows a **peer's ambient sigil** and capabilities. Tap a peer to view details or initiate a **SIP handshake** for identity exchange.",
-        icoMood: MeshBrainMood.speaking,
-      ),
-      HelpStep(
-        id: 'mesh_explorer_services',
-        bubbleText: "The **Services** section shows what nearby peers are offering - Bulletin Boards, Profiles, and more. Tap a service tile to interact with it.",
-        icoMood: MeshBrainMood.curious,
-      ),
-      HelpStep(
-        id: 'mesh_explorer_scan',
-        bubbleText: "Tap the **sensor icon** to broadcast a rollcall to the mesh. Peers respond within seconds. The explorer refreshes automatically when new peers are heard.",
-        icoMood: MeshBrainMood.approving,
       ),
     ],
   );
@@ -2244,7 +2208,6 @@ class HelpContent {
     fileTransferOverview,
     fileTransferLimits,
     sipHubOverview,
-    meshExplorerOverview,
   ];
 
   /// Get a topic by ID
@@ -2326,7 +2289,6 @@ class HelpContent {
         'file_transfer_overview' => l10n.helpFileTransferOverviewTitle,
         'file_transfer_limits' => l10n.helpFileTransferLimitsTitle,
         'sip_hub_overview' => l10n.helpSipHubOverviewTitle,
-        'mesh_explorer_overview' => l10n.helpMeshExplorerOverviewTitle,
         _ => topicId,
       };
 
@@ -2375,7 +2337,6 @@ class HelpContent {
         'file_transfer_overview' => l10n.helpFileTransferOverviewDescription,
         'file_transfer_limits' => l10n.helpFileTransferLimitsDescription,
         'sip_hub_overview' => l10n.helpSipHubOverviewDescription,
-        'mesh_explorer_overview' => l10n.helpMeshExplorerOverviewDescription,
         _ => topicId,
       };
 
@@ -2610,10 +2571,6 @@ class HelpContent {
     'sip_hub_scan' => l10n.helpSipHubScanBubble,
     'sip_hub_handshake' => l10n.helpSipHubHandshakeBubble,
     'sip_hub_privacy' => l10n.helpSipHubPrivacyBubble,
-    'mesh_explorer_intro' => l10n.helpMeshExplorerIntroBubble,
-    'mesh_explorer_peers' => l10n.helpMeshExplorerPeersBubble,
-    'mesh_explorer_services' => l10n.helpMeshExplorerServicesBubble,
-    'mesh_explorer_scan' => l10n.helpMeshExplorerScanBubble,
     _ => stepId,
   };
 

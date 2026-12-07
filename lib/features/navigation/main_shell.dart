@@ -72,7 +72,6 @@ import '../aether/widgets/aether_flight_detected_overlay.dart';
 import '../sip/sip_hub_screen.dart';
 import '../mrrp_harness/mrrp_harness_home_screen.dart';
 import '../mesh_capacity/mesh_capacity_screen.dart';
-import '../mesh_explorer/mesh_explorer_screen.dart';
 import '../mesh_feed/screens/mesh_feed_screen.dart';
 import '../nodeboard/screens/nodeboard_list_screen.dart';
 import '../incidents/screens/mesh_incident_list_screen.dart';
@@ -1454,15 +1453,22 @@ class _MainDrawerState extends ConsumerState<_MainDrawer>
       iconColor: AccentColors.blue,
       requiresConnection: false,
     ),
-    if (AppFeatureFlags.isMeshExplorerEnabled)
+    // Handshake drawer entry. Gated on isHandshakeEnabled (the user's
+    // intent flag for the Handshake feature) NOT isSipEnabled (the
+    // SIP transport availability). Since MeshCanvas also implicitly
+    // turns on SIP transport, gating on isSipEnabled would leak the
+    // Handshake UI into a MeshCanvas-only build. The badge counts people
+    // discovered since Handshake was last opened.
+    if (AppFeatureFlags.isHandshakeEnabled)
       DrawerMenuItem(
-        id: 'mesh_explorer',
-        icon: Icons.explore_outlined,
-        label: l10n.meshExplorerDrawerLabel,
-        screen: const MeshExplorerScreen(),
+        id: 'sip',
+        icon: Icons.wifi_tethering,
+        label: l10n.sipBadgeLabel,
+        screen: const SipHubScreen(),
         iconColor: AccentColors.teal,
         requiresConnection: true,
-        badgeProviderKey: 'mesh_explorer',
+        whatsNewBadgeKey: 'sip',
+        badgeProviderKey: 'handshake',
       ),
     DrawerMenuItem(
       id: 'mesh_capacity',
@@ -1532,21 +1538,6 @@ class _MainDrawerState extends ConsumerState<_MainDrawer>
         requestsTakMode: true,
         iconColor: AccentColors.orange,
         requiresConnection: false,
-      ),
-    // Handshake drawer entry. Gated on isHandshakeEnabled (the user's
-    // intent flag for the Handshake feature) NOT isSipEnabled (the
-    // SIP transport availability). Since MeshCanvas also implicitly
-    // turns on SIP transport, gating on isSipEnabled would leak the
-    // Handshake UI into a MeshCanvas-only build.
-    if (AppFeatureFlags.isHandshakeEnabled)
-      DrawerMenuItem(
-        id: 'sip',
-        icon: Icons.wifi_tethering,
-        label: l10n.sipBadgeLabel,
-        screen: const SipHubScreen(),
-        iconColor: AccentColors.teal,
-        requiresConnection: true,
-        whatsNewBadgeKey: 'sip',
       ),
     if (AppFeatureFlags.isMrrpHarnessEnabled && AppFeatureFlags.isMrrpEnabled)
       DrawerMenuItem(
@@ -1682,7 +1673,7 @@ class _MainDrawerState extends ConsumerState<_MainDrawer>
     final needsConnection = item.requiresConnection && !isConnected;
 
     int? badgeCount;
-    if (item.badgeProviderKey == 'mesh_explorer') {
+    if (item.badgeProviderKey == 'handshake') {
       badgeCount = ref.watch(newMeshPeerCountProvider);
       if (badgeCount == 0) badgeCount = null;
     }
@@ -1746,7 +1737,7 @@ class _MainDrawerState extends ConsumerState<_MainDrawer>
                     .read(whatsNewProvider.notifier)
                     .dismissBadgeKey(item.whatsNewBadgeKey!);
               }
-              if (item.badgeProviderKey == 'mesh_explorer') {
+              if (item.badgeProviderKey == 'handshake') {
                 ref.read(newMeshPeerCountProvider.notifier).clear();
               }
               if (item.tabIndex != null) {

@@ -7,9 +7,8 @@
 /// 1. [meshServicesEpochProvider] bump triggers [meshServiceInstancesProvider]
 ///    rebuild (My Services data source).
 /// 2. [mrrpCachedServicesProvider] changes propagate to
-///    [meshExplorerServicesProvider] and [meshExplorerSummaryProvider].
-/// 3. [meshExplorerSummaryProvider] correctly reflects service counts from
-///    the advert cache.
+///    [meshExplorerServicesProvider], which feeds Handshake's Shared nearby
+///    section, with one entry per advertised service.
 library;
 
 import 'dart:typed_data';
@@ -29,9 +28,9 @@ import 'package:socialmesh/services/protocol/sip/mrrp_service_registry.dart';
 import 'package:socialmesh/services/protocol/sip/mrrp_types.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-// ─────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------
 // Helpers
-// ─────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------
 
 /// Build a raw SERVICE_ADVERT payload for [serviceId].
 ///
@@ -54,7 +53,7 @@ Uint8List _multiAdvertPayload(List<int> serviceIds) {
       MrrpServiceFlags.supportsResponse |
       MrrpServiceFlags.ephemeralOnly |
       MrrpServiceFlags.userVisible;
-  // count(1) + N × descriptor_min(10 bytes: 4+1+1+1+2+1 with metaLen=0).
+  // count(1) + N x descriptor_min(10 bytes: 4+1+1+1+2+1 with metaLen=0).
   const descriptorSize = MrrpConstants.mrrpServiceDescriptorMin; // 10
   final buf = Uint8List(1 + serviceIds.length * descriptorSize);
   buf[0] = serviceIds.length;
@@ -92,17 +91,15 @@ MrrpFrame _advertFrame(int serviceId) {
 /// Creates a [ProviderContainer] scoped to the explorer/activity tests.
 ///
 /// Overrides:
-/// - [meshServicesEnabledProvider] → true
-/// - [meshExplorerEnabledProvider] → true
-/// - [mrrpServiceRegistryProvider] → real [MrrpServiceRegistry] (in-memory)
-/// - [mrrpAdvertEngineProvider]    → real [MrrpAdvertEngine] (no send wired)
-/// - [mrrpCachedServicesProvider]  → derived directly from the test engine,
+/// - [meshServicesEnabledProvider] -> true
+/// - [meshExplorerEnabledProvider] -> true
+/// - [mrrpServiceRegistryProvider] -> real [MrrpServiceRegistry] (in-memory)
+/// - [mrrpAdvertEngineProvider]    -> real [MrrpAdvertEngine] (no send wired)
+/// - [mrrpCachedServicesProvider]  -> derived directly from the test engine,
 ///   watching [mrrpAdvertEpochProvider] so that a bump triggers a rebuild.
 ///
-/// SIP-dependent providers ([sipDiscoveredPeersProvider], etc.) are NOT
-/// overridden. In tests, [AppFeatureFlags.isSipEnabled] evaluates to false
-/// (no SIP_ENABLED=true in env), so the SIP provider chain returns null/[]
-/// harmlessly, giving [meshExplorerPeersProvider] an empty peer list.
+/// SIP-dependent providers are not overridden; the services provider reads
+/// only the advert cache.
 ({
   ProviderContainer container,
   MrrpServiceRegistry registry,
@@ -131,9 +128,9 @@ _createContainer() {
   return (container: container, registry: registry, advertEngine: advertEngine);
 }
 
-// ─────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------
 // Tests
-// ─────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -143,9 +140,9 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  // ── 1. Epoch bump → meshServiceInstancesProvider rebuilds ─────────────────
+  // -- 1. Epoch bump -> meshServiceInstancesProvider rebuilds -----------------
 
-  group('meshServicesEpochProvider → meshServiceInstancesProvider', () {
+  group('meshServicesEpochProvider -> meshServiceInstancesProvider', () {
     test('bumping epoch causes FutureProvider to re-execute', () async {
       final store = MeshServiceStore(dbPathOverride: inMemoryDatabasePath);
       await store.open();
@@ -221,7 +218,7 @@ void main() {
     });
   });
 
-  // ── 2. meshExplorerServicesProvider from advert cache ─────────────────────
+  // -- 2. meshExplorerServicesProvider from advert cache ---------------------
 
   group('meshExplorerServicesProvider reflects advert cache', () {
     test('returns empty map before any adverts', () {
@@ -242,7 +239,7 @@ void main() {
         advertEngine.dispose();
       });
 
-      // Inject before first read → fresh data on first build.
+      // Inject before first read -> fresh data on first build.
       advertEngine.handleServiceAdvert(
         _advertFrame(kMeshServicesInstanceServiceId),
         0xBEEF0001,
@@ -274,7 +271,7 @@ void main() {
       );
 
       final services = container.read(meshExplorerServicesProvider);
-      // Two peers × one instance each = 2 entries.
+      // Two peers x one instance each = 2 entries.
       expect(
         services
             .where((s) => s.serviceId == kMeshServicesInstanceServiceId)
@@ -328,37 +325,7 @@ void main() {
     });
   });
 
-  // ── 3. meshExplorerSummaryProvider service count ──────────────────────────
-
-  group('meshExplorerSummaryProvider activeServices count', () {
-    test('is 0 before any adverts', () {
-      final (:container, :registry, :advertEngine) = _createContainer();
-      addTearDown(() {
-        container.dispose();
-        advertEngine.dispose();
-      });
-
-      final summary = container.read(meshExplorerSummaryProvider);
-      expect(summary.activeServices, 0);
-    });
-
-    test('increments when a new service type is seen in cache', () {
-      final (:container, :registry, :advertEngine) = _createContainer();
-      addTearDown(() {
-        container.dispose();
-        advertEngine.dispose();
-      });
-
-      // Inject before first read.
-      advertEngine.handleServiceAdvert(
-        _advertFrame(kMeshServicesInstanceServiceId),
-        0x1234,
-      );
-
-      final summary = container.read(meshExplorerSummaryProvider);
-      expect(summary.activeServices, greaterThanOrEqualTo(1));
-    });
-
+  group('meshExplorerServicesProvider multiple services', () {
     test('two distinct service IDs from same peer count as 2', () {
       final (:container, :registry, :advertEngine) = _createContainer();
       addTearDown(() {
@@ -394,13 +361,10 @@ void main() {
         isTrue,
       );
       expect(services.any((s) => s.serviceId == MrrpServiceId.boardV1), isTrue);
-
-      final summary = container.read(meshExplorerSummaryProvider);
-      expect(summary.activeServices, 2);
     });
   });
 
-  // ── 4. meshServiceInstancesProvider is empty when store is disabled ────────
+  // -- 4. meshServiceInstancesProvider is empty when store is disabled --------
 
   group('meshServiceInstancesProvider feature gate', () {
     test('returns empty list when mesh services disabled', () async {

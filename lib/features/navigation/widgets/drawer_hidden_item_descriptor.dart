@@ -62,12 +62,6 @@ DrawerHiddenItemDescriptor? drawerHiddenItemDescriptor(
         label: l10n.navigationWorldMap,
         iconColor: AccentColors.blue,
       );
-    case 'mesh_explorer':
-      return DrawerHiddenItemDescriptor(
-        icon: Icons.explore_outlined,
-        label: l10n.meshExplorerDrawerLabel,
-        iconColor: AccentColors.teal,
-      );
     case 'mesh_capacity':
       return DrawerHiddenItemDescriptor(
         icon: Icons.network_check,

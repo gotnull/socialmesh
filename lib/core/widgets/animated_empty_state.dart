@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../theme.dart';
+import '../utils/reduce_motion.dart';
 import 'animated_tagline.dart';
 import 'animated_gradient_mask.dart';
 import 'animated_gradient_background.dart';
@@ -234,8 +235,7 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
   }
 
   void _syncMotionState({bool force = false}) {
-    final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion = shouldReduceMotion(context);
     if (!force && reduceMotion == _reduceMotion) {
       return;
     }

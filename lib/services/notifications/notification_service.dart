@@ -1994,7 +1994,7 @@ class NotificationService {
 
     final androidDetails = AndroidNotificationDetails(
       'sip_messages',
-      'SIP Ephemeral Messages', // lint-allow: hardcoded-string
+      _l10n.notificationChannelHandshakeMessages,
       channelDescription: _l10n.notificationChannelSipMessages,
       importance: Importance.high,
       priority: Priority.high,
@@ -2048,7 +2048,7 @@ class NotificationService {
 
     final androidDetails = AndroidNotificationDetails(
       'sip_handshakes',
-      'SIP Handshakes', // lint-allow: hardcoded-string
+      _l10n.notificationChannelHandshakeRequests,
       channelDescription: _l10n.notificationChannelSipHandshake,
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
@@ -2100,7 +2100,7 @@ class NotificationService {
 
     final androidDetails = AndroidNotificationDetails(
       'sip_handshakes',
-      'SIP Handshakes', // lint-allow: hardcoded-string
+      _l10n.notificationChannelHandshakeRequests,
       channelDescription: _l10n.notificationChannelSipHandshake,
       importance: Importance.high,
       priority: Priority.high,
@@ -2209,7 +2209,7 @@ class NotificationService {
 
     final androidDetails = AndroidNotificationDetails(
       'sip_handshakes',
-      'SIP Handshakes', // lint-allow: hardcoded-string
+      _l10n.notificationChannelHandshakeRequests,
       channelDescription: _l10n.notificationChannelSipHandshake,
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,

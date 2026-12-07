@@ -8,10 +8,10 @@
 ///
 /// This test verifies the contract by directly exercising the
 /// `PeerSafetyManager.markFirstHandshake` surface (the same method
-/// the two Accept-tap call sites in the UI invoke):
+/// the single Accept-tap call site in the UI invokes):
 ///
-///   - `_IncomingRequestTile` Accept button in `sip_hub_screen.dart`
-///   - `_onAccept` in `mesh_explorer_peer_detail_sheet.dart`
+///   - `_onAccept` in `handshake_consent_actions.dart`, used by the
+///     Requests section and the peer profile
 ///
 /// The protocol layer's three handshake handlers
 /// (`_handleSipHandshakeHello`, `_handleSipHandshakeDecline`,
@@ -205,30 +205,17 @@ void main() {
       );
     });
 
-    test('grep: sip_hub_screen.dart Accept button DOES call '
+    test('grep: handshake_consent_actions.dart _onAccept DOES call '
         'markFirstHandshake (positive control)', () {
-      final src = File('lib/features/sip/sip_hub_screen.dart')
-          .readAsStringSync();
-      expect(
-        src.contains('markFirstHandshake'),
-        isTrue,
-        reason:
-            'sip_hub_screen.dart Accept button MUST mark first-contact '
-            '- this is the consent moment',
-      );
-    });
-
-    test('grep: mesh_explorer_peer_detail_sheet.dart _onAccept DOES '
-        'call markFirstHandshake (positive control)', () {
       final src = File(
-        'lib/features/mesh_explorer/widgets/mesh_explorer_peer_detail_sheet.dart',
+        'lib/features/sip/widgets/handshake_consent_actions.dart',
       ).readAsStringSync();
       expect(
         src.contains('markFirstHandshake'),
         isTrue,
         reason:
-            'mesh_explorer_peer_detail_sheet.dart _onAccept MUST mark '
-            'first-contact - same consent moment as sip_hub_screen',
+            'The Accept handler MUST mark first-contact - this is the '
+            'consent moment',
       );
     });
   });

@@ -35,18 +35,16 @@ MrrpCachedService _svc({
 
 void main() {
   group('sip_hub_services_providers / peer services projection', () {
-    test('empty cache → empty preview + empty full + zero count', () {
+    test('empty cache -> empty list', () {
       final container = ProviderContainer(
         overrides: [mrrpCachedServicesProvider.overrideWith((_) => const {})],
       );
       addTearDown(container.dispose);
 
-      expect(container.read(peerServicesPreviewProvider(42)), isEmpty);
       expect(container.read(peerServicesFullProvider(42)), isEmpty);
-      expect(container.read(peerServicesCountProvider(42)), 0);
     });
 
-    test('single user-visible service → 1 preview, count=1', () {
+    test('single user-visible service -> one entry', () {
       final container = ProviderContainer(
         overrides: [
           mrrpCachedServicesProvider.overrideWith(
@@ -58,11 +56,10 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(container.read(peerServicesPreviewProvider(42)).length, 1);
-      expect(container.read(peerServicesCountProvider(42)), 1);
+      expect(container.read(peerServicesFullProvider(42)).length, 1);
     });
 
-    test('5 services → preview capped at peerServicePreviewMax, full=5', () {
+    test('5 services -> all 5 listed, uncapped', () {
       final container = ProviderContainer(
         overrides: [
           mrrpCachedServicesProvider.overrideWith(
@@ -77,15 +74,9 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final preview = container.read(peerServicesPreviewProvider(42));
       final full = container.read(peerServicesFullProvider(42));
-      final total = container.read(peerServicesCountProvider(42));
 
-      expect(preview.length, peerServicePreviewMax);
-      expect(preview.length, 3);
       expect(full.length, 5);
-      expect(total, 5);
-      expect(total - preview.length, 2);
     });
 
     test('non-user-visible services are filtered out', () {
@@ -166,7 +157,6 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(peerServicesFullProvider(42)), isEmpty);
-      expect(container.read(peerServicesCountProvider(42)), 0);
     });
   });
 }

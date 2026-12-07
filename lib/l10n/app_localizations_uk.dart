@@ -32986,24 +32986,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipDiscoveryScanButton => 'Шукати людей';
 
   @override
-  String get sipHandshakeAction => 'Підключитися';
-
-  @override
-  String get sipHandshakeInProgress => 'Підключення…';
-
-  @override
-  String get sipHandshakeComplete => 'Підключено';
-
-  @override
-  String get sipHandshakeFailed => 'Не вдалося підключитися';
-
-  @override
   String get sipHandshakePendingLabel => 'Хоче підключитися';
-
-  @override
-  String sipHandshakeCooldown(String time) {
-    return 'Зачекайте $time';
-  }
 
   @override
   String get sipDmTitle => 'Повідомлення меша';
@@ -33454,58 +33437,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipPeerDetailDeviceClass => 'Тип пристрою';
 
   @override
-  String get sipPeerDetailFeatures => 'Можливості';
-
-  @override
-  String get sipPeerDetailMtu => 'Підказка про силу сигналу';
-
-  @override
-  String get sipPeerDetailLastSeen => 'Востаннє бачили';
-
-  @override
-  String get sipPeerDetailJustNow => 'Щойно';
-
-  @override
-  String sipPeerDetailMinutesAgo(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'хвилин',
-      one: 'хвилину',
-    );
-    return '$countString $_temp0 тому';
-  }
-
-  @override
-  String sipPeerDetailHoursAgo(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'годин',
-      one: 'годину',
-    );
-    return '$countString $_temp0 тому';
-  }
-
-  @override
-  String get sipPeerDetailSupportsSip1 =>
-      'Ідентифікація та захищене з\'єднання';
-
-  @override
-  String get sipPeerDetailSupportsSip3 => 'Обмін контактами';
-
-  @override
-  String get sipPeerDetailCapabilities => 'Що підтримується';
-
-  @override
   String get sipPeerDetailDeviceUnknown => 'Невідомо';
 
   @override
@@ -33524,9 +33455,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sipPeerDetailExpertToggle => 'Технічні деталі';
-
-  @override
-  String get sipCountersTitle => 'Лічильники налагодження SIP';
 
   @override
   String sipCounterTypeSent(String type) {
@@ -33587,13 +33515,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipHubTitle => 'Рукостискання';
 
   @override
-  String get sipHubSectionPeers => 'Люди';
-
-  @override
   String get sipHubSectionConversations => 'Розмови';
-
-  @override
-  String get sipHubSectionIncomingRequests => 'Запити на з\'єднання';
 
   @override
   String get sipHubSectionBlocked => 'Заблоковані';
@@ -33606,11 +33528,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipHubUnblockAction => 'Розблокувати';
 
   @override
-  String get sipHubUnblockConfirmTitle => 'Розблокувати цей вузол?';
+  String get sipHubUnblockConfirmTitle => 'Розблокувати цю людину?';
 
   @override
   String get sipHubUnblockConfirmBody =>
-      'Цей вузол зможе знову надсилати вам запити на рукостискання, повідомлення та малюнки. Ваша попередня історія переписки з ним залишається без змін.';
+      'Ця людина знову зможе надсилати вам запити Handshake і повідомлення.';
 
   @override
   String get sipHubUnblockConfirmAction => 'Розблокувати';
@@ -33619,48 +33541,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipHubUnblockConfirmCancel => 'Скасувати';
 
   @override
-  String get sipHubBlockedPeerSubtitle => 'Вхідний трафік мовчки відхиляється';
+  String get sipHubBlockedPeerSubtitle =>
+      'Ви нічого не отримаєте від цієї людини';
 
   @override
   String get sipHubSectionYourServices => 'Ваші сервіси';
 
   @override
   String get sipHubCreateServiceCta => 'Створити сервіс';
-
-  @override
-  String get sipHubPeerDetailOverlayLink => 'Оверлей-посилання v0.2';
-
-  @override
-  String get sipHubPeerDetailOverlayResource => 'Оверлей-ресурс v0.2';
-
-  @override
-  String get sipHubPeerDetailOverlaySecure => 'Захищений оверлей v0.3';
-
-  @override
-  String get sipHubPeerDetailOpenChat => 'Відкрити чат';
-
-  @override
-  String get sipHubPeerServicesHeader => 'Сервіси';
-
-  @override
-  String sipHubPeerServiceVersionLine(int major, int minor, int bytes) {
-    return 'v$major.$minor · метадані $bytesБ';
-  }
-
-  @override
-  String sipHubPeerServiceMoreCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '+$countString';
-  }
-
-  @override
-  String get sipHubIncomingRequestWantsToConnect => 'хоче підключитися';
-
-  @override
-  String get sipHubIncomingRequestLiveLabel => 'Наживо';
 
   @override
   String get sipHubAccept => 'Прийняти';
@@ -33673,14 +33561,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sipHubConsentBody =>
-      'Прийнявши запит, ви дозволяєте цьому вузлу надсилати вам зашифровані особисті повідомлення та малюнки через меш. Ви можете в будь-який час вимкнути сповіщення, заблокувати або видалити розмову.';
+      'Якщо ви приймете запит, ця людина зможе листуватися з вами й надсилати малюнки, ігри, Морзе та мелодії по радіо. Ви можете заблокувати її будь-коли.';
 
   @override
-  String get sipHubBlockConfirmTitle => 'Заблокувати цей вузол?';
+  String get sipHubBlockConfirmTitle => 'Заблокувати цю людину?';
 
   @override
   String get sipHubBlockConfirmBody =>
-      'Майбутні повідомлення та запити на рукостискання від цього вузла будуть мовчки відхилятися. Його власника не буде повідомлено - для нього ваш вузол виглядатиме недосяжним. Пізніше ви можете розблокувати в налаштуваннях «Довіра та безпека».';
+      'Ви більше нічого не отримаєте від цієї людини: її запити й повідомлення ігноруються на цьому телефоні. Її про це не повідомлять. Розблокувати можна в розділі «Заблоковані» в Handshake.';
 
   @override
   String get sipHubBlockConfirmAction => 'Заблокувати';
@@ -34070,13 +33958,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get meshCapacityPressureCapacityLimited => 'Обмежена ємність';
 
   @override
-  String get meshExplorerBlockConfirmTitle => 'Заблокувати цей вузол?';
-
-  @override
-  String get meshExplorerBlockConfirmBody =>
-      'Майбутні повідомлення та запити рукостискання від цього вузла будуть мовчки відхилені. Їх не буде сповіщено. Ви можете розблокувати пізніше в налаштуваннях довіри та безпеки.';
-
-  @override
   String get sipDmFirstContactBannerTitle => 'Перший контакт';
 
   @override
@@ -34094,19 +33975,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sipHubScanningTagline1 =>
-      'Прослуховуємо ваш меш у пошуку інших користувачів Рукостискання.\nТримайте вузол підключеним - найближчі учасники з\'являться тут.';
+      'Handshake показує людей поруч, які теж користуються SocialMesh.\nТримайте радіо підключеним, і вони з\'являться тут.';
 
   @override
   String get sipHubScanningTagline2 =>
-      'Торкніться «Шукати людей», щоб надіслати швидку перекличку.\nБлизькі користувачі Рукостискання зазвичай відповідають протягом кількох секунд.';
+      'Торкніться «Шукати людей», щоб дізнатися, хто поруч.\nЛюди поруч зазвичай відповідають за кілька секунд.';
 
   @override
   String get sipHubScanningTagline3 =>
-      'Учасники з\'являються автоматично, коли їхні маяки виявлення\nдосягають вашого вузла - нічого торкатися не потрібно.';
+      'Люди також з\'являються самі, коли їхнє радіо чутно,\nбез жодних натискань.';
 
   @override
   String get sipHubScanningTagline4 =>
-      'Виявлення працює, поки застосунок відкритий і вузол активний.\nПереміщайтеся або скануйте знову, якщо поблизу поки нікого немає.';
+      'Автопошук повторюється щохвилини, поки цей екран відкритий.\nПеремістіться або пошукайте знову, якщо поруч поки нікого немає.';
 
   @override
   String get sipHubHelp => 'Довідка';
@@ -34116,47 +33997,29 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpSipHubOverviewDescription =>
-      'Виявляйте та спілкуйтесь із сусідніми вузлами Рукостискання';
+      'Знаходьте людей поруч, які користуються SocialMesh, і листуйтеся з ними';
 
   @override
   String get helpSipHubIntroBubble =>
-      'Ласкаво просимо до **Рукостискання**! Це ваш центр виявлення вузлів. Пристрої поблизу з підтримкою Рукостискання з\'являються тут після маяка або відповіді на запит перевірки.';
+      'Це **Handshake**. Люди поруч, які теж користуються SocialMesh, з\'являються тут, коли їхнє радіо чутно.';
 
   @override
   String get helpSipHubScanBubble =>
-      'Торкніться **значка сканування**, щоб надіслати запит перевірки. Сусідні вузли відповідять протягом кількох секунд. Автосканування запускається кожні 60 секунд у фоновому режимі.';
+      'Торкніться **Шукати людей**, щоб дізнатися, хто поруч. Відповіді зазвичай надходять за секунди. Автопошук повторюється щохвилини, поки цей екран відкритий.';
 
   @override
   String get helpSipHubHandshakeBubble =>
-      'Після виявлення вузла торкніться **Рукостискання**, щоб обмінятися ідентичністю. Після рукостискання можна відкрити **наскрізно зашифрований** тимчасовий особистий обмін - без серверів, без акаунтів.';
+      'Торкніться людини, щоб відкрити її профіль. **Надіслати запит Handshake** пропонує підключитися. Коли вона прийме запит, ви зможете листуватися, малювати, грати й надсилати Морзе та мелодії.';
 
   @override
   String get helpSipHubPrivacyBubble =>
-      'Все виявлення є **анонімним за замовчуванням**. Вузли розкривають лише ротаційний 4-байтовий навколишній ідентифікатор до взаємної згоди на рукостискання.';
-
-  @override
-  String get sipHubHandshaking => 'Підключення…';
-
-  @override
-  String get sipHubReady => 'Готово до спілкування';
-
-  @override
-  String get sipHubConnected => 'Підключено';
-
-  @override
-  String get sipHubNoMessages => 'Повідомлень ще немає';
+      'Кожен запит Handshake чекає на вашу відповідь. Ви обираєте **Прийняти** або **Відхилити** й можете **заблокувати** будь-кого з його профілю.';
 
   @override
   String get sipAutoScanEnabled => 'Автовиявлення увімкнено';
 
   @override
   String get sipAutoScanDisabled => 'Автовиявлення вимкнено';
-
-  @override
-  String get sipAutoScanToggle => 'Автосканування';
-
-  @override
-  String get sipScanNow => 'Сканувати зараз';
 
   @override
   String get sipScanningIndicator => 'Сканування…';
@@ -34189,11 +34052,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get notificationSipHandshakeTitle => 'Захищений чат готовий';
+  String get notificationSipHandshakeTitle => 'Handshake підключено';
 
   @override
   String notificationSipHandshakeBody(String peerName) {
-    return 'Тепер ви можете обмінюватися особистими повідомленнями з $peerName.';
+    return 'Ви підключені до $peerName.';
   }
 
   @override
@@ -34207,7 +34070,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String notificationSipHandshakeRequestBody(String peerName) {
-    return '$peerName хоче встановити захищене з\'єднання.';
+    return '$peerName хоче підключитися через Handshake.';
   }
 
   @override
@@ -34692,69 +34555,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mrrpHarnessCountersSimFaults => 'Змодельовані збої';
 
   @override
-  String get meshExplorerTitle => 'Mesh Explorer';
-
-  @override
-  String get meshExplorerDrawerLabel => 'Mesh Explorer';
-
-  @override
-  String get meshExplorerHeroDisconnected => 'Радіо не підключено';
-
-  @override
-  String get meshExplorerScanningTitlePrefix => 'Немає пірів ';
-
-  @override
-  String get meshExplorerScanningTitleKeyword => 'поруч';
-
-  @override
-  String get meshExplorerScanningTitleSuffix => '';
-
-  @override
-  String get meshExplorerScanningTagline1 =>
-      'Шукає піра SocialMesh, що транслюють у меші';
-
-  @override
-  String get meshExplorerScanningTagline2 =>
-      'Торкніться «Сканувати», щоб надіслати перекличку і активізувати сусідніх піра';
-
-  @override
-  String get meshExplorerScanningTagline3 =>
-      'Піри з\'являються анонімно - виконайте рукостискання для ідентифікації';
-
-  @override
-  String get meshExplorerScanningTagline4 =>
-      'Дальність радіо важлива - спробуйте підійти ближче до мешу';
-
-  @override
-  String get meshExplorerHelp => 'Довідка';
-
-  @override
-  String get helpMeshExplorerOverviewTitle => 'Дослідник мережі';
-
-  @override
-  String get helpMeshExplorerOverviewDescription =>
-      'Дослідіть сусідні вузли та сервіси мережі';
-
-  @override
-  String get helpMeshExplorerIntroBubble =>
-      'Ласкаво просимо до **Дослідника мережі**! Тут відображаються всі однорангові вузли з підтримкою SocialMesh, наразі в радіодіапазоні. Анонімні вузли з\'являються миттєво - без необхідності виконання рукостискання.';
-
-  @override
-  String get helpMeshExplorerPeersBubble =>
-      'Кожна плитка показує **символ та можливості вузла**. Торкніться вузла, щоб переглянути деталі або ініціювати **рукостискання SIP** для обміну ідентичністю.';
-
-  @override
-  String get helpMeshExplorerServicesBubble =>
-      'Розділ **Сервіси** показує, що пропонують сусідні вузли - дошки оголошень, профілі та інше. Торкніться плитки сервісу для взаємодії з ним.';
-
-  @override
-  String get helpMeshExplorerScanBubble =>
-      'Торкніться **значка датчика**, щоб транслювати запит перевірки до мережі. Вузли реагують протягом кількох секунд. Дослідник оновлюється автоматично при виявленні нових вузлів.';
-
-  @override
-  String get meshExplorerScanningAction => 'Сканувати зараз';
-
-  @override
   String get notificationSipPeerFoundTitle => 'Знайдено піра поблизу';
 
   @override
@@ -34808,158 +34608,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get notificationChannelSipDiscovery => 'Виявлення пірів';
 
   @override
-  String get meshExplorerNotConnectedTitle => 'Радіо не підключено';
-
-  @override
-  String get meshExplorerNotConnectedBody =>
-      'Підключіть радіо Meshtastic, щоб досліджувати меш навколо вас';
-
-  @override
-  String get meshExplorerPeerAnonymous => 'Сусідній пір';
-
-  @override
-  String get meshExplorerPeerHandshaked => 'Рукостискання виконано';
-
-  @override
-  String get meshExplorerPeerVerified => 'Підтверджено';
-
-  @override
-  String get meshExplorerPeerPinned => 'Закріплено';
-
-  @override
-  String meshExplorerHopCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString стрибків',
-      one: '1 стрибок',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get meshExplorerHopCountFar => '3+ стрибки';
-
-  @override
-  String get meshExplorerHopCountUnknown => 'Поруч';
-
-  @override
-  String get meshExplorerActionHandshake => 'Рукостискання';
-
-  @override
-  String get meshExplorerActionView => 'Переглянути';
-
-  @override
-  String get meshExplorerActionRequestIdentity => 'Запросити ідентичність';
-
-  @override
-  String get meshExplorerActionBlock => 'Заблокувати';
-
-  @override
-  String get meshExplorerActionPin => 'Закріпити піра';
-
-  @override
-  String get meshExplorerActionUnpin => 'Відкріпити піра';
-
-  @override
-  String get meshExplorerPeerDetailServices => 'Доступні сервіси';
-
-  @override
-  String get meshExplorerPeerDetailActions => 'Дії';
-
-  @override
-  String get meshExplorerPrivacyTitle => 'Конфіденційність мешу';
-
-  @override
   String get meshExplorerPrivacySectionVisibility => 'Видимість';
 
   @override
   String get meshExplorerPrivacySectionSharing => 'Обмін';
 
   @override
-  String get meshExplorerPrivacySectionActions => 'Дії';
-
-  @override
   String get meshExplorerPrivacyDiscoverable => 'Видимість';
-
-  @override
-  String get meshExplorerPrivacyDiscoverableSub =>
-      'Транслюйте свою присутність сусіднім піра мешу';
-
-  @override
-  String get meshExplorerPrivacyProfileSharing => 'Обмін профілем';
-
-  @override
-  String get meshExplorerPrivacyProfileSharingSub =>
-      'Відповідати на запити профілю від пірів';
-
-  @override
-  String get meshExplorerPrivacyDmAvailable => 'Прямі повідомлення';
-
-  @override
-  String get meshExplorerPrivacyDmAvailableSub =>
-      'Дозволити прямі повідомлення від ідентифікованих пірів';
-
-  @override
-  String get meshExplorerPrivacyClearCache => 'Очистити кеш сусідніх';
-
-  @override
-  String get meshExplorerPrivacyClearCacheSub =>
-      'Видалити всі дані виявлених сусідніх пірів';
-
-  @override
-  String get meshExplorerPrivacyCacheCleared =>
-      'Кеш сусідніх пристроїв очищено';
-
-  @override
-  String get meshExplorerScanAction => 'Сканувати';
-
-  @override
-  String get meshExplorerScanSent => 'Пошук сусідніх пірів…';
-
-  @override
-  String get meshExplorerScanCooldown =>
-      'Меш завантажений, сканування заблоковано';
-
-  @override
-  String get meshExplorerHandshakeSent => 'Запит рукостискання надіслано';
-
-  @override
-  String get meshExplorerHandshakeCooldown =>
-      'Рукостискання перезаряджається, спробуйте незабаром';
-
-  @override
-  String get meshExplorerHandshakeInProgress => 'Виконується…';
-
-  @override
-  String get meshExplorerHandshakeAccept => 'Прийняти';
-
-  @override
-  String get meshExplorerHandshakeDecline => 'Відхилити';
-
-  @override
-  String get meshExplorerHandshakeReceived => 'Отримано запит рукостискання';
-
-  @override
-  String meshExplorerStatusPeersAndServices(int peers, int services) {
-    return '$peers поруч · $services наживо';
-  }
-
-  @override
-  String get meshExplorerSectionLiveNow => 'Зараз у прямому ефірі';
-
-  @override
-  String get meshExplorerSectionNearbyPeers => 'Поруч';
-
-  @override
-  String get meshExplorerCardOpen => 'Відкрити';
-
-  @override
-  String get meshExplorerCardLive => 'НАЖИВО';
 
   @override
   String get meshExplorerFreshnessJustNow => 'Щойно';
@@ -34981,19 +34636,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
     return '$countString год тому';
   }
-
-  @override
-  String get meshExplorerEmptyTitle => 'Досліджуйте меш';
-
-  @override
-  String get meshExplorerEmptyBody =>
-      'Тут з\'являтиметься те, чим діляться сусідні користувачі. Оновлення, запитання, контрольні списки, сповіщення та показники - все це поширюється через локальний меш.';
-
-  @override
-  String get meshExplorerEmptyAction => 'Поділитися чимось';
-
-  @override
-  String get meshExplorerNotConnectedAction => 'Підключити радіо';
 
   @override
   String get meshServicesCreateTitle => 'Поділитися з мешем';
@@ -36944,9 +36586,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String meshServicesNetworkServiceId(String serviceId) {
     return 'ID сервісу: $serviceId';
   }
-
-  @override
-  String get meshServicesSharedByAnonymous => 'Поділився хтось поруч';
 
   @override
   String meshServicesSharedByPerson(String name) {
@@ -41699,5 +41338,240 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String mqttTopicFinderRungTitle(String level, String place) {
     return '$level: $place';
+  }
+
+  @override
+  String get handshakeSectionRequests => 'Запити';
+
+  @override
+  String get handshakeSectionPeopleNearby => 'Люди поруч';
+
+  @override
+  String get handshakeSectionSharedNearby => 'Доступне поруч';
+
+  @override
+  String handshakeTimeLeftMinutes(int minutes) {
+    return 'залишилося $minutes хв';
+  }
+
+  @override
+  String handshakeTimeLeftSeconds(int seconds) {
+    return 'залишилося $seconds с';
+  }
+
+  @override
+  String get handshakeStateWaiting => 'Очікування відповіді';
+
+  @override
+  String get handshakeStateConnecting => 'Підключення';
+
+  @override
+  String get handshakeStateRequestExpired => 'Запит минув';
+
+  @override
+  String get handshakeStateNoAnswer =>
+      'Немає відповіді. Термін вашого запиту минув.';
+
+  @override
+  String get handshakeStateDeclined => 'Відхилено';
+
+  @override
+  String get handshakeStateCouldNotReach => 'Не вдалося зв\'язатися';
+
+  @override
+  String get handshakeStateBlocked => 'Заблоковано';
+
+  @override
+  String handshakeCooldownWaitMinutes(int minutes) {
+    return 'Повторний запит через $minutes хв';
+  }
+
+  @override
+  String handshakeCooldownWaitSeconds(int seconds) {
+    return 'Повторний запит через $seconds с';
+  }
+
+  @override
+  String get handshakeCooldownReason =>
+      'Запити рознесено в часі, щоб усі могли чесно користуватися радіоефіром.';
+
+  @override
+  String get handshakeLastHeardJustNow => 'Чутно щойно';
+
+  @override
+  String handshakeLastHeardMinutes(int minutes) {
+    return 'Востаннє чутно $minutes хв тому';
+  }
+
+  @override
+  String handshakeLastHeardHours(int hours) {
+    return 'Востаннє чутно $hours год тому';
+  }
+
+  @override
+  String get handshakeNotHeardRecently => 'Давно не чутно';
+
+  @override
+  String handshakeChatEndsInHours(int hours) {
+    return 'Чат завершиться через $hours год';
+  }
+
+  @override
+  String handshakeChatEndsInMinutes(int minutes) {
+    return 'Чат завершиться через $minutes хв';
+  }
+
+  @override
+  String get handshakeSendRequest => 'Надіслати запит Handshake';
+
+  @override
+  String get handshakeStartNew => 'Почати новий Handshake';
+
+  @override
+  String get handshakeSendRequestHint => 'Запит буде надіслано по радіо.';
+
+  @override
+  String get handshakeWithdraw => 'Відкликати запит';
+
+  @override
+  String get handshakeWithdrawHint =>
+      'Очікування припиниться на цьому телефоні. Уже надісланий запит відкликати неможливо.';
+
+  @override
+  String get handshakeOpenConversation => 'Відкрити розмову';
+
+  @override
+  String get handshakeRequestsTurnedOff =>
+      'Запити Handshake вимкнено в налаштуваннях Handshake.';
+
+  @override
+  String get handshakeTogetherTitle => 'Разом ви можете';
+
+  @override
+  String get handshakeCapabilityChat => 'Листуватися';
+
+  @override
+  String get handshakeCapabilitySketch => 'Малювати';
+
+  @override
+  String get handshakeCapabilityGames => 'Грати';
+
+  @override
+  String get handshakeCapabilityMorseTunes => 'Морзе й мелодії';
+
+  @override
+  String get handshakeSharedByThemTitle => 'Чим ділиться';
+
+  @override
+  String get handshakeTechNodeId => 'ID вузла';
+
+  @override
+  String get handshakeTechCapabilityBits => 'Біти можливостей (бітова маска)';
+
+  @override
+  String get handshakeTechPacketSizeHint => 'Рекомендований розмір пакета';
+
+  @override
+  String get handshakeTechServiceIds => 'ID сервісів';
+
+  @override
+  String get handshakeSendRadioBusy =>
+      'Радіо зараз зайняте, тому надсилання запиту може тривати трохи довше.';
+
+  @override
+  String get handshakeSendNotAllowed =>
+      'Ви не можете надіслати запит Handshake цій людині.';
+
+  @override
+  String get handshakeSendUnavailable =>
+      'Handshake зараз недоступний. Перевірте, чи підключено радіо.';
+
+  @override
+  String get handshakeRequestExpiredFeedback =>
+      'Термін цього запиту минув. Попросіть надіслати новий.';
+
+  @override
+  String get handshakeDismiss => 'Приховати';
+
+  @override
+  String get handshakeOpenProfileHint => 'Відкриває профіль';
+
+  @override
+  String get handshakeMenuAutoScanOn => 'Автопошук: увімк.';
+
+  @override
+  String get handshakeMenuAutoScanOff => 'Автопошук: вимк.';
+
+  @override
+  String get handshakeSettingsTitle => 'Налаштування Handshake';
+
+  @override
+  String get handshakeDiagnosticsTitle => 'Діагностика';
+
+  @override
+  String get handshakeDiagnosticsEmpty => 'Поки нічого не підраховано';
+
+  @override
+  String get handshakeNotConnectedTitlePrefix =>
+      'Підключіть радіо, щоб користуватися ';
+
+  @override
+  String get handshakeNotConnectedTitleKeyword => 'Handshake';
+
+  @override
+  String get handshakeNotConnectedTitleSuffix => '';
+
+  @override
+  String get handshakeNotConnectedTagline =>
+      'Handshake знаходить людей поруч через підключене радіо.';
+
+  @override
+  String get handshakeSettingsDiscoverableSub =>
+      'Ваше радіо відповідає, коли люди поруч шукають інших, і ділиться вашими сервісами.';
+
+  @override
+  String get handshakeSettingsRequests => 'Запити Handshake';
+
+  @override
+  String get handshakeSettingsRequestsSub =>
+      'Надсилання й отримання запитів на підключення. Якщо вимкнено, ви не можете надсилати запити, а запити до вас ігноруються.';
+
+  @override
+  String get handshakeSettingsProfileSharing => 'Ділитися профілем';
+
+  @override
+  String get handshakeSettingsProfileSharingSub =>
+      'Відповідати на запити профілю від людей поруч.';
+
+  @override
+  String get handshakeSettingsClearPeople => 'Очистити список людей поруч';
+
+  @override
+  String get handshakeSettingsClearPeopleSub =>
+      'Прибрати всіх зі списку «Люди поруч» на цьому телефоні. Вони з\'являться знову, коли їхнє радіо буде чутно.';
+
+  @override
+  String get handshakeSettingsClearConfirmTitle =>
+      'Очистити список людей поруч?';
+
+  @override
+  String get handshakeSettingsClearConfirmBody =>
+      'Усіх буде прибрано зі списку «Люди поруч» на цьому телефоні. Вони з\'являться знову, коли їхнє радіо буде чутно.';
+
+  @override
+  String get handshakeSettingsClearConfirmAction => 'Очистити';
+
+  @override
+  String get handshakeSettingsCleared => 'Список людей поруч очищено';
+
+  @override
+  String get notificationChannelHandshakeRequests => 'Запити Handshake';
+
+  @override
+  String get notificationChannelHandshakeMessages => 'Повідомлення Handshake';
+
+  @override
+  String handshakeRequestMayHaveStoppedWaiting(int minutes) {
+    return 'Запит $minutes хв тому. Можливо, людина вже не чекає.';
   }
 }

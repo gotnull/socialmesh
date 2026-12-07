@@ -59,7 +59,9 @@ class DrawerCustomizationState {
 ///
 /// * `nodedex_map` - the NodeDex map became a tab in the NodeDex shell, so
 ///   it is no longer a drawer entry that can be hidden or reordered.
-const Set<String> kRetiredDrawerItemIds = {'nodedex_map'};
+/// * `mesh_explorer` - its people and shared services moved into the
+///   Handshake screen, which is the one drawer entry for them.
+const Set<String> kRetiredDrawerItemIds = {'nodedex_map', 'mesh_explorer'};
 
 class DrawerCustomizationNotifier
     extends AsyncNotifier<DrawerCustomizationState> {

@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+
+// Handshake settings: whether people nearby can find you, whether you
+// answer profile requests, whether Handshake requests are on, and
+// clearing the People nearby list. Built on the inner-settings
+// primitives (SettingsSectionHeader, SettingsTile, ThemedSwitch).
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/safety/lifecycle_mixin.dart';
+import '../../../core/theme.dart';
+import '../../../core/widgets/animations.dart';
+import '../../../core/widgets/app_bottom_sheet.dart';
+import '../../../core/widgets/glass_scaffold.dart';
+import '../../../core/widgets/settings_primitives.dart';
+import '../../../providers/sip_providers.dart';
+import '../../../services/haptic_service.dart';
+import '../../../utils/snackbar.dart';
+
+/// Handshake settings screen, opened from the Handshake overflow menu.
+class HandshakeSettingsScreen extends ConsumerStatefulWidget {
+  const HandshakeSettingsScreen({super.key});
+
+  @override
+  ConsumerState<HandshakeSettingsScreen> createState() =>
+      _HandshakeSettingsScreenState();
+}
+
+class _HandshakeSettingsScreenState
+    extends ConsumerState<HandshakeSettingsScreen>
+    with LifecycleSafeMixin<HandshakeSettingsScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final discoverable = ref.watch(meshPrivacyDiscoverableProvider);
+    final profileSharing = ref.watch(meshPrivacyProfileSharingProvider);
+    final requestsOn = ref.watch(meshPrivacyDmAvailableProvider);
+
+    return GlassScaffold(
+      title: l10n.handshakeSettingsTitle,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
+          sliver: SliverList.list(
+            children: [
+              SettingsSectionHeader(
+                title: l10n.meshExplorerPrivacySectionVisibility,
+              ),
+              SettingsTile(
+                icon: Icons.visibility_outlined,
+                title: l10n.meshExplorerPrivacyDiscoverable,
+                subtitle: l10n.handshakeSettingsDiscoverableSub,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                trailing: ThemedSwitch(
+                  value: discoverable,
+                  onChanged: (value) {
+                    ref
+                        .read(hapticServiceProvider)
+                        .trigger(HapticType.selection);
+                    ref
+                        .read(meshPrivacyDiscoverableProvider.notifier)
+                        .setEnabled(value);
+                  },
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacing16),
+              SettingsSectionHeader(
+                title: l10n.meshExplorerPrivacySectionSharing,
+              ),
+              SettingsTile(
+                icon: Icons.handshake_outlined,
+                title: l10n.handshakeSettingsRequests,
+                subtitle: l10n.handshakeSettingsRequestsSub,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                trailing: ThemedSwitch(
+                  value: requestsOn,
+                  onChanged: (value) {
+                    ref
+                        .read(hapticServiceProvider)
+                        .trigger(HapticType.selection);
+                    ref
+                        .read(meshPrivacyDmAvailableProvider.notifier)
+                        .setEnabled(value);
+                  },
+                ),
+              ),
+              SettingsTile(
+                icon: Icons.person_outline,
+                title: l10n.handshakeSettingsProfileSharing,
+                subtitle: l10n.handshakeSettingsProfileSharingSub,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                trailing: ThemedSwitch(
+                  value: profileSharing,
+                  onChanged: (value) {
+                    ref
+                        .read(hapticServiceProvider)
+                        .trigger(HapticType.selection);
+                    ref
+                        .read(meshPrivacyProfileSharingProvider.notifier)
+                        .setEnabled(value);
+                  },
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacing16),
+              SettingsSectionHeader(title: l10n.handshakeSectionPeopleNearby),
+              SettingsTile(
+                icon: Icons.delete_outline,
+                iconColor: SemanticColors.error,
+                title: l10n.handshakeSettingsClearPeople,
+                subtitle: l10n.handshakeSettingsClearPeopleSub,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                onTap: _confirmClear,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmClear() async {
+    ref.read(hapticServiceProvider).trigger(HapticType.medium);
+    final l10n = context.l10n;
+    final confirmed = await AppBottomSheet.showConfirm(
+      context: context,
+      title: l10n.handshakeSettingsClearConfirmTitle,
+      message: l10n.handshakeSettingsClearConfirmBody,
+      confirmLabel: l10n.handshakeSettingsClearConfirmAction,
+      cancelLabel: l10n.commonCancel,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+    ref.read(sipDiscoveryProvider)?.clearPeerCache();
+    ref.read(hapticServiceProvider).trigger(HapticType.success);
+    showSuccessSnackBar(context, l10n.handshakeSettingsCleared);
+  }
+}

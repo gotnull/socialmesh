@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-/// Service presentation layer for Mesh Explorer.
-///
-/// Maps raw MRRP service identifiers to public-facing card descriptions
-/// suitable for display in the consumer UI. Unknown services get graceful
-/// generic fallback rendering.
-library;
+// Service presentation catalogue for Handshake.
+//
+// The only source of human-readable names for advertised service ids.
+// Raw ids appear in Technical details only. Unknown services get a
+// generic fallback.
 
 import 'package:flutter/material.dart';
 

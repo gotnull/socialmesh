@@ -30,75 +30,79 @@ class PrimaryGradientButton extends StatelessWidget {
     final active = enabled && !isLoading && onPressed != null;
     final accent = accentColor ?? context.accentColor;
 
-    return BouncyTap(
+    return Semantics(
+      button: true,
       enabled: active,
-      onTap: active
-          ? () {
-              HapticFeedback.lightImpact();
-              onPressed?.call();
-            }
-          : null,
-      scaleFactor: 0.98,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing16),
-        decoration: BoxDecoration(
-          gradient: active
-              ? LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [accent, accent.withValues(alpha: 0.75)],
+      child: BouncyTap(
+        enabled: active,
+        onTap: active
+            ? () {
+                HapticFeedback.lightImpact();
+                onPressed?.call();
+              }
+            : null,
+        scaleFactor: 0.98,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing16),
+          decoration: BoxDecoration(
+            gradient: active
+                ? LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [accent, accent.withValues(alpha: 0.75)],
+                  )
+                : null,
+            color: active ? null : context.border.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(AppTheme.radius16),
+            boxShadow: active
+                ? [
+                    BoxShadow(
+                      color: accent.withValues(alpha: 0.35),
+                      blurRadius: AppTheme.spacing16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isLoading)
+                const SizedBox(
+                  width: AppTheme.spacing20,
+                  height: AppTheme.spacing20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      SemanticColors.onAccent,
+                    ),
+                  ),
                 )
-              : null,
-          color: active ? null : context.border.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(AppTheme.radius16),
-          boxShadow: active
-              ? [
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.35),
-                    blurRadius: AppTheme.spacing16,
-                    offset: const Offset(0, 4),
+              else ...[
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: active
+                        ? SemanticColors.onAccent
+                        : context.textTertiary,
                   ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isLoading)
-              const SizedBox(
-                width: AppTheme.spacing20,
-                height: AppTheme.spacing20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    SemanticColors.onAccent,
+                  const SizedBox(width: AppTheme.spacing8),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: active
+                        ? SemanticColors.onAccent
+                        : context.textTertiary,
                   ),
                 ),
-              )
-            else ...[
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 18,
-                  color: active
-                      ? SemanticColors.onAccent
-                      : context.textTertiary,
-                ),
-                const SizedBox(width: AppTheme.spacing8),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: active
-                      ? SemanticColors.onAccent
-                      : context.textTertiary,
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );

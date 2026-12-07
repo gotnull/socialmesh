@@ -32200,27 +32200,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sipBadgeLabel => 'Handshake';
 
   @override
-  String get sipDiscoveryScanButton => 'Pesquisar SocialMesh';
-
-  @override
-  String get sipHandshakeAction => 'Handshake';
-
-  @override
-  String get sipHandshakeInProgress => 'Handshake em progresso…';
-
-  @override
-  String get sipHandshakeComplete => 'Handshake concluído';
-
-  @override
-  String get sipHandshakeFailed => 'Handshake falhou';
+  String get sipDiscoveryScanButton => 'Procurar pessoas';
 
   @override
   String get sipHandshakePendingLabel => 'Quer conectar-se';
-
-  @override
-  String sipHandshakeCooldown(String time) {
-    return 'Aguarde $time';
-  }
 
   @override
   String get sipDmTitle => 'DM Efémero';
@@ -32673,57 +32656,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sipPeerDetailDeviceClass => 'Classe do Dispositivo';
 
   @override
-  String get sipPeerDetailFeatures => 'Funcionalidades';
-
-  @override
-  String get sipPeerDetailMtu => 'Dica de MTU';
-
-  @override
-  String get sipPeerDetailLastSeen => 'Visto pela Última Vez';
-
-  @override
-  String get sipPeerDetailJustNow => 'Agora mesmo';
-
-  @override
-  String sipPeerDetailMinutesAgo(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'minutos',
-      one: 'minuto',
-    );
-    return '$countString $_temp0 atrás';
-  }
-
-  @override
-  String sipPeerDetailHoursAgo(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'horas',
-      one: 'hora',
-    );
-    return '$countString $_temp0 atrás';
-  }
-
-  @override
-  String get sipPeerDetailSupportsSip1 => 'Identidade e Handshake';
-
-  @override
-  String get sipPeerDetailSupportsSip3 => 'Micro-Troca';
-
-  @override
-  String get sipPeerDetailCapabilities => 'Capacidades';
-
-  @override
   String get sipPeerDetailDeviceUnknown => 'Desconhecido';
 
   @override
@@ -32742,9 +32674,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sipPeerDetailExpertToggle => 'Detalhes técnicos';
-
-  @override
-  String get sipCountersTitle => 'Contadores de Debug SIP';
 
   @override
   String sipCounterTypeSent(String type) {
@@ -32805,13 +32734,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sipHubTitle => 'Handshake';
 
   @override
-  String get sipHubSectionPeers => 'Pares Próximos';
-
-  @override
   String get sipHubSectionConversations => 'Conversas';
-
-  @override
-  String get sipHubSectionIncomingRequests => 'Pedidos Recebidos';
 
   @override
   String get sipHubSectionBlocked => 'Bloqueados';
@@ -32824,11 +32747,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sipHubUnblockAction => 'Desbloquear';
 
   @override
-  String get sipHubUnblockConfirmTitle => 'Desbloquear este nó?';
+  String get sipHubUnblockConfirmTitle => 'Desbloquear esta pessoa?';
 
   @override
   String get sipHubUnblockConfirmBody =>
-      'Este nó poderá enviar pedidos de handshake, mensagens e esboços novamente. Seu histórico de conversas anteriores com ele não é alterado.';
+      'Essa pessoa poderá enviar pedidos de Handshake e mensagens para você novamente.';
 
   @override
   String get sipHubUnblockConfirmAction => 'Desbloquear';
@@ -32838,48 +32761,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sipHubBlockedPeerSubtitle =>
-      'Tráfego de entrada descartado silenciosamente';
+      'Você não vai receber mais nada dessa pessoa';
 
   @override
   String get sipHubSectionYourServices => 'Os Seus Serviços';
 
   @override
   String get sipHubCreateServiceCta => 'Criar Serviço';
-
-  @override
-  String get sipHubPeerDetailOverlayLink => 'Ligação overlay v0.2';
-
-  @override
-  String get sipHubPeerDetailOverlayResource => 'Recurso overlay v0.2';
-
-  @override
-  String get sipHubPeerDetailOverlaySecure => 'Overlay seguro v0.3';
-
-  @override
-  String get sipHubPeerDetailOpenChat => 'Abrir conversa';
-
-  @override
-  String get sipHubPeerServicesHeader => 'Serviços';
-
-  @override
-  String sipHubPeerServiceVersionLine(int major, int minor, int bytes) {
-    return 'v$major.$minor · ${bytes}B de metadados';
-  }
-
-  @override
-  String sipHubPeerServiceMoreCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '+$countString';
-  }
-
-  @override
-  String get sipHubIncomingRequestWantsToConnect => 'quer ligar-se';
-
-  @override
-  String get sipHubIncomingRequestLiveLabel => 'Em direto';
 
   @override
   String get sipHubAccept => 'Aceitar';
@@ -32892,14 +32780,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sipHubConsentBody =>
-      'Aceitar permite que este nó lhe envie mensagens diretas e esboços criptografados pela rede mesh. Você pode silenciar, bloquear ou remover a conversa a qualquer momento.';
+      'Ao aceitar, essa pessoa poderá conversar com você e enviar desenhos, jogos, Morse e melodias pelo rádio. Você pode bloqueá-la a qualquer momento.';
 
   @override
-  String get sipHubBlockConfirmTitle => 'Bloquear este nó?';
+  String get sipHubBlockConfirmTitle => 'Bloquear esta pessoa?';
 
   @override
   String get sipHubBlockConfirmBody =>
-      'Mensagens futuras e pedidos de handshake deste nó serão descartados silenciosamente. Eles não serão notificados - verão seu nó como inacessível. Você pode desbloqueá-lo depois nas configurações de Segurança.';
+      'Você não vai receber mais nada dessa pessoa: os pedidos e mensagens dela são ignorados neste celular. Ela não é avisada. Você pode desbloqueá-la na seção Bloqueados do Handshake.';
 
   @override
   String get sipHubBlockConfirmAction => 'Bloquear';
@@ -33293,13 +33181,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get meshCapacityPressureCapacityLimited => 'Capacidade limitada';
 
   @override
-  String get meshExplorerBlockConfirmTitle => 'Bloquear este nó?';
-
-  @override
-  String get meshExplorerBlockConfirmBody =>
-      'Mensagens futuras e pedidos de handshake deste nó serão descartados silenciosamente. Eles não serão notificados. Você pode desbloqueá-lo depois nas configurações de Segurança.';
-
-  @override
   String get sipDmFirstContactBannerTitle => 'Primeiro contato';
 
   @override
@@ -33317,19 +33198,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sipHubScanningTagline1 =>
-      'À escuta na tua mesh por outros utilizadores Handshake.\nMantém o nó ligado e os pares próximos vão aparecer aqui.';
+      'O Handshake mostra pessoas por perto que também usam o SocialMesh.\nMantenha seu rádio conectado e elas aparecem aqui.';
 
   @override
   String get sipHubScanningTagline2 =>
-      'Toque em Procurar pessoas para enviar uma chamada rápida.\nOs utilizadores Handshake próximos costumam responder em poucos segundos.';
+      'Toque em Procurar pessoas para perguntar quem está por perto.\nAs pessoas por perto costumam responder em poucos segundos.';
 
   @override
   String get sipHubScanningTagline3 =>
-      'Os pares aparecem automaticamente quando os seus beacons\nchegam ao teu nó - não precisas de tocar em nada para os encontrar.';
+      'As pessoas também aparecem sozinhas quando os rádios delas são ouvidos,\nsem que você precise tocar em nada.';
 
   @override
   String get sipHubScanningTagline4 =>
-      'A descoberta funciona enquanto a app estiver aberta e o nó ativo.\nMove-te ou volta a procurar se não houver ninguém por agora.';
+      'A pesquisa automática procura de novo a cada minuto enquanto esta tela está aberta.\nMude de lugar ou procure novamente se ainda não houver ninguém por perto.';
 
   @override
   String get sipHubHelp => 'Ajuda';
@@ -33339,47 +33220,29 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpSipHubOverviewDescription =>
-      'Descubra e converse com pares Handshake próximos';
+      'Encontre pessoas por perto que usam o SocialMesh e converse com elas';
 
   @override
   String get helpSipHubIntroBubble =>
-      'Bem-vindo ao **Handshake**! Este é o seu hub de descoberta de pares. Dispositivos próximos com Handshake aparecem aqui quando emitem sinais ou respondem a uma chamada.';
+      'Este é o **Handshake**. Pessoas por perto que também usam o SocialMesh aparecem aqui quando os rádios delas são ouvidos.';
 
   @override
   String get helpSipHubScanBubble =>
-      'Toque no **ícone de pesquisa** para enviar um pedido de chamada. Os pares próximos responderão em segundos. A pesquisa automática dispara a cada 60 segundos em segundo plano.';
+      'Toque em **Procurar pessoas** para perguntar quem está por perto. As respostas costumam chegar em segundos. A pesquisa automática procura de novo a cada minuto enquanto esta tela está aberta.';
 
   @override
   String get helpSipHubHandshakeBubble =>
-      'Quando vir um par, toque em **Handshake** para trocar identidade. Após o handshake pode abrir um **DM encriptado de ponta a ponta** - sem servidores, sem contas.';
+      'Toque em uma pessoa para ver o perfil dela. **Enviar pedido de Handshake** pede para se conectar. Quando ela aceitar, vocês podem conversar, desenhar, jogar e enviar Morse e melodias.';
 
   @override
   String get helpSipHubPrivacyBubble =>
-      'Toda a descoberta é **anónima por padrão**. Os pares apenas revelam um ID ambiente rotativo de 4 bytes até que concordem mutuamente com um handshake.';
-
-  @override
-  String get sipHubHandshaking => 'A fazer handshake…';
-
-  @override
-  String get sipHubReady => 'Pronto para conversar';
-
-  @override
-  String get sipHubConnected => 'Ligado';
-
-  @override
-  String get sipHubNoMessages => 'Sem mensagens ainda';
+      'Todo pedido de Handshake espera sua resposta. Você escolhe **Aceitar** ou **Recusar** e pode **bloquear** qualquer pessoa pelo perfil dela.';
 
   @override
   String get sipAutoScanEnabled => 'Pesquisa automática ativada';
 
   @override
   String get sipAutoScanDisabled => 'Pesquisa automática desativada';
-
-  @override
-  String get sipAutoScanToggle => 'Pesquisa automática';
-
-  @override
-  String get sipScanNow => 'Pesquisar agora';
 
   @override
   String get sipScanningIndicator => 'A pesquisar…';
@@ -33412,11 +33275,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get notificationSipHandshakeTitle => 'Chat Seguro Pronto';
+  String get notificationSipHandshakeTitle => 'Handshake conectado';
 
   @override
   String notificationSipHandshakeBody(String peerName) {
-    return 'Pode agora enviar mensagens privadas com $peerName.';
+    return 'Você está conectado com $peerName.';
   }
 
   @override
@@ -33430,7 +33293,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String notificationSipHandshakeRequestBody(String peerName) {
-    return '$peerName quer iniciar uma conversa privada.';
+    return '$peerName quer se conectar pelo Handshake.';
   }
 
   @override
@@ -33912,69 +33775,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mrrpHarnessCountersSimFaults => 'Falhas Simuladas';
 
   @override
-  String get meshExplorerTitle => 'Mesh Explorer';
-
-  @override
-  String get meshExplorerDrawerLabel => 'Mesh Explorer';
-
-  @override
-  String get meshExplorerHeroDisconnected => 'Nenhum rádio ligado';
-
-  @override
-  String get meshExplorerScanningTitlePrefix => 'Sem pares ';
-
-  @override
-  String get meshExplorerScanningTitleKeyword => 'próximos';
-
-  @override
-  String get meshExplorerScanningTitleSuffix => '';
-
-  @override
-  String get meshExplorerScanningTagline1 =>
-      'Pesquisa pares SocialMesh a transmitir na mesh';
-
-  @override
-  String get meshExplorerScanningTagline2 =>
-      'Toque em Pesquisar para enviar uma chamada - ativa pares próximos';
-
-  @override
-  String get meshExplorerScanningTagline3 =>
-      'Os pares aparecem anonimamente - faça handshake para identificá-los';
-
-  @override
-  String get meshExplorerScanningTagline4 =>
-      'O alcance do rádio importa - tente aproximar-se da mesh';
-
-  @override
-  String get meshExplorerHelp => 'Ajuda';
-
-  @override
-  String get helpMeshExplorerOverviewTitle => 'Mesh Explorer';
-
-  @override
-  String get helpMeshExplorerOverviewDescription =>
-      'Explore pares próximos e serviços mesh';
-
-  @override
-  String get helpMeshExplorerIntroBubble =>
-      'Bem-vindo ao **Mesh Explorer**! Aqui são mostrados todos os pares com capacidade SocialMesh atualmente ao alcance do rádio. Pares anónimos aparecem instantaneamente - sem necessidade de handshake.';
-
-  @override
-  String get helpMeshExplorerPeersBubble =>
-      'Cada bloco mostra o **sigilo ambiente de um par** e as suas capacidades. Toque num par para ver detalhes ou iniciar um **handshake SIP** para troca de identidade.';
-
-  @override
-  String get helpMeshExplorerServicesBubble =>
-      'A secção **Serviços** mostra o que os pares próximos estão a oferecer - Quadros de Avisos, Perfis e mais. Toque num bloco de serviço para interagir.';
-
-  @override
-  String get helpMeshExplorerScanBubble =>
-      'Toque no **ícone do sensor** para transmitir uma chamada à mesh. Os pares respondem em segundos. O explorador atualiza automaticamente quando novos pares são detetados.';
-
-  @override
-  String get meshExplorerScanningAction => 'Pesquisar agora';
-
-  @override
   String get notificationSipPeerFoundTitle => 'Par encontrado nas proximidades';
 
   @override
@@ -34028,156 +33828,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notificationChannelSipDiscovery => 'Descoberta de Pares';
 
   @override
-  String get meshExplorerNotConnectedTitle => 'Rádio não ligado';
-
-  @override
-  String get meshExplorerNotConnectedBody =>
-      'Ligue um rádio Meshtastic para descobrir a mesh à sua volta';
-
-  @override
-  String get meshExplorerPeerAnonymous => 'Par próximo';
-
-  @override
-  String get meshExplorerPeerHandshaked => 'Handshake feito';
-
-  @override
-  String get meshExplorerPeerVerified => 'Verificado';
-
-  @override
-  String get meshExplorerPeerPinned => 'Fixado';
-
-  @override
-  String meshExplorerHopCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString saltos',
-      one: '1 salto',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get meshExplorerHopCountFar => '3+ saltos';
-
-  @override
-  String get meshExplorerHopCountUnknown => 'Próximo';
-
-  @override
-  String get meshExplorerActionHandshake => 'Handshake';
-
-  @override
-  String get meshExplorerActionView => 'Ver';
-
-  @override
-  String get meshExplorerActionRequestIdentity => 'Solicitar Identidade';
-
-  @override
-  String get meshExplorerActionBlock => 'Bloquear';
-
-  @override
-  String get meshExplorerActionPin => 'Fixar Par';
-
-  @override
-  String get meshExplorerActionUnpin => 'Desafixar Par';
-
-  @override
-  String get meshExplorerPeerDetailServices => 'Serviços Disponíveis';
-
-  @override
-  String get meshExplorerPeerDetailActions => 'Ações';
-
-  @override
-  String get meshExplorerPrivacyTitle => 'Privacidade Mesh';
-
-  @override
   String get meshExplorerPrivacySectionVisibility => 'Visibilidade';
 
   @override
   String get meshExplorerPrivacySectionSharing => 'Partilha';
 
   @override
-  String get meshExplorerPrivacySectionActions => 'Ações';
-
-  @override
   String get meshExplorerPrivacyDiscoverable => 'Descobrível';
-
-  @override
-  String get meshExplorerPrivacyDiscoverableSub =>
-      'Transmitir a sua presença para pares mesh próximos';
-
-  @override
-  String get meshExplorerPrivacyProfileSharing => 'Partilha de Perfil';
-
-  @override
-  String get meshExplorerPrivacyProfileSharingSub =>
-      'Responder a pedidos de perfil de pares';
-
-  @override
-  String get meshExplorerPrivacyDmAvailable => 'Mensagens Diretas';
-
-  @override
-  String get meshExplorerPrivacyDmAvailableSub =>
-      'Permitir mensagens diretas de pares identificados';
-
-  @override
-  String get meshExplorerPrivacyClearCache => 'Limpar Cache de Proximidade';
-
-  @override
-  String get meshExplorerPrivacyClearCacheSub =>
-      'Remover todos os dados de pares próximos descobertos';
-
-  @override
-  String get meshExplorerPrivacyCacheCleared => 'Cache de proximidade limpa';
-
-  @override
-  String get meshExplorerScanAction => 'Pesquisar';
-
-  @override
-  String get meshExplorerScanSent => 'A pesquisar pares próximos…';
-
-  @override
-  String get meshExplorerScanCooldown => 'Mesh ocupada, pesquisa bloqueada';
-
-  @override
-  String get meshExplorerHandshakeSent => 'Pedido de handshake enviado';
-
-  @override
-  String get meshExplorerHandshakeCooldown =>
-      'Handshake em espera, tente novamente em breve';
-
-  @override
-  String get meshExplorerHandshakeInProgress => 'Em progresso…';
-
-  @override
-  String get meshExplorerHandshakeAccept => 'Aceitar';
-
-  @override
-  String get meshExplorerHandshakeDecline => 'Recusar';
-
-  @override
-  String get meshExplorerHandshakeReceived => 'Pedido de handshake recebido';
-
-  @override
-  String meshExplorerStatusPeersAndServices(int peers, int services) {
-    return '$peers próximos · $services ao vivo';
-  }
-
-  @override
-  String get meshExplorerSectionLiveNow => 'Ao vivo agora';
-
-  @override
-  String get meshExplorerSectionNearbyPeers => 'Próximos';
-
-  @override
-  String get meshExplorerCardOpen => 'Abrir';
-
-  @override
-  String get meshExplorerCardLive => 'AO VIVO';
 
   @override
   String get meshExplorerFreshnessJustNow => 'Agora mesmo';
@@ -34199,19 +33856,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
     return 'há ${countString}h';
   }
-
-  @override
-  String get meshExplorerEmptyTitle => 'Descubra a mesh';
-
-  @override
-  String get meshExplorerEmptyBody =>
-      'As coisas partilhadas por pessoas próximas aparecerão aqui. Atualizações, perguntas, listas de verificação, alertas e leituras circulam pela mesh local.';
-
-  @override
-  String get meshExplorerEmptyAction => 'Partilhar algo';
-
-  @override
-  String get meshExplorerNotConnectedAction => 'Ligar um rádio';
 
   @override
   String get meshServicesCreateTitle => 'Criar um Serviço';
@@ -36172,9 +35816,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String meshServicesNetworkServiceId(String serviceId) {
     return 'ID do serviço: $serviceId';
   }
-
-  @override
-  String get meshServicesSharedByAnonymous => 'Partilhado por alguém próximo';
 
   @override
   String meshServicesSharedByPerson(String name) {
@@ -40888,5 +40529,239 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String mqttTopicFinderRungTitle(String level, String place) {
     return '$level: $place';
+  }
+
+  @override
+  String get handshakeSectionRequests => 'Pedidos';
+
+  @override
+  String get handshakeSectionPeopleNearby => 'Pessoas por perto';
+
+  @override
+  String get handshakeSectionSharedNearby => 'Compartilhado por perto';
+
+  @override
+  String handshakeTimeLeftMinutes(int minutes) {
+    return 'faltam $minutes min';
+  }
+
+  @override
+  String handshakeTimeLeftSeconds(int seconds) {
+    return 'faltam $seconds s';
+  }
+
+  @override
+  String get handshakeStateWaiting => 'Aguardando resposta';
+
+  @override
+  String get handshakeStateConnecting => 'Conectando';
+
+  @override
+  String get handshakeStateRequestExpired => 'Pedido expirado';
+
+  @override
+  String get handshakeStateNoAnswer => 'Sem resposta. Seu pedido expirou.';
+
+  @override
+  String get handshakeStateDeclined => 'Recusado';
+
+  @override
+  String get handshakeStateCouldNotReach => 'Não foi possível contatar';
+
+  @override
+  String get handshakeStateBlocked => 'Bloqueado';
+
+  @override
+  String handshakeCooldownWaitMinutes(int minutes) {
+    return 'Você pode pedir novamente em $minutes min';
+  }
+
+  @override
+  String handshakeCooldownWaitSeconds(int seconds) {
+    return 'Você pode pedir novamente em $seconds s';
+  }
+
+  @override
+  String get handshakeCooldownReason =>
+      'Os pedidos são espaçados para que todos compartilhem o rádio de forma justa.';
+
+  @override
+  String get handshakeLastHeardJustNow => 'Ouvido agora mesmo';
+
+  @override
+  String handshakeLastHeardMinutes(int minutes) {
+    return 'Ouvido há $minutes min';
+  }
+
+  @override
+  String handshakeLastHeardHours(int hours) {
+    return 'Ouvido há $hours h';
+  }
+
+  @override
+  String get handshakeNotHeardRecently => 'Sem sinal recente';
+
+  @override
+  String handshakeChatEndsInHours(int hours) {
+    return 'A conversa termina em $hours h';
+  }
+
+  @override
+  String handshakeChatEndsInMinutes(int minutes) {
+    return 'A conversa termina em $minutes min';
+  }
+
+  @override
+  String get handshakeSendRequest => 'Enviar pedido de Handshake';
+
+  @override
+  String get handshakeStartNew => 'Iniciar um novo Handshake';
+
+  @override
+  String get handshakeSendRequestHint => 'Isto envia um pedido pelo rádio.';
+
+  @override
+  String get handshakeWithdraw => 'Retirar pedido';
+
+  @override
+  String get handshakeWithdrawHint =>
+      'Isso para a espera neste celular. Um pedido já enviado não pode ser recuperado.';
+
+  @override
+  String get handshakeOpenConversation => 'Abrir conversa';
+
+  @override
+  String get handshakeRequestsTurnedOff =>
+      'Os pedidos de Handshake estão desativados nas configurações do Handshake.';
+
+  @override
+  String get handshakeTogetherTitle => 'Juntos podem';
+
+  @override
+  String get handshakeCapabilityChat => 'Conversar';
+
+  @override
+  String get handshakeCapabilitySketch => 'Desenhar';
+
+  @override
+  String get handshakeCapabilityGames => 'Jogar';
+
+  @override
+  String get handshakeCapabilityMorseTunes => 'Morse e melodias';
+
+  @override
+  String get handshakeSharedByThemTitle => 'Compartilhado por esta pessoa';
+
+  @override
+  String get handshakeTechNodeId => 'ID do nó';
+
+  @override
+  String get handshakeTechCapabilityBits =>
+      'Bits de capacidade (máscara de bits)';
+
+  @override
+  String get handshakeTechPacketSizeHint => 'Tamanho de pacote sugerido';
+
+  @override
+  String get handshakeTechServiceIds => 'ID dos serviços';
+
+  @override
+  String get handshakeSendRadioBusy =>
+      'O rádio está ocupado agora, então seu pedido pode demorar um pouco mais para sair.';
+
+  @override
+  String get handshakeSendNotAllowed =>
+      'Você não pode enviar um pedido de Handshake para esta pessoa.';
+
+  @override
+  String get handshakeSendUnavailable =>
+      'O Handshake não está disponível agora. Verifique se o rádio está conectado.';
+
+  @override
+  String get handshakeRequestExpiredFeedback =>
+      'Este pedido expirou. Peça que enviem um novo.';
+
+  @override
+  String get handshakeDismiss => 'Dispensar';
+
+  @override
+  String get handshakeOpenProfileHint => 'Abre o perfil';
+
+  @override
+  String get handshakeMenuAutoScanOn => 'Pesquisa automática: ativada';
+
+  @override
+  String get handshakeMenuAutoScanOff => 'Pesquisa automática: desativada';
+
+  @override
+  String get handshakeSettingsTitle => 'Configurações do Handshake';
+
+  @override
+  String get handshakeDiagnosticsTitle => 'Diagnóstico';
+
+  @override
+  String get handshakeDiagnosticsEmpty => 'Ainda nada contado';
+
+  @override
+  String get handshakeNotConnectedTitlePrefix =>
+      'Conecte um rádio para usar o ';
+
+  @override
+  String get handshakeNotConnectedTitleKeyword => 'Handshake';
+
+  @override
+  String get handshakeNotConnectedTitleSuffix => '';
+
+  @override
+  String get handshakeNotConnectedTagline =>
+      'O Handshake encontra pessoas por perto pelo seu rádio conectado.';
+
+  @override
+  String get handshakeSettingsDiscoverableSub =>
+      'Seu rádio responde quando pessoas por perto procuram outras e compartilha seus serviços.';
+
+  @override
+  String get handshakeSettingsRequests => 'Pedidos de Handshake';
+
+  @override
+  String get handshakeSettingsRequestsSub =>
+      'Enviar e receber pedidos para se conectar. Quando desativado, você não pode enviar pedidos e os pedidos para você são ignorados.';
+
+  @override
+  String get handshakeSettingsProfileSharing => 'Compartilhar seu perfil';
+
+  @override
+  String get handshakeSettingsProfileSharingSub =>
+      'Responder a pedidos de perfil de pessoas por perto.';
+
+  @override
+  String get handshakeSettingsClearPeople => 'Limpar pessoas por perto';
+
+  @override
+  String get handshakeSettingsClearPeopleSub =>
+      'Remover todos de Pessoas por perto neste celular. Eles aparecem de novo quando seus rádios forem ouvidos.';
+
+  @override
+  String get handshakeSettingsClearConfirmTitle => 'Limpar pessoas por perto?';
+
+  @override
+  String get handshakeSettingsClearConfirmBody =>
+      'Todos serão removidos de Pessoas por perto neste celular. Eles aparecem de novo quando seus rádios forem ouvidos.';
+
+  @override
+  String get handshakeSettingsClearConfirmAction => 'Limpar';
+
+  @override
+  String get handshakeSettingsCleared => 'Pessoas por perto limpas';
+
+  @override
+  String get notificationChannelHandshakeRequests => 'Pedidos de Handshake';
+
+  @override
+  String get notificationChannelHandshakeMessages => 'Mensagens de Handshake';
+
+  @override
+  String handshakeRequestMayHaveStoppedWaiting(int minutes) {
+    return 'Pedido há $minutes min. A pessoa pode ter parado de esperar.';
   }
 }

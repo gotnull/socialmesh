@@ -54705,41 +54705,11 @@ abstract class AppLocalizations {
   /// **'Look for people'**
   String get sipDiscoveryScanButton;
 
-  /// Button label to initiate a SIP handshake with a peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect'**
-  String get sipHandshakeAction;
-
-  /// Status text while handshake is ongoing.
-  ///
-  /// In en, this message translates to:
-  /// **'Connecting…'**
-  String get sipHandshakeInProgress;
-
-  /// Status text when handshake completes successfully.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get sipHandshakeComplete;
-
-  /// Status text when handshake fails.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not connect'**
-  String get sipHandshakeFailed;
-
   /// Chip label shown on a peer tile when they have sent an incoming handshake request awaiting user action. Phrasing reads as incoming, matching the consent card heading.
   ///
   /// In en, this message translates to:
   /// **'Wants to connect'**
   String get sipHandshakePendingLabel;
-
-  /// Chip label shown on a peer tile while the per-peer fail cooldown is active after a failed handshake. The peer tile also disables taps for this duration so the user can't trigger a no-op initiation. {time} is a compact human-readable duration like '1m 50s' or '12s'.
-  ///
-  /// In en, this message translates to:
-  /// **'Wait {time}'**
-  String sipHandshakeCooldown(String time);
 
   /// Title for the SIP ephemeral DM screen.
   ///
@@ -55539,60 +55509,6 @@ abstract class AppLocalizations {
   /// **'Device type'**
   String get sipPeerDetailDeviceClass;
 
-  /// Label for the peer's SIP feature bitmap.
-  ///
-  /// In en, this message translates to:
-  /// **'Capabilities'**
-  String get sipPeerDetailFeatures;
-
-  /// Label for the peer's advertised MTU hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Signal strength hint'**
-  String get sipPeerDetailMtu;
-
-  /// Label for when the peer was last seen.
-  ///
-  /// In en, this message translates to:
-  /// **'Last Seen'**
-  String get sipPeerDetailLastSeen;
-
-  /// Text shown when a peer was seen very recently.
-  ///
-  /// In en, this message translates to:
-  /// **'Just now'**
-  String get sipPeerDetailJustNow;
-
-  /// Text shown for how many minutes ago a peer was last seen.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} {count, plural, =1{minute} other{minutes}} ago'**
-  String sipPeerDetailMinutesAgo(int count);
-
-  /// Text shown for how many hours ago a peer was last seen.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} {count, plural, =1{hour} other{hours}} ago'**
-  String sipPeerDetailHoursAgo(int count);
-
-  /// Label indicating the peer supports SIP-1.
-  ///
-  /// In en, this message translates to:
-  /// **'Identity & secure connection'**
-  String get sipPeerDetailSupportsSip1;
-
-  /// Label indicating the peer supports SIP-3.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact exchange'**
-  String get sipPeerDetailSupportsSip3;
-
-  /// Section header for peer capabilities.
-  ///
-  /// In en, this message translates to:
-  /// **'What they support'**
-  String get sipPeerDetailCapabilities;
-
   /// Device class label for unknown device type.
   ///
   /// In en, this message translates to:
@@ -55628,12 +55544,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Technical details'**
   String get sipPeerDetailExpertToggle;
-
-  /// Title for the SIP debug counters screen.
-  ///
-  /// In en, this message translates to:
-  /// **'SIP Debug Counters'**
-  String get sipCountersTitle;
 
   /// SIP debug counter row: frames of one message type sent. {type} is a wire identifier such as CAP_BEACON and stays untranslated.
   ///
@@ -55743,23 +55653,11 @@ abstract class AppLocalizations {
   /// **'Handshake'**
   String get sipHubTitle;
 
-  /// Section header for discovered SIP peers.
-  ///
-  /// In en, this message translates to:
-  /// **'People'**
-  String get sipHubSectionPeers;
-
   /// Section header for active DM sessions.
   ///
   /// In en, this message translates to:
   /// **'Conversations'**
   String get sipHubSectionConversations;
-
-  /// Section header for pending handshake consent requests.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection requests'**
-  String get sipHubSectionIncomingRequests;
 
   /// Section header for the collapsed list of locally-blocked peers in SIP Hub. The section appears only when at least one peer is blocked. Tapping the row expands the list and exposes per-peer Unblock affordances.
   ///
@@ -55782,13 +55680,13 @@ abstract class AppLocalizations {
   /// Title of the confirmation sheet when the user taps Unblock in the SIP Hub Blocked section.
   ///
   /// In en, this message translates to:
-  /// **'Unblock this node?'**
+  /// **'Unblock this person?'**
   String get sipHubUnblockConfirmTitle;
 
   /// Body of the SIP Hub Unblock confirmation sheet. Calls out that history is preserved and that future inbound traffic from the peer will reach the user again.
   ///
   /// In en, this message translates to:
-  /// **'This node will be able to send you handshake requests, messages, and sketches again. Your previous conversation history with them is unchanged.'**
+  /// **'They will be able to send you Handshake requests and messages again.'**
   String get sipHubUnblockConfirmBody;
 
   /// Confirm button label inside the Unblock confirmation sheet. Marked as a non-destructive primary action.
@@ -55806,7 +55704,7 @@ abstract class AppLocalizations {
   /// Subtitle under each blocked peer's row explaining the local effect of the block.
   ///
   /// In en, this message translates to:
-  /// **'Inbound traffic silently dropped'**
+  /// **'You will not hear from them'**
   String get sipHubBlockedPeerSubtitle;
 
   /// Section header on the SIP hub for the user's own local mesh services.
@@ -55820,60 +55718,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create Service'**
   String get sipHubCreateServiceCta;
-
-  /// Capability chip label indicating peer supports overlay link v0.2.
-  ///
-  /// In en, this message translates to:
-  /// **'Overlay link v0.2'**
-  String get sipHubPeerDetailOverlayLink;
-
-  /// Capability chip label indicating peer supports overlay resource v0.2.
-  ///
-  /// In en, this message translates to:
-  /// **'Overlay resource v0.2'**
-  String get sipHubPeerDetailOverlayResource;
-
-  /// Capability chip label indicating peer supports overlay secure v0.3 (encrypted DM session).
-  ///
-  /// In en, this message translates to:
-  /// **'Overlay secure v0.3'**
-  String get sipHubPeerDetailOverlaySecure;
-
-  /// Primary CTA on the peer detail sheet that opens the active DM conversation with the peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Open chat'**
-  String get sipHubPeerDetailOpenChat;
-
-  /// Header label above the list of services advertised by a remote peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Services'**
-  String get sipHubPeerServicesHeader;
-
-  /// Secondary line on a peer's advertised service tile showing version and metadata size.
-  ///
-  /// In en, this message translates to:
-  /// **'v{major}.{minor} · {bytes}B metadata'**
-  String sipHubPeerServiceVersionLine(int major, int minor, int bytes);
-
-  /// Indicator on the peer tile for extra services beyond the inline preview cap.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count}'**
-  String sipHubPeerServiceMoreCount(int count);
-
-  /// Subtitle shown below the peer name and hex ID on the incoming handshake request card.
-  ///
-  /// In en, this message translates to:
-  /// **'wants to connect'**
-  String get sipHubIncomingRequestWantsToConnect;
-
-  /// Tiny pulsing badge on the incoming handshake request card indicating the request is current and time-sensitive.
-  ///
-  /// In en, this message translates to:
-  /// **'Live'**
-  String get sipHubIncomingRequestLiveLabel;
 
   /// Accept button label for incoming handshake requests.
   ///
@@ -55893,22 +55737,22 @@ abstract class AppLocalizations {
   /// **'Block'**
   String get sipHubBlock;
 
-  /// Body copy explaining what tapping Accept on a handshake request authorises. Shown above Accept / Decline / Block on the incoming request card.
+  /// Explains what accepting a Handshake request allows. Makes no encryption claim.
   ///
   /// In en, this message translates to:
-  /// **'Accepting lets this node send you encrypted direct messages and sketches over the mesh. You can mute, block, or remove the conversation at any time.'**
+  /// **'Accepting lets them chat with you and send sketches, games, Morse and tunes over the radio. You can block them at any time.'**
   String get sipHubConsentBody;
 
   /// Title of the confirmation sheet shown when the user taps Block on an incoming handshake request.
   ///
   /// In en, this message translates to:
-  /// **'Block this node?'**
+  /// **'Block this person?'**
   String get sipHubBlockConfirmTitle;
 
   /// Body of the Block confirmation sheet shown on the SIP Hub incoming handshake request card.
   ///
   /// In en, this message translates to:
-  /// **'Future messages and handshake requests from this node will be silently dropped. They won\'t be notified - they\'ll see your node as unreachable. You can unblock from Trust & Safety settings later.'**
+  /// **'You will not hear from them: their requests and messages are ignored on this phone. They are not told. You can unblock them in the Blocked section of Handshake.'**
   String get sipHubBlockConfirmBody;
 
   /// Destructive confirm button label inside the Block confirmation sheet.
@@ -56481,18 +56325,6 @@ abstract class AppLocalizations {
   /// **'Capacity-limited'**
   String get meshCapacityPressureCapacityLimited;
 
-  /// Title of the confirmation sheet shown when the user taps Block in the Mesh Explorer peer detail sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Block this node?'**
-  String get meshExplorerBlockConfirmTitle;
-
-  /// Body of the Block confirmation sheet shown in the Mesh Explorer peer detail sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Future messages and handshake requests from this node will be silently dropped. They won\'t be notified. You can unblock from Trust & Safety settings later.'**
-  String get meshExplorerBlockConfirmBody;
-
   /// Title of the banner shown above the DM thread the first time the user opens a session with a new peer. Reminds the user that this is someone they haven't talked to before.
   ///
   /// In en, this message translates to:
@@ -56526,25 +56358,25 @@ abstract class AppLocalizations {
   /// SIP Hub animated scanning state tagline 1. Two lines separated by \n; describes the passive-listening behaviour.
   ///
   /// In en, this message translates to:
-  /// **'Listening on your mesh for other Handshake users.\nKeep your node connected and any peers nearby will surface here.'**
+  /// **'Handshake shows people nearby who also use SocialMesh.\nKeep your radio connected and they appear here.'**
   String get sipHubScanningTagline1;
 
   /// SIP Hub animated scanning state tagline 2. Two lines separated by \n; prompts the user to take an action.
   ///
   /// In en, this message translates to:
-  /// **'Tap Look for people to send a quick roll-call.\nNearby Handshake users typically reply within a few seconds.'**
+  /// **'Tap Look for people to ask who is nearby.\nPeople nearby usually answer within a few seconds.'**
   String get sipHubScanningTagline2;
 
   /// SIP Hub animated scanning state tagline 3. Two lines separated by \n; explains background discovery.
   ///
   /// In en, this message translates to:
-  /// **'Peers show up automatically when their discovery beacons\nreach your node - no need to tap anything to find them.'**
+  /// **'People also appear on their own when their radios are heard,\nwithout you tapping anything.'**
   String get sipHubScanningTagline3;
 
   /// SIP Hub animated scanning state tagline 4. Two lines separated by \n; offers a tip when the area is quiet.
   ///
   /// In en, this message translates to:
-  /// **'Discovery runs while the app is open and your node is active.\nMove around or scan again if no one is around just yet.'**
+  /// **'Auto-scan looks again every minute while this screen is open.\nMove around or look again if nobody is nearby yet.'**
   String get sipHubScanningTagline4;
 
   /// Help overflow menu item label for the SIP Hub screen.
@@ -56562,56 +56394,32 @@ abstract class AppLocalizations {
   /// Help topic description for the SIP Hub screen.
   ///
   /// In en, this message translates to:
-  /// **'Discover and chat with nearby Handshake peers'**
+  /// **'Find people nearby who use SocialMesh and chat with them'**
   String get helpSipHubOverviewDescription;
 
   /// Help bubble: SIP Hub intro step.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to **Handshake**! This is your peer discovery hub. Nearby devices running Handshake appear here once they beacon or respond to a rollcall.'**
+  /// **'This is **Handshake**. People nearby who also use SocialMesh appear here when their radios are heard.'**
   String get helpSipHubIntroBubble;
 
   /// Help bubble: SIP Hub scan step.
   ///
   /// In en, this message translates to:
-  /// **'Tap the **scan icon** to send a rollcall request. Nearby peers will respond within seconds. Auto-scan fires every 60 seconds in the background.'**
+  /// **'Tap **Look for people** to ask who is nearby. Replies usually arrive within seconds. Auto-scan looks again every minute while this screen is open.'**
   String get helpSipHubScanBubble;
 
   /// Help bubble: SIP Hub handshake step.
   ///
   /// In en, this message translates to:
-  /// **'Once you see a peer, tap **Handshake** to exchange identity. After the handshake you can open an **end-to-end encrypted** ephemeral DM - no servers, no accounts.'**
+  /// **'Tap a person to see their profile. **Send Handshake request** asks them to connect. Once they accept, you can chat, sketch, play games and send Morse and tunes.'**
   String get helpSipHubHandshakeBubble;
 
   /// Help bubble: SIP Hub privacy step.
   ///
   /// In en, this message translates to:
-  /// **'All discovery is **anonymous by default**. Peers only reveal a rotating 4-byte ambient ID until you mutually agree to a handshake.'**
+  /// **'Every Handshake request waits for your answer. You choose **Accept** or **Decline**, and you can **Block** anyone from their profile.'**
   String get helpSipHubPrivacyBubble;
-
-  /// Status badge shown during a handshake.
-  ///
-  /// In en, this message translates to:
-  /// **'Connecting…'**
-  String get sipHubHandshaking;
-
-  /// Status badge after handshake completes.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to chat'**
-  String get sipHubReady;
-
-  /// Status badge on peer tile when a DM session already exists.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get sipHubConnected;
-
-  /// Subtitle for conversations with no messages.
-  ///
-  /// In en, this message translates to:
-  /// **'No messages yet'**
-  String get sipHubNoMessages;
 
   /// Snackbar confirmation when auto-scan is turned on.
   ///
@@ -56624,18 +56432,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto-discovery off'**
   String get sipAutoScanDisabled;
-
-  /// Label for the auto-scan toggle in the overflow menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-scan'**
-  String get sipAutoScanToggle;
-
-  /// Overflow menu item to trigger a one-shot SIP scan, regardless of auto-scan state.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan now'**
-  String get sipScanNow;
 
   /// Label shown while a SIP scan is in progress.
   ///
@@ -56691,16 +56487,16 @@ abstract class AppLocalizations {
   /// **'{peerName}'**
   String notificationSipDmTitle(String peerName);
 
-  /// Notification title when a secure chat session is established.
+  /// Notification title when a Handshake request is accepted and a conversation starts. Makes no security claim.
   ///
   /// In en, this message translates to:
-  /// **'Secure Chat Ready'**
+  /// **'Handshake connected'**
   String get notificationSipHandshakeTitle;
 
   /// Notification body when a SIP handshake completes.
   ///
   /// In en, this message translates to:
-  /// **'You can now send private messages with {peerName}.'**
+  /// **'You\'re connected with {peerName}.'**
   String notificationSipHandshakeBody(String peerName);
 
   /// Android notification channel name for ephemeral DM messages.
@@ -56721,10 +56517,10 @@ abstract class AppLocalizations {
   /// **'Connection Request'**
   String get notificationSipHandshakeRequestTitle;
 
-  /// Notification body when an incoming SIP handshake request (HS_HELLO) is received.
+  /// Notification body when someone sends a Handshake request. Makes no security claim.
   ///
   /// In en, this message translates to:
-  /// **'{peerName} wants to establish a secure connection.'**
+  /// **'{peerName} wants to connect with Handshake.'**
   String notificationSipHandshakeRequestBody(String peerName);
 
   /// Notification title when a SIP handshake request is declined by the remote peer.
@@ -57549,114 +57345,6 @@ abstract class AppLocalizations {
   /// **'Simulated Faults'**
   String get mrrpHarnessCountersSimFaults;
 
-  /// Title for the Mesh Explorer screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh Explorer'**
-  String get meshExplorerTitle;
-
-  /// Drawer menu label for Mesh Explorer.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh Explorer'**
-  String get meshExplorerDrawerLabel;
-
-  /// Hero status when no radio is connected.
-  ///
-  /// In en, this message translates to:
-  /// **'No radio connected'**
-  String get meshExplorerHeroDisconnected;
-
-  /// Prefix for the animated scanning empty state title (trailing space separates from keyword).
-  ///
-  /// In en, this message translates to:
-  /// **'No peers '**
-  String get meshExplorerScanningTitlePrefix;
-
-  /// Keyword for the animated scanning empty state title (gradient-animated).
-  ///
-  /// In en, this message translates to:
-  /// **'nearby'**
-  String get meshExplorerScanningTitleKeyword;
-
-  /// Suffix for the animated scanning empty state title.
-  ///
-  /// In en, this message translates to:
-  /// **''**
-  String get meshExplorerScanningTitleSuffix;
-
-  /// Animated scanning state tagline 1.
-  ///
-  /// In en, this message translates to:
-  /// **'Scans for SocialMesh peers broadcasting on the mesh'**
-  String get meshExplorerScanningTagline1;
-
-  /// Animated scanning state tagline 2.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap Scan to send a rollcall - wakes up nearby peers'**
-  String get meshExplorerScanningTagline2;
-
-  /// Animated scanning state tagline 3.
-  ///
-  /// In en, this message translates to:
-  /// **'Peers appear anonymously - handshake to identify them'**
-  String get meshExplorerScanningTagline3;
-
-  /// Animated scanning state tagline 4.
-  ///
-  /// In en, this message translates to:
-  /// **'Radio range matters - try moving closer to the mesh'**
-  String get meshExplorerScanningTagline4;
-
-  /// Help overflow menu item label for the Mesh Explorer screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Help'**
-  String get meshExplorerHelp;
-
-  /// Help topic title for the Mesh Explorer screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh Explorer'**
-  String get helpMeshExplorerOverviewTitle;
-
-  /// Help topic description for the Mesh Explorer screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Explore nearby peers and mesh services'**
-  String get helpMeshExplorerOverviewDescription;
-
-  /// Help bubble: Mesh Explorer intro step.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to **Mesh Explorer**! This shows all SocialMesh-capable peers currently in radio range. Anonymous peers appear instantly - no handshake needed.'**
-  String get helpMeshExplorerIntroBubble;
-
-  /// Help bubble: Mesh Explorer peers step.
-  ///
-  /// In en, this message translates to:
-  /// **'Each tile shows a **peer\'s ambient sigil** and capabilities. Tap a peer to view details or initiate a **SIP handshake** for identity exchange.'**
-  String get helpMeshExplorerPeersBubble;
-
-  /// Help bubble: Mesh Explorer services step.
-  ///
-  /// In en, this message translates to:
-  /// **'The **Services** section shows what nearby peers are offering - Bulletin Boards, Profiles, and more. Tap a service tile to interact with it.'**
-  String get helpMeshExplorerServicesBubble;
-
-  /// Help bubble: Mesh Explorer scan step.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the **sensor icon** to broadcast a rollcall to the mesh. Peers respond within seconds. The explorer refreshes automatically when new peers are heard.'**
-  String get helpMeshExplorerScanBubble;
-
-  /// Action button label on the animated scanning empty state.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan now'**
-  String get meshExplorerScanningAction;
-
   /// Notification title when a new SIP peer is discovered.
   ///
   /// In en, this message translates to:
@@ -57747,114 +57435,6 @@ abstract class AppLocalizations {
   /// **'Peer Discovery'**
   String get notificationChannelSipDiscovery;
 
-  /// Empty state title when no radio is connected.
-  ///
-  /// In en, this message translates to:
-  /// **'Radio not connected'**
-  String get meshExplorerNotConnectedTitle;
-
-  /// Empty state body when no radio is connected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a Meshtastic radio to discover the mesh around you'**
-  String get meshExplorerNotConnectedBody;
-
-  /// Label for an anonymous peer tile.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearby peer'**
-  String get meshExplorerPeerAnonymous;
-
-  /// Badge label for handshaked peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshaked'**
-  String get meshExplorerPeerHandshaked;
-
-  /// Badge label for verified identity peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified'**
-  String get meshExplorerPeerVerified;
-
-  /// Badge label for pinned peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Pinned'**
-  String get meshExplorerPeerPinned;
-
-  /// Hop count label for peer proximity.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 hop} other{{count} hops}}'**
-  String meshExplorerHopCount(int count);
-
-  /// Label for peers more than 2 hops away.
-  ///
-  /// In en, this message translates to:
-  /// **'3+ hops'**
-  String get meshExplorerHopCountFar;
-
-  /// Hop count label when hop data is unavailable from the transport layer.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearby'**
-  String get meshExplorerHopCountUnknown;
-
-  /// Action button to initiate SIP handshake.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake'**
-  String get meshExplorerActionHandshake;
-
-  /// Action button to view peer details.
-  ///
-  /// In en, this message translates to:
-  /// **'View'**
-  String get meshExplorerActionView;
-
-  /// Action button to request identity exchange.
-  ///
-  /// In en, this message translates to:
-  /// **'Request Identity'**
-  String get meshExplorerActionRequestIdentity;
-
-  /// Action to block a peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Block'**
-  String get meshExplorerActionBlock;
-
-  /// Action to pin an identified peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Pin Peer'**
-  String get meshExplorerActionPin;
-
-  /// Action to unpin a pinned peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Unpin Peer'**
-  String get meshExplorerActionUnpin;
-
-  /// Section in peer detail for services.
-  ///
-  /// In en, this message translates to:
-  /// **'Available Services'**
-  String get meshExplorerPeerDetailServices;
-
-  /// Section in peer detail for available actions.
-  ///
-  /// In en, this message translates to:
-  /// **'Actions'**
-  String get meshExplorerPeerDetailActions;
-
-  /// Title for mesh privacy settings screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh Privacy'**
-  String get meshExplorerPrivacyTitle;
-
   /// Section header for visibility toggles.
   ///
   /// In en, this message translates to:
@@ -57867,149 +57447,11 @@ abstract class AppLocalizations {
   /// **'Sharing'**
   String get meshExplorerPrivacySectionSharing;
 
-  /// Section header for privacy actions.
-  ///
-  /// In en, this message translates to:
-  /// **'Actions'**
-  String get meshExplorerPrivacySectionActions;
-
   /// Toggle label: broadcast presence to mesh.
   ///
   /// In en, this message translates to:
   /// **'Discoverable'**
   String get meshExplorerPrivacyDiscoverable;
-
-  /// Description for discoverable toggle.
-  ///
-  /// In en, this message translates to:
-  /// **'Broadcast your presence to nearby mesh peers'**
-  String get meshExplorerPrivacyDiscoverableSub;
-
-  /// Toggle label: respond to profile requests.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile Sharing'**
-  String get meshExplorerPrivacyProfileSharing;
-
-  /// Description for profile sharing toggle.
-  ///
-  /// In en, this message translates to:
-  /// **'Respond to profile requests from peers'**
-  String get meshExplorerPrivacyProfileSharingSub;
-
-  /// Toggle label: allow DMs from identified peers.
-  ///
-  /// In en, this message translates to:
-  /// **'Direct Messages'**
-  String get meshExplorerPrivacyDmAvailable;
-
-  /// Description for DM toggle.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow direct messages from identified peers'**
-  String get meshExplorerPrivacyDmAvailableSub;
-
-  /// Action label: clear nearby peer data.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Nearby Cache'**
-  String get meshExplorerPrivacyClearCache;
-
-  /// Description for clear cache action.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove all discovered nearby peer data'**
-  String get meshExplorerPrivacyClearCacheSub;
-
-  /// Snackbar message after clearing cache.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearby cache cleared'**
-  String get meshExplorerPrivacyCacheCleared;
-
-  /// App bar action to scan for nearby peers.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan'**
-  String get meshExplorerScanAction;
-
-  /// Snackbar message after rollcall request sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Scanning for nearby peers…'**
-  String get meshExplorerScanSent;
-
-  /// Snackbar when scan is blocked due to active mesh congestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh is busy, scan blocked'**
-  String get meshExplorerScanCooldown;
-
-  /// Snackbar after HS_HELLO sent to peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake request sent'**
-  String get meshExplorerHandshakeSent;
-
-  /// Snackbar when handshake is rate-limited or already in progress.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake on cooldown, try again shortly'**
-  String get meshExplorerHandshakeCooldown;
-
-  /// Label shown on peer tile while handshake is in-flight.
-  ///
-  /// In en, this message translates to:
-  /// **'In progress…'**
-  String get meshExplorerHandshakeInProgress;
-
-  /// Button label to accept an incoming handshake request from a nearby peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get meshExplorerHandshakeAccept;
-
-  /// Button label to decline an incoming handshake request from a nearby peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline'**
-  String get meshExplorerHandshakeDecline;
-
-  /// Subtitle shown on peer detail when a pending handshake request exists from this peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Handshake request received'**
-  String get meshExplorerHandshakeReceived;
-
-  /// Compact status showing peer and service counts.
-  ///
-  /// In en, this message translates to:
-  /// **'{peers} nearby · {services} live'**
-  String meshExplorerStatusPeersAndServices(int peers, int services);
-
-  /// Section header for currently active services.
-  ///
-  /// In en, this message translates to:
-  /// **'Live now'**
-  String get meshExplorerSectionLiveNow;
-
-  /// Section header for compact nearby peers strip.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearby'**
-  String get meshExplorerSectionNearbyPeers;
-
-  /// Audience badge for open/public services.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get meshExplorerCardOpen;
-
-  /// Badge indicating a service is currently live.
-  ///
-  /// In en, this message translates to:
-  /// **'LIVE'**
-  String get meshExplorerCardLive;
 
   /// Freshness label for services seen in the last minute.
   ///
@@ -58028,30 +57470,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}h ago'**
   String meshExplorerFreshnessHours(int count);
-
-  /// Empty state headline when no services are available.
-  ///
-  /// In en, this message translates to:
-  /// **'Discover the mesh'**
-  String get meshExplorerEmptyTitle;
-
-  /// Empty state description encouraging service discovery.
-  ///
-  /// In en, this message translates to:
-  /// **'Things shared by nearby people will show up here. Updates, questions, checklists, alerts, and readings all travel over the local mesh.'**
-  String get meshExplorerEmptyBody;
-
-  /// Action button on empty state to create a service.
-  ///
-  /// In en, this message translates to:
-  /// **'Share something'**
-  String get meshExplorerEmptyAction;
-
-  /// Action button in not-connected empty state.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a radio'**
-  String get meshExplorerNotConnectedAction;
 
   /// App bar title for the template picker / create service screen.
   ///
@@ -61298,12 +60716,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Service ID: {serviceId}'**
   String meshServicesNetworkServiceId(String serviceId);
-
-  /// Byline for a nearby shared item when the creator is anonymous.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared by someone nearby'**
-  String get meshServicesSharedByAnonymous;
 
   /// Byline for a nearby shared item when the creator identity is known.
   ///
@@ -68960,6 +68372,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{level}: {place}'**
   String mqttTopicFinderRungTitle(String level, String place);
+
+  /// Handshake screen section header for incoming and outgoing connection requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get handshakeSectionRequests;
+
+  /// Handshake screen section header for people heard nearby who also use SocialMesh.
+  ///
+  /// In en, this message translates to:
+  /// **'People nearby'**
+  String get handshakeSectionPeopleNearby;
+
+  /// Handshake screen section header for services people nearby are sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared nearby'**
+  String get handshakeSectionSharedNearby;
+
+  /// Time left on a Handshake request, in whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left'**
+  String handshakeTimeLeftMinutes(int minutes);
+
+  /// Time left on a Handshake request, in seconds, shown under one minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s left'**
+  String handshakeTimeLeftSeconds(int seconds);
+
+  /// Relationship state: the user sent a Handshake request and the other person has not answered yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for their answer'**
+  String get handshakeStateWaiting;
+
+  /// Relationship state: a request was accepted and the two radios are finishing the exchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting'**
+  String get handshakeStateConnecting;
+
+  /// Relationship state: someone's Handshake request expired before the user answered. The row stays until dismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Request expired'**
+  String get handshakeStateRequestExpired;
+
+  /// Relationship state: the user's Handshake request got no answer before it expired.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer. Your request expired.'**
+  String get handshakeStateNoAnswer;
+
+  /// Relationship state: the other person declined the user's Handshake request.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get handshakeStateDeclined;
+
+  /// Relationship state: the Handshake request could not be completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach them'**
+  String get handshakeStateCouldNotReach;
+
+  /// Relationship state: the user blocked this person.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get handshakeStateBlocked;
+
+  /// When the user can send another Handshake request after one failed, in whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask again in {minutes} min'**
+  String handshakeCooldownWaitMinutes(int minutes);
+
+  /// When the user can send another Handshake request after one failed, in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask again in {seconds} s'**
+  String handshakeCooldownWaitSeconds(int seconds);
+
+  /// One-sentence reason for the wait between Handshake requests to the same person.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests are spaced out so everyone gets a fair share of the radio.'**
+  String get handshakeCooldownReason;
+
+  /// Reachability as history: the person was heard less than a minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Last heard just now'**
+  String get handshakeLastHeardJustNow;
+
+  /// Reachability as history: minutes since the person's radio was last heard.
+  ///
+  /// In en, this message translates to:
+  /// **'Last heard {minutes} min ago'**
+  String handshakeLastHeardMinutes(int minutes);
+
+  /// Reachability as history: hours since the person's radio was last heard (under two hours).
+  ///
+  /// In en, this message translates to:
+  /// **'Last heard {hours} h ago'**
+  String handshakeLastHeardHours(int hours);
+
+  /// Reachability as history: the person's radio has not been heard for more than two hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Not heard recently'**
+  String get handshakeNotHeardRecently;
+
+  /// When a Handshake conversation ends, in whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat ends in {hours} h'**
+  String handshakeChatEndsInHours(int hours);
+
+  /// When a Handshake conversation ends, in minutes, shown under one hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat ends in {minutes} min'**
+  String handshakeChatEndsInMinutes(int minutes);
+
+  /// Profile primary action that sends a Handshake request over the radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Handshake request'**
+  String get handshakeSendRequest;
+
+  /// Profile primary action for someone the user connected with before; sends a new Handshake request.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new Handshake'**
+  String get handshakeStartNew;
+
+  /// Line under the Send Handshake request button.
+  ///
+  /// In en, this message translates to:
+  /// **'This sends a request over the radio.'**
+  String get handshakeSendRequestHint;
+
+  /// Action that stops waiting for an answer to the user's Handshake request. Local only.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw request'**
+  String get handshakeWithdraw;
+
+  /// Explains that withdrawing is local and cannot recall a request already transmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'This stops waiting on this phone. A request that has already gone out cannot be recalled.'**
+  String get handshakeWithdrawHint;
+
+  /// Profile primary action that opens the existing Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Open conversation'**
+  String get handshakeOpenConversation;
+
+  /// Shown when Handshake requests are turned off in Handshake settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake requests are turned off in Handshake settings.'**
+  String get handshakeRequestsTurnedOff;
+
+  /// Profile section header listing what the user and this person can do together.
+  ///
+  /// In en, this message translates to:
+  /// **'Together you can'**
+  String get handshakeTogetherTitle;
+
+  /// Outcome the person's app supports: chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get handshakeCapabilityChat;
+
+  /// Outcome the person's app supports: sending sketches.
+  ///
+  /// In en, this message translates to:
+  /// **'Sketch'**
+  String get handshakeCapabilitySketch;
+
+  /// Outcome the person's app supports: playing games.
+  ///
+  /// In en, this message translates to:
+  /// **'Play games'**
+  String get handshakeCapabilityGames;
+
+  /// Outcome the person's app supports: sending Morse and tunes.
+  ///
+  /// In en, this message translates to:
+  /// **'Morse and tunes'**
+  String get handshakeCapabilityMorseTunes;
+
+  /// Profile section header listing services this person shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by them'**
+  String get handshakeSharedByThemTitle;
+
+  /// Technical details row label: the radio node id.
+  ///
+  /// In en, this message translates to:
+  /// **'Node ID'**
+  String get handshakeTechNodeId;
+
+  /// Technical details row label: advertised capability bits shown as a hexadecimal bitmask.
+  ///
+  /// In en, this message translates to:
+  /// **'Capability bits (bitmask)'**
+  String get handshakeTechCapabilityBits;
+
+  /// Technical details row label: the largest packet size the person's app suggests. Not signal strength.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet size hint'**
+  String get handshakeTechPacketSizeHint;
+
+  /// Technical details row label: raw service identifiers.
+  ///
+  /// In en, this message translates to:
+  /// **'Service IDs'**
+  String get handshakeTechServiceIds;
+
+  /// Shown when the shared airtime budget held a Handshake request back; the app retries it.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio is busy right now, so your request may take a little longer to go out.'**
+  String get handshakeSendRadioBusy;
+
+  /// Shown when a Handshake request cannot be sent to this person.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot send a Handshake request to this person.'**
+  String get handshakeSendNotAllowed;
+
+  /// Shown when Handshake is not running, for example with no radio connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake is not available right now. Check that your radio is connected.'**
+  String get handshakeSendUnavailable;
+
+  /// Shown when the user taps Accept on a request that expired a moment earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has expired. Ask them to send a new one.'**
+  String get handshakeRequestExpiredFeedback;
+
+  /// Removes an expired request row from the Handshake screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get handshakeDismiss;
+
+  /// Screen reader hint on a person row: tapping opens the person's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens their profile'**
+  String get handshakeOpenProfileHint;
+
+  /// Handshake overflow menu item showing that auto-scan is on; tapping turns it off.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-scan: on'**
+  String get handshakeMenuAutoScanOn;
+
+  /// Handshake overflow menu item showing that auto-scan is off; tapping turns it on.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-scan: off'**
+  String get handshakeMenuAutoScanOff;
+
+  /// Title of the Handshake settings screen and its overflow menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake settings'**
+  String get handshakeSettingsTitle;
+
+  /// Title of the development-only Handshake diagnostics sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get handshakeDiagnosticsTitle;
+
+  /// Shown in the diagnostics sheet when every counter is zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing counted yet'**
+  String get handshakeDiagnosticsEmpty;
+
+  /// Not-connected state title, text before the highlighted keyword. Keep trailing space if the language needs it.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a radio to use '**
+  String get handshakeNotConnectedTitlePrefix;
+
+  /// Not-connected state title, highlighted keyword (brand name, verbatim).
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake'**
+  String get handshakeNotConnectedTitleKeyword;
+
+  /// Not-connected state title, text after the highlighted keyword. Empty in English.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get handshakeNotConnectedTitleSuffix;
+
+  /// Not-connected state line explaining Handshake needs a connected radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake finds people nearby through your connected radio.'**
+  String get handshakeNotConnectedTagline;
+
+  /// Handshake settings: what the Discoverable switch does.
+  ///
+  /// In en, this message translates to:
+  /// **'Your radio answers when people nearby look for others, and shares your services.'**
+  String get handshakeSettingsDiscoverableSub;
+
+  /// Handshake settings: switch for sending and receiving Handshake requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake requests'**
+  String get handshakeSettingsRequests;
+
+  /// Handshake settings: what the Handshake requests switch does.
+  ///
+  /// In en, this message translates to:
+  /// **'Send and receive requests to connect. When off, you cannot send requests and requests to you are ignored.'**
+  String get handshakeSettingsRequestsSub;
+
+  /// Handshake settings: switch for answering profile requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your profile'**
+  String get handshakeSettingsProfileSharing;
+
+  /// Handshake settings: what the profile sharing switch does.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer profile requests from people nearby.'**
+  String get handshakeSettingsProfileSharingSub;
+
+  /// Handshake settings: action that clears the People nearby list.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear people nearby'**
+  String get handshakeSettingsClearPeople;
+
+  /// Handshake settings: what clearing People nearby does.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove everyone from People nearby on this phone. They appear again when their radios are heard.'**
+  String get handshakeSettingsClearPeopleSub;
+
+  /// Confirm sheet title before clearing People nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear people nearby?'**
+  String get handshakeSettingsClearConfirmTitle;
+
+  /// Confirm sheet body before clearing People nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is removed from People nearby on this phone. They appear again when their radios are heard.'**
+  String get handshakeSettingsClearConfirmBody;
+
+  /// Confirm button that clears People nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get handshakeSettingsClearConfirmAction;
+
+  /// Snackbar after People nearby is cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'People nearby cleared'**
+  String get handshakeSettingsCleared;
+
+  /// Android notification channel name for Handshake requests and connection events.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake requests'**
+  String get notificationChannelHandshakeRequests;
+
+  /// Android notification channel name for Handshake conversation messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake messages'**
+  String get notificationChannelHandshakeMessages;
+
+  /// Shown on an incoming Handshake request once the sender's own answer window has passed. Accept is still offered.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked {minutes} min ago. They may have stopped waiting.'**
+  String handshakeRequestMayHaveStoppedWaiting(int minutes);
 }
 
 class _AppLocalizationsDelegate

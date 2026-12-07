@@ -42132,35 +42132,9 @@
   "@sipDiscoveryScanButton": {
     "description": "Button to trigger a SocialMesh rollcall scan."
   },
-  "sipHandshakeAction": "Connect",
-  "@sipHandshakeAction": {
-    "description": "Button label to initiate a SIP handshake with a peer."
-  },
-  "sipHandshakeInProgress": "Connecting…",
-  "@sipHandshakeInProgress": {
-    "description": "Status text while handshake is ongoing."
-  },
-  "sipHandshakeComplete": "Connected",
-  "@sipHandshakeComplete": {
-    "description": "Status text when handshake completes successfully."
-  },
-  "sipHandshakeFailed": "Could not connect",
-  "@sipHandshakeFailed": {
-    "description": "Status text when handshake fails."
-  },
   "sipHandshakePendingLabel": "Wants to connect",
   "@sipHandshakePendingLabel": {
     "description": "Chip label shown on a peer tile when they have sent an incoming handshake request awaiting user action. Phrasing reads as incoming, matching the consent card heading."
-  },
-  "sipHandshakeCooldown": "Wait {time}",
-  "@sipHandshakeCooldown": {
-    "description": "Chip label shown on a peer tile while the per-peer fail cooldown is active after a failed handshake. The peer tile also disables taps for this duration so the user can't trigger a no-op initiation. {time} is a compact human-readable duration like '1m 50s' or '12s'.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "1m 50s"
-      }
-    }
   },
   "sipDmTitle": "Mesh message",
   "@sipDmTitle": {
@@ -42758,54 +42732,6 @@
   "@sipPeerDetailDeviceClass": {
     "description": "Label for the peer's device class."
   },
-  "sipPeerDetailFeatures": "Capabilities",
-  "@sipPeerDetailFeatures": {
-    "description": "Label for the peer's SIP feature bitmap."
-  },
-  "sipPeerDetailMtu": "Signal strength hint",
-  "@sipPeerDetailMtu": {
-    "description": "Label for the peer's advertised MTU hint."
-  },
-  "sipPeerDetailLastSeen": "Last Seen",
-  "@sipPeerDetailLastSeen": {
-    "description": "Label for when the peer was last seen."
-  },
-  "sipPeerDetailJustNow": "Just now",
-  "@sipPeerDetailJustNow": {
-    "description": "Text shown when a peer was seen very recently."
-  },
-  "sipPeerDetailMinutesAgo": "{count} {count, plural, =1{minute} other{minutes}} ago",
-  "@sipPeerDetailMinutesAgo": {
-    "description": "Text shown for how many minutes ago a peer was last seen.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "sipPeerDetailHoursAgo": "{count} {count, plural, =1{hour} other{hours}} ago",
-  "@sipPeerDetailHoursAgo": {
-    "description": "Text shown for how many hours ago a peer was last seen.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "sipPeerDetailSupportsSip1": "Identity & secure connection",
-  "@sipPeerDetailSupportsSip1": {
-    "description": "Label indicating the peer supports SIP-1."
-  },
-  "sipPeerDetailSupportsSip3": "Contact exchange",
-  "@sipPeerDetailSupportsSip3": {
-    "description": "Label indicating the peer supports SIP-3."
-  },
-  "sipPeerDetailCapabilities": "What they support",
-  "@sipPeerDetailCapabilities": {
-    "description": "Section header for peer capabilities."
-  },
   "sipPeerDetailDeviceUnknown": "Unknown",
   "@sipPeerDetailDeviceUnknown": {
     "description": "Device class label for unknown device type."
@@ -42834,10 +42760,6 @@
   "sipPeerDetailExpertToggle": "Technical details",
   "@sipPeerDetailExpertToggle": {
     "description": "Toggle label for expert/diagnostic fields in peer detail sheet."
-  },
-  "sipCountersTitle": "SIP Debug Counters",
-  "@sipCountersTitle": {
-    "description": "Title for the SIP debug counters screen."
   },
   "sipCounterTypeSent": "{type} sent",
   "@sipCounterTypeSent": {
@@ -42923,17 +42845,9 @@
   "@sipHubTitle": {
     "description": "Title for the SIP Hub screen."
   },
-  "sipHubSectionPeers": "People",
-  "@sipHubSectionPeers": {
-    "description": "Section header for discovered SIP peers."
-  },
   "sipHubSectionConversations": "Conversations",
   "@sipHubSectionConversations": {
     "description": "Section header for active DM sessions."
-  },
-  "sipHubSectionIncomingRequests": "Connection requests",
-  "@sipHubSectionIncomingRequests": {
-    "description": "Section header for pending handshake consent requests."
   },
   "sipHubSectionBlocked": "Blocked",
   "@sipHubSectionBlocked": {
@@ -42947,11 +42861,11 @@
   "@sipHubUnblockAction": {
     "description": "Button label inside the Blocked section that, when tapped, unblocks the corresponding peer after a confirmation sheet."
   },
-  "sipHubUnblockConfirmTitle": "Unblock this node?",
+  "sipHubUnblockConfirmTitle": "Unblock this person?",
   "@sipHubUnblockConfirmTitle": {
     "description": "Title of the confirmation sheet when the user taps Unblock in the SIP Hub Blocked section."
   },
-  "sipHubUnblockConfirmBody": "This node will be able to send you handshake requests, messages, and sketches again. Your previous conversation history with them is unchanged.",
+  "sipHubUnblockConfirmBody": "They will be able to send you Handshake requests and messages again.",
   "@sipHubUnblockConfirmBody": {
     "description": "Body of the SIP Hub Unblock confirmation sheet. Calls out that history is preserved and that future inbound traffic from the peer will reach the user again."
   },
@@ -42963,7 +42877,7 @@
   "@sipHubUnblockConfirmCancel": {
     "description": "Cancel button label inside the Unblock confirmation sheet."
   },
-  "sipHubBlockedPeerSubtitle": "Inbound traffic silently dropped",
+  "sipHubBlockedPeerSubtitle": "You will not hear from them",
   "@sipHubBlockedPeerSubtitle": {
     "description": "Subtitle under each blocked peer's row explaining the local effect of the block."
   },
@@ -42974,63 +42888,6 @@
   "sipHubCreateServiceCta": "Create Service",
   "@sipHubCreateServiceCta": {
     "description": "Primary CTA label on the SIP hub 'Your Services' section that opens the service creation wizard."
-  },
-  "sipHubPeerDetailOverlayLink": "Overlay link v0.2",
-  "@sipHubPeerDetailOverlayLink": {
-    "description": "Capability chip label indicating peer supports overlay link v0.2."
-  },
-  "sipHubPeerDetailOverlayResource": "Overlay resource v0.2",
-  "@sipHubPeerDetailOverlayResource": {
-    "description": "Capability chip label indicating peer supports overlay resource v0.2."
-  },
-  "sipHubPeerDetailOverlaySecure": "Overlay secure v0.3",
-  "@sipHubPeerDetailOverlaySecure": {
-    "description": "Capability chip label indicating peer supports overlay secure v0.3 (encrypted DM session)."
-  },
-  "sipHubPeerDetailOpenChat": "Open chat",
-  "@sipHubPeerDetailOpenChat": {
-    "description": "Primary CTA on the peer detail sheet that opens the active DM conversation with the peer."
-  },
-  "sipHubPeerServicesHeader": "Services",
-  "@sipHubPeerServicesHeader": {
-    "description": "Header label above the list of services advertised by a remote peer."
-  },
-  "sipHubPeerServiceVersionLine": "v{major}.{minor} · {bytes}B metadata",
-  "@sipHubPeerServiceVersionLine": {
-    "description": "Secondary line on a peer's advertised service tile showing version and metadata size.",
-    "placeholders": {
-      "major": {
-        "type": "int",
-        "example": "1"
-      },
-      "minor": {
-        "type": "int",
-        "example": "0"
-      },
-      "bytes": {
-        "type": "int",
-        "example": "24"
-      }
-    }
-  },
-  "sipHubPeerServiceMoreCount": "+{count}",
-  "@sipHubPeerServiceMoreCount": {
-    "description": "Indicator on the peer tile for extra services beyond the inline preview cap.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "sipHubIncomingRequestWantsToConnect": "wants to connect",
-  "@sipHubIncomingRequestWantsToConnect": {
-    "description": "Subtitle shown below the peer name and hex ID on the incoming handshake request card."
-  },
-  "sipHubIncomingRequestLiveLabel": "Live",
-  "@sipHubIncomingRequestLiveLabel": {
-    "description": "Tiny pulsing badge on the incoming handshake request card indicating the request is current and time-sensitive."
   },
   "sipHubAccept": "Accept",
   "@sipHubAccept": {
@@ -43044,15 +42901,15 @@
   "@sipHubBlock": {
     "description": "Block button label on the incoming handshake request card. Blocking silently drops the pending request and persists a local block - no HS_DECLINE is sent on the wire."
   },
-  "sipHubConsentBody": "Accepting lets this node send you encrypted direct messages and sketches over the mesh. You can mute, block, or remove the conversation at any time.",
+  "sipHubConsentBody": "Accepting lets them chat with you and send sketches, games, Morse and tunes over the radio. You can block them at any time.",
   "@sipHubConsentBody": {
-    "description": "Body copy explaining what tapping Accept on a handshake request authorises. Shown above Accept / Decline / Block on the incoming request card."
+    "description": "Explains what accepting a Handshake request allows. Makes no encryption claim."
   },
-  "sipHubBlockConfirmTitle": "Block this node?",
+  "sipHubBlockConfirmTitle": "Block this person?",
   "@sipHubBlockConfirmTitle": {
     "description": "Title of the confirmation sheet shown when the user taps Block on an incoming handshake request."
   },
-  "sipHubBlockConfirmBody": "Future messages and handshake requests from this node will be silently dropped. They won't be notified - they'll see your node as unreachable. You can unblock from Trust & Safety settings later.",
+  "sipHubBlockConfirmBody": "You will not hear from them: their requests and messages are ignored on this phone. They are not told. You can unblock them in the Blocked section of Handshake.",
   "@sipHubBlockConfirmBody": {
     "description": "Body of the Block confirmation sheet shown on the SIP Hub incoming handshake request card."
   },
@@ -43477,14 +43334,6 @@
   "@meshCapacityPressureCapacityLimited": {
     "description": "Pressure label when the mesh is at or beyond the safe capacity for the active preset."
   },
-  "meshExplorerBlockConfirmTitle": "Block this node?",
-  "@meshExplorerBlockConfirmTitle": {
-    "description": "Title of the confirmation sheet shown when the user taps Block in the Mesh Explorer peer detail sheet."
-  },
-  "meshExplorerBlockConfirmBody": "Future messages and handshake requests from this node will be silently dropped. They won't be notified. You can unblock from Trust & Safety settings later.",
-  "@meshExplorerBlockConfirmBody": {
-    "description": "Body of the Block confirmation sheet shown in the Mesh Explorer peer detail sheet."
-  },
   "sipDmFirstContactBannerTitle": "First contact",
   "@sipDmFirstContactBannerTitle": {
     "description": "Title of the banner shown above the DM thread the first time the user opens a session with a new peer. Reminds the user that this is someone they haven't talked to before."
@@ -43505,19 +43354,19 @@
   "@sipHubScanningTitleSuffix": {
     "description": "Suffix for the animated SIP Hub scanning empty state title."
   },
-  "sipHubScanningTagline1": "Listening on your mesh for other Handshake users.\nKeep your node connected and any peers nearby will surface here.",
+  "sipHubScanningTagline1": "Handshake shows people nearby who also use SocialMesh.\nKeep your radio connected and they appear here.",
   "@sipHubScanningTagline1": {
     "description": "SIP Hub animated scanning state tagline 1. Two lines separated by \\n; describes the passive-listening behaviour."
   },
-  "sipHubScanningTagline2": "Tap Look for people to send a quick roll-call.\nNearby Handshake users typically reply within a few seconds.",
+  "sipHubScanningTagline2": "Tap Look for people to ask who is nearby.\nPeople nearby usually answer within a few seconds.",
   "@sipHubScanningTagline2": {
     "description": "SIP Hub animated scanning state tagline 2. Two lines separated by \\n; prompts the user to take an action."
   },
-  "sipHubScanningTagline3": "Peers show up automatically when their discovery beacons\nreach your node - no need to tap anything to find them.",
+  "sipHubScanningTagline3": "People also appear on their own when their radios are heard,\nwithout you tapping anything.",
   "@sipHubScanningTagline3": {
     "description": "SIP Hub animated scanning state tagline 3. Two lines separated by \\n; explains background discovery."
   },
-  "sipHubScanningTagline4": "Discovery runs while the app is open and your node is active.\nMove around or scan again if no one is around just yet.",
+  "sipHubScanningTagline4": "Auto-scan looks again every minute while this screen is open.\nMove around or look again if nobody is nearby yet.",
   "@sipHubScanningTagline4": {
     "description": "SIP Hub animated scanning state tagline 4. Two lines separated by \\n; offers a tip when the area is quiet."
   },
@@ -43529,41 +43378,25 @@
   "@helpSipHubOverviewTitle": {
     "description": "Help topic title for the SIP Hub screen."
   },
-  "helpSipHubOverviewDescription": "Discover and chat with nearby Handshake peers",
+  "helpSipHubOverviewDescription": "Find people nearby who use SocialMesh and chat with them",
   "@helpSipHubOverviewDescription": {
     "description": "Help topic description for the SIP Hub screen."
   },
-  "helpSipHubIntroBubble": "Welcome to **Handshake**! This is your peer discovery hub. Nearby devices running Handshake appear here once they beacon or respond to a rollcall.",
+  "helpSipHubIntroBubble": "This is **Handshake**. People nearby who also use SocialMesh appear here when their radios are heard.",
   "@helpSipHubIntroBubble": {
     "description": "Help bubble: SIP Hub intro step."
   },
-  "helpSipHubScanBubble": "Tap the **scan icon** to send a rollcall request. Nearby peers will respond within seconds. Auto-scan fires every 60 seconds in the background.",
+  "helpSipHubScanBubble": "Tap **Look for people** to ask who is nearby. Replies usually arrive within seconds. Auto-scan looks again every minute while this screen is open.",
   "@helpSipHubScanBubble": {
     "description": "Help bubble: SIP Hub scan step."
   },
-  "helpSipHubHandshakeBubble": "Once you see a peer, tap **Handshake** to exchange identity. After the handshake you can open an **end-to-end encrypted** ephemeral DM - no servers, no accounts.",
+  "helpSipHubHandshakeBubble": "Tap a person to see their profile. **Send Handshake request** asks them to connect. Once they accept, you can chat, sketch, play games and send Morse and tunes.",
   "@helpSipHubHandshakeBubble": {
     "description": "Help bubble: SIP Hub handshake step."
   },
-  "helpSipHubPrivacyBubble": "All discovery is **anonymous by default**. Peers only reveal a rotating 4-byte ambient ID until you mutually agree to a handshake.",
+  "helpSipHubPrivacyBubble": "Every Handshake request waits for your answer. You choose **Accept** or **Decline**, and you can **Block** anyone from their profile.",
   "@helpSipHubPrivacyBubble": {
     "description": "Help bubble: SIP Hub privacy step."
-  },
-  "sipHubHandshaking": "Connecting…",
-  "@sipHubHandshaking": {
-    "description": "Status badge shown during a handshake."
-  },
-  "sipHubReady": "Ready to chat",
-  "@sipHubReady": {
-    "description": "Status badge after handshake completes."
-  },
-  "sipHubConnected": "Connected",
-  "@sipHubConnected": {
-    "description": "Status badge on peer tile when a DM session already exists."
-  },
-  "sipHubNoMessages": "No messages yet",
-  "@sipHubNoMessages": {
-    "description": "Subtitle for conversations with no messages."
   },
   "sipAutoScanEnabled": "Auto-discovery on",
   "@sipAutoScanEnabled": {
@@ -43572,14 +43405,6 @@
   "sipAutoScanDisabled": "Auto-discovery off",
   "@sipAutoScanDisabled": {
     "description": "Snackbar confirmation when auto-scan is turned off."
-  },
-  "sipAutoScanToggle": "Auto-scan",
-  "@sipAutoScanToggle": {
-    "description": "Label for the auto-scan toggle in the overflow menu."
-  },
-  "sipScanNow": "Scan now",
-  "@sipScanNow": {
-    "description": "Overflow menu item to trigger a one-shot SIP scan, regardless of auto-scan state."
   },
   "sipScanningIndicator": "Scanning…",
   "@sipScanningIndicator": {
@@ -43623,11 +43448,11 @@
       }
     }
   },
-  "notificationSipHandshakeTitle": "Secure Chat Ready",
+  "notificationSipHandshakeTitle": "Handshake connected",
   "@notificationSipHandshakeTitle": {
-    "description": "Notification title when a secure chat session is established."
+    "description": "Notification title when a Handshake request is accepted and a conversation starts. Makes no security claim."
   },
-  "notificationSipHandshakeBody": "You can now send private messages with {peerName}.",
+  "notificationSipHandshakeBody": "You're connected with {peerName}.",
   "@notificationSipHandshakeBody": {
     "description": "Notification body when a SIP handshake completes.",
     "placeholders": {
@@ -43649,9 +43474,9 @@
   "@notificationSipHandshakeRequestTitle": {
     "description": "Notification title when another peer sends a secure connection request."
   },
-  "notificationSipHandshakeRequestBody": "{peerName} wants to establish a secure connection.",
+  "notificationSipHandshakeRequestBody": "{peerName} wants to connect with Handshake.",
   "@notificationSipHandshakeRequestBody": {
-    "description": "Notification body when an incoming SIP handshake request (HS_HELLO) is received.",
+    "description": "Notification body when someone sends a Handshake request. Makes no security claim.",
     "placeholders": {
       "peerName": {
         "type": "String",
@@ -44310,78 +44135,6 @@
   "@mrrpHarnessCountersSimFaults": {
     "description": "Counter label: simulated faults injected."
   },
-  "meshExplorerTitle": "Mesh Explorer",
-  "@meshExplorerTitle": {
-    "description": "Title for the Mesh Explorer screen."
-  },
-  "meshExplorerDrawerLabel": "Mesh Explorer",
-  "@meshExplorerDrawerLabel": {
-    "description": "Drawer menu label for Mesh Explorer."
-  },
-  "meshExplorerHeroDisconnected": "No radio connected",
-  "@meshExplorerHeroDisconnected": {
-    "description": "Hero status when no radio is connected."
-  },
-  "meshExplorerScanningTitlePrefix": "No peers ",
-  "@meshExplorerScanningTitlePrefix": {
-    "description": "Prefix for the animated scanning empty state title (trailing space separates from keyword)."
-  },
-  "meshExplorerScanningTitleKeyword": "nearby",
-  "@meshExplorerScanningTitleKeyword": {
-    "description": "Keyword for the animated scanning empty state title (gradient-animated)."
-  },
-  "meshExplorerScanningTitleSuffix": "",
-  "@meshExplorerScanningTitleSuffix": {
-    "description": "Suffix for the animated scanning empty state title."
-  },
-  "meshExplorerScanningTagline1": "Scans for SocialMesh peers broadcasting on the mesh",
-  "@meshExplorerScanningTagline1": {
-    "description": "Animated scanning state tagline 1."
-  },
-  "meshExplorerScanningTagline2": "Tap Scan to send a rollcall - wakes up nearby peers",
-  "@meshExplorerScanningTagline2": {
-    "description": "Animated scanning state tagline 2."
-  },
-  "meshExplorerScanningTagline3": "Peers appear anonymously - handshake to identify them",
-  "@meshExplorerScanningTagline3": {
-    "description": "Animated scanning state tagline 3."
-  },
-  "meshExplorerScanningTagline4": "Radio range matters - try moving closer to the mesh",
-  "@meshExplorerScanningTagline4": {
-    "description": "Animated scanning state tagline 4."
-  },
-  "meshExplorerHelp": "Help",
-  "@meshExplorerHelp": {
-    "description": "Help overflow menu item label for the Mesh Explorer screen."
-  },
-  "helpMeshExplorerOverviewTitle": "Mesh Explorer",
-  "@helpMeshExplorerOverviewTitle": {
-    "description": "Help topic title for the Mesh Explorer screen."
-  },
-  "helpMeshExplorerOverviewDescription": "Explore nearby peers and mesh services",
-  "@helpMeshExplorerOverviewDescription": {
-    "description": "Help topic description for the Mesh Explorer screen."
-  },
-  "helpMeshExplorerIntroBubble": "Welcome to **Mesh Explorer**! This shows all SocialMesh-capable peers currently in radio range. Anonymous peers appear instantly - no handshake needed.",
-  "@helpMeshExplorerIntroBubble": {
-    "description": "Help bubble: Mesh Explorer intro step."
-  },
-  "helpMeshExplorerPeersBubble": "Each tile shows a **peer's ambient sigil** and capabilities. Tap a peer to view details or initiate a **SIP handshake** for identity exchange.",
-  "@helpMeshExplorerPeersBubble": {
-    "description": "Help bubble: Mesh Explorer peers step."
-  },
-  "helpMeshExplorerServicesBubble": "The **Services** section shows what nearby peers are offering - Bulletin Boards, Profiles, and more. Tap a service tile to interact with it.",
-  "@helpMeshExplorerServicesBubble": {
-    "description": "Help bubble: Mesh Explorer services step."
-  },
-  "helpMeshExplorerScanBubble": "Tap the **sensor icon** to broadcast a rollcall to the mesh. Peers respond within seconds. The explorer refreshes automatically when new peers are heard.",
-  "@helpMeshExplorerScanBubble": {
-    "description": "Help bubble: Mesh Explorer scan step."
-  },
-  "meshExplorerScanningAction": "Scan now",
-  "@meshExplorerScanningAction": {
-    "description": "Action button label on the animated scanning empty state."
-  },
   "notificationSipPeerFoundTitle": "Peer found nearby",
   "@notificationSipPeerFoundTitle": {
     "description": "Notification title when a new SIP peer is discovered."
@@ -44448,84 +44201,6 @@
   "@notificationChannelSipDiscovery": {
     "description": "Notification channel name for SIP peer discovery alerts."
   },
-  "meshExplorerNotConnectedTitle": "Radio not connected",
-  "@meshExplorerNotConnectedTitle": {
-    "description": "Empty state title when no radio is connected."
-  },
-  "meshExplorerNotConnectedBody": "Connect a Meshtastic radio to discover the mesh around you",
-  "@meshExplorerNotConnectedBody": {
-    "description": "Empty state body when no radio is connected."
-  },
-  "meshExplorerPeerAnonymous": "Nearby peer",
-  "@meshExplorerPeerAnonymous": {
-    "description": "Label for an anonymous peer tile."
-  },
-  "meshExplorerPeerHandshaked": "Handshaked",
-  "@meshExplorerPeerHandshaked": {
-    "description": "Badge label for handshaked peer."
-  },
-  "meshExplorerPeerVerified": "Verified",
-  "@meshExplorerPeerVerified": {
-    "description": "Badge label for verified identity peer."
-  },
-  "meshExplorerPeerPinned": "Pinned",
-  "@meshExplorerPeerPinned": {
-    "description": "Badge label for pinned peer."
-  },
-  "meshExplorerHopCount": "{count, plural, =1{1 hop} other{{count} hops}}",
-  "@meshExplorerHopCount": {
-    "description": "Hop count label for peer proximity.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "meshExplorerHopCountFar": "3+ hops",
-  "@meshExplorerHopCountFar": {
-    "description": "Label for peers more than 2 hops away."
-  },
-  "meshExplorerHopCountUnknown": "Nearby",
-  "@meshExplorerHopCountUnknown": {
-    "description": "Hop count label when hop data is unavailable from the transport layer."
-  },
-  "meshExplorerActionHandshake": "Handshake",
-  "@meshExplorerActionHandshake": {
-    "description": "Action button to initiate SIP handshake."
-  },
-  "meshExplorerActionView": "View",
-  "@meshExplorerActionView": {
-    "description": "Action button to view peer details."
-  },
-  "meshExplorerActionRequestIdentity": "Request Identity",
-  "@meshExplorerActionRequestIdentity": {
-    "description": "Action button to request identity exchange."
-  },
-  "meshExplorerActionBlock": "Block",
-  "@meshExplorerActionBlock": {
-    "description": "Action to block a peer."
-  },
-  "meshExplorerActionPin": "Pin Peer",
-  "@meshExplorerActionPin": {
-    "description": "Action to pin an identified peer."
-  },
-  "meshExplorerActionUnpin": "Unpin Peer",
-  "@meshExplorerActionUnpin": {
-    "description": "Action to unpin a pinned peer."
-  },
-  "meshExplorerPeerDetailServices": "Available Services",
-  "@meshExplorerPeerDetailServices": {
-    "description": "Section in peer detail for services."
-  },
-  "meshExplorerPeerDetailActions": "Actions",
-  "@meshExplorerPeerDetailActions": {
-    "description": "Section in peer detail for available actions."
-  },
-  "meshExplorerPrivacyTitle": "Mesh Privacy",
-  "@meshExplorerPrivacyTitle": {
-    "description": "Title for mesh privacy settings screen."
-  },
   "meshExplorerPrivacySectionVisibility": "Visibility",
   "@meshExplorerPrivacySectionVisibility": {
     "description": "Section header for visibility toggles."
@@ -44534,109 +44209,9 @@
   "@meshExplorerPrivacySectionSharing": {
     "description": "Section header for sharing toggles."
   },
-  "meshExplorerPrivacySectionActions": "Actions",
-  "@meshExplorerPrivacySectionActions": {
-    "description": "Section header for privacy actions."
-  },
   "meshExplorerPrivacyDiscoverable": "Discoverable",
   "@meshExplorerPrivacyDiscoverable": {
     "description": "Toggle label: broadcast presence to mesh."
-  },
-  "meshExplorerPrivacyDiscoverableSub": "Broadcast your presence to nearby mesh peers",
-  "@meshExplorerPrivacyDiscoverableSub": {
-    "description": "Description for discoverable toggle."
-  },
-  "meshExplorerPrivacyProfileSharing": "Profile Sharing",
-  "@meshExplorerPrivacyProfileSharing": {
-    "description": "Toggle label: respond to profile requests."
-  },
-  "meshExplorerPrivacyProfileSharingSub": "Respond to profile requests from peers",
-  "@meshExplorerPrivacyProfileSharingSub": {
-    "description": "Description for profile sharing toggle."
-  },
-  "meshExplorerPrivacyDmAvailable": "Direct Messages",
-  "@meshExplorerPrivacyDmAvailable": {
-    "description": "Toggle label: allow DMs from identified peers."
-  },
-  "meshExplorerPrivacyDmAvailableSub": "Allow direct messages from identified peers",
-  "@meshExplorerPrivacyDmAvailableSub": {
-    "description": "Description for DM toggle."
-  },
-  "meshExplorerPrivacyClearCache": "Clear Nearby Cache",
-  "@meshExplorerPrivacyClearCache": {
-    "description": "Action label: clear nearby peer data."
-  },
-  "meshExplorerPrivacyClearCacheSub": "Remove all discovered nearby peer data",
-  "@meshExplorerPrivacyClearCacheSub": {
-    "description": "Description for clear cache action."
-  },
-  "meshExplorerPrivacyCacheCleared": "Nearby cache cleared",
-  "@meshExplorerPrivacyCacheCleared": {
-    "description": "Snackbar message after clearing cache."
-  },
-  "meshExplorerScanAction": "Scan",
-  "@meshExplorerScanAction": {
-    "description": "App bar action to scan for nearby peers."
-  },
-  "meshExplorerScanSent": "Scanning for nearby peers…",
-  "@meshExplorerScanSent": {
-    "description": "Snackbar message after rollcall request sent."
-  },
-  "meshExplorerScanCooldown": "Mesh is busy, scan blocked",
-  "@meshExplorerScanCooldown": {
-    "description": "Snackbar when scan is blocked due to active mesh congestion."
-  },
-  "meshExplorerHandshakeSent": "Handshake request sent",
-  "@meshExplorerHandshakeSent": {
-    "description": "Snackbar after HS_HELLO sent to peer."
-  },
-  "meshExplorerHandshakeCooldown": "Handshake on cooldown, try again shortly",
-  "@meshExplorerHandshakeCooldown": {
-    "description": "Snackbar when handshake is rate-limited or already in progress."
-  },
-  "meshExplorerHandshakeInProgress": "In progress…",
-  "@meshExplorerHandshakeInProgress": {
-    "description": "Label shown on peer tile while handshake is in-flight."
-  },
-  "meshExplorerHandshakeAccept": "Accept",
-  "@meshExplorerHandshakeAccept": {
-    "description": "Button label to accept an incoming handshake request from a nearby peer."
-  },
-  "meshExplorerHandshakeDecline": "Decline",
-  "@meshExplorerHandshakeDecline": {
-    "description": "Button label to decline an incoming handshake request from a nearby peer."
-  },
-  "meshExplorerHandshakeReceived": "Handshake request received",
-  "@meshExplorerHandshakeReceived": {
-    "description": "Subtitle shown on peer detail when a pending handshake request exists from this peer."
-  },
-  "meshExplorerStatusPeersAndServices": "{peers} nearby · {services} live",
-  "@meshExplorerStatusPeersAndServices": {
-    "description": "Compact status showing peer and service counts.",
-    "placeholders": {
-      "peers": {
-        "type": "int"
-      },
-      "services": {
-        "type": "int"
-      }
-    }
-  },
-  "meshExplorerSectionLiveNow": "Live now",
-  "@meshExplorerSectionLiveNow": {
-    "description": "Section header for currently active services."
-  },
-  "meshExplorerSectionNearbyPeers": "Nearby",
-  "@meshExplorerSectionNearbyPeers": {
-    "description": "Section header for compact nearby peers strip."
-  },
-  "meshExplorerCardOpen": "Open",
-  "@meshExplorerCardOpen": {
-    "description": "Audience badge for open/public services."
-  },
-  "meshExplorerCardLive": "LIVE",
-  "@meshExplorerCardLive": {
-    "description": "Badge indicating a service is currently live."
   },
   "meshExplorerFreshnessJustNow": "Just now",
   "@meshExplorerFreshnessJustNow": {
@@ -44661,22 +44236,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "meshExplorerEmptyTitle": "Discover the mesh",
-  "@meshExplorerEmptyTitle": {
-    "description": "Empty state headline when no services are available."
-  },
-  "meshExplorerEmptyBody": "Things shared by nearby people will show up here. Updates, questions, checklists, alerts, and readings all travel over the local mesh.",
-  "@meshExplorerEmptyBody": {
-    "description": "Empty state description encouraging service discovery."
-  },
-  "meshExplorerEmptyAction": "Share something",
-  "@meshExplorerEmptyAction": {
-    "description": "Action button on empty state to create a service."
-  },
-  "meshExplorerNotConnectedAction": "Connect a radio",
-  "@meshExplorerNotConnectedAction": {
-    "description": "Action button in not-connected empty state."
   },
   "meshServicesCreateTitle": "Share with the mesh",
   "@meshServicesCreateTitle": {
@@ -47183,10 +46742,6 @@
         "type": "String"
       }
     }
-  },
-  "meshServicesSharedByAnonymous": "Shared by someone nearby",
-  "@meshServicesSharedByAnonymous": {
-    "description": "Byline for a nearby shared item when the creator is anonymous."
   },
   "meshServicesSharedByPerson": "Shared by {name}",
   "@meshServicesSharedByPerson": {
@@ -52927,6 +52482,328 @@
       },
       "place": {
         "type": "String"
+      }
+    }
+  },
+  "handshakeSectionRequests": "Requests",
+  "@handshakeSectionRequests": {
+    "description": "Handshake screen section header for incoming and outgoing connection requests."
+  },
+  "handshakeSectionPeopleNearby": "People nearby",
+  "@handshakeSectionPeopleNearby": {
+    "description": "Handshake screen section header for people heard nearby who also use SocialMesh."
+  },
+  "handshakeSectionSharedNearby": "Shared nearby",
+  "@handshakeSectionSharedNearby": {
+    "description": "Handshake screen section header for services people nearby are sharing."
+  },
+  "handshakeTimeLeftMinutes": "{minutes} min left",
+  "@handshakeTimeLeftMinutes": {
+    "description": "Time left on a Handshake request, in whole minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeTimeLeftSeconds": "{seconds} s left",
+  "@handshakeTimeLeftSeconds": {
+    "description": "Time left on a Handshake request, in seconds, shown under one minute.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeStateWaiting": "Waiting for their answer",
+  "@handshakeStateWaiting": {
+    "description": "Relationship state: the user sent a Handshake request and the other person has not answered yet."
+  },
+  "handshakeStateConnecting": "Connecting",
+  "@handshakeStateConnecting": {
+    "description": "Relationship state: a request was accepted and the two radios are finishing the exchange."
+  },
+  "handshakeStateRequestExpired": "Request expired",
+  "@handshakeStateRequestExpired": {
+    "description": "Relationship state: someone's Handshake request expired before the user answered. The row stays until dismissed."
+  },
+  "handshakeStateNoAnswer": "No answer. Your request expired.",
+  "@handshakeStateNoAnswer": {
+    "description": "Relationship state: the user's Handshake request got no answer before it expired."
+  },
+  "handshakeStateDeclined": "Declined",
+  "@handshakeStateDeclined": {
+    "description": "Relationship state: the other person declined the user's Handshake request."
+  },
+  "handshakeStateCouldNotReach": "Could not reach them",
+  "@handshakeStateCouldNotReach": {
+    "description": "Relationship state: the Handshake request could not be completed."
+  },
+  "handshakeStateBlocked": "Blocked",
+  "@handshakeStateBlocked": {
+    "description": "Relationship state: the user blocked this person."
+  },
+  "handshakeCooldownWaitMinutes": "You can ask again in {minutes} min",
+  "@handshakeCooldownWaitMinutes": {
+    "description": "When the user can send another Handshake request after one failed, in whole minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeCooldownWaitSeconds": "You can ask again in {seconds} s",
+  "@handshakeCooldownWaitSeconds": {
+    "description": "When the user can send another Handshake request after one failed, in seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeCooldownReason": "Requests are spaced out so everyone gets a fair share of the radio.",
+  "@handshakeCooldownReason": {
+    "description": "One-sentence reason for the wait between Handshake requests to the same person."
+  },
+  "handshakeLastHeardJustNow": "Last heard just now",
+  "@handshakeLastHeardJustNow": {
+    "description": "Reachability as history: the person was heard less than a minute ago."
+  },
+  "handshakeLastHeardMinutes": "Last heard {minutes} min ago",
+  "@handshakeLastHeardMinutes": {
+    "description": "Reachability as history: minutes since the person's radio was last heard.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeLastHeardHours": "Last heard {hours} h ago",
+  "@handshakeLastHeardHours": {
+    "description": "Reachability as history: hours since the person's radio was last heard (under two hours).",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeNotHeardRecently": "Not heard recently",
+  "@handshakeNotHeardRecently": {
+    "description": "Reachability as history: the person's radio has not been heard for more than two hours."
+  },
+  "handshakeChatEndsInHours": "Chat ends in {hours} h",
+  "@handshakeChatEndsInHours": {
+    "description": "When a Handshake conversation ends, in whole hours.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeChatEndsInMinutes": "Chat ends in {minutes} min",
+  "@handshakeChatEndsInMinutes": {
+    "description": "When a Handshake conversation ends, in minutes, shown under one hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "handshakeSendRequest": "Send Handshake request",
+  "@handshakeSendRequest": {
+    "description": "Profile primary action that sends a Handshake request over the radio."
+  },
+  "handshakeStartNew": "Start a new Handshake",
+  "@handshakeStartNew": {
+    "description": "Profile primary action for someone the user connected with before; sends a new Handshake request."
+  },
+  "handshakeSendRequestHint": "This sends a request over the radio.",
+  "@handshakeSendRequestHint": {
+    "description": "Line under the Send Handshake request button."
+  },
+  "handshakeWithdraw": "Withdraw request",
+  "@handshakeWithdraw": {
+    "description": "Action that stops waiting for an answer to the user's Handshake request. Local only."
+  },
+  "handshakeWithdrawHint": "This stops waiting on this phone. A request that has already gone out cannot be recalled.",
+  "@handshakeWithdrawHint": {
+    "description": "Explains that withdrawing is local and cannot recall a request already transmitted."
+  },
+  "handshakeOpenConversation": "Open conversation",
+  "@handshakeOpenConversation": {
+    "description": "Profile primary action that opens the existing Handshake conversation."
+  },
+  "handshakeRequestsTurnedOff": "Handshake requests are turned off in Handshake settings.",
+  "@handshakeRequestsTurnedOff": {
+    "description": "Shown when Handshake requests are turned off in Handshake settings."
+  },
+  "handshakeTogetherTitle": "Together you can",
+  "@handshakeTogetherTitle": {
+    "description": "Profile section header listing what the user and this person can do together."
+  },
+  "handshakeCapabilityChat": "Chat",
+  "@handshakeCapabilityChat": {
+    "description": "Outcome the person's app supports: chat."
+  },
+  "handshakeCapabilitySketch": "Sketch",
+  "@handshakeCapabilitySketch": {
+    "description": "Outcome the person's app supports: sending sketches."
+  },
+  "handshakeCapabilityGames": "Play games",
+  "@handshakeCapabilityGames": {
+    "description": "Outcome the person's app supports: playing games."
+  },
+  "handshakeCapabilityMorseTunes": "Morse and tunes",
+  "@handshakeCapabilityMorseTunes": {
+    "description": "Outcome the person's app supports: sending Morse and tunes."
+  },
+  "handshakeSharedByThemTitle": "Shared by them",
+  "@handshakeSharedByThemTitle": {
+    "description": "Profile section header listing services this person shares."
+  },
+  "handshakeTechNodeId": "Node ID",
+  "@handshakeTechNodeId": {
+    "description": "Technical details row label: the radio node id."
+  },
+  "handshakeTechCapabilityBits": "Capability bits (bitmask)",
+  "@handshakeTechCapabilityBits": {
+    "description": "Technical details row label: advertised capability bits shown as a hexadecimal bitmask."
+  },
+  "handshakeTechPacketSizeHint": "Packet size hint",
+  "@handshakeTechPacketSizeHint": {
+    "description": "Technical details row label: the largest packet size the person's app suggests. Not signal strength."
+  },
+  "handshakeTechServiceIds": "Service IDs",
+  "@handshakeTechServiceIds": {
+    "description": "Technical details row label: raw service identifiers."
+  },
+  "handshakeSendRadioBusy": "The radio is busy right now, so your request may take a little longer to go out.",
+  "@handshakeSendRadioBusy": {
+    "description": "Shown when the shared airtime budget held a Handshake request back; the app retries it."
+  },
+  "handshakeSendNotAllowed": "You cannot send a Handshake request to this person.",
+  "@handshakeSendNotAllowed": {
+    "description": "Shown when a Handshake request cannot be sent to this person."
+  },
+  "handshakeSendUnavailable": "Handshake is not available right now. Check that your radio is connected.",
+  "@handshakeSendUnavailable": {
+    "description": "Shown when Handshake is not running, for example with no radio connected."
+  },
+  "handshakeRequestExpiredFeedback": "This request has expired. Ask them to send a new one.",
+  "@handshakeRequestExpiredFeedback": {
+    "description": "Shown when the user taps Accept on a request that expired a moment earlier."
+  },
+  "handshakeDismiss": "Dismiss",
+  "@handshakeDismiss": {
+    "description": "Removes an expired request row from the Handshake screen."
+  },
+  "handshakeOpenProfileHint": "Opens their profile",
+  "@handshakeOpenProfileHint": {
+    "description": "Screen reader hint on a person row: tapping opens the person's profile."
+  },
+  "handshakeMenuAutoScanOn": "Auto-scan: on",
+  "@handshakeMenuAutoScanOn": {
+    "description": "Handshake overflow menu item showing that auto-scan is on; tapping turns it off."
+  },
+  "handshakeMenuAutoScanOff": "Auto-scan: off",
+  "@handshakeMenuAutoScanOff": {
+    "description": "Handshake overflow menu item showing that auto-scan is off; tapping turns it on."
+  },
+  "handshakeSettingsTitle": "Handshake settings",
+  "@handshakeSettingsTitle": {
+    "description": "Title of the Handshake settings screen and its overflow menu item."
+  },
+  "handshakeDiagnosticsTitle": "Diagnostics",
+  "@handshakeDiagnosticsTitle": {
+    "description": "Title of the development-only Handshake diagnostics sheet."
+  },
+  "handshakeDiagnosticsEmpty": "Nothing counted yet",
+  "@handshakeDiagnosticsEmpty": {
+    "description": "Shown in the diagnostics sheet when every counter is zero."
+  },
+  "handshakeNotConnectedTitlePrefix": "Connect a radio to use ",
+  "@handshakeNotConnectedTitlePrefix": {
+    "description": "Not-connected state title, text before the highlighted keyword. Keep trailing space if the language needs it."
+  },
+  "handshakeNotConnectedTitleKeyword": "Handshake",
+  "@handshakeNotConnectedTitleKeyword": {
+    "description": "Not-connected state title, highlighted keyword (brand name, verbatim)."
+  },
+  "handshakeNotConnectedTitleSuffix": "",
+  "@handshakeNotConnectedTitleSuffix": {
+    "description": "Not-connected state title, text after the highlighted keyword. Empty in English."
+  },
+  "handshakeNotConnectedTagline": "Handshake finds people nearby through your connected radio.",
+  "@handshakeNotConnectedTagline": {
+    "description": "Not-connected state line explaining Handshake needs a connected radio."
+  },
+  "handshakeSettingsDiscoverableSub": "Your radio answers when people nearby look for others, and shares your services.",
+  "@handshakeSettingsDiscoverableSub": {
+    "description": "Handshake settings: what the Discoverable switch does."
+  },
+  "handshakeSettingsRequests": "Handshake requests",
+  "@handshakeSettingsRequests": {
+    "description": "Handshake settings: switch for sending and receiving Handshake requests."
+  },
+  "handshakeSettingsRequestsSub": "Send and receive requests to connect. When off, you cannot send requests and requests to you are ignored.",
+  "@handshakeSettingsRequestsSub": {
+    "description": "Handshake settings: what the Handshake requests switch does."
+  },
+  "handshakeSettingsProfileSharing": "Share your profile",
+  "@handshakeSettingsProfileSharing": {
+    "description": "Handshake settings: switch for answering profile requests."
+  },
+  "handshakeSettingsProfileSharingSub": "Answer profile requests from people nearby.",
+  "@handshakeSettingsProfileSharingSub": {
+    "description": "Handshake settings: what the profile sharing switch does."
+  },
+  "handshakeSettingsClearPeople": "Clear people nearby",
+  "@handshakeSettingsClearPeople": {
+    "description": "Handshake settings: action that clears the People nearby list."
+  },
+  "handshakeSettingsClearPeopleSub": "Remove everyone from People nearby on this phone. They appear again when their radios are heard.",
+  "@handshakeSettingsClearPeopleSub": {
+    "description": "Handshake settings: what clearing People nearby does."
+  },
+  "handshakeSettingsClearConfirmTitle": "Clear people nearby?",
+  "@handshakeSettingsClearConfirmTitle": {
+    "description": "Confirm sheet title before clearing People nearby."
+  },
+  "handshakeSettingsClearConfirmBody": "Everyone is removed from People nearby on this phone. They appear again when their radios are heard.",
+  "@handshakeSettingsClearConfirmBody": {
+    "description": "Confirm sheet body before clearing People nearby."
+  },
+  "handshakeSettingsClearConfirmAction": "Clear",
+  "@handshakeSettingsClearConfirmAction": {
+    "description": "Confirm button that clears People nearby."
+  },
+  "handshakeSettingsCleared": "People nearby cleared",
+  "@handshakeSettingsCleared": {
+    "description": "Snackbar after People nearby is cleared."
+  },
+  "notificationChannelHandshakeRequests": "Handshake requests",
+  "@notificationChannelHandshakeRequests": {
+    "description": "Android notification channel name for Handshake requests and connection events."
+  },
+  "notificationChannelHandshakeMessages": "Handshake messages",
+  "@notificationChannelHandshakeMessages": {
+    "description": "Android notification channel name for Handshake conversation messages."
+  },
+  "handshakeRequestMayHaveStoppedWaiting": "Asked {minutes} min ago. They may have stopped waiting.",
+  "@handshakeRequestMayHaveStoppedWaiting": {
+    "description": "Shown on an incoming Handshake request once the sender's own answer window has passed. Accept is still offered.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "3"
       }
     }
   }

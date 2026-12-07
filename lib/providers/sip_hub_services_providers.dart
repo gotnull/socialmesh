@@ -28,10 +28,6 @@ import '../services/protocol/sip/mrrp_messages_advert.dart';
 import '../services/protocol/sip/mrrp_types.dart';
 import 'mrrp_providers.dart';
 
-/// Maximum service chips shown inline on a peer tile before we switch
-/// to a "+N more" indicator. Scannable-by-design ceiling.
-const int peerServicePreviewMax = 3;
-
 // ---------------------------------------------------------------------------
 // Local services (the user's own published instances)
 // ---------------------------------------------------------------------------
@@ -62,38 +58,14 @@ final localServicesCountProvider = Provider<AsyncValue<int>>((ref) {
 // Remote peer services (what this peer advertises to us)
 // ---------------------------------------------------------------------------
 
-/// Services advertised by the given peer (deduplicated, non-expired,
-/// public-only). Capped at [peerServicePreviewMax] for inline use on
-/// the peer tile.
-///
-/// Returns an empty list if the peer has no advertised services OR is
-/// not in the advert cache yet. The full (uncapped) list is available
-/// via [peerServicesFullProvider].
-final peerServicesPreviewProvider =
-    Provider.family<List<MrrpCachedService>, int>((ref, peerNodeId) {
-      return _filterPeerServices(
-        ref.watch(mrrpCachedServicesProvider)[peerNodeId],
-        limit: peerServicePreviewMax,
-      );
-    });
-
-/// Full deduplicated list of services advertised by a peer. Used in the
-/// peer detail sheet's services section.
+/// Deduplicated, non-expired, public-only services advertised by a peer,
+/// shown on the Handshake peer profile. Empty when the peer advertises
+/// nothing or is not in the advert cache yet.
 final peerServicesFullProvider = Provider.family<List<MrrpCachedService>, int>((
   ref,
   peerNodeId,
 ) {
-  return _filterPeerServices(
-    ref.watch(mrrpCachedServicesProvider)[peerNodeId],
-    limit: null,
-  );
-});
-
-/// Total count of advertised services for a peer (after dedup + expiry
-/// + public filter). Used by the peer tile to render a "+N more" tag
-/// when the preview is truncated.
-final peerServicesCountProvider = Provider.family<int, int>((ref, peerNodeId) {
-  return ref.watch(peerServicesFullProvider(peerNodeId)).length;
+  return _filterPeerServices(ref.watch(mrrpCachedServicesProvider)[peerNodeId]);
 });
 
 // ---------------------------------------------------------------------------
@@ -104,12 +76,8 @@ final peerServicesCountProvider = Provider.family<int, int>((ref, peerNodeId) {
 /// raw advert cache. Kept as a pure function so tests can verify the
 /// rules independently of the Riverpod graph.
 ///
-/// [limit] null returns the full filtered list; non-null caps at that
-/// many entries, preserving insertion order from the advert cache.
-List<MrrpCachedService> _filterPeerServices(
-  List<MrrpCachedService>? raw, {
-  required int? limit,
-}) {
+/// Insertion order from the advert cache is preserved.
+List<MrrpCachedService> _filterPeerServices(List<MrrpCachedService>? raw) {
   if (raw == null || raw.isEmpty) return const <MrrpCachedService>[];
   final seen = <_ServiceKey>{};
   final out = <MrrpCachedService>[];
@@ -123,7 +91,6 @@ List<MrrpCachedService> _filterPeerServices(
     );
     if (!seen.add(key)) continue;
     out.add(entry);
-    if (limit != null && out.length >= limit) break;
   }
   return List<MrrpCachedService>.unmodifiable(out);
 }

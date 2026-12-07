@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-/// Pins the Phase 8 consent-UI invariants. The two consent-bearing
-/// screens (`sip_hub_screen.dart` `_IncomingRequestTile` and
-/// `mesh_explorer_peer_detail_sheet.dart` `_onBlock`) MUST:
+/// Pins the consent-UI Block invariants. Every Handshake surface blocks
+/// through `confirmHandshakeBlock` (handshake_block_action.dart), which
+/// confirms and then calls `HandshakeRequestController.block`
+/// (handshake_request_controller.dart). Together they MUST:
 ///
 ///   1. Persist a block via `peerSafetyManagerProvider.notifier`'s
-///      `block(...)` call. This makes future inbound HELLO / DM /
-///      MRRP frames from the peer hit the protocol-layer safety gate.
+///      `block(...)` call, so future inbound HELLO / DM / MRRP frames
+///      from the person hit the protocol-layer safety gate.
 ///
-///   2. Silently clear the pending consent state by calling
-///      `cancelSipHandshake` (NOT `declineSipHandshake`). Block must
-///      never emit a HS_DECLINE on the wire - that would confirm to
-///      the peer that we exist and saw their request. Block makes
-///      the peer see "node unreachable."
+///   2. Silently clear any pending consent state by calling
+///      `cancelSipHandshake` (NOT `declineSipHandshake`). Block never
+///      emits a reply on the wire.
 ///
 ///   3. Gate the Block action behind a destructive confirm sheet
 ///      (`AppBottomSheet.showConfirm(... isDestructive: true)`).
@@ -24,106 +23,55 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('SIP Hub _IncomingRequestTile Block wiring', () {
-    final src = File('lib/features/sip/sip_hub_screen.dart').readAsStringSync();
-
-    test('imports peer_safety_providers + app_bottom_sheet', () {
-      expect(src.contains('peer_safety_providers.dart'), isTrue);
-      expect(src.contains('app_bottom_sheet.dart'), isTrue);
-    });
-
-    test('exposes a Block button label via l10n.sipHubBlock', () {
-      expect(src.contains('l10n.sipHubBlock'), isTrue);
-    });
-
-    test('Block path persists block via peerSafetyManagerProvider', () {
-      // The Block confirm path must call PeerSafetyManager.block.
-      // Grep is intentionally loose - anchored on the provider name +
-      // the method - so reformatting won't break it.
-      expect(src.contains('peerSafetyManagerProvider.notifier'), isTrue);
-      expect(
-        RegExp(r'\.block\(\s*peerNodeId').hasMatch(src),
-        isTrue,
-        reason: 'Block path must call peerSafetyManager.block(peerNodeId, ...)',
-      );
-    });
-
-    test('Block path cancels via cancelSipHandshake (silent), '
-        'NOT declineSipHandshake (wire)', () {
-      expect(
-        src.contains('cancelSipHandshake(peerNodeId)'),
-        isTrue,
-        reason:
-            'Block must silently drop the pending request via '
-            'cancelSipHandshake - it must NOT emit a HS_DECLINE on '
-            'the wire',
-      );
-    });
-
-    test('Block path is gated by an isDestructive confirm sheet', () {
-      expect(
-        src.contains('AppBottomSheet.showConfirm'),
-        isTrue,
-        reason: 'Block must be confirmed via AppBottomSheet.showConfirm',
-      );
-      expect(
-        src.contains('isDestructive: true'),
-        isTrue,
-        reason: 'Block confirm sheet must be flagged isDestructive',
-      );
-      expect(src.contains('l10n.sipHubBlockConfirmTitle'), isTrue);
-      expect(src.contains('l10n.sipHubBlockConfirmBody'), isTrue);
-    });
-
-    test('Consent body copy is rendered above the action row', () {
-      expect(
-        src.contains('l10n.sipHubConsentBody'),
-        isTrue,
-        reason:
-            'Accept/Decline/Block must be preceded by an explanation '
-            'of what tapping Accept enables',
-      );
-    });
-  });
-
-  group('Mesh Explorer peer detail sheet Block wiring', () {
-    final src = File(
-      'lib/features/mesh_explorer/widgets/'
-      'mesh_explorer_peer_detail_sheet.dart',
+  group('Handshake Block action wiring', () {
+    final action = File('lib/features/sip/widgets/handshake_block_action.dart')
+        .readAsStringSync();
+    final controller = File(
+      'lib/features/sip/providers/handshake_request_controller.dart',
     ).readAsStringSync();
 
-    test('imports peer_safety_providers + app_bottom_sheet', () {
-      expect(src.contains('peer_safety_providers.dart'), isTrue);
-      expect(src.contains('app_bottom_sheet.dart'), isTrue);
+    test('Block is gated by an isDestructive confirm sheet', () {
+      expect(action.contains('AppBottomSheet.showConfirm'), isTrue);
+      expect(action.contains('isDestructive: true'), isTrue);
+      expect(action.contains('l10n.sipHubBlockConfirmTitle'), isTrue);
+      expect(action.contains('l10n.sipHubBlockConfirmBody'), isTrue);
+      final confirmIdx = action.indexOf('showConfirm');
+      final blockIdx = action.indexOf('controller.block(peerNodeId)');
+      expect(blockIdx, greaterThan(confirmIdx));
     });
 
-    test('Block path persists block via peerSafetyManagerProvider', () {
-      expect(src.contains('peerSafetyManagerProvider.notifier'), isTrue);
-      expect(
-        RegExp(r'\.block\(\s*peer\.nodeId').hasMatch(src),
-        isTrue,
-        reason:
-            'Mesh Explorer Block must call '
-            'peerSafetyManager.block(peer.nodeId, ...)',
-      );
+    test('controller persists the block via peerSafetyManagerProvider', () {
+      expect(controller.contains('peerSafetyManagerProvider.notifier'), isTrue);
+      expect(RegExp(r'\.block\(\s*peerNodeId').hasMatch(controller), isTrue);
     });
 
-    test('Block path uses cancelSipHandshake (silent drop), '
-        'NOT declineSipHandshake', () {
-      expect(
-        src.contains('cancelSipHandshake(peer.nodeId)'),
-        isTrue,
-        reason:
-            'Mesh Explorer Block must clear pending state without '
-            'emitting HS_DECLINE',
-      );
+    test('controller clears pending state silently, after the block', () {
+      final start = controller.indexOf('Future<void> block(int peerNodeId)');
+      expect(start, greaterThan(0));
+      final body = controller.substring(start);
+      final persistIdx = body.indexOf('manager.block(');
+      final cancelIdx = body.indexOf('cancelSipHandshake(peerNodeId)');
+      expect(persistIdx, greaterThan(0));
+      expect(cancelIdx, greaterThan(persistIdx));
+      final blockBody = body.substring(0, body.indexOf('\n  }\n'));
+      expect(blockBody.contains('declineSipHandshake'), isFalse);
     });
 
-    test('Block path is gated by an isDestructive confirm sheet', () {
-      expect(src.contains('AppBottomSheet.showConfirm'), isTrue);
-      expect(src.contains('isDestructive: true'), isTrue);
-      expect(src.contains('l10n.meshExplorerBlockConfirmTitle'), isTrue);
-      expect(src.contains('l10n.meshExplorerBlockConfirmBody'), isTrue);
+    test('incoming request rows and the profile both use the shared '
+        'Block button', () {
+      for (final path in [
+        'lib/features/sip/widgets/handshake_request_rows.dart',
+        'lib/features/sip/widgets/handshake_peer_profile_sheet.dart',
+      ]) {
+        final src = File(path).readAsStringSync();
+        expect(src.contains('HandshakeBlockButton('), isTrue, reason: path);
+      }
+    });
+
+    test('incoming request rows explain what accepting allows', () {
+      final src = File('lib/features/sip/widgets/handshake_request_rows.dart')
+          .readAsStringSync();
+      expect(src.contains('l10n.sipHubConsentBody'), isTrue);
     });
   });
 
