@@ -75,70 +75,13 @@ void main() {
     });
   });
 
-  group('First-contact banner wiring', () {
-    final src = File('lib/features/sip/sip_dm_screen.dart').readAsStringSync();
-
-    test('imports peer_safety_providers + status_banner', () {
-      expect(src.contains('peer_safety_providers.dart'), isTrue);
-      expect(src.contains('status_banner.dart'), isTrue);
-    });
-
-    test('renders a _FirstContactBanner widget tied to the session peer', () {
-      expect(
-        src.contains('_FirstContactBanner('),
-        isTrue,
-        reason: 'sip_dm_screen.dart must render _FirstContactBanner',
-      );
-      expect(
-        src.contains('_FirstContactBanner({required this.peerNodeId})'),
-        isTrue,
-        reason:
-            'banner must be parameterised by peerNodeId so the gate '
-            'and dismissal lookup are per-peer',
-      );
-    });
-
-    test('banner gate reads hasFirstContact AND isDismissed', () {
-      expect(src.contains('hasFirstContact(peerNodeId)'), isTrue);
-      expect(src.contains('isDismissed(peerNodeId)'), isTrue);
-    });
-
-    test('banner dismiss path goes through '
-        'firstContactBannerDismissalsProvider, NOT markFirstHandshake', () {
-      expect(src.contains('firstContactBannerDismissalsProvider'), isTrue);
-      // The banner must not piggyback on markFirstHandshake - the
-      // first-contact mark is reserved for explicit Accept taps.
-      // Search the banner widget body specifically.
-      final bannerStart = src.indexOf('class _FirstContactBanner');
-      final bannerEnd = src.indexOf('class _SessionInfoBar', bannerStart);
-      expect(
-        bannerStart,
-        greaterThan(0),
-        reason: '_FirstContactBanner class must exist',
-      );
-      expect(
-        bannerEnd,
-        greaterThan(bannerStart),
-        reason: '_SessionInfoBar must follow _FirstContactBanner',
-      );
-      final bannerBody = src.substring(bannerStart, bannerEnd);
-      expect(
-        bannerBody.contains('markFirstHandshake'),
-        isFalse,
-        reason:
-            'banner dismissal MUST NOT call markFirstHandshake - '
-            'that mark is reserved for explicit Accept-tap consent',
-      );
-      expect(
-        bannerBody.contains('declineSipHandshake'),
-        isFalse,
-        reason: 'banner must not mutate handshake state',
-      );
-      expect(
-        bannerBody.contains('cancelSipHandshake'),
-        isFalse,
-        reason: 'banner must not mutate handshake state',
-      );
+  group('Conversation has no first-contact banner', () {
+    test('the conversation renders no banner and never marks first '
+        'contact', () {
+      final src = File('lib/features/sip/sip_dm_screen.dart')
+          .readAsStringSync();
+      expect(src.contains('FirstContactBanner'), isFalse);
+      expect(src.contains('markFirstHandshake'), isFalse);
     });
   });
 }

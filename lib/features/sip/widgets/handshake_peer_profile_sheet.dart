@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/navigation.dart';
+import '../../../core/routing/notification_routes.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/expert_details_expander.dart';
@@ -258,7 +260,9 @@ class HandshakePeerProfileSheet extends ConsumerWidget {
   }
 }
 
-/// Opens the conversation with [nodeId] in place of the profile.
+/// Opens the conversation with [nodeId] in place of the profile. Opened
+/// from that conversation's title, the profile just closes, so the
+/// conversation is never stacked twice.
 void _openConversation(BuildContext context, WidgetRef ref, int nodeId) {
   final sessions = ref.read(sipActiveSessionsProvider);
   final navigator = Navigator.of(context);
@@ -266,10 +270,10 @@ void _openConversation(BuildContext context, WidgetRef ref, int nodeId) {
     if (session.peerNodeId != nodeId) continue;
     ref.read(hapticServiceProvider).trigger(HapticType.light);
     navigator.pop();
-    navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => SipDmScreen(sessionTag: session.sessionTag),
-      ),
+    pushRouteUnlessOnTop(
+      navigator,
+      routeName: sipDmRouteName(session.sessionTag),
+      builder: (_) => SipDmScreen(sessionTag: session.sessionTag),
     );
     return;
   }

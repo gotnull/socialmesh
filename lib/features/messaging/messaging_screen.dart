@@ -23,7 +23,7 @@ import 'widgets/chat_composer.dart';
 import 'widgets/hop_count_chip.dart';
 import 'widgets/inbound_message_meta_line.dart';
 import 'widgets/message_bubble_body.dart';
-import 'widgets/message_date_separator.dart';
+import '../../core/widgets/message_date_separator.dart';
 import 'widgets/messaging_unread_divider.dart';
 import 'widgets/quick_responses_sheet.dart';
 
@@ -78,7 +78,7 @@ import '../navigation/main_shell.dart';
 import 'conversation_timeline.dart';
 import 'relay_node_label.dart';
 import 'widgets/message_context_menu.dart';
-import 'widgets/tapback_widget.dart';
+import '../../core/widgets/tapback_widget.dart';
 import '../../core/widgets/loading_indicator.dart';
 import '../../models/subscription_models.dart';
 import '../../providers/subscription_providers.dart';

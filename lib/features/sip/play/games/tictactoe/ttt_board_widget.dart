@@ -5,28 +5,30 @@
 ///
 /// Pure renderer - every tap dispatches up to a supplied
 /// `onCellTap(cell)` callback. The widget itself never sends a frame
-/// or mutates engine state; the parent [_BoardSection] is responsible
-/// for the optimistic-pending overlay, the interaction lock, and the
-/// router dispatch.
+/// or mutates engine state; the parent board section owns the pending
+/// overlay, the interaction lock and the send.
+///
+/// Each cell is one labelled button ("Row 2, column 3, empty"), and
+/// every animation is skipped when motion is reduced.
 ///
 /// Ship-grade visual choices:
-///   - Custom-painted X / O strokes (no font glyph) → consistent
+///   - Custom-painted X / O strokes (no font glyph) -> consistent
 ///     stroke weight and rounded caps, scales cleanly on every device.
-///   - Cell press feedback: 0.96 → 1.0 scale with 120 ms easeOut
-///     when a legal cell is tapped.
-///   - Draw-in animation: 180 ms easeOutCubic on first appearance
-///     of a confirmed mark.
-///   - Pending mark overlay: same painter at 50% alpha, gently
-///     pulsing while the engine catches up.
-///   - Layered depth: outer card with soft shadow, inner cells with
-///     a subtle inset ring.
+///   - Cell press feedback: 0.96 to 1.0 scale when a legal cell is
+///     tapped.
+///   - Draw-in animation on first appearance of a confirmed mark.
+///   - Pending mark overlay: same painter at half alpha, breathing
+///     while the move is being sent.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../../core/l10n/l10n_extension.dart';
 import '../../../../../core/logging.dart';
 import '../../../../../core/theme.dart';
+import '../../../../../core/utils/reduce_motion.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../services/protocol/sip/play/games/tictactoe/ttt_payload.dart';
 import '../../../../../services/protocol/sip/play/games/tictactoe/ttt_rules.dart';
 
@@ -49,28 +51,29 @@ class TttBoardWidget extends StatefulWidget {
   /// hides the board widget in that window so this is `null`-safe).
   final TttMark? localMark;
 
+  /// The other player's name, used in each cell's spoken label.
+  final String peerName;
+
   /// True when local taps should produce a move. False during the
-  /// peer's turn, after a terminal state, when the peer is blocked,
-  /// or when an optimistic move is in flight (interaction lock).
+  /// other player's turn, after a terminal state, when they are
+  /// blocked, or when a move is being sent (interaction lock).
   final bool enabled;
 
-  /// Optimistic-move overlay. The parent sets this the moment the
-  /// user taps a legal cell; once the engine state catches up
-  /// (board.cells[cell] == mark) the parent clears it. While set,
-  /// the indicated cell renders the ghost mark and all other cells
-  /// are non-interactive - UI consistency without touching the
-  /// authoritative state.
+  /// The move being sent. The parent sets this the moment the user taps
+  /// a legal cell and clears it when the router answers. While set, the
+  /// cell renders a ghost mark and every cell is locked.
   final TttMove? pendingMove;
 
   /// Called with cell index 0..8 when the local user taps an empty,
-  /// legal cell. Caller is responsible for sending the move envelope
-  /// through the router and tracking the pending overlay.
+  /// legal cell. Caller is responsible for sending the move and
+  /// tracking the pending overlay.
   final void Function(int cell) onCellTap;
 
   const TttBoardWidget({
     super.key,
     required this.board,
     required this.localMark,
+    required this.peerName,
     required this.enabled,
     required this.onCellTap,
     this.pendingMove,
@@ -82,15 +85,26 @@ class TttBoardWidget extends StatefulWidget {
 
 class _TttBoardWidgetState extends State<TttBoardWidget>
     with TickerProviderStateMixin {
-  /// Ghost-mark pulse (0..1 sine) used to gently breathe the
-  /// optimistic overlay. Repeats while the pending move is unresolved.
+  /// Ghost-mark pulse (0..1) used to breathe the pending overlay. Held
+  /// still at full strength when motion is reduced.
   late final AnimationController _pulse;
 
   @override
   void initState() {
     super.initState();
-    _pulse = AnimationController(vsync: this, duration: _Tuning.pendingPulse)
-      ..repeat(reverse: true);
+    _pulse = AnimationController(vsync: this, duration: _Tuning.pendingPulse);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReduceMotion(context)) {
+      _pulse
+        ..stop()
+        ..value = 1.0;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
   }
 
   @override
@@ -118,14 +132,7 @@ class _TttBoardWidgetState extends State<TttBoardWidget>
         decoration: BoxDecoration(
           color: context.background,
           borderRadius: BorderRadius.circular(AppTheme.radius12),
-          border: Border.all(color: context.border.withValues(alpha: 0.5)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: context.textTertiary),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppTheme.spacing4),
@@ -139,8 +146,7 @@ class _TttBoardWidgetState extends State<TttBoardWidget>
                         Expanded(
                           child: _Cell(
                             // Stable key so widget tests can target a
-                            // specific cell deterministically without
-                            // relying on render-tree search heuristics.
+                            // specific cell deterministically.
                             key: ValueKey<String>('ttt_cell_${row * 3 + col}'),
                             index: row * 3 + col,
                             mark: widget.board.cells[row * 3 + col],
@@ -151,6 +157,7 @@ class _TttBoardWidgetState extends State<TttBoardWidget>
                                 ? widget.pendingMove!.mark
                                 : null,
                             localMark: widget.localMark,
+                            peerName: widget.peerName,
                             enabled: widget.enabled,
                             accent: accent,
                             pulse: _pulse,
@@ -168,12 +175,18 @@ class _TttBoardWidgetState extends State<TttBoardWidget>
   }
 }
 
+/// Spoken and printed name of a mark. X and O are the game's own symbols
+/// in every language.
+String tttMarkSymbol(TttMark mark) =>
+    mark == TttMark.x ? 'X' : 'O'; // lint-allow: hardcoded-string
+
 class _Cell extends StatefulWidget {
   final int index;
   final TttMark? mark;
   final bool isPending;
   final TttMark? pendingMark;
   final TttMark? localMark;
+  final String peerName;
   final bool enabled;
   final Color accent;
   final Animation<double> pulse;
@@ -186,6 +199,7 @@ class _Cell extends StatefulWidget {
     required this.isPending,
     required this.pendingMark,
     required this.localMark,
+    required this.peerName,
     required this.enabled,
     required this.accent,
     required this.pulse,
@@ -197,11 +211,10 @@ class _Cell extends StatefulWidget {
 }
 
 class _CellState extends State<_Cell> with TickerProviderStateMixin {
-  /// Press scale 1.0 → 0.96 → 1.0 on a legal tap.
+  /// Press scale 1.0 -> 0.96 -> 1.0 on a legal tap.
   late final AnimationController _press;
 
-  /// Draw-in 0 → 1 the first time a mark resolves into this cell.
-  /// Reset whenever the mark changes (rare - only on engine resets).
+  /// Draw-in 0 -> 1 the first time a mark resolves into this cell.
   late final AnimationController _drawIn;
 
   TttMark? _renderedMark;
@@ -229,10 +242,12 @@ class _CellState extends State<_Cell> with TickerProviderStateMixin {
     super.didUpdateWidget(oldWidget);
     if (widget.mark != _renderedMark) {
       _renderedMark = widget.mark;
-      if (widget.mark != null) {
-        _drawIn.forward(from: 0.0);
-      } else {
+      if (widget.mark == null) {
         _drawIn.value = 0.0;
+      } else if (shouldReduceMotion(context)) {
+        _drawIn.value = 1.0;
+      } else {
+        _drawIn.forward(from: 0.0);
       }
     }
   }
@@ -245,7 +260,7 @@ class _CellState extends State<_Cell> with TickerProviderStateMixin {
   }
 
   Future<void> _animateTap() async {
-    // 1.0 → 0.96 → 1.0 with eased return.
+    if (shouldReduceMotion(context)) return;
     await _press.animateTo(1.0, curve: Curves.easeOut);
     if (!mounted) return;
     await _press.animateBack(0.0, curve: Curves.easeOut);
@@ -254,13 +269,36 @@ class _CellState extends State<_Cell> with TickerProviderStateMixin {
   bool get _canTap =>
       widget.enabled && widget.mark == null && !widget.isPending;
 
-  /// Stable semantics label so widget tests + screen readers can
-  /// identify a placed mark without relying on the rendered glyph.
-  /// Format: `'X'` / `'O'` for confirmed marks, `'X (pending)'` /
-  /// `'O (pending)'` for the optimistic overlay.
-  String _semanticsLabel(TttMark mark, {required bool pending}) {
-    final base = mark == TttMark.x ? 'X' : 'O';
-    return pending ? '$base (pending)' : base;
+  /// Spoken label: row and column (1-based), then what the cell holds
+  /// and whose it is, so a screen reader user can play without the
+  /// board's colours or glyphs.
+  String _semanticsLabel(AppLocalizations l10n) {
+    final row = widget.index ~/ 3 + 1;
+    final column = widget.index % 3 + 1;
+    final pendingMark = widget.pendingMark;
+    if (widget.isPending && pendingMark != null) {
+      return l10n.handshakeGameCellSending(
+        row,
+        column,
+        tttMarkSymbol(pendingMark),
+      );
+    }
+    final mark = widget.mark;
+    if (mark == null) return l10n.handshakeGameCellEmpty(row, column);
+    final symbol = tttMarkSymbol(mark);
+    if (mark == widget.localMark) {
+      return l10n.handshakeGameCellMine(row, column, symbol);
+    }
+    return l10n.handshakeGameCellTheirs(row, column, symbol, widget.peerName);
+  }
+
+  void _handleTap() {
+    AppLogging.sipPlay('TTT_CELL_TAP_FIRED idx=${widget.index}');
+    // Press feedback first, then propagate. The parent owns the send and
+    // the pending overlay.
+    HapticFeedback.lightImpact();
+    _animateTap();
+    widget.onTap();
   }
 
   @override
@@ -271,94 +309,59 @@ class _CellState extends State<_Cell> with TickerProviderStateMixin {
     final markColor = isLocal
         ? widget.accent
         : context.textPrimary.withValues(alpha: 0.85);
+    final canTap = _canTap;
 
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spacing2),
-      child: Listener(
-        // Raw pointer-down observer - fires regardless of _canTap.
-        // Lets us prove a tap physically reached the cell even when
-        // the gesture detector below has its callbacks nulled out.
-        // Behaviour-neutral: Listener does not consume the event.
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (event) {
-          AppLogging.sipPlay(
-            'TTT_CELL_POINTER_DOWN idx=${widget.index} '
-            'mark=${widget.mark?.name ?? "null"} '
-            'isPending=${widget.isPending} '
-            'enabled=${widget.enabled} canTap=$_canTap',
-          );
-        },
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: canTap,
+      label: _semanticsLabel(context.l10n),
+      onTap: canTap ? _handleTap : null,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spacing2),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: _canTap ? (_) => _press.forward() : null,
-          onTapCancel: _canTap ? () => _press.reverse() : null,
-          onTap: _canTap
-              ? () {
-                  AppLogging.sipPlay('TTT_CELL_TAP_FIRED idx=${widget.index}');
-                  // Press feedback first, then propagate. The parent
-                  // owns the actual send + pending overlay.
-                  HapticFeedback.lightImpact();
-                  _animateTap();
-                  widget.onTap();
-                }
+          onTapDown: canTap && !shouldReduceMotion(context)
+              ? (_) => _press.forward()
               : null,
+          onTapCancel: canTap ? () => _press.reverse() : null,
+          onTap: canTap ? _handleTap : null,
           child: AnimatedBuilder(
             animation: _press,
             builder: (context, child) {
-              // Map 0..1 → 1.0..0.96 for the press dip.
+              // Map 0..1 to 1.0..0.96 for the press dip.
               final scale = 1.0 - (_press.value * 0.04);
               return Transform.scale(scale: scale, child: child);
             },
             child: _CellSurface(
-              isInteractive: _canTap,
+              isInteractive: canTap,
               child: AnimatedBuilder(
                 animation: Listenable.merge([_drawIn, widget.pulse]),
                 builder: (context, _) {
-                  // CustomPaint with no child takes Size.zero by default
-                  // and the parent Container's `alignment: center` hands
-                  // it loose constraints - without a SizedBox.expand the
-                  // painter renders at 0×0 and the X/O strokes are
-                  // invisible. Wrapping forces it to fill the cell's
-                  // padded inner box.
+                  // CustomPaint with no child takes Size.zero, so the
+                  // SizedBox.expand makes the painter fill the cell.
                   if (widget.isPending && widget.pendingMark != null) {
                     // Ghost overlay: same painter at reduced alpha,
-                    // gently pulsing.
+                    // breathing with the pulse.
                     final pulseT = 0.6 + (widget.pulse.value * 0.4);
-                    return Semantics(
-                      label: _semanticsLabel(
-                        widget.pendingMark!,
-                        pending: true,
-                      ),
-                      child: SizedBox.expand(
-                        child: CustomPaint(
-                          painter: _TttMarkPainter(
-                            mark: widget.pendingMark!,
-                            // t = 1.0 → static fully-formed ghost
-                            // (no scale-pop / no halo). The pulse
-                            // controller already drives the alpha
-                            // shimmer for the pending overlay.
-                            t: 1.0,
-                            color: widget.accent.withValues(
-                              alpha: 0.5 * pulseT,
-                            ),
-                          ),
+                    return SizedBox.expand(
+                      child: CustomPaint(
+                        painter: _TttMarkPainter(
+                          mark: widget.pendingMark!,
+                          t: 1.0,
+                          color: widget.accent.withValues(alpha: 0.5 * pulseT),
                         ),
                       ),
                     );
                   }
                   if (mark == null) return const SizedBox.shrink();
-                  // Pass the raw 0..1 timeline - the painter owns the
-                  // scale / alpha / halo envelopes so the curves stay
-                  // co-located with the rendering.
-                  return Semantics(
-                    label: _semanticsLabel(mark, pending: false),
-                    child: SizedBox.expand(
-                      child: CustomPaint(
-                        painter: _TttMarkPainter(
-                          mark: mark,
-                          t: _drawIn.value,
-                          color: markColor,
-                        ),
+                  return SizedBox.expand(
+                    child: CustomPaint(
+                      painter: _TttMarkPainter(
+                        mark: mark,
+                        t: _drawIn.value,
+                        color: markColor,
                       ),
                     ),
                   );
@@ -383,11 +386,10 @@ class _CellSurface extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.card,
         borderRadius: BorderRadius.circular(AppTheme.radius8),
-        border: Border.all(
-          color: isInteractive
-              ? context.border.withValues(alpha: 0.5)
-              : context.border.withValues(alpha: 0.3),
-        ),
+        // The cell edge is the only thing that marks the grid, so it
+        // uses the tertiary text colour, which keeps 3:1 or more against
+        // the board.
+        border: Border.all(color: context.textTertiary),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -426,8 +428,8 @@ class _TttMarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
 
-    // ── Halo behind the mark ──
-    // Triangle envelope: rise 0..0.25 → peak → decay 0.25..1. Skipped
+    // Halo behind the mark
+    // Triangle envelope: rise 0..0.25 -> peak -> decay 0.25..1. Skipped
     // when t == 1 (static state) so the pending overlay and any
     // post-animation rebuild don't paint a phantom glow.
     final centre = Offset(size.width / 2, size.height / 2);
@@ -449,7 +451,7 @@ class _TttMarkPainter extends CustomPainter {
       }
     }
 
-    // ── Scale-pop + fade for the mark ──
+    // Scale-pop + fade for the mark
     // Fade reaches full alpha at ~70% of t so the mark is solid by
     // the time the halo has decayed; scale uses easeOutBack for a
     // small overshoot ("pop"), then settles to 1.0.

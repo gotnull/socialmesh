@@ -42136,199 +42136,17 @@
   "@sipHandshakePendingLabel": {
     "description": "Chip label shown on a peer tile when they have sent an incoming handshake request awaiting user action. Phrasing reads as incoming, matching the consent card heading."
   },
-  "sipDmTitle": "Mesh message",
-  "@sipDmTitle": {
-    "description": "Title for the SIP ephemeral DM screen."
-  },
-  "sipDmInputHint": "Message…",
-  "@sipDmInputHint": {
-    "description": "Hint text for the DM message input field."
-  },
-  "sipDmSendButton": "Send",
-  "@sipDmSendButton": {
-    "description": "Tooltip for the DM send button."
-  },
   "sipDmJumpToLatest": "Jump to latest",
   "@sipDmJumpToLatest": {
     "description": "Affordance shown when the user is scrolled up in a SIP DM conversation and can jump back to the newest messages."
-  },
-  "sipDmEmptyState": "No messages yet",
-  "@sipDmEmptyState": {
-    "description": "Empty state text when no messages in DM thread."
-  },
-  "sipDmEmptyDescription": "Send text, sketches, or start a tiny game.",
-  "@sipDmEmptyDescription": {
-    "description": "Description for the DM empty state."
-  },
-  "sipDmBudgetExhausted": "Sending paused - mesh bandwidth limit reached. Try again shortly.",
-  "@sipDmBudgetExhausted": {
-    "description": "Error shown when a DM send fails because the global SIP airtime budget (1024 bytes / 60s) is exhausted. Distinct from per-peer rate limiting - this is the shared mesh budget."
-  },
-  "sipDmPeerBlocked": "You've blocked this node - unblock from SIP Hub to send messages again.",
-  "@sipDmPeerBlocked": {
-    "description": "Error shown when a DM send fails because the local user has blocked the recipient. Surfaces the unblock path (SIP Hub Blocked section) so the user can recover from the state if they hit it accidentally."
-  },
-  "sipDmPeerRateLimited": "Sending too fast - slow down for a moment.",
-  "@sipDmPeerRateLimited": {
-    "description": "Error shown when a DM send fails because the per-peer × per-kind token bucket (text 6/60s, sketch 2/60s, reaction 6/60s) ran out. Distinct from sipDmBudgetExhausted, which is the global airtime cap."
   },
   "sipDmSessionClosed": "This conversation has ended.",
   "@sipDmSessionClosed": {
     "description": "Message when trying to send on a closed session."
   },
-  "sipDmTextTooLong": "Message is too long. Trim it to fit the {maxBytes}-byte limit.",
-  "@sipDmTextTooLong": {
-    "description": "Error when DM send fails because the encoded text exceeds the SIP DM payload cap.",
-    "placeholders": {
-      "maxBytes": {
-        "type": "int",
-        "example": "180"
-      }
-    }
-  },
-  "sipDmCloseAction": "Close Session",
-  "@sipDmCloseAction": {
-    "description": "Action to close a DM session."
-  },
-  "sipDmMenuMute": "Mute notifications",
-  "@sipDmMenuMute": {
-    "description": "Overflow menu item that silences notifications for this peer's messages. Inbound DMs still arrive and are stored - only the system notification is suppressed. Reversible toggle."
-  },
-  "sipDmMenuUnmute": "Unmute notifications",
-  "@sipDmMenuUnmute": {
-    "description": "Overflow menu item shown when this peer is currently muted. Re-enables notifications for inbound messages from this peer."
-  },
-  "sipDmMenuBlock": "Block",
-  "@sipDmMenuBlock": {
-    "description": "Overflow menu item that persistently blocks the peer. Future inbound HELLO / DM / MRRP frames are silently dropped at the protocol layer. Local conversation history is preserved."
-  },
-  "sipDmMenuResetSecure": "Reset secure connection",
-  "@sipDmMenuResetSecure": {
-    "description": "Overflow menu item that drops the in-memory secure (X25519) session keys for this peer. The next outbound DM will renegotiate fresh ephemeral keys. No history is wiped, the underlying overlay link stays open. 'Connection' rather than 'session' to keep wording aligned with the rest of the secure-link UX."
-  },
-  "sipDmMenuRemove": "Remove conversation",
-  "@sipDmMenuRemove": {
-    "description": "Overflow menu item that wipes the local DM history with this peer and tears down the local session. Emits no wire frame - peer is not notified. Local-only."
-  },
-  "sipDmResetConfirmTitle": "Reset secure session?",
-  "@sipDmResetConfirmTitle": {
-    "description": "Title of the confirmation sheet for the Reset Secure Session action in the DM overflow menu."
-  },
-  "sipDmResetConfirmBody": "Drops the current end-to-end keys with this peer. The next message you send will renegotiate fresh keys. Your message history stays untouched.",
-  "@sipDmResetConfirmBody": {
-    "description": "Body of the Reset Secure Session confirmation sheet. Emphasises history preservation and the renegotiation moment."
-  },
-  "sipDmResetConfirmAction": "Reset",
-  "@sipDmResetConfirmAction": {
-    "description": "Destructive confirm button label inside the Reset Secure Session sheet."
-  },
-  "sipDmRemoveConfirmTitle": "Remove this conversation?",
-  "@sipDmRemoveConfirmTitle": {
-    "description": "Title of the confirmation sheet for the Remove Conversation action in the DM overflow menu."
-  },
-  "sipDmRemoveConfirmBody": "Deletes every message in this conversation from this device. The peer is not notified and can still send you new messages unless you also Block them. This cannot be undone.",
-  "@sipDmRemoveConfirmBody": {
-    "description": "Body of the Remove Conversation confirmation sheet. Calls out local-only deletion + ability to combine with Block."
-  },
-  "sipDmRemoveConfirmAction": "Remove",
-  "@sipDmRemoveConfirmAction": {
-    "description": "Destructive confirm button label inside the Remove Conversation sheet."
-  },
   "sipDmConfirmCancel": "Cancel",
   "@sipDmConfirmCancel": {
     "description": "Cancel button label shared by Block / Reset / Remove confirmation sheets in the DM overflow menu."
-  },
-  "sipDmActionMutedSnack": "Notifications muted for this conversation",
-  "@sipDmActionMutedSnack": {
-    "description": "Confirmation snackbar shown after the user mutes this peer from the DM overflow menu."
-  },
-  "sipDmActionUnmutedSnack": "Notifications re-enabled",
-  "@sipDmActionUnmutedSnack": {
-    "description": "Confirmation snackbar shown after the user unmutes this peer."
-  },
-  "sipDmActionResetSnack": "Secure session reset - next message will renegotiate keys",
-  "@sipDmActionResetSnack": {
-    "description": "Confirmation snackbar shown after the user resets the secure session."
-  },
-  "sipPlayPanelCardSending": "Sending offer…",
-  "@sipPlayPanelCardSending": {
-    "description": "Replaces the game title on the picker card while the offer envelope is in-flight; pairs with a spinner."
-  },
-  "sipPlayDuplicateOfferBlocked": "A game offer is already in progress",
-  "@sipPlayDuplicateOfferBlocked": {
-    "description": "Snackbar shown when the user attempts to send a second offer for a game while the previous offer for the same game is still pending or active in this session."
-  },
-  "sipPlayPeerUnsupported": "This peer's app doesn't support games yet.",
-  "@sipPlayPeerUnsupported": {
-    "description": "Snackbar shown when a SIP Play frame (offer/accept/decline/resign/move) cannot be sent because the peer hasn't advertised dmPlayV1 capability and there's no session evidence either. Replaces the misleading sipDmSessionClosed fallback for the play-specific peer-unsupported error."
-  },
-  "sipPlayLifecycleSent": "Offer sent",
-  "@sipPlayLifecycleSent": {
-    "description": "Snackbar shown to the offerer once the offer envelope has been transmitted to the peer."
-  },
-  "sipPlayLifecycleAccepted": "Offer accepted",
-  "@sipPlayLifecycleAccepted": {
-    "description": "Snackbar shown to the offerer when the peer accepts the game offer."
-  },
-  "sipPlayLifecycleDeclined": "Offer declined",
-  "@sipPlayLifecycleDeclined": {
-    "description": "Snackbar shown to the offerer when the peer declines the game offer."
-  },
-  "sipPlayPanelTitle": "Play a game",
-  "@sipPlayPanelTitle": {
-    "description": "Header inside the Play composer panel - the panel shown when the user selects the Play tab."
-  },
-  "sipPlayPanelSubtitle": "Tiny turn-based games sent as mesh-safe moves.",
-  "@sipPlayPanelSubtitle": {
-    "description": "Body copy under the Play panel title explaining the airtime model."
-  },
-  "sipPlayPanelTttSupporting": "Send only tiny moves over the mesh.",
-  "@sipPlayPanelTttSupporting": {
-    "description": "Supporting copy on the Tic-Tac-Toe card inside the Play composer panel."
-  },
-  "sipPlayPanelTttSizeBadge": "Tiny moves • ~7 bytes",
-  "@sipPlayPanelTttSizeBadge": {
-    "description": "Optional badge on the Tic-Tac-Toe card calling out how compact each move is on the wire. Phrased as user-facing value (compact mesh moves) rather than internal metric - earlier 'B' shorthand read like a glitch."
-  },
-  "sipPlayPanelC4Supporting": "Drop discs into a column. First to four-in-a-row wins.",
-  "@sipPlayPanelC4Supporting": {
-    "description": "Supporting copy on the Connect Four card inside the Play composer panel."
-  },
-  "sipPlayPanelC4SizeBadge": "Tiny moves • ~7 bytes",
-  "@sipPlayPanelC4SizeBadge": {
-    "description": "Optional badge on the Connect Four card calling out how compact each move is on the wire. C4 moves are 1 byte (column only - landing row is derived) so the envelope is the same 7 bytes as TTT."
-  },
-  "sipPlayPanelGameInProgressTitle": "Game in progress",
-  "@sipPlayPanelGameInProgressTitle": {
-    "description": "Banner title shown inside the Play panel when at least one non-terminal SIP Play instance exists in this session."
-  },
-  "sipPlayPanelGameInProgressBody": "Scroll to your active game in the conversation, or start another.",
-  "@sipPlayPanelGameInProgressBody": {
-    "description": "Body of the Game in Progress banner inside the Play panel."
-  },
-  "sipPlayPanelGameInProgressJump": "Jump to game",
-  "@sipPlayPanelGameInProgressJump": {
-    "description": "Button label that scrolls the chat to the latest active SIP Play bubble."
-  },
-  "sipDmOverflowSectionPreferences": "PREFERENCES",
-  "@sipDmOverflowSectionPreferences": {
-    "description": "Uppercase section header inside the DM overflow menu grouping Mute. Rendered as a disabled label row, never tappable."
-  },
-  "sipDmOverflowSectionSafety": "SAFETY",
-  "@sipDmOverflowSectionSafety": {
-    "description": "Uppercase section header inside the DM overflow menu grouping Block. Rendered as a disabled label row, never tappable."
-  },
-  "sipDmOverflowSectionSession": "SESSION",
-  "@sipDmOverflowSectionSession": {
-    "description": "Uppercase section header inside the DM overflow menu grouping Reset secure connection and Close session."
-  },
-  "sipDmOverflowSectionData": "DATA",
-  "@sipDmOverflowSectionData": {
-    "description": "Uppercase section header inside the DM overflow menu grouping Remove conversation."
-  },
-  "sipPlayPickerSubtitle": "Tap a game to send an offer to this conversation. Both sides need to accept before play starts.",
-  "@sipPlayPickerSubtitle": {
-    "description": "Body copy beneath the picker title explaining the offer/accept flow."
   },
   "sipPlayGameTicTacToe": "Tic-Tac-Toe",
   "@sipPlayGameTicTacToe": {
@@ -42349,24 +42167,6 @@
   "sipPlayMalformedTitle": "Game data unreadable",
   "@sipPlayMalformedTitle": {
     "description": "Title of the bubble shown when a SIP Play envelope fails to decode (truncated, version mismatch, etc.). State is unchanged - the bubble is informational only."
-  },
-  "sipPlayOfferOutgoingTitle": "You offered {game}",
-  "@sipPlayOfferOutgoingTitle": {
-    "description": "Title on a SIP Play bubble shown to the offerer after they sent an offer. Status switches to active when the peer accepts. {game} is the localised game name (e.g. 'Tic-Tac-Toe', 'Connect Four').",
-    "placeholders": {
-      "game": {
-        "type": "String"
-      }
-    }
-  },
-  "sipPlayOfferIncomingTitle": "{game} - they want to play",
-  "@sipPlayOfferIncomingTitle": {
-    "description": "Title on a SIP Play bubble for an inbound offer awaiting Accept / Decline. {game} is the localised game name.",
-    "placeholders": {
-      "game": {
-        "type": "String"
-      }
-    }
   },
   "sipPlayOfferAccept": "Accept",
   "@sipPlayOfferAccept": {
@@ -42400,17 +42200,9 @@
   "@sipPlayStatusYourTurn": {
     "description": "Status caption on the active TTT board when it's the local user's turn."
   },
-  "sipPlayStatusTheirTurn": "Their turn",
-  "@sipPlayStatusTheirTurn": {
-    "description": "Status caption on the active TTT board when it's the remote peer's turn."
-  },
   "sipPlayStatusYouWon": "You won",
   "@sipPlayStatusYouWon": {
     "description": "Terminal status caption when the local user wins."
-  },
-  "sipPlayStatusTheyWon": "They won",
-  "@sipPlayStatusTheyWon": {
-    "description": "Terminal status caption when the remote peer wins."
   },
   "sipPlayStatusDraw": "Draw",
   "@sipPlayStatusDraw": {
@@ -42420,57 +42212,9 @@
   "@sipPlayStatusYouResigned": {
     "description": "Terminal status caption when the local user resigned."
   },
-  "sipPlayStatusTheyResigned": "They resigned",
-  "@sipPlayStatusTheyResigned": {
-    "description": "Terminal status caption when the remote peer resigned."
-  },
   "sipPlayStatusYouDeclined": "You declined the offer",
   "@sipPlayStatusYouDeclined": {
     "description": "Terminal status caption when the local user declined an inbound offer."
-  },
-  "sipPlayStatusTheyDeclined": "They declined the offer",
-  "@sipPlayStatusTheyDeclined": {
-    "description": "Terminal status caption when the remote peer declined our outbound offer."
-  },
-  "sipDmComposerModeSketch": "Sketch",
-  "@sipDmComposerModeSketch": {
-    "description": "Sketch tab label in the DM composer mode switcher."
-  },
-  "sipDmComposerModePlay": "Play",
-  "@sipDmComposerModePlay": {
-    "description": "Play tab label in the DM composer mode switcher. Visible only when the peer supports SIP Play and is not blocked."
-  },
-  "sipDmComposerModeSignal": "Signal",
-  "@sipDmComposerModeSignal": {
-    "description": "Signal tab label in the DM composer mode switcher. Visible only when the peer supports SIP Signal v1 and is not blocked. Signal is musical-phrase + Morse - 'Close Encounters over LoRa.'"
-  },
-  "sipDmComposerSheetTitle": "Compose",
-  "@sipDmComposerSheetTitle": {
-    "description": "Header at the top of the rich-composer bottom sheet - houses the Sketch / Play / Signal tabs separately from the always-on text input."
-  },
-  "sipDmComposerSheetTooltip": "Open compose options",
-  "@sipDmComposerSheetTooltip": {
-    "description": "Tooltip on the leading attach-style icon in the chat input row that opens the rich-composer bottom sheet (Sketch / Play / Signal)."
-  },
-  "sipDmComposerSheetTooltipPending": "Checking peer capabilities…",
-  "@sipDmComposerSheetTooltipPending": {
-    "description": "Tooltip shown on the rich-composer trigger when the peer's CAP_BEACON / CAP_RESP / handshake-derived feature row hasn't arrived yet. Distinguishes the brief pending placeholder state from the unsupported / hidden state - the trigger is rendered greyed-out so the input bar's leading slot stays visually stable, then snaps to the regular tooltip the moment caps land."
-  },
-  "sipSignalPanelTitle": "Send a signal",
-  "@sipSignalPanelTitle": {
-    "description": "Header inside the Signal composer panel."
-  },
-  "sipSignalPanelSubtitle": "A short musical phrase or a Morse message - synthesised locally on both sides.",
-  "@sipSignalPanelSubtitle": {
-    "description": "Body copy under the Signal panel title explaining the no-audio-on-the-wire model."
-  },
-  "sipSignalSubModeTone": "Tone",
-  "@sipSignalSubModeTone": {
-    "description": "Sub-mode label for the musical-phrase composer."
-  },
-  "sipSignalSubModeMorse": "Morse",
-  "@sipSignalSubModeMorse": {
-    "description": "Sub-mode label for the Morse composer."
   },
   "sipSignalToneEmpty": "Tap pads to compose a phrase",
   "@sipSignalToneEmpty": {
@@ -42512,41 +42256,6 @@
   "@sipSignalReplay": {
     "description": "Button on a Signal bubble that resynthesizes and plays the signal locally."
   },
-  "sipSignalSizeBytes": "Signal • {bytes} B",
-  "@sipSignalSizeBytes": {
-    "description": "Live encoded-size readout in the composer footer. Updates per keystroke / pad tap.",
-    "placeholders": {
-      "bytes": {
-        "type": "int",
-        "example": "28"
-      }
-    }
-  },
-  "sipSignalSizeOverBudget": "Signal • {bytes} B - too large to send",
-  "@sipSignalSizeOverBudget": {
-    "description": "Composer footer when the encoded envelope exceeds maxEnvelopeBytes. Send is disabled in this state.",
-    "placeholders": {
-      "bytes": {
-        "type": "int",
-        "example": "72"
-      }
-    }
-  },
-  "sipSignalToneFull": "{count}/{max} notes • Phrase full",
-  "@sipSignalToneFull": {
-    "description": "Badge shown above the tone pads when the phrase has reached its hard cap. Note pads are disabled but Clear / Preview / Send remain active.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "8",
-        "format": "decimalPattern"
-      },
-      "max": {
-        "type": "int",
-        "example": "8"
-      }
-    }
-  },
   "sipSignalMorseInputTap": "Tap",
   "@sipSignalMorseInputTap": {
     "description": "Toggle label for the tap-first Morse input mode (dots, dashes, Letter, Space)."
@@ -42555,10 +42264,6 @@
   "@sipSignalMorseInputType": {
     "description": "Toggle label for the type-text Morse input mode (TextField helper)."
   },
-  "sipSignalMorseTapHint": "Tap dots and dashes - Letter finalises a glyph, Space adds a word gap.",
-  "@sipSignalMorseTapHint": {
-    "description": "Helper line below the tap-Morse keypad explaining the input model."
-  },
   "sipSignalMorseTapEmpty": "Decoded message will appear here.",
   "@sipSignalMorseTapEmpty": {
     "description": "Placeholder shown above the tap-Morse keypad before any input."
@@ -42566,10 +42271,6 @@
   "sipSignalMorseTapDecodedLabel": "Decoded",
   "@sipSignalMorseTapDecodedLabel": {
     "description": "Section label above the live decoded-text preview in tap-Morse mode."
-  },
-  "sipSignalMorseTapPatternLabel": "Morse",
-  "@sipSignalMorseTapPatternLabel": {
-    "description": "Section label above the live Morse-pattern preview in tap-Morse mode."
   },
   "sipSignalMorseTapDot": "Dot",
   "@sipSignalMorseTapDot": {
@@ -42587,10 +42288,6 @@
   "@sipSignalMorseTapSpace": {
     "description": "Label for the tap-Morse key that finalises the current letter and adds a word gap."
   },
-  "sipSignalMorseTapBackspace": "Back",
-  "@sipSignalMorseTapBackspace": {
-    "description": "Label for the tap-Morse backspace key - removes the most recent symbol or separator."
-  },
   "sipSignalMorseTapInvalidNote": "Unknown sequences are shown as ? - they're skipped on send.",
   "@sipSignalMorseTapInvalidNote": {
     "description": "Inline notice when the tap-Morse input contains tokens not in the international Morse table."
@@ -42603,45 +42300,9 @@
   "@sipSignalToneExampleHint": {
     "description": "Helper line above the Close Encounters example button when the Tone phrase is empty."
   },
-  "sipDmSignalReplyPlaceholder": "📡 Signal",
-  "@sipDmSignalReplyPlaceholder": {
-    "description": "Placeholder shown in the reply quote when replying to a SIP Signal entry. Mirrors how sketch replies use sipDmInkReplyPlaceholder - Signal envelopes carry no plaintext body to quote."
-  },
-  "sipDmConversationPreviewPhrase": "🎵 Tone",
-  "@sipDmConversationPreviewPhrase": {
-    "description": "Conversation card preview line shown on the SIP Hub when the most recent DM entry is a SIP Signal phrase (musical tone). Replaces what would otherwise be an empty preview row because phrase entries carry no plaintext body."
-  },
-  "sipDmConversationPreviewMorse": "📡 Morse",
-  "@sipDmConversationPreviewMorse": {
-    "description": "Conversation card preview line shown on the SIP Hub when the most recent DM entry is a SIP Signal Morse message. Replaces the empty preview row because Morse entries carry no plaintext body."
-  },
-  "sipDmConversationPreviewGame": "🎮 Game",
-  "@sipDmConversationPreviewGame": {
-    "description": "Conversation card preview line shown on the SIP Hub when the most recent DM entry is a SIP Play envelope (Tic-Tac-Toe or Connect Four offer / move / accept / etc). Replaces the empty preview row because Play entries carry no plaintext body."
-  },
-  "sipSignalMorseHint": "Type up to 40 characters. A–Z, 0–9, space, and . , ? ! / @ are supported.",
-  "@sipSignalMorseHint": {
-    "description": "Helper text below the Morse text input."
-  },
-  "sipSignalMorsePlaceholder": "Type your message…",
-  "@sipSignalMorsePlaceholder": {
-    "description": "Placeholder for the Morse text input."
-  },
-  "sipSignalMorseUnsupportedNote": "Some characters won't be sent - only A–Z, 0–9, space, and . , ? ! / @ are allowed.",
-  "@sipSignalMorseUnsupportedNote": {
-    "description": "Inline notice shown when the user types unsupported characters."
-  },
-  "sipSignalBubblePhraseLabel": "Phrase",
-  "@sipSignalBubblePhraseLabel": {
-    "description": "Section label inside an inbound Signal bubble for the musical-phrase variant."
-  },
   "sipSignalBubbleMorseLabel": "Morse",
   "@sipSignalBubbleMorseLabel": {
     "description": "Section label inside an inbound Signal bubble for the Morse variant."
-  },
-  "sipSignalBubbleMalformed": "Signal can't be read",
-  "@sipSignalBubbleMalformed": {
-    "description": "Fallback bubble title when an inbound Signal envelope fails to decode. State is informational only - never crashes ingest."
   },
   "sipInkComposerHint": "Draw a quick sketch - kept tiny so it fits on the mesh.",
   "@sipInkComposerHint": {
@@ -42650,34 +42311,6 @@
   "sipInkComposerHintOver": "Strokes past the dashed line won't fit on the mesh and won't be sent.",
   "@sipInkComposerHintOver": {
     "description": "Hint replacing sipInkComposerHint when the user has drawn past the SIP Ink budget - explains that overflow strokes are visible but will be dropped on send."
-  },
-  "sipInkPointBudget": "{points} / {maxPoints} points",
-  "@sipInkPointBudget": {
-    "description": "Live indicator of simplified points used in a SIP Ink sketch versus the maximum.",
-    "placeholders": {
-      "points": {
-        "type": "int",
-        "example": "32"
-      },
-      "maxPoints": {
-        "type": "int",
-        "example": "64"
-      }
-    }
-  },
-  "sipInkPayloadUsage": "{bytes} / {maxBytes} B",
-  "@sipInkPayloadUsage": {
-    "description": "Live indicator of encoded payload size used versus the maximum for a SIP Ink sketch.",
-    "placeholders": {
-      "bytes": {
-        "type": "int",
-        "example": "62"
-      },
-      "maxBytes": {
-        "type": "int",
-        "example": "180"
-      }
-    }
   },
   "sipInkClear": "Clear",
   "@sipInkClear": {
@@ -42691,21 +42324,9 @@
   "@sipInkSend": {
     "description": "Tooltip on the SIP Ink composer's Send button - fires when the user dispatches the encoded sketch as a DM_INK frame."
   },
-  "sipDmInkReplyPlaceholder": "🎨 Sketch",
-  "@sipDmInkReplyPlaceholder": {
-    "description": "Quoted text shown when a user replies to a sketch - ink has no plaintext body, so this placeholder stands in for the quote in both the local reply indicator and the recipient's wire-encoded quote prefix."
-  },
-  "sipInkUnsupportedPeer": "This peer can't receive sketches yet.",
-  "@sipInkUnsupportedPeer": {
-    "description": "Snackbar shown when the user attempts to send a sketch to a peer that hasn't advertised SIP Ink support."
-  },
   "sipInkUnsupportedSketch": "Unsupported sketch",
   "@sipInkUnsupportedSketch": {
     "description": "Fallback caption shown in place of a SIP Ink sketch bubble when the payload can't be decoded."
-  },
-  "sipInkBlocked": "Sketch can't fit on the mesh - simplify your strokes.",
-  "@sipInkBlocked": {
-    "description": "Error shown when a sketch can't be reduced to fit the airtime budget."
   },
   "sipPeerDetailDeviceClass": "Device type",
   "@sipPeerDetailDeviceClass": {
@@ -43313,14 +42934,6 @@
   "@meshCapacityPressureCapacityLimited": {
     "description": "Pressure label when the mesh is at or beyond the safe capacity for the active preset."
   },
-  "sipDmFirstContactBannerTitle": "First contact",
-  "@sipDmFirstContactBannerTitle": {
-    "description": "Title of the banner shown above the DM thread the first time the user opens a session with a new peer. Reminds the user that this is someone they haven't talked to before."
-  },
-  "sipDmFirstContactBannerBody": "This is your first conversation with this node. Only accept messages from people you trust on the mesh. Tap to dismiss.",
-  "@sipDmFirstContactBannerBody": {
-    "description": "Body of the first-contact banner. Encourages skepticism and explains tap-to-dismiss."
-  },
   "sipHubScanningTitlePrefix": "Looking for ",
   "@sipHubScanningTitlePrefix": {
     "description": "Prefix for the animated SIP Hub scanning empty state title (trailing space separates from keyword)."
@@ -43376,34 +42989,6 @@
   "sipScanningIndicator": "Looking for people nearby",
   "@sipScanningIndicator": {
     "description": "Status line while Handshake looks for people nearby."
-  },
-  "sipDmReplyingTo": "Replying to",
-  "@sipDmReplyingTo": {
-    "description": "Label shown above the input field when replying to a message."
-  },
-  "sipDmActionReply": "Reply",
-  "@sipDmActionReply": {
-    "description": "Label for the reply action in the message context menu."
-  },
-  "sipDmActionCopy": "Copy",
-  "@sipDmActionCopy": {
-    "description": "Label for the copy action in the message context menu."
-  },
-  "sipDmActionDelete": "Delete",
-  "@sipDmActionDelete": {
-    "description": "Label for the delete action in the message context menu."
-  },
-  "sipDmMessageCopied": "Message copied",
-  "@sipDmMessageCopied": {
-    "description": "Snackbar shown after copying a message to clipboard."
-  },
-  "sipDmDeleteConfirmTitle": "Delete message?",
-  "@sipDmDeleteConfirmTitle": {
-    "description": "Title for the message delete confirmation bottom sheet."
-  },
-  "sipDmDeleteConfirmMessage": "This will delete the message for both you and the recipient.",
-  "@sipDmDeleteConfirmMessage": {
-    "description": "Body text for the message delete confirmation bottom sheet."
   },
   "notificationSipDmTitle": "{peerName}",
   "@notificationSipDmTitle": {
@@ -50839,182 +50424,6 @@
   "@licenseOrgOverviewStatusSuspended": {
     "description": "Status badge label rendered on the License Org Overview per-org card when the org status is suspended (e.g. after a refund cascade)."
   },
-  "handshakeOnboardingSkip": "Skip",
-  "@handshakeOnboardingSkip": {
-    "description": "Handshake onboarding: de-emphasized skip action."
-  },
-  "handshakeOnboardingCtaContinue": "Continue",
-  "@handshakeOnboardingCtaContinue": {
-    "description": "Handshake onboarding: continue button."
-  },
-  "handshakeOnboardingCtaNext": "Next",
-  "@handshakeOnboardingCtaNext": {
-    "description": "Handshake onboarding: next button."
-  },
-  "handshakeOnboardingCtaGotIt": "Got it",
-  "@handshakeOnboardingCtaGotIt": {
-    "description": "Handshake onboarding: acknowledge button."
-  },
-  "handshakeOnboardingCtaEnter": "Enter SocialMesh",
-  "@handshakeOnboardingCtaEnter": {
-    "description": "Handshake onboarding: final button entering the app."
-  },
-  "handshakeOnboardingWelcomeHeadline": "A network without the internet",
-  "@handshakeOnboardingWelcomeHeadline": {
-    "description": "Handshake onboarding welcome headline."
-  },
-  "handshakeOnboardingWelcomeBody": "Discover people, share messages, and trade ideas, entirely offline. No towers, no cloud. Just the mesh around you.",
-  "@handshakeOnboardingWelcomeBody": {
-    "description": "Handshake onboarding welcome body."
-  },
-  "handshakeOnboardingWelcomeTagline": "Stay connected even when networks aren't.",
-  "@handshakeOnboardingWelcomeTagline": {
-    "description": "Handshake onboarding welcome tagline (offline resilience)."
-  },
-  "handshakeOnboardingHandshakeHeadline": "Connections begin with a handshake",
-  "@handshakeOnboardingHandshakeHeadline": {
-    "description": "Handshake onboarding handshake headline."
-  },
-  "handshakeOnboardingHandshakeBody": "When someone nearby wants to connect, they send a handshake. You always choose whether to accept.",
-  "@handshakeOnboardingHandshakeBody": {
-    "description": "Handshake onboarding handshake body."
-  },
-  "handshakeOnboardingHandshakeHighlightTitle": "Your control comes first",
-  "@handshakeOnboardingHandshakeHighlightTitle": {
-    "description": "Handshake onboarding consent highlight card title."
-  },
-  "handshakeOnboardingHandshakeHighlightBody": "No one can reach you without your approval.",
-  "@handshakeOnboardingHandshakeHighlightBody": {
-    "description": "Handshake onboarding consent highlight card body."
-  },
-  "handshakeOnboardingHandshakeHint": "Tap Accept to connect",
-  "@handshakeOnboardingHandshakeHint": {
-    "description": "Handshake onboarding handshake interaction hint."
-  },
-  "handshakeOnboardingHandshakeAccept": "Accept",
-  "@handshakeOnboardingHandshakeAccept": {
-    "description": "Handshake onboarding accept affordance label."
-  },
-  "handshakeOnboardingHandshakeConnected": "Connected",
-  "@handshakeOnboardingHandshakeConnected": {
-    "description": "Handshake onboarding connected state label."
-  },
-  "handshakeOnboardingDiscoveryHeadline": "See who's around you",
-  "@handshakeOnboardingDiscoveryHeadline": {
-    "description": "Handshake onboarding discovery headline."
-  },
-  "handshakeOnboardingDiscoveryBody": "Nearby peers appear as they come and go. Send a handshake, open a chat, or join what they're sharing.",
-  "@handshakeOnboardingDiscoveryBody": {
-    "description": "Handshake onboarding discovery body."
-  },
-  "handshakeOnboardingMessagingHeadline": "Private conversations",
-  "@handshakeOnboardingMessagingHeadline": {
-    "description": "Handshake onboarding messaging headline."
-  },
-  "handshakeOnboardingMessagingBody": "After a handshake, your messages are end-to-end encrypted. Only you and the person you're talking to can read them.",
-  "@handshakeOnboardingMessagingBody": {
-    "description": "Handshake onboarding messaging body."
-  },
-  "handshakeOnboardingMessagingFeatureEncrypted": "Encrypted",
-  "@handshakeOnboardingMessagingFeatureEncrypted": {
-    "description": "Handshake onboarding messaging feature chip: encrypted."
-  },
-  "handshakeOnboardingMessagingFeatureReactions": "Reactions",
-  "@handshakeOnboardingMessagingFeatureReactions": {
-    "description": "Handshake onboarding messaging feature chip: reactions."
-  },
-  "handshakeOnboardingMessagingFeatureOffline": "Offline delivery",
-  "@handshakeOnboardingMessagingFeatureOffline": {
-    "description": "Handshake onboarding messaging feature chip: offline delivery."
-  },
-  "handshakeOnboardingMessagingFeatureMesh": "Mesh-native",
-  "@handshakeOnboardingMessagingFeatureMesh": {
-    "description": "Handshake onboarding messaging feature chip: mesh-native."
-  },
-  "handshakeOnboardingSketchHeadline": "More than words",
-  "@handshakeOnboardingSketchHeadline": {
-    "description": "Handshake onboarding sketch headline."
-  },
-  "handshakeOnboardingSketchBody": "Send sketches, reactions, and quick symbols. Sometimes a drawing says it better.",
-  "@handshakeOnboardingSketchBody": {
-    "description": "Handshake onboarding sketch body."
-  },
-  "handshakeOnboardingSketchHint": "Draw something",
-  "@handshakeOnboardingSketchHint": {
-    "description": "Handshake onboarding sketch interaction hint."
-  },
-  "handshakeOnboardingGamesHeadline": "Play together offline",
-  "@handshakeOnboardingGamesHeadline": {
-    "description": "Handshake onboarding games headline."
-  },
-  "handshakeOnboardingGamesBody": "Challenge nearby peers to quick games and shared moments.",
-  "@handshakeOnboardingGamesBody": {
-    "description": "Handshake onboarding games body."
-  },
-  "handshakeOnboardingMorseHeadline": "Different ways to reach out",
-  "@handshakeOnboardingMorseHeadline": {
-    "description": "Handshake onboarding morse headline."
-  },
-  "handshakeOnboardingMorseBody": "From encrypted chat to lightweight signals, the mesh adapts to the moment.",
-  "@handshakeOnboardingMorseBody": {
-    "description": "Handshake onboarding morse body."
-  },
-  "handshakeOnboardingMorseTagline": "Built for exploration.",
-  "@handshakeOnboardingMorseTagline": {
-    "description": "Handshake onboarding morse tagline."
-  },
-  "handshakeOnboardingMorseHint": "Tap to send a pulse",
-  "@handshakeOnboardingMorseHint": {
-    "description": "Handshake onboarding morse interaction hint."
-  },
-  "handshakeOnboardingServicesHeadline": "More than messages",
-  "@handshakeOnboardingServicesHeadline": {
-    "description": "Handshake onboarding services headline."
-  },
-  "handshakeOnboardingServicesBody": "Some peers share meetups, boards, and tools. It all begins with the handshake.",
-  "@handshakeOnboardingServicesBody": {
-    "description": "Handshake onboarding services body."
-  },
-  "handshakeOnboardingPermissionsHeadline": "Ready to join the mesh?",
-  "@handshakeOnboardingPermissionsHeadline": {
-    "description": "Handshake onboarding permissions headline."
-  },
-  "handshakeOnboardingPermissionsBluetoothTitle": "Bluetooth",
-  "@handshakeOnboardingPermissionsBluetoothTitle": {
-    "description": "Handshake onboarding Bluetooth permission title."
-  },
-  "handshakeOnboardingPermissionsBluetoothBody": "Connect to nearby mesh devices.",
-  "@handshakeOnboardingPermissionsBluetoothBody": {
-    "description": "Handshake onboarding Bluetooth permission body."
-  },
-  "handshakeOnboardingPermissionsNotificationsTitle": "Notifications",
-  "@handshakeOnboardingPermissionsNotificationsTitle": {
-    "description": "Handshake onboarding notifications permission title."
-  },
-  "handshakeOnboardingPermissionsNotificationsBody": "Hear about handshakes, messages, and activity.",
-  "@handshakeOnboardingPermissionsNotificationsBody": {
-    "description": "Handshake onboarding notifications permission body."
-  },
-  "handshakeOnboardingPermissionsLocationTitle": "Location",
-  "@handshakeOnboardingPermissionsLocationTitle": {
-    "description": "Handshake onboarding location permission title."
-  },
-  "handshakeOnboardingPermissionsLocationBody": "Your phone requires it to discover nearby devices.",
-  "@handshakeOnboardingPermissionsLocationBody": {
-    "description": "Handshake onboarding location permission body."
-  },
-  "handshakeOnboardingPermissionsFooter": "SocialMesh only uses what it needs to find and reach nearby peers.",
-  "@handshakeOnboardingPermissionsFooter": {
-    "description": "Handshake onboarding permissions footer reassurance."
-  },
-  "handshakeOnboardingPermissionsAllow": "Allow",
-  "@handshakeOnboardingPermissionsAllow": {
-    "description": "Handshake onboarding permission allow button."
-  },
-  "handshakeOnboardingPermissionsAllowed": "Allowed",
-  "@handshakeOnboardingPermissionsAllowed": {
-    "description": "Handshake onboarding permission granted label."
-  },
   "nodeDetailMenuRemoveFixedPosition": "Remove Fixed Position",
   "@nodeDetailMenuRemoveFixedPosition": {
     "description": "Overflow menu item to clear a remote node's fixed position."
@@ -52911,5 +52320,1029 @@
   "handshakeOpenConversationHint": "Opens the conversation",
   "@handshakeOpenConversationHint": {
     "description": "Screen reader hint on a conversation row."
+  },
+  "handshakeNotSentNotConnected": "Not sent: the radio is not connected.",
+  "@handshakeNotSentNotConnected": {
+    "description": "Shown under a Handshake item that was refused before sending because no radio is connected."
+  },
+  "handshakeNotSentBlocked": "Not sent: you blocked this person.",
+  "@handshakeNotSentBlocked": {
+    "description": "Shown when a Handshake send is refused because the user blocked the person."
+  },
+  "handshakeNotSentTooFast": "Not sent: you are sending too fast. Wait a moment.",
+  "@handshakeNotSentTooFast": {
+    "description": "Shown when the per-person send rate refused a Handshake send."
+  },
+  "handshakeNotSentAirtime": "Not sent: the shared airtime limit is reached. Try again in a minute.",
+  "@handshakeNotSentAirtime": {
+    "description": "Shown when the shared airtime budget refused a Handshake send."
+  },
+  "handshakeNotSentTooLong": "Not sent: it is too long to send.",
+  "@handshakeNotSentTooLong": {
+    "description": "Shown when a Handshake item is too large to send."
+  },
+  "handshakeNotSentEnded": "Not sent: this conversation has ended.",
+  "@handshakeNotSentEnded": {
+    "description": "Shown when a Handshake send is refused because the conversation is closed or no longer known."
+  },
+  "handshakeNotSentUnsupported": "Not sent: their app cannot receive this.",
+  "@handshakeNotSentUnsupported": {
+    "description": "Shown when the other person's app does not support this kind of Handshake item."
+  },
+  "handshakeNotSentFailed": "Not sent: it could not be prepared for sending.",
+  "@handshakeNotSentFailed": {
+    "description": "Shown when a Handshake item could not be encoded for sending."
+  },
+  "handshakeTryAgain": "Try again",
+  "@handshakeTryAgain": {
+    "description": "Button that retries a Handshake send that was refused before sending."
+  },
+  "handshakeFillPlenty": "Plenty of room",
+  "@handshakeFillPlenty": {
+    "description": "Fill meter words when a Handshake draft uses under three quarters of what one message can carry."
+  },
+  "handshakeFillNearlyFull": "Nearly full",
+  "@handshakeFillNearlyFull": {
+    "description": "Fill meter words when a Handshake draft is close to the most one message can carry."
+  },
+  "handshakeFillFull": "Full",
+  "@handshakeFillFull": {
+    "description": "Fill meter words when a Handshake draft uses all of what one message can carry."
+  },
+  "handshakeFillTooMuch": "Too much to send. Remove some.",
+  "@handshakeFillTooMuch": {
+    "description": "Fill meter words when a Handshake draft is larger than one message can carry."
+  },
+  "handshakeFillDetail": "{used} of {max} bytes",
+  "@handshakeFillDetail": {
+    "description": "Technical detail line under the Handshake fill meter with the exact size.",
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeFillDetailsShow": "Show exact size",
+  "@handshakeFillDetailsShow": {
+    "description": "Accessibility hint on the Handshake fill meter: tapping reveals the exact size."
+  },
+  "handshakeSketchCanvasLabel": "Drawing area",
+  "@handshakeSketchCanvasLabel": {
+    "description": "Screen reader label of the Handshake sketch canvas."
+  },
+  "handshakeSketchCanvasHint": "Draw with one finger. Lifting your finger ends a stroke.",
+  "@handshakeSketchCanvasHint": {
+    "description": "Screen reader hint on the Handshake sketch canvas."
+  },
+  "handshakeSketchCanvasStrokes": "{count, plural, =0{Empty} =1{1 stroke} other{{count} strokes}}",
+  "@handshakeSketchCanvasStrokes": {
+    "description": "Screen reader value of the Handshake sketch canvas: how many strokes it holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeSketchClearTitle": "Clear this sketch?",
+  "@handshakeSketchClearTitle": {
+    "description": "Title of the confirmation before clearing a Handshake sketch draft."
+  },
+  "handshakeSketchClearBody": "The drawing is removed from this phone. This cannot be undone.",
+  "@handshakeSketchClearBody": {
+    "description": "Body of the confirmation before clearing a Handshake sketch draft."
+  },
+  "handshakeSketchContent": "Sketch",
+  "@handshakeSketchContent": {
+    "description": "Content word for a sketch in a Handshake conversation, also the title of the enlarged view."
+  },
+  "handshakeSketchBubbleLabel": "{sender}, sketch, {time}",
+  "@handshakeSketchBubbleLabel": {
+    "description": "Screen reader label of a sketch in a Handshake conversation. sender is From name or You.",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeSketchEnlarge": "Enlarge",
+  "@handshakeSketchEnlarge": {
+    "description": "Screen reader action on a Handshake sketch: opens it larger."
+  },
+  "handshakeMorseSubtitle": "Tap dots and dashes, or type letters. They can play it as tones on their phone.",
+  "@handshakeMorseSubtitle": {
+    "description": "Subtitle of the Handshake Morse composer."
+  },
+  "handshakeMorseTapHint": "Tap dots and dashes. Letter ends a letter, Space ends a word.",
+  "@handshakeMorseTapHint": {
+    "description": "Hint under the Handshake tap Morse keys. Letter and Space name the keys."
+  },
+  "handshakeMorseDelete": "Delete last symbol",
+  "@handshakeMorseDelete": {
+    "description": "Screen reader label of the backspace key in the Handshake tap Morse keys."
+  },
+  "handshakeMorseTypeHint": "Up to 40 characters: letters, digits, spaces and basic punctuation.",
+  "@handshakeMorseTypeHint": {
+    "description": "Hint under the Handshake typed Morse field."
+  },
+  "handshakeMorseUnsupportedNote": "Some characters are not sent. Use letters, digits, spaces and basic punctuation.",
+  "@handshakeMorseUnsupportedNote": {
+    "description": "Warning when the typed Handshake Morse text has characters Morse cannot carry."
+  },
+  "handshakeMorseTypePlaceholder": "Type a message",
+  "@handshakeMorseTypePlaceholder": {
+    "description": "Placeholder of the Handshake typed Morse field."
+  },
+  "handshakeMorseCount": "{count} of {max} characters",
+  "@handshakeMorseCount": {
+    "description": "How much of a Handshake Morse message is used.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeMorseClearTitle": "Clear this Morse message?",
+  "@handshakeMorseClearTitle": {
+    "description": "Title of the confirmation before clearing a Handshake Morse draft."
+  },
+  "handshakeMorseClearBody": "What you entered is removed from this phone.",
+  "@handshakeMorseClearBody": {
+    "description": "Body of the confirmation before clearing a Handshake Morse draft."
+  },
+  "handshakeMorseBubbleLabel": "{sender}, Morse: {text}, {time}",
+  "@handshakeMorseBubbleLabel": {
+    "description": "Screen reader label of a Morse message in a Handshake conversation, read as its decoded text.",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMorseContent": "Morse: {text}",
+  "@handshakeMorseContent": {
+    "description": "Screen reader label of a Morse message when no sender or time is given.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeTuneSubtitle": "Tap up to {max} notes. They can play the tune on their phone.",
+  "@handshakeTuneSubtitle": {
+    "description": "Subtitle of the Handshake tune composer.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneCount": "{count} of {max} notes",
+  "@handshakeTuneCount": {
+    "description": "How many notes a Handshake tune draft holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneFull": "The tune is full. Clear it or send it.",
+  "@handshakeTuneFull": {
+    "description": "Shown when a Handshake tune draft has the most notes it can hold; the note keys are disabled."
+  },
+  "handshakeTuneOctaveLabel": "Octave",
+  "@handshakeTuneOctaveLabel": {
+    "description": "Label above the octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneOctaveLow": "Low",
+  "@handshakeTuneOctaveLow": {
+    "description": "Lowest octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneOctaveMiddle": "Middle",
+  "@handshakeTuneOctaveMiddle": {
+    "description": "Middle octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneOctaveHigh": "High",
+  "@handshakeTuneOctaveHigh": {
+    "description": "Highest octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneNoteSharp": "{note} sharp {octave}",
+  "@handshakeTuneNoteSharp": {
+    "description": "Screen reader name of a sharp note key, for example C sharp 4.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "octave": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneClearTitle": "Clear this tune?",
+  "@handshakeTuneClearTitle": {
+    "description": "Title of the confirmation before clearing a Handshake tune draft."
+  },
+  "handshakeTuneClearBody": "The notes you entered are removed from this phone.",
+  "@handshakeTuneClearBody": {
+    "description": "Body of the confirmation before clearing a Handshake tune draft."
+  },
+  "handshakeTuneBubbleTitle": "Tune",
+  "@handshakeTuneBubbleTitle": {
+    "description": "Heading of a tune in a Handshake conversation."
+  },
+  "handshakeTuneBubbleLabel": "{count, plural, =1{{sender}, tune of 1 note, {time}} other{{sender}, tune of {count} notes, {time}}}",
+  "@handshakeTuneBubbleLabel": {
+    "description": "Screen reader label of a tune in a Handshake conversation. sender is From name or You.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeTuneContent": "{count, plural, =1{Tune of 1 note} other{Tune of {count} notes}}",
+  "@handshakeTuneContent": {
+    "description": "Screen reader label of a tune when no sender or time is given.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneMalformed": "This Morse message or tune cannot be read.",
+  "@handshakeTuneMalformed": {
+    "description": "Shown in a Handshake conversation when a received Morse message or tune cannot be decoded."
+  },
+  "handshakeOnboardingStep": "Step {step} of {total}",
+  "@handshakeOnboardingStep": {
+    "description": "Title of the Handshake introduction screen giving the position of the current step.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeOnboardingBrandName": "Handshake",
+  "@handshakeOnboardingBrandName": {
+    "description": "Feature name heading on the first Handshake introduction step. Brand name, not translated."
+  },
+  "handshakeOnboardingBrandExclusive": "Exclusive to SocialMesh",
+  "@handshakeOnboardingBrandExclusive": {
+    "description": "Line under the Handshake heading on the first introduction step. Shown in capitals."
+  },
+  "handshakeOnboardingBrandTagline": "Beyond the channel.",
+  "@handshakeOnboardingBrandTagline": {
+    "description": "Tagline on the first Handshake introduction step."
+  },
+  "handshakeOnboardingBrandFeatures": "Chat. Sketch. Play. Send Morse and tunes.",
+  "@handshakeOnboardingBrandFeatures": {
+    "description": "What Handshake offers, on the first introduction step."
+  },
+  "handshakeOnboardingBrandRequirements": "No internet required. Compatible SocialMesh peers and radio settings required.",
+  "@handshakeOnboardingBrandRequirements": {
+    "description": "Requirements line on the first Handshake introduction step."
+  },
+  "handshakeOnboardingHowTitle": "How it works",
+  "@handshakeOnboardingHowTitle": {
+    "description": "Heading of the second Handshake introduction step."
+  },
+  "handshakeOnboardingHowWho": "Handshake connects you with people nearby who also use SocialMesh.",
+  "@handshakeOnboardingHowWho": {
+    "description": "Who Handshake reaches, on the second introduction step."
+  },
+  "handshakeOnboardingHowRadio": "Both of you need a radio with matching settings, within reach of the same mesh.",
+  "@handshakeOnboardingHowRadio": {
+    "description": "What both people need, on the second Handshake introduction step."
+  },
+  "handshakeOnboardingHowRequest": "To start, one of you sends a Handshake request and the other accepts it. Then you can chat, sketch, play and send Morse and tunes.",
+  "@handshakeOnboardingHowRequest": {
+    "description": "How a Handshake conversation starts, on the second introduction step."
+  },
+  "handshakeOnboardingHowAirtime": "Everything travels by radio, not the internet, so it can take a while and may not arrive.",
+  "@handshakeOnboardingHowAirtime": {
+    "description": "Honest note about radio delivery, on the second Handshake introduction step."
+  },
+  "handshakeOnboardingNotificationsTitle": "Notifications",
+  "@handshakeOnboardingNotificationsTitle": {
+    "description": "Heading of the optional notifications step of the Handshake introduction."
+  },
+  "handshakeOnboardingNotificationsBody": "Allow notifications to hear about Handshake requests and messages. A request waits only a short time for an answer.",
+  "@handshakeOnboardingNotificationsBody": {
+    "description": "Why Handshake asks for notifications, on the optional notifications step."
+  },
+  "handshakeOnboardingAllowNotifications": "Allow notifications",
+  "@handshakeOnboardingAllowNotifications": {
+    "description": "Button that asks the system for notification permission on the Handshake introduction."
+  },
+  "handshakeOnboardingNotNow": "Not now",
+  "@handshakeOnboardingNotNow": {
+    "description": "Button that skips the notification permission and closes the Handshake introduction."
+  },
+  "handshakeOnboardingContinue": "Continue",
+  "@handshakeOnboardingContinue": {
+    "description": "Moves to the next step of the Handshake introduction."
+  },
+  "handshakeOnboardingDone": "Done",
+  "@handshakeOnboardingDone": {
+    "description": "Closes the Handshake introduction on its last step."
+  },
+  "handshakeOnboardingReplayMenu": "How Handshake works",
+  "@handshakeOnboardingReplayMenu": {
+    "description": "Handshake screen overflow menu item that shows the introduction again."
+  },
+  "handshakeGameChoose": "Choose a game",
+  "@handshakeGameChoose": {
+    "description": "Heading above the game choices in the Handshake game panel."
+  },
+  "handshakeGameTicTacToeAbout": "Three in a row on a three by three grid.",
+  "@handshakeGameTicTacToeAbout": {
+    "description": "One-line description of Tic-Tac-Toe in the game chooser."
+  },
+  "handshakeGameConnectFourAbout": "Drop discs into columns. Four in a row wins.",
+  "@handshakeGameConnectFourAbout": {
+    "description": "One-line description of Connect Four in the game chooser."
+  },
+  "handshakeGameOfferConfirm": "Offer {name} a game of {game}",
+  "@handshakeGameOfferConfirm": {
+    "description": "Confirmation line before a game offer is sent.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameOfferHint": "Only {name} needs to accept. You can withdraw the offer while you wait.",
+  "@handshakeGameOfferHint": {
+    "description": "Explains who accepts a game offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSendOffer": "Send offer",
+  "@handshakeGameSendOffer": {
+    "description": "Button that sends a game offer after the user chose a game."
+  },
+  "handshakeGameInProgress": "{game} in progress",
+  "@handshakeGameInProgress": {
+    "description": "Game panel row for a game being played.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameShow": "Show game",
+  "@handshakeGameShow": {
+    "description": "Button that scrolls the conversation to a game."
+  },
+  "handshakeGameAlreadyInProgress": "A game of {game} is already in progress.",
+  "@handshakeGameAlreadyInProgress": {
+    "description": "Shown when a second offer of the same game is refused.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameWaitingForAccept": "Waiting for {name} to accept",
+  "@handshakeGameWaitingForAccept": {
+    "description": "Pending outgoing game offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameWithdraw": "Withdraw",
+  "@handshakeGameWithdraw": {
+    "description": "Button that withdraws a pending game offer on this phone."
+  },
+  "handshakeGameWithdrawHint": "Withdraw removes the offer from this phone only. It cannot recall an offer already sent, so {name} may still see it.",
+  "@handshakeGameWithdrawHint": {
+    "description": "Explains that withdrawing a game offer is local only.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameIncomingTitle": "{name} wants to play {game}",
+  "@handshakeGameIncomingTitle": {
+    "description": "Incoming game offer card title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameDismiss": "Dismiss",
+  "@handshakeGameDismiss": {
+    "description": "Removes a finished or declined game from this conversation on this phone."
+  },
+  "handshakeGameYourMoveSending": "Your move: sending",
+  "@handshakeGameYourMoveSending": {
+    "description": "Turn caption while the user's move is being handed to the radio."
+  },
+  "handshakeGameWaitingForMove": "Waiting for {name}'s move",
+  "@handshakeGameWaitingForMove": {
+    "description": "Turn caption while it is the other person's turn.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTheyWon": "{name} won",
+  "@handshakeGameTheyWon": {
+    "description": "Game result when the other person won.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTheyResigned": "{name} resigned",
+  "@handshakeGameTheyResigned": {
+    "description": "Game result when the other person resigned.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTheyDeclined": "{name} declined",
+  "@handshakeGameTheyDeclined": {
+    "description": "Game result when the other person declined the offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameCellEmpty": "Row {row}, column {column}, empty",
+  "@handshakeGameCellEmpty": {
+    "description": "Screen reader label for an empty Tic-Tac-Toe square.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameCellMine": "Row {row}, column {column}, {mark}, yours",
+  "@handshakeGameCellMine": {
+    "description": "Screen reader label for a Tic-Tac-Toe square holding the user's mark.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameCellTheirs": "Row {row}, column {column}, {mark}, {name}'s",
+  "@handshakeGameCellTheirs": {
+    "description": "Screen reader label for a Tic-Tac-Toe square holding the other person's mark.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "mark": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameCellSending": "Row {row}, column {column}, {mark}, sending",
+  "@handshakeGameCellSending": {
+    "description": "Screen reader label for a Tic-Tac-Toe square with the user's move being sent.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameColumn": "Column {column}, {free, plural, =0{full} =1{1 space free} other{{free} spaces free}}",
+  "@handshakeGameColumn": {
+    "description": "Screen reader label for a Connect Four column.",
+    "placeholders": {
+      "column": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameColumnContents": "From the bottom: {discs}",
+  "@handshakeGameColumnContents": {
+    "description": "Lists the discs in a Connect Four column, bottom first.",
+    "placeholders": {
+      "discs": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameDiscYours": "yours",
+  "@handshakeGameDiscYours": {
+    "description": "One of the user's discs in a Connect Four column description."
+  },
+  "handshakeGameDiscTheirs": "{name}'s",
+  "@handshakeGameDiscTheirs": {
+    "description": "One of the other person's discs in a Connect Four column description.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameDiscSending": "yours, sending",
+  "@handshakeGameDiscSending": {
+    "description": "The user's disc whose move is being sent, in a Connect Four column description."
+  },
+  "handshakeGameC4Legend": "Your discs are solid. {name}'s discs have a ring.",
+  "@handshakeGameC4Legend": {
+    "description": "Legend under the Connect Four board explaining the shape mark.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTttLegend": "You play {mark}.",
+  "@handshakeGameTttLegend": {
+    "description": "Legend under the Tic-Tac-Toe board naming the user's mark.",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouOffered": "You offered {game}",
+  "@handshakeGameSummaryYouOffered": {
+    "description": "One-line summary left where an older game card was.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyOffered": "{name} offered {game}",
+  "@handshakeGameSummaryTheyOffered": {
+    "description": "One-line summary of the other person's game offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouAccepted": "You accepted {game}",
+  "@handshakeGameSummaryYouAccepted": {
+    "description": "One-line summary of the user's acceptance.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyAccepted": "{name} accepted {game}",
+  "@handshakeGameSummaryTheyAccepted": {
+    "description": "One-line summary of the other person's acceptance.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouDeclined": "You declined {game}",
+  "@handshakeGameSummaryYouDeclined": {
+    "description": "One-line summary of the user declining a game.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyDeclined": "{name} declined {game}",
+  "@handshakeGameSummaryTheyDeclined": {
+    "description": "One-line summary of the other person declining a game.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouPlayedCell": "You played row {row}, column {column}",
+  "@handshakeGameSummaryYouPlayedCell": {
+    "description": "One-line summary of the user's Tic-Tac-Toe move.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyPlayedCell": "{name} played row {row}, column {column}",
+  "@handshakeGameSummaryTheyPlayedCell": {
+    "description": "One-line summary of the other person's Tic-Tac-Toe move.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryYouPlayedColumn": "You played column {column}",
+  "@handshakeGameSummaryYouPlayedColumn": {
+    "description": "One-line summary of the user's Connect Four move.",
+    "placeholders": {
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyPlayedColumn": "{name} played column {column}",
+  "@handshakeGameSummaryTheyPlayedColumn": {
+    "description": "One-line summary of the other person's Connect Four move.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryYouResigned": "You resigned from {game}",
+  "@handshakeGameSummaryYouResigned": {
+    "description": "One-line summary of the user resigning.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyResigned": "{name} resigned from {game}",
+  "@handshakeGameSummaryTheyResigned": {
+    "description": "One-line summary of the other person resigning.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeConversationTitleFallback": "Conversation",
+  "@handshakeConversationTitleFallback": {
+    "description": "Title of a Handshake conversation when the person is no longer known on this phone."
+  },
+  "handshakeMessageFromName": "From {name}",
+  "@handshakeMessageFromName": {
+    "description": "Screen reader sender part of a received Handshake message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMessageFromYou": "You",
+  "@handshakeMessageFromYou": {
+    "description": "Screen reader sender part of a Handshake message the user sent."
+  },
+  "handshakeMessageSemantics": "{sender}, {content}, {time}",
+  "@handshakeMessageSemantics": {
+    "description": "What a screen reader says for one Handshake message: sender, content, then time.",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReplyQuoteSemantics": "In reply to: {quote}",
+  "@handshakeReplyQuoteSemantics": {
+    "description": "Screen reader label for the quoted message inside a Handshake reply.",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReplyQuoteJumpHint": "Shows the original message",
+  "@handshakeReplyQuoteJumpHint": {
+    "description": "Screen reader hint on a reply quote that scrolls to the quoted message."
+  },
+  "handshakeReactionMine": "You reacted {emoji}",
+  "@handshakeReactionMine": {
+    "description": "Screen reader text for the user's own reaction on a Handshake message.",
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReactionTheirs": "{name} reacted {emoji}",
+  "@handshakeReactionTheirs": {
+    "description": "Screen reader text for the other person's reaction on a Handshake message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMessageActionReply": "Reply",
+  "@handshakeMessageActionReply": {
+    "description": "Action on a Handshake message: reply to it."
+  },
+  "handshakeMessageActionReact": "React",
+  "@handshakeMessageActionReact": {
+    "description": "Action on a Handshake message: open the reaction choices."
+  },
+  "handshakeMessageActionCopy": "Copy",
+  "@handshakeMessageActionCopy": {
+    "description": "Action on a Handshake message: copy its text."
+  },
+  "handshakeMessageActionDeleteForMe": "Delete for me",
+  "@handshakeMessageActionDeleteForMe": {
+    "description": "Action on a Handshake message: delete it from this phone only."
+  },
+  "handshakeMessageCopied": "Copied",
+  "@handshakeMessageCopied": {
+    "description": "Confirmation after copying a Handshake message."
+  },
+  "handshakeReactWith": "React with {emoji}",
+  "@handshakeReactWith": {
+    "description": "Screen reader label of one reaction choice.",
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReactionNoRemove": "To change your reaction, choose another one. Removing a reaction is not available yet.",
+  "@handshakeReactionNoRemove": {
+    "description": "Note under the reaction choices when the user has already reacted."
+  },
+  "handshakeDeleteMessageTitle": "Delete this message for you?",
+  "@handshakeDeleteMessageTitle": {
+    "description": "Title of the confirm before deleting one Handshake message from this phone."
+  },
+  "handshakeDeleteMessageBody": "It is removed from this phone only. {name} keeps their copy.",
+  "@handshakeDeleteMessageBody": {
+    "description": "Body of the confirm before deleting one Handshake message from this phone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeDeleteAction": "Delete",
+  "@handshakeDeleteAction": {
+    "description": "Confirm button for deleting Handshake messages from this phone."
+  },
+  "handshakeMenuMute": "Mute notifications",
+  "@handshakeMenuMute": {
+    "description": "Conversation menu item that silences notifications from this person."
+  },
+  "handshakeMenuUnmute": "Turn notifications back on",
+  "@handshakeMenuUnmute": {
+    "description": "Conversation menu item that turns notifications from this person back on."
+  },
+  "handshakeMutedSnack": "Notifications from {name} are muted.",
+  "@handshakeMutedSnack": {
+    "description": "Confirmation after muting a Handshake conversation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeUnmutedSnack": "Notifications from {name} are back on.",
+  "@handshakeUnmutedSnack": {
+    "description": "Confirmation after unmuting a Handshake conversation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMenuDeleteConversation": "Delete conversation",
+  "@handshakeMenuDeleteConversation": {
+    "description": "Conversation menu item that deletes the messages from this phone."
+  },
+  "handshakeDeleteConversationTitle": "Delete this conversation?",
+  "@handshakeDeleteConversationTitle": {
+    "description": "Title of the confirm before deleting a Handshake conversation from this phone."
+  },
+  "handshakeDeleteConversationBody": "Every message here is removed from this phone. {name} keeps their copy, and the conversation stays open.",
+  "@handshakeDeleteConversationBody": {
+    "description": "Body of the confirm before deleting a Handshake conversation from this phone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMenuEndConversation": "End conversation",
+  "@handshakeMenuEndConversation": {
+    "description": "Conversation menu item that ends the conversation."
+  },
+  "handshakeEndConversationTitle": "End this conversation?",
+  "@handshakeEndConversationTitle": {
+    "description": "Title of the confirm before ending a Handshake conversation."
+  },
+  "handshakeEndConversationBody": "No more messages can be sent here. To talk again, one of you sends a new Handshake request. {name} is told when the radio message reaches them.",
+  "@handshakeEndConversationBody": {
+    "description": "Body of the confirm before ending a Handshake conversation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeEndConversationAction": "End",
+  "@handshakeEndConversationAction": {
+    "description": "Confirm button for ending a Handshake conversation."
+  },
+  "handshakeConversationEnded": "This conversation has ended.",
+  "@handshakeConversationEnded": {
+    "description": "Closing row of a Handshake conversation that ended or expired."
+  },
+  "handshakeConversationEndedByYou": "You ended this conversation.",
+  "@handshakeConversationEndedByYou": {
+    "description": "Closing row of a Handshake conversation the user ended."
+  },
+  "handshakeConversationHistoryGone": "Its messages are no longer on this phone.",
+  "@handshakeConversationHistoryGone": {
+    "description": "Shown under the closing row when an ended Handshake conversation's messages are gone from this phone."
+  },
+  "handshakeConversationEmptyTitlePrefix": "Say hello to ",
+  "@handshakeConversationEmptyTitlePrefix": {
+    "description": "Text before the person's name in the empty Handshake conversation title. Keep the trailing space."
+  },
+  "handshakeConversationEmptyTitleSuffix": "",
+  "@handshakeConversationEmptyTitleSuffix": {
+    "description": "Text after the person's name in the empty Handshake conversation title."
+  },
+  "handshakeConversationEmptyTagline": "Type a message below to start.",
+  "@handshakeConversationEmptyTagline": {
+    "description": "Tagline of the empty Handshake conversation."
+  },
+  "handshakeComposerHint": "Message",
+  "@handshakeComposerHint": {
+    "description": "Placeholder of the Handshake message field."
+  },
+  "handshakeComposerSend": "Send",
+  "@handshakeComposerSend": {
+    "description": "Send button of the Handshake message field."
+  },
+  "handshakeToolsButton": "Add a sketch, game, Morse or tune",
+  "@handshakeToolsButton": {
+    "description": "Label of the plus button that opens the Handshake tool tray."
+  },
+  "handshakeToolsChecking": "Checking what their app can receive",
+  "@handshakeToolsChecking": {
+    "description": "Label of the disabled plus button while the other person's app features are not known yet."
+  },
+  "handshakeReplyingTo": "Replying to {name}",
+  "@handshakeReplyingTo": {
+    "description": "Composer line while replying to the other person's message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReplyingToYou": "Replying to your message",
+  "@handshakeReplyingToYou": {
+    "description": "Composer line while replying to the user's own message."
+  },
+  "handshakeCancelReply": "Cancel reply",
+  "@handshakeCancelReply": {
+    "description": "Button that cancels replying in the Handshake composer."
+  },
+  "handshakeToolTrayTitle": "Add to the conversation",
+  "@handshakeToolTrayTitle": {
+    "description": "Title of the Handshake tool tray."
+  },
+  "handshakeToolSketch": "Sketch",
+  "@handshakeToolSketch": {
+    "description": "Tool tray tile that opens the sketch composer."
+  },
+  "handshakeToolGame": "Game",
+  "@handshakeToolGame": {
+    "description": "Tool tray tile that opens the game offer."
+  },
+  "handshakeToolMorse": "Morse",
+  "@handshakeToolMorse": {
+    "description": "Tool tray tile that opens the Morse composer."
+  },
+  "handshakeToolTune": "Tune",
+  "@handshakeToolTune": {
+    "description": "Tool tray tile that opens the tune composer."
+  },
+  "handshakeToolsUnavailable": "{name}'s app cannot receive: {tools}.",
+  "@handshakeToolsUnavailable": {
+    "description": "One line in the tool tray naming the tools hidden because the other person's app cannot receive them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tools": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeToolsBack": "All tools",
+  "@handshakeToolsBack": {
+    "description": "Button in a Handshake tool that goes back to the tool tray."
+  },
+  "handshakeContentMorseOrTune": "Morse message or tune",
+  "@handshakeContentMorseOrTune": {
+    "description": "Shown for a quoted Morse message or tune in a Handshake reply."
+  },
+  "handshakeContentMorse": "Morse message",
+  "@handshakeContentMorse": {
+    "description": "Conversation list preview for a Morse message."
+  },
+  "handshakeContentGame": "Game",
+  "@handshakeContentGame": {
+    "description": "Conversation list preview for a game."
   }
 }

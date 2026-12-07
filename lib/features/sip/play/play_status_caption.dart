@@ -1,211 +1,147 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// Game-agnostic status helpers shared across every SIP Play game's
-// board section. The status captions ("Your turn", "You won", "They
-// declined", etc.) and the turn pulse-dot describe lifecycle states
-// in terms that don't reference X/O, discs, or any game-specific
-// vocabulary - they take booleans + an accent colour and produce the
-// matching localised string / widget. Tic-Tac-Toe and Connect Four
-// both consume these directly.
+// Game-agnostic status line for every game card. The caption is always
+// words ("Your turn", "Waiting for Sam's move", "Sam won"); colour and
+// the turn dot are secondary cues. A move the user submitted reads
+// "Your move: sending" only while the router has it; nothing here says
+// the other player received a move.
 
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/theme.dart';
+import '../../../core/utils/reduce_motion.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../services/protocol/sip/play/sip_play_engine.dart';
 
-/// Resolved visual treatment for a terminal SIP Play state. Returned
-/// from [playOutcomeStyle] so the renderer can wrap the caption in a
-/// colour-coded chip (green for win, red for loss, neutral for draw /
-/// resign / decline). Active / pending states return null - the
-/// renderer falls back to the plain text caption.
+/// Icon and tint for a finished game. Null for a game still in play.
 class PlayOutcomeStyle {
   final Color color;
   final IconData icon;
   const PlayOutcomeStyle({required this.color, required this.icon});
 }
 
-/// Returns visual treatment for a terminal state, or null for
-/// active / pending states. Single switch matches the order used by
-/// [playStatusCaption] so the icon and the text always agree.
-PlayOutcomeStyle? playOutcomeStyle({
-  required BuildContext context,
+/// Visual treatment for a finished game, or null while it is in play.
+PlayOutcomeStyle? playOutcomeStyle(
+  BuildContext context, {
+  required SipPlayInstanceStatus status,
   required bool localWon,
-  required bool remoteWon,
-  required bool draw,
-  required bool localResigned,
-  required bool remoteResigned,
-  required bool localDeclined,
-  required bool remoteDeclined,
 }) {
-  if (localWon) {
-    return const PlayOutcomeStyle(
+  return switch (status) {
+    SipPlayInstanceStatus.won when localWon => const PlayOutcomeStyle(
       color: AccentColors.green,
       icon: Icons.emoji_events_outlined,
-    );
-  }
-  if (remoteWon) {
-    return PlayOutcomeStyle(
+    ),
+    SipPlayInstanceStatus.won => PlayOutcomeStyle(
       color: SemanticColors.error,
       icon: Icons.sentiment_dissatisfied_outlined,
-    );
-  }
-  if (draw) {
-    return PlayOutcomeStyle(
+    ),
+    SipPlayInstanceStatus.draw => PlayOutcomeStyle(
       color: context.accentColor,
       icon: Icons.handshake_outlined,
-    );
-  }
-  if (localResigned) {
-    return const PlayOutcomeStyle(
+    ),
+    SipPlayInstanceStatus.resignedByLocal ||
+    SipPlayInstanceStatus.resignedByRemote => const PlayOutcomeStyle(
       color: AccentColors.yellow,
       icon: Icons.flag_outlined,
-    );
-  }
-  if (remoteResigned) {
-    return const PlayOutcomeStyle(color: AccentColors.green, icon: Icons.flag);
-  }
-  if (localDeclined || remoteDeclined) {
-    return PlayOutcomeStyle(
+    ),
+    SipPlayInstanceStatus.declinedByLocal ||
+    SipPlayInstanceStatus.declinedByRemote => PlayOutcomeStyle(
       color: SemanticColors.error,
       icon: Icons.close_rounded,
-    );
-  }
-  return null;
+    ),
+    _ => null,
+  };
 }
 
-/// Status caption + optional terminal-state chip. Used in the header
-/// row of every SIP Play board section. For active / pending states,
-/// renders the plain "Your turn" / "Their turn" text. For terminal
-/// states (won / lost / draw / resigned / declined), wraps the text
-/// in a small colour-coded chip with an icon so the resolution is
-/// readable at a glance - UX #4.
-class PlayStatusBanner extends StatelessWidget {
-  final bool isLocalTurn;
-  final bool isActive;
-  final bool localWon;
-  final bool remoteWon;
-  final bool draw;
-  final bool localResigned;
-  final bool remoteResigned;
-  final bool localDeclined;
-  final bool remoteDeclined;
+/// The status caption for a game card.
+String playStatusCaption(
+  AppLocalizations l10n, {
+  required SipPlayInstanceStatus status,
+  required bool isLocalTurn,
+  required bool localWon,
+  required bool sending,
+  required String peerName,
+}) {
+  if (sending) return l10n.handshakeGameYourMoveSending;
+  return switch (status) {
+    SipPlayInstanceStatus.won when localWon => l10n.sipPlayStatusYouWon,
+    SipPlayInstanceStatus.won => l10n.handshakeGameTheyWon(peerName),
+    SipPlayInstanceStatus.draw => l10n.sipPlayStatusDraw,
+    SipPlayInstanceStatus.resignedByLocal => l10n.sipPlayStatusYouResigned,
+    SipPlayInstanceStatus.resignedByRemote => l10n.handshakeGameTheyResigned(
+      peerName,
+    ),
+    SipPlayInstanceStatus.declinedByLocal => l10n.sipPlayStatusYouDeclined,
+    SipPlayInstanceStatus.declinedByRemote => l10n.handshakeGameTheyDeclined(
+      peerName,
+    ),
+    _ when isLocalTurn => l10n.sipPlayStatusYourTurn,
+    _ => l10n.handshakeGameWaitingForMove(peerName),
+  };
+}
 
+/// Status caption with its cue: a turn dot while it is the user's turn,
+/// an outcome icon when the game is over. The caption is a live region
+/// when the turn passes to the user or the game ends, so a screen reader
+/// announces it without moving focus.
+class PlayStatusBanner extends StatelessWidget {
   const PlayStatusBanner({
     super.key,
+    required this.caption,
     required this.isLocalTurn,
-    required this.isActive,
-    required this.localWon,
-    required this.remoteWon,
-    required this.draw,
-    required this.localResigned,
-    required this.remoteResigned,
-    required this.localDeclined,
-    required this.remoteDeclined,
+    required this.outcome,
   });
+
+  final String caption;
+  final bool isLocalTurn;
+  final PlayOutcomeStyle? outcome;
 
   @override
   Widget build(BuildContext context) {
-    final caption = playStatusCaption(
-      context: context,
-      isLocalTurn: isLocalTurn,
-      localWon: localWon,
-      remoteWon: remoteWon,
-      draw: draw,
-      localResigned: localResigned,
-      remoteResigned: remoteResigned,
-      localDeclined: localDeclined,
-      remoteDeclined: remoteDeclined,
-    );
-    final style = playOutcomeStyle(
-      context: context,
-      localWon: localWon,
-      remoteWon: remoteWon,
-      draw: draw,
-      localResigned: localResigned,
-      remoteResigned: remoteResigned,
-      localDeclined: localDeclined,
-      remoteDeclined: remoteDeclined,
-    );
-    if (style == null) {
-      // Active / pending - keep the existing plain caption look so
-      // the in-game UI doesn't shift.
-      return Text(
-        caption,
-        textAlign: TextAlign.right,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          color: isLocalTurn && isActive
-              ? context.accentColor
-              : context.textSecondary,
-          fontFamily: AppTheme.fontFamily,
-        ),
-      );
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spacing8,
-        vertical: AppTheme.spacing4,
-      ),
-      decoration: BoxDecoration(
-        color: style.color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppTheme.radius8),
-        border: Border.all(color: style.color.withValues(alpha: 0.4), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(style.icon, size: 14, color: style.color),
-          const SizedBox(width: AppTheme.spacing4),
-          Text(
-            caption,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: style.color,
-              fontFamily: AppTheme.fontFamily,
+    final style = Theme.of(context).textTheme.bodyMedium;
+    final outcome = this.outcome;
+    final announce = isLocalTurn || outcome != null;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (outcome != null) ...[
+          Icon(outcome.icon, color: outcome.color),
+          const SizedBox(width: AppTheme.spacing8),
+        ] else if (isLocalTurn) ...[
+          PlayTurnPulseDot(color: context.accentColor),
+          const SizedBox(width: AppTheme.spacing8),
+        ],
+        Expanded(
+          child: Semantics(
+            liveRegion: announce,
+            child: Text(
+              caption,
+              style: style?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: isLocalTurn
+                    ? context.accentTextColor
+                    : context.textPrimary,
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// Build the user-facing status caption for an active or terminal
-/// SIP Play instance. Pure helper - no localization context needed
-/// at the call site beyond a [BuildContext].
-String playStatusCaption({
-  required BuildContext context,
-  required bool isLocalTurn,
-  required bool localWon,
-  required bool remoteWon,
-  required bool draw,
-  required bool localResigned,
-  required bool remoteResigned,
-  required bool localDeclined,
-  required bool remoteDeclined,
-}) {
-  final l10n = context.l10n;
-  if (localWon) return l10n.sipPlayStatusYouWon;
-  if (remoteWon) return l10n.sipPlayStatusTheyWon;
-  if (draw) return l10n.sipPlayStatusDraw;
-  if (localResigned) return l10n.sipPlayStatusYouResigned;
-  if (remoteResigned) return l10n.sipPlayStatusTheyResigned;
-  if (localDeclined) return l10n.sipPlayStatusYouDeclined;
-  if (remoteDeclined) return l10n.sipPlayStatusTheyDeclined;
-  return isLocalTurn ? l10n.sipPlayStatusYourTurn : l10n.sipPlayStatusTheirTurn;
-}
-
-/// Small dot that pulses when it's the local user's turn - a subtle
-/// "your move" cue placed inline with the status caption. Pure
-/// presentation; no business logic.
+/// Dot beside "Your turn". Pulses gently, and holds still when motion is
+/// reduced. Decorative: the caption carries the meaning.
 class PlayTurnPulseDot extends StatefulWidget {
   final Color color;
   final double size;
 
-  const PlayTurnPulseDot({super.key, required this.color, this.size = 8});
+  const PlayTurnPulseDot({
+    super.key,
+    required this.color,
+    this.size = AppTheme.spacing8,
+  });
 
   @override
   State<PlayTurnPulseDot> createState() => _PlayTurnPulseDotState();
@@ -221,7 +157,19 @@ class _PlayTurnPulseDotState extends State<PlayTurnPulseDot>
     _ctl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReduceMotion(context)) {
+      _ctl
+        ..stop()
+        ..value = 0;
+    } else if (!_ctl.isAnimating) {
+      _ctl.repeat(reverse: true);
+    }
   }
 
   @override
@@ -232,36 +180,38 @@ class _PlayTurnPulseDotState extends State<PlayTurnPulseDot>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctl,
-      builder: (context, _) {
-        final t = Curves.easeInOut.transform(_ctl.value);
-        return SizedBox(
-          width: widget.size + 6,
-          height: widget.size + 6,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: widget.size + 4 * t,
-                height: widget.size + 4 * t,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: widget.color.withValues(alpha: 0.25 * (1.0 - t)),
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _ctl,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_ctl.value);
+          return SizedBox(
+            width: widget.size + AppTheme.spacing6,
+            height: widget.size + AppTheme.spacing6,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: widget.size + AppTheme.spacing4 * t,
+                  height: widget.size + AppTheme.spacing4 * t,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.color.withValues(alpha: 0.25 * (1.0 - t)),
+                  ),
                 ),
-              ),
-              Container(
-                width: widget.size,
-                height: widget.size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: widget.color,
+                Container(
+                  width: widget.size,
+                  height: widget.size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.color,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -7,7 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:socialmesh/features/messaging/widgets/message_date_separator.dart';
+import 'package:socialmesh/core/widgets/message_date_separator.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 
 Widget _wrap(Widget child) {

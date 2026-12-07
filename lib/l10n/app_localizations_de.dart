@@ -33035,162 +33035,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sipHandshakePendingLabel => 'Möchte verbinden';
 
   @override
-  String get sipDmTitle => 'Mesh-Nachricht';
-
-  @override
-  String get sipDmInputHint => 'Nachricht…';
-
-  @override
-  String get sipDmSendButton => 'Senden';
-
-  @override
   String get sipDmJumpToLatest => 'Zur neuesten Nachricht springen';
-
-  @override
-  String get sipDmEmptyState => 'Noch keine Nachrichten';
-
-  @override
-  String get sipDmEmptyDescription =>
-      'Text, Skizzen senden oder ein kleines Spiel starten.';
-
-  @override
-  String get sipDmBudgetExhausted =>
-      'Senden pausiert - Mesh-Bandbreitenlimit erreicht. Bitte versuchen Sie es in Kürze erneut.';
-
-  @override
-  String get sipDmPeerBlocked =>
-      'Sie haben diesen Knoten blockiert - entsperren Sie ihn im SIP-Hub, um wieder Nachrichten zu senden.';
-
-  @override
-  String get sipDmPeerRateLimited =>
-      'Zu schnelles Senden - bitte kurz verlangsamen.';
 
   @override
   String get sipDmSessionClosed => 'Diese Unterhaltung wurde beendet.';
 
   @override
-  String sipDmTextTooLong(int maxBytes) {
-    return 'Nachricht zu lang. Kürzen Sie sie auf das $maxBytes-Byte-Limit.';
-  }
-
-  @override
-  String get sipDmCloseAction => 'Sitzung schließen';
-
-  @override
-  String get sipDmMenuMute => 'Benachrichtigungen stumm';
-
-  @override
-  String get sipDmMenuUnmute => 'Benachrichtigungen an';
-
-  @override
-  String get sipDmMenuBlock => 'Blockieren';
-
-  @override
-  String get sipDmMenuResetSecure => 'Sichere Verbindung zurücksetzen';
-
-  @override
-  String get sipDmMenuRemove => 'Unterhaltung entfernen';
-
-  @override
-  String get sipDmResetConfirmTitle => 'Sichere Sitzung zurücksetzen?';
-
-  @override
-  String get sipDmResetConfirmBody =>
-      'Verwirft die aktuellen Ende-zu-Ende-Schlüssel mit diesem Peer. Die nächste gesendete Nachricht handelt neue Schlüssel aus. Ihr Nachrichtenverlauf bleibt unverändert.';
-
-  @override
-  String get sipDmResetConfirmAction => 'Zurücksetzen';
-
-  @override
-  String get sipDmRemoveConfirmTitle => 'Diese Unterhaltung entfernen?';
-
-  @override
-  String get sipDmRemoveConfirmBody =>
-      'Löscht alle Nachrichten dieser Unterhaltung von diesem Gerät. Der Peer wird nicht benachrichtigt und kann Ihnen weiterhin neue Nachrichten senden, solange Sie ihn nicht auch blockieren. Dies kann nicht rückgängig gemacht werden.';
-
-  @override
-  String get sipDmRemoveConfirmAction => 'Entfernen';
-
-  @override
   String get sipDmConfirmCancel => 'Abbrechen';
-
-  @override
-  String get sipDmActionMutedSnack =>
-      'Benachrichtigungen für diese Unterhaltung stummgeschaltet';
-
-  @override
-  String get sipDmActionUnmutedSnack => 'Benachrichtigungen wieder aktiviert';
-
-  @override
-  String get sipDmActionResetSnack =>
-      'Sichere Sitzung zurückgesetzt - die nächste Nachricht handelt neue Schlüssel aus';
-
-  @override
-  String get sipPlayPanelCardSending => 'Angebot wird gesendet…';
-
-  @override
-  String get sipPlayDuplicateOfferBlocked =>
-      'Ein Spielangebot ist bereits im Gange';
-
-  @override
-  String get sipPlayPeerUnsupported =>
-      'Die App dieses Peers unterstützt noch keine Spiele.';
-
-  @override
-  String get sipPlayLifecycleSent => 'Angebot gesendet';
-
-  @override
-  String get sipPlayLifecycleAccepted => 'Angebot angenommen';
-
-  @override
-  String get sipPlayLifecycleDeclined => 'Angebot abgelehnt';
-
-  @override
-  String get sipPlayPanelTitle => 'Ein Spiel spielen';
-
-  @override
-  String get sipPlayPanelSubtitle =>
-      'Kleine rundenbasierte Spiele als mesh-sichere Züge gesendet.';
-
-  @override
-  String get sipPlayPanelTttSupporting =>
-      'Nur kleine Züge über das Mesh senden.';
-
-  @override
-  String get sipPlayPanelTttSizeBadge => 'Kleine Züge • ~7 Bytes';
-
-  @override
-  String get sipPlayPanelC4Supporting =>
-      'Werfen Sie Scheiben in eine Spalte. Wer zuerst vier in einer Reihe hat, gewinnt.';
-
-  @override
-  String get sipPlayPanelC4SizeBadge => 'Kleine Züge • ~7 Bytes';
-
-  @override
-  String get sipPlayPanelGameInProgressTitle => 'Spiel läuft';
-
-  @override
-  String get sipPlayPanelGameInProgressBody =>
-      'Scrollen Sie zu Ihrem aktiven Spiel in der Unterhaltung oder starten Sie ein neues.';
-
-  @override
-  String get sipPlayPanelGameInProgressJump => 'Zum Spiel springen';
-
-  @override
-  String get sipDmOverflowSectionPreferences => 'EINSTELLUNGEN';
-
-  @override
-  String get sipDmOverflowSectionSafety => 'SICHERHEIT';
-
-  @override
-  String get sipDmOverflowSectionSession => 'SITZUNG';
-
-  @override
-  String get sipDmOverflowSectionData => 'DATEN';
-
-  @override
-  String get sipPlayPickerSubtitle =>
-      'Tippen Sie auf ein Spiel, um ein Angebot an diese Unterhaltung zu senden. Beide Seiten müssen annehmen, bevor das Spiel beginnt.';
 
   @override
   String get sipPlayGameTicTacToe => 'Tic-Tac-Toe';
@@ -33207,16 +33058,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sipPlayMalformedTitle => 'Spieldaten nicht lesbar';
-
-  @override
-  String sipPlayOfferOutgoingTitle(String game) {
-    return 'Sie haben $game angeboten';
-  }
-
-  @override
-  String sipPlayOfferIncomingTitle(String game) {
-    return '$game - sie wollen spielen';
-  }
 
   @override
   String get sipPlayOfferAccept => 'Annehmen';
@@ -33244,13 +33085,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sipPlayStatusYourTurn => 'Ihr Zug';
 
   @override
-  String get sipPlayStatusTheirTurn => 'Ihr Zug';
-
-  @override
   String get sipPlayStatusYouWon => 'Sie haben gewonnen';
-
-  @override
-  String get sipPlayStatusTheyWon => 'Sie haben gewonnen';
 
   @override
   String get sipPlayStatusDraw => 'Unentschieden';
@@ -33259,45 +33094,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sipPlayStatusYouResigned => 'Sie haben aufgegeben';
 
   @override
-  String get sipPlayStatusTheyResigned => 'Sie haben aufgegeben';
-
-  @override
   String get sipPlayStatusYouDeclined => 'Sie haben das Angebot abgelehnt';
-
-  @override
-  String get sipPlayStatusTheyDeclined => 'Sie haben das Angebot abgelehnt';
-
-  @override
-  String get sipDmComposerModeSketch => 'Skizze';
-
-  @override
-  String get sipDmComposerModePlay => 'Spielen';
-
-  @override
-  String get sipDmComposerModeSignal => 'Signal';
-
-  @override
-  String get sipDmComposerSheetTitle => 'Verfassen';
-
-  @override
-  String get sipDmComposerSheetTooltip => 'Optionen zum Verfassen öffnen';
-
-  @override
-  String get sipDmComposerSheetTooltipPending =>
-      'Peer-Funktionen werden geprüft…';
-
-  @override
-  String get sipSignalPanelTitle => 'Signal senden';
-
-  @override
-  String get sipSignalPanelSubtitle =>
-      'Eine kurze Melodiephrase oder eine Morse-Nachricht - lokal auf beiden Seiten synthetisiert.';
-
-  @override
-  String get sipSignalSubModeTone => 'Ton';
-
-  @override
-  String get sipSignalSubModeMorse => 'Morse';
 
   @override
   String get sipSignalToneEmpty => 'Pads tippen, um eine Phrase zu erstellen';
@@ -33330,42 +33127,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sipSignalReplay => 'Wiederholen';
 
   @override
-  String sipSignalSizeBytes(int bytes) {
-    return 'Signal - $bytes B';
-  }
-
-  @override
-  String sipSignalSizeOverBudget(int bytes) {
-    return 'Signal • $bytes B - zu groß zum Senden';
-  }
-
-  @override
-  String sipSignalToneFull(int count, int max) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString/$max Noten • Phrase voll';
-  }
-
-  @override
   String get sipSignalMorseInputTap => 'Tippen';
 
   @override
   String get sipSignalMorseInputType => 'Eingeben';
 
   @override
-  String get sipSignalMorseTapHint =>
-      'Punkte und Striche tippen - Buchstabe schließt ein Zeichen ab, Leerzeichen fügt Wortabstand hinzu.';
-
-  @override
   String get sipSignalMorseTapEmpty => 'Dekodierte Nachricht erscheint hier.';
 
   @override
   String get sipSignalMorseTapDecodedLabel => 'Dekodiert';
-
-  @override
-  String get sipSignalMorseTapPatternLabel => 'Morse';
 
   @override
   String get sipSignalMorseTapDot => 'Punkt';
@@ -33380,9 +33151,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sipSignalMorseTapSpace => 'Leerzeichen';
 
   @override
-  String get sipSignalMorseTapBackspace => 'Zurück';
-
-  @override
   String get sipSignalMorseTapInvalidNote =>
       'Unbekannte Sequenzen werden als ? angezeigt - sie werden beim Senden übersprungen.';
 
@@ -33394,36 +33162,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sipSignalToneExampleHint => 'Beispiel ausprobieren';
 
   @override
-  String get sipDmSignalReplyPlaceholder => 'Signal';
-
-  @override
-  String get sipDmConversationPreviewPhrase => '🎵 Ton';
-
-  @override
-  String get sipDmConversationPreviewMorse => 'Morse';
-
-  @override
-  String get sipDmConversationPreviewGame => '🎮 Spiel';
-
-  @override
-  String get sipSignalMorseHint =>
-      'Bis zu 40 Zeichen eingeben. Unterstützt werden A-Z, 0-9, Leerzeichen sowie . , ? ! / @.';
-
-  @override
-  String get sipSignalMorsePlaceholder => 'Nachricht eingeben…';
-
-  @override
-  String get sipSignalMorseUnsupportedNote =>
-      'Einige Zeichen werden nicht gesendet - erlaubt sind nur A-Z, 0-9, Leerzeichen sowie . , ? ! / @.';
-
-  @override
-  String get sipSignalBubblePhraseLabel => 'Phrase';
-
-  @override
   String get sipSignalBubbleMorseLabel => 'Morse';
-
-  @override
-  String get sipSignalBubbleMalformed => 'Signal kann nicht gelesen werden';
 
   @override
   String get sipInkComposerHint =>
@@ -33432,16 +33171,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sipInkComposerHintOver =>
       'Striche nach der gestrichelten Linie passen nicht ins Mesh und werden nicht gesendet.';
-
-  @override
-  String sipInkPointBudget(int points, int maxPoints) {
-    return '$points / $maxPoints Punkte';
-  }
-
-  @override
-  String sipInkPayloadUsage(int bytes, int maxBytes) {
-    return '$bytes / $maxBytes B';
-  }
 
   @override
   String get sipInkClear => 'Löschen';
@@ -33453,18 +33182,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sipInkSend => 'Senden';
 
   @override
-  String get sipDmInkReplyPlaceholder => '🎨 Skizze';
-
-  @override
-  String get sipInkUnsupportedPeer =>
-      'Dieser Peer kann noch keine Skizzen empfangen.';
-
-  @override
   String get sipInkUnsupportedSketch => 'Nicht unterstützte Skizze';
-
-  @override
-  String get sipInkBlocked =>
-      'Skizze passt nicht ins Mesh - vereinfachen Sie Ihre Striche.';
 
   @override
   String get sipPeerDetailDeviceClass => 'Gerätetyp';
@@ -33995,13 +33713,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get meshCapacityPressureCapacityLimited => 'Kapazitätsbegrenzt';
 
   @override
-  String get sipDmFirstContactBannerTitle => 'Erstkontakt';
-
-  @override
-  String get sipDmFirstContactBannerBody =>
-      'Dies ist Ihre erste Unterhaltung mit diesem Knoten. Akzeptieren Sie nur Nachrichten von Personen, denen Sie im Mesh vertrauen. Tippen zum Schließen.';
-
-  @override
   String get sipHubScanningTitlePrefix => 'Suche nach ';
 
   @override
@@ -34048,28 +33759,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sipScanningIndicator => 'Suche nach Personen in der Nähe';
-
-  @override
-  String get sipDmReplyingTo => 'Antwort an';
-
-  @override
-  String get sipDmActionReply => 'Antworten';
-
-  @override
-  String get sipDmActionCopy => 'Kopieren';
-
-  @override
-  String get sipDmActionDelete => 'Löschen';
-
-  @override
-  String get sipDmMessageCopied => 'Nachricht kopiert';
-
-  @override
-  String get sipDmDeleteConfirmTitle => 'Nachricht löschen?';
-
-  @override
-  String get sipDmDeleteConfirmMessage =>
-      'Diese Nachricht wird für Sie und den Empfänger gelöscht.';
 
   @override
   String notificationSipDmTitle(String peerName) {
@@ -39956,158 +39645,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get licenseOrgOverviewStatusSuspended => 'Gesperrt';
 
   @override
-  String get handshakeOnboardingSkip => 'Überspringen';
-
-  @override
-  String get handshakeOnboardingCtaContinue => 'Weiter';
-
-  @override
-  String get handshakeOnboardingCtaNext => 'Weiter';
-
-  @override
-  String get handshakeOnboardingCtaGotIt => 'Verstanden';
-
-  @override
-  String get handshakeOnboardingCtaEnter => 'SocialMesh betreten';
-
-  @override
-  String get handshakeOnboardingWelcomeHeadline => 'Ein Netzwerk ohne Internet';
-
-  @override
-  String get handshakeOnboardingWelcomeBody =>
-      'Entdecke Menschen, teile Nachrichten und tausche Ideen aus, ganz ohne Internet. Keine Funkmasten, keine Cloud. Nur das Mesh um dich herum.';
-
-  @override
-  String get handshakeOnboardingWelcomeTagline =>
-      'Bleib verbunden, auch wenn Netze ausfallen.';
-
-  @override
-  String get handshakeOnboardingHandshakeHeadline =>
-      'Verbindungen beginnen mit einem Handshake';
-
-  @override
-  String get handshakeOnboardingHandshakeBody =>
-      'Wenn jemand in der Nähe sich verbinden möchte, sendet er einen Handshake. Du entscheidest immer selbst, ob du annimmst.';
-
-  @override
-  String get handshakeOnboardingHandshakeHighlightTitle =>
-      'Die Kontrolle liegt zuerst bei dir';
-
-  @override
-  String get handshakeOnboardingHandshakeHighlightBody =>
-      'Niemand kann dich ohne deine Zustimmung erreichen.';
-
-  @override
-  String get handshakeOnboardingHandshakeHint =>
-      'Tippe auf Annehmen, um zu verbinden';
-
-  @override
-  String get handshakeOnboardingHandshakeAccept => 'Annehmen';
-
-  @override
-  String get handshakeOnboardingHandshakeConnected => 'Verbunden';
-
-  @override
-  String get handshakeOnboardingDiscoveryHeadline =>
-      'Sieh, wer um dich herum ist';
-
-  @override
-  String get handshakeOnboardingDiscoveryBody =>
-      'Nahe Peers erscheinen, während sie kommen und gehen. Sende einen Handshake, öffne einen Chat oder mach mit, was sie teilen.';
-
-  @override
-  String get handshakeOnboardingMessagingHeadline => 'Private Gespräche';
-
-  @override
-  String get handshakeOnboardingMessagingBody =>
-      'Nach einem Handshake sind deine Nachrichten Ende-zu-Ende verschlüsselt. Nur du und dein Gegenüber können sie lesen.';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureEncrypted => 'Verschlüsselt';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureReactions => 'Reaktionen';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureOffline => 'Offline-Zustellung';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureMesh => 'Mesh-nativ';
-
-  @override
-  String get handshakeOnboardingSketchHeadline => 'Mehr als Worte';
-
-  @override
-  String get handshakeOnboardingSketchBody =>
-      'Sende Skizzen, Reaktionen und schnelle Symbole. Manchmal sagt eine Zeichnung mehr.';
-
-  @override
-  String get handshakeOnboardingSketchHint => 'Zeichne etwas';
-
-  @override
-  String get handshakeOnboardingGamesHeadline => 'Spielt zusammen offline';
-
-  @override
-  String get handshakeOnboardingGamesBody =>
-      'Fordere nahe Peers zu schnellen Spielen und gemeinsamen Momenten heraus.';
-
-  @override
-  String get handshakeOnboardingMorseHeadline =>
-      'Verschiedene Wege, dich zu melden';
-
-  @override
-  String get handshakeOnboardingMorseBody =>
-      'Vom verschlüsselten Chat bis zu leichten Signalen passt sich das Mesh dem Moment an.';
-
-  @override
-  String get handshakeOnboardingMorseTagline => 'Gemacht zum Entdecken.';
-
-  @override
-  String get handshakeOnboardingMorseHint => 'Tippe, um einen Impuls zu senden';
-
-  @override
-  String get handshakeOnboardingServicesHeadline => 'Mehr als Nachrichten';
-
-  @override
-  String get handshakeOnboardingServicesBody =>
-      'Manche Peers teilen Treffen, Pinnwände und Werkzeuge. Alles beginnt mit dem Handshake.';
-
-  @override
-  String get handshakeOnboardingPermissionsHeadline =>
-      'Bereit, dem Mesh beizutreten?';
-
-  @override
-  String get handshakeOnboardingPermissionsBluetoothTitle => 'Bluetooth';
-
-  @override
-  String get handshakeOnboardingPermissionsBluetoothBody =>
-      'Verbinde dich mit nahen Mesh-Geräten.';
-
-  @override
-  String get handshakeOnboardingPermissionsNotificationsTitle => 'Mitteilungen';
-
-  @override
-  String get handshakeOnboardingPermissionsNotificationsBody =>
-      'Erfahre von Handshakes, Nachrichten und Aktivität.';
-
-  @override
-  String get handshakeOnboardingPermissionsLocationTitle => 'Standort';
-
-  @override
-  String get handshakeOnboardingPermissionsLocationBody =>
-      'Dein Telefon benötigt ihn, um nahe Geräte zu finden.';
-
-  @override
-  String get handshakeOnboardingPermissionsFooter =>
-      'SocialMesh nutzt nur, was nötig ist, um nahe Peers zu finden und zu erreichen.';
-
-  @override
-  String get handshakeOnboardingPermissionsAllow => 'Erlauben';
-
-  @override
-  String get handshakeOnboardingPermissionsAllowed => 'Erlaubt';
-
-  @override
   String get nodeDetailMenuRemoveFixedPosition => 'Feste Position entfernen';
 
   @override
@@ -41746,4 +41283,661 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get handshakeOpenConversationHint => 'Öffnet die Unterhaltung';
+
+  @override
+  String get handshakeNotSentNotConnected =>
+      'Nicht gesendet: Das Funkgerät ist nicht verbunden.';
+
+  @override
+  String get handshakeNotSentBlocked =>
+      'Nicht gesendet: Sie haben diese Person blockiert.';
+
+  @override
+  String get handshakeNotSentTooFast =>
+      'Nicht gesendet: Sie senden zu schnell. Warten Sie einen Moment.';
+
+  @override
+  String get handshakeNotSentAirtime =>
+      'Nicht gesendet: Das gemeinsame Sendezeitlimit ist erreicht. Versuchen Sie es in einer Minute erneut.';
+
+  @override
+  String get handshakeNotSentTooLong =>
+      'Nicht gesendet: Es ist zu lang zum Senden.';
+
+  @override
+  String get handshakeNotSentEnded =>
+      'Nicht gesendet: Diese Unterhaltung ist beendet.';
+
+  @override
+  String get handshakeNotSentUnsupported =>
+      'Nicht gesendet: Ihre App kann das nicht empfangen.';
+
+  @override
+  String get handshakeNotSentFailed =>
+      'Nicht gesendet: Es konnte nicht zum Senden vorbereitet werden.';
+
+  @override
+  String get handshakeTryAgain => 'Erneut versuchen';
+
+  @override
+  String get handshakeFillPlenty => 'Viel Platz';
+
+  @override
+  String get handshakeFillNearlyFull => 'Fast voll';
+
+  @override
+  String get handshakeFillFull => 'Voll';
+
+  @override
+  String get handshakeFillTooMuch => 'Zu viel zum Senden. Entfernen Sie etwas.';
+
+  @override
+  String handshakeFillDetail(int used, int max) {
+    return '$used von $max Bytes';
+  }
+
+  @override
+  String get handshakeFillDetailsShow => 'Genaue Größe anzeigen';
+
+  @override
+  String get handshakeSketchCanvasLabel => 'Zeichenfläche';
+
+  @override
+  String get handshakeSketchCanvasHint =>
+      'Mit einem Finger zeichnen. Wenn Sie den Finger anheben, endet der Strich.';
+
+  @override
+  String handshakeSketchCanvasStrokes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Striche',
+      one: '1 Strich',
+      zero: 'Leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeSketchClearTitle => 'Diese Skizze löschen?';
+
+  @override
+  String get handshakeSketchClearBody =>
+      'Die Zeichnung wird von diesem Telefon entfernt. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get handshakeSketchContent => 'Skizze';
+
+  @override
+  String handshakeSketchBubbleLabel(String sender, String time) {
+    return '$sender, Skizze, $time';
+  }
+
+  @override
+  String get handshakeSketchEnlarge => 'Vergrößern';
+
+  @override
+  String get handshakeMorseSubtitle =>
+      'Tippen Sie Punkte und Striche oder schreiben Sie Buchstaben. Die andere Person kann es auf ihrem Telefon als Töne abspielen.';
+
+  @override
+  String get handshakeMorseTapHint =>
+      'Tippen Sie Punkte und Striche. Buchstabe beendet einen Buchstaben, Leerzeichen beendet ein Wort.';
+
+  @override
+  String get handshakeMorseDelete => 'Letztes Zeichen löschen';
+
+  @override
+  String get handshakeMorseTypeHint =>
+      'Bis zu 40 Zeichen: Buchstaben, Ziffern, Leerzeichen und einfache Satzzeichen.';
+
+  @override
+  String get handshakeMorseUnsupportedNote =>
+      'Einige Zeichen werden nicht gesendet. Verwende Buchstaben, Ziffern, Leerzeichen und einfache Satzzeichen.';
+
+  @override
+  String get handshakeMorseTypePlaceholder => 'Nachricht eingeben';
+
+  @override
+  String handshakeMorseCount(int count, int max) {
+    return '$count von $max Zeichen';
+  }
+
+  @override
+  String get handshakeMorseClearTitle => 'Diese Morsenachricht löschen?';
+
+  @override
+  String get handshakeMorseClearBody =>
+      'Ihre Eingabe wird von diesem Telefon entfernt.';
+
+  @override
+  String handshakeMorseBubbleLabel(String sender, String text, String time) {
+    return '$sender, Morse: $text, $time';
+  }
+
+  @override
+  String handshakeMorseContent(String text) {
+    return 'Morse: $text';
+  }
+
+  @override
+  String handshakeTuneSubtitle(int max) {
+    return 'Tippen Sie bis zu $max Noten. Die andere Person kann die Melodie auf ihrem Telefon abspielen.';
+  }
+
+  @override
+  String handshakeTuneCount(int count, int max) {
+    return '$count von $max Noten';
+  }
+
+  @override
+  String get handshakeTuneFull =>
+      'Die Melodie ist voll. Löschen oder senden Sie sie.';
+
+  @override
+  String get handshakeTuneOctaveLabel => 'Oktave';
+
+  @override
+  String get handshakeTuneOctaveLow => 'Tief';
+
+  @override
+  String get handshakeTuneOctaveMiddle => 'Mittel';
+
+  @override
+  String get handshakeTuneOctaveHigh => 'Hoch';
+
+  @override
+  String handshakeTuneNoteSharp(String note, int octave) {
+    return '$note Kreuz $octave';
+  }
+
+  @override
+  String get handshakeTuneClearTitle => 'Diese Melodie löschen?';
+
+  @override
+  String get handshakeTuneClearBody =>
+      'Die eingegebenen Noten werden von diesem Telefon entfernt.';
+
+  @override
+  String get handshakeTuneBubbleTitle => 'Melodie';
+
+  @override
+  String handshakeTuneBubbleLabel(int count, String sender, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$sender, Melodie mit $count Noten, $time',
+      one: '$sender, Melodie mit 1 Note, $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String handshakeTuneContent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Melodie mit $count Noten',
+      one: 'Melodie mit 1 Note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeTuneMalformed =>
+      'Diese Morsenachricht oder Melodie kann nicht gelesen werden.';
+
+  @override
+  String handshakeOnboardingStep(int step, int total) {
+    return 'Schritt $step von $total';
+  }
+
+  @override
+  String get handshakeOnboardingBrandName => 'Handshake';
+
+  @override
+  String get handshakeOnboardingBrandExclusive => 'Exklusiv für SocialMesh';
+
+  @override
+  String get handshakeOnboardingBrandTagline => 'Jenseits des Kanals.';
+
+  @override
+  String get handshakeOnboardingBrandFeatures =>
+      'Chatten. Zeichnen. Spielen. Morsezeichen und Melodien senden.';
+
+  @override
+  String get handshakeOnboardingBrandRequirements =>
+      'Kein Internet nötig. Kompatible SocialMesh-Gegenüber und Funkeinstellungen erforderlich.';
+
+  @override
+  String get handshakeOnboardingHowTitle => 'So funktioniert es';
+
+  @override
+  String get handshakeOnboardingHowWho =>
+      'Handshake verbindet Sie mit Menschen in der Nähe, die ebenfalls SocialMesh nutzen.';
+
+  @override
+  String get handshakeOnboardingHowRadio =>
+      'Ihr braucht beide ein Funkgerät mit passenden Einstellungen in Reichweite desselben Mesh.';
+
+  @override
+  String get handshakeOnboardingHowRequest =>
+      'Zum Start sendet einer von euch eine Handshake-Anfrage, und der andere nimmt sie an. Danach könnt ihr chatten, zeichnen, spielen und Morsezeichen und Melodien senden.';
+
+  @override
+  String get handshakeOnboardingHowAirtime =>
+      'Alles läuft über Funk, nicht über das Internet. Es kann also dauern und kommt vielleicht nicht an.';
+
+  @override
+  String get handshakeOnboardingNotificationsTitle => 'Mitteilungen';
+
+  @override
+  String get handshakeOnboardingNotificationsBody =>
+      'Erlaube Mitteilungen, um von Handshake-Anfragen und Nachrichten zu erfahren. Eine Anfrage wartet nur kurz auf eine Antwort.';
+
+  @override
+  String get handshakeOnboardingAllowNotifications => 'Mitteilungen erlauben';
+
+  @override
+  String get handshakeOnboardingNotNow => 'Nicht jetzt';
+
+  @override
+  String get handshakeOnboardingContinue => 'Weiter';
+
+  @override
+  String get handshakeOnboardingDone => 'Fertig';
+
+  @override
+  String get handshakeOnboardingReplayMenu => 'So funktioniert Handshake';
+
+  @override
+  String get handshakeGameChoose => 'Wählen Sie ein Spiel';
+
+  @override
+  String get handshakeGameTicTacToeAbout =>
+      'Drei in einer Reihe auf einem Feld von drei mal drei.';
+
+  @override
+  String get handshakeGameConnectFourAbout =>
+      'Wirf Scheiben in Spalten. Vier in einer Reihe gewinnen.';
+
+  @override
+  String handshakeGameOfferConfirm(String name, String game) {
+    return '$name eine Partie $game anbieten';
+  }
+
+  @override
+  String handshakeGameOfferHint(String name) {
+    return 'Nur $name muss annehmen. Sie können das Angebot zurückziehen, solange Sie warten.';
+  }
+
+  @override
+  String get handshakeGameSendOffer => 'Angebot senden';
+
+  @override
+  String handshakeGameInProgress(String game) {
+    return '$game läuft';
+  }
+
+  @override
+  String get handshakeGameShow => 'Spiel zeigen';
+
+  @override
+  String handshakeGameAlreadyInProgress(String game) {
+    return 'Eine Partie $game läuft bereits.';
+  }
+
+  @override
+  String handshakeGameWaitingForAccept(String name) {
+    return 'Warte, bis $name annimmt';
+  }
+
+  @override
+  String get handshakeGameWithdraw => 'Zurückziehen';
+
+  @override
+  String handshakeGameWithdrawHint(String name) {
+    return 'Zurückziehen entfernt das Angebot nur von diesem Telefon. Ein bereits gesendetes Angebot lässt sich nicht zurückholen, $name sieht es also eventuell noch.';
+  }
+
+  @override
+  String handshakeGameIncomingTitle(String name, String game) {
+    return '$name möchte $game spielen';
+  }
+
+  @override
+  String get handshakeGameDismiss => 'Ausblenden';
+
+  @override
+  String get handshakeGameYourMoveSending => 'Ihr Zug: wird gesendet';
+
+  @override
+  String handshakeGameWaitingForMove(String name) {
+    return 'Warte auf den Zug von $name';
+  }
+
+  @override
+  String handshakeGameTheyWon(String name) {
+    return '$name hat gewonnen';
+  }
+
+  @override
+  String handshakeGameTheyResigned(String name) {
+    return '$name hat aufgegeben';
+  }
+
+  @override
+  String handshakeGameTheyDeclined(String name) {
+    return '$name hat abgelehnt';
+  }
+
+  @override
+  String handshakeGameCellEmpty(int row, int column) {
+    return 'Zeile $row, Spalte $column, leer';
+  }
+
+  @override
+  String handshakeGameCellMine(int row, int column, String mark) {
+    return 'Zeile $row, Spalte $column, $mark, Ihres';
+  }
+
+  @override
+  String handshakeGameCellTheirs(
+    int row,
+    int column,
+    String mark,
+    String name,
+  ) {
+    return 'Zeile $row, Spalte $column, $mark von $name';
+  }
+
+  @override
+  String handshakeGameCellSending(int row, int column, String mark) {
+    return 'Zeile $row, Spalte $column, $mark, wird gesendet';
+  }
+
+  @override
+  String handshakeGameColumn(int column, int free) {
+    String _temp0 = intl.Intl.pluralLogic(
+      free,
+      locale: localeName,
+      other: '$free Plätze frei',
+      one: '1 Platz frei',
+      zero: 'voll',
+    );
+    return 'Spalte $column, $_temp0';
+  }
+
+  @override
+  String handshakeGameColumnContents(String discs) {
+    return 'Von unten: $discs';
+  }
+
+  @override
+  String get handshakeGameDiscYours => 'Ihre';
+
+  @override
+  String handshakeGameDiscTheirs(String name) {
+    return 'von $name';
+  }
+
+  @override
+  String get handshakeGameDiscSending => 'Ihre, wird gesendet';
+
+  @override
+  String handshakeGameC4Legend(String name) {
+    return 'Ihre Scheiben sind voll. Die Scheiben von $name haben einen Ring.';
+  }
+
+  @override
+  String handshakeGameTttLegend(String mark) {
+    return 'Sie spielen $mark.';
+  }
+
+  @override
+  String handshakeGameSummaryYouOffered(String game) {
+    return 'Sie haben $game angeboten';
+  }
+
+  @override
+  String handshakeGameSummaryTheyOffered(String name, String game) {
+    return '$name hat $game angeboten';
+  }
+
+  @override
+  String handshakeGameSummaryYouAccepted(String game) {
+    return 'Sie haben $game angenommen';
+  }
+
+  @override
+  String handshakeGameSummaryTheyAccepted(String name, String game) {
+    return '$name hat $game angenommen';
+  }
+
+  @override
+  String handshakeGameSummaryYouDeclined(String game) {
+    return 'Sie haben $game abgelehnt';
+  }
+
+  @override
+  String handshakeGameSummaryTheyDeclined(String name, String game) {
+    return '$name hat $game abgelehnt';
+  }
+
+  @override
+  String handshakeGameSummaryYouPlayedCell(int row, int column) {
+    return 'Sie haben Zeile $row, Spalte $column gespielt';
+  }
+
+  @override
+  String handshakeGameSummaryTheyPlayedCell(String name, int row, int column) {
+    return '$name hat Zeile $row, Spalte $column gespielt';
+  }
+
+  @override
+  String handshakeGameSummaryYouPlayedColumn(int column) {
+    return 'Sie haben Spalte $column gespielt';
+  }
+
+  @override
+  String handshakeGameSummaryTheyPlayedColumn(String name, int column) {
+    return '$name hat Spalte $column gespielt';
+  }
+
+  @override
+  String handshakeGameSummaryYouResigned(String game) {
+    return 'Sie haben $game aufgegeben';
+  }
+
+  @override
+  String handshakeGameSummaryTheyResigned(String name, String game) {
+    return '$name hat $game aufgegeben';
+  }
+
+  @override
+  String get handshakeConversationTitleFallback => 'Unterhaltung';
+
+  @override
+  String handshakeMessageFromName(String name) {
+    return 'Von $name';
+  }
+
+  @override
+  String get handshakeMessageFromYou => 'Sie';
+
+  @override
+  String handshakeMessageSemantics(String sender, String content, String time) {
+    return '$sender, $content, $time';
+  }
+
+  @override
+  String handshakeReplyQuoteSemantics(String quote) {
+    return 'Antwort auf: $quote';
+  }
+
+  @override
+  String get handshakeReplyQuoteJumpHint => 'Zeigt die ursprüngliche Nachricht';
+
+  @override
+  String handshakeReactionMine(String emoji) {
+    return 'Sie haben mit $emoji reagiert';
+  }
+
+  @override
+  String handshakeReactionTheirs(String name, String emoji) {
+    return '$name hat mit $emoji reagiert';
+  }
+
+  @override
+  String get handshakeMessageActionReply => 'Antworten';
+
+  @override
+  String get handshakeMessageActionReact => 'Reagieren';
+
+  @override
+  String get handshakeMessageActionCopy => 'Kopieren';
+
+  @override
+  String get handshakeMessageActionDeleteForMe => 'Für mich löschen';
+
+  @override
+  String get handshakeMessageCopied => 'Kopiert';
+
+  @override
+  String handshakeReactWith(String emoji) {
+    return 'Mit $emoji reagieren';
+  }
+
+  @override
+  String get handshakeReactionNoRemove =>
+      'Wählen Sie eine andere Reaktion, um Ihre zu ändern. Eine Reaktion zu entfernen ist noch nicht möglich.';
+
+  @override
+  String get handshakeDeleteMessageTitle => 'Diese Nachricht für Sie löschen?';
+
+  @override
+  String handshakeDeleteMessageBody(String name) {
+    return 'Sie wird nur von diesem Telefon entfernt. $name behält die eigene Kopie.';
+  }
+
+  @override
+  String get handshakeDeleteAction => 'Löschen';
+
+  @override
+  String get handshakeMenuMute => 'Benachrichtigungen stummschalten';
+
+  @override
+  String get handshakeMenuUnmute => 'Benachrichtigungen wieder einschalten';
+
+  @override
+  String handshakeMutedSnack(String name) {
+    return 'Benachrichtigungen von $name sind stummgeschaltet.';
+  }
+
+  @override
+  String handshakeUnmutedSnack(String name) {
+    return 'Benachrichtigungen von $name sind wieder an.';
+  }
+
+  @override
+  String get handshakeMenuDeleteConversation => 'Unterhaltung löschen';
+
+  @override
+  String get handshakeDeleteConversationTitle => 'Diese Unterhaltung löschen?';
+
+  @override
+  String handshakeDeleteConversationBody(String name) {
+    return 'Alle Nachrichten hier werden von diesem Telefon entfernt. $name behält die eigene Kopie, und die Unterhaltung bleibt offen.';
+  }
+
+  @override
+  String get handshakeMenuEndConversation => 'Unterhaltung beenden';
+
+  @override
+  String get handshakeEndConversationTitle => 'Diese Unterhaltung beenden?';
+
+  @override
+  String handshakeEndConversationBody(String name) {
+    return 'Hier können keine Nachrichten mehr gesendet werden. Um wieder zu schreiben, sendet einer von Ihnen eine neue Handshake-Anfrage. $name erfährt es, sobald die Funknachricht ankommt.';
+  }
+
+  @override
+  String get handshakeEndConversationAction => 'Beenden';
+
+  @override
+  String get handshakeConversationEnded => 'Diese Unterhaltung ist beendet.';
+
+  @override
+  String get handshakeConversationEndedByYou =>
+      'Sie haben diese Unterhaltung beendet.';
+
+  @override
+  String get handshakeConversationHistoryGone =>
+      'Ihre Nachrichten sind nicht mehr auf diesem Telefon.';
+
+  @override
+  String get handshakeConversationEmptyTitlePrefix => 'Sagen Sie Hallo zu ';
+
+  @override
+  String get handshakeConversationEmptyTitleSuffix => '';
+
+  @override
+  String get handshakeConversationEmptyTagline =>
+      'Schreiben Sie unten eine Nachricht, um zu beginnen.';
+
+  @override
+  String get handshakeComposerHint => 'Nachricht';
+
+  @override
+  String get handshakeComposerSend => 'Senden';
+
+  @override
+  String get handshakeToolsButton =>
+      'Skizze, Spiel, Morse oder Melodie hinzufügen';
+
+  @override
+  String get handshakeToolsChecking => 'Prüfe, was ihre App empfangen kann';
+
+  @override
+  String handshakeReplyingTo(String name) {
+    return 'Antwort an $name';
+  }
+
+  @override
+  String get handshakeReplyingToYou => 'Antwort auf Ihre Nachricht';
+
+  @override
+  String get handshakeCancelReply => 'Antwort abbrechen';
+
+  @override
+  String get handshakeToolTrayTitle => 'Zur Unterhaltung hinzufügen';
+
+  @override
+  String get handshakeToolSketch => 'Skizze';
+
+  @override
+  String get handshakeToolGame => 'Spiel';
+
+  @override
+  String get handshakeToolMorse => 'Morse';
+
+  @override
+  String get handshakeToolTune => 'Melodie';
+
+  @override
+  String handshakeToolsUnavailable(String name, String tools) {
+    return 'Die App von $name kann nicht empfangen: $tools.';
+  }
+
+  @override
+  String get handshakeToolsBack => 'Alle Werkzeuge';
+
+  @override
+  String get handshakeContentMorseOrTune => 'Morsenachricht oder Melodie';
+
+  @override
+  String get handshakeContentMorse => 'Morsenachricht';
+
+  @override
+  String get handshakeContentGame => 'Spiel';
 }

@@ -32989,160 +32989,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipHandshakePendingLabel => 'Хоче підключитися';
 
   @override
-  String get sipDmTitle => 'Повідомлення меша';
-
-  @override
-  String get sipDmInputHint => 'Повідомлення…';
-
-  @override
-  String get sipDmSendButton => 'Надіслати';
-
-  @override
   String get sipDmJumpToLatest => 'Перейти до останнього';
-
-  @override
-  String get sipDmEmptyState => 'Повідомлень ще немає';
-
-  @override
-  String get sipDmEmptyDescription =>
-      'Надсилайте текст, малюнки або починайте маленьку гру.';
-
-  @override
-  String get sipDmBudgetExhausted =>
-      'Надсилання призупинено - досягнуто ліміт пропускної спроможності меша. Спробуйте ще раз невдовзі.';
-
-  @override
-  String get sipDmPeerBlocked =>
-      'Ви заблокували цей вузол - розблокуйте його в SIP-центрі, щоб знову надсилати повідомлення.';
-
-  @override
-  String get sipDmPeerRateLimited =>
-      'Надсилання надто швидке - зачекайте хвилину.';
 
   @override
   String get sipDmSessionClosed => 'Цю розмову завершено.';
 
   @override
-  String sipDmTextTooLong(int maxBytes) {
-    return 'Повідомлення надто довге. Скоротіть його до $maxBytes байт.';
-  }
-
-  @override
-  String get sipDmCloseAction => 'Закрити сеанс';
-
-  @override
-  String get sipDmMenuMute => 'Вимкнути сповіщення';
-
-  @override
-  String get sipDmMenuUnmute => 'Увімкнути сповіщення';
-
-  @override
-  String get sipDmMenuBlock => 'Заблокувати';
-
-  @override
-  String get sipDmMenuResetSecure => 'Скинути захищене з\'єднання';
-
-  @override
-  String get sipDmMenuRemove => 'Видалити розмову';
-
-  @override
-  String get sipDmResetConfirmTitle => 'Скинути захищений сеанс?';
-
-  @override
-  String get sipDmResetConfirmBody =>
-      'Скидає поточні наскрізні ключі з цим учасником. Під час надсилання наступного повідомлення буде узгоджено нові ключі. Ваша історія повідомлень залишається незмінною.';
-
-  @override
-  String get sipDmResetConfirmAction => 'Скинути';
-
-  @override
-  String get sipDmRemoveConfirmTitle => 'Видалити цю розмову?';
-
-  @override
-  String get sipDmRemoveConfirmBody =>
-      'Видаляє всі повідомлення цієї розмови з даного пристрою. Учасник не отримає сповіщення та зможе надсилати вам нові повідомлення, якщо ви його не заблокуєте. Цю дію не можна скасувати.';
-
-  @override
-  String get sipDmRemoveConfirmAction => 'Видалити';
-
-  @override
   String get sipDmConfirmCancel => 'Скасувати';
-
-  @override
-  String get sipDmActionMutedSnack => 'Сповіщення для цієї розмови вимкнено';
-
-  @override
-  String get sipDmActionUnmutedSnack => 'Сповіщення знову увімкнено';
-
-  @override
-  String get sipDmActionResetSnack =>
-      'Захищений сеанс скинуто - під час наступного повідомлення ключі буде повторно узгоджено';
-
-  @override
-  String get sipPlayPanelCardSending => 'Надсилання пропозиції…';
-
-  @override
-  String get sipPlayDuplicateOfferBlocked => 'Пропозицію гри вже надіслано';
-
-  @override
-  String get sipPlayPeerUnsupported =>
-      'Застосунок цього учасника ще не підтримує ігри.';
-
-  @override
-  String get sipPlayLifecycleSent => 'Пропозицію надіслано';
-
-  @override
-  String get sipPlayLifecycleAccepted => 'Пропозицію прийнято';
-
-  @override
-  String get sipPlayLifecycleDeclined => 'Пропозицію відхилено';
-
-  @override
-  String get sipPlayPanelTitle => 'Зіграти в гру';
-
-  @override
-  String get sipPlayPanelSubtitle =>
-      'Покрокові мінігри, надіслані як ходи, безпечні для меша.';
-
-  @override
-  String get sipPlayPanelTttSupporting =>
-      'Надсилайте через меш лише мінімальні ходи.';
-
-  @override
-  String get sipPlayPanelTttSizeBadge => 'Мінімальні ходи • ~7 байт';
-
-  @override
-  String get sipPlayPanelC4Supporting =>
-      'Кидайте фішки в колонку. Перший, хто збере чотири в ряд, перемагає.';
-
-  @override
-  String get sipPlayPanelC4SizeBadge => 'Мінімальні ходи • ~7 байт';
-
-  @override
-  String get sipPlayPanelGameInProgressTitle => 'Гра в процесі';
-
-  @override
-  String get sipPlayPanelGameInProgressBody =>
-      'Прокрутіть до активної гри в розмові або розпочніть іншу.';
-
-  @override
-  String get sipPlayPanelGameInProgressJump => 'Перейти до гри';
-
-  @override
-  String get sipDmOverflowSectionPreferences => 'ПАРАМЕТРИ';
-
-  @override
-  String get sipDmOverflowSectionSafety => 'БЕЗПЕКА';
-
-  @override
-  String get sipDmOverflowSectionSession => 'СЕАНС';
-
-  @override
-  String get sipDmOverflowSectionData => 'ДАНІ';
-
-  @override
-  String get sipPlayPickerSubtitle =>
-      'Торкніться гри, щоб надіслати пропозицію в цю розмову. Обидві сторони мають прийняти її перед початком гри.';
 
   @override
   String get sipPlayGameTicTacToe => 'Хрестики-нулики';
@@ -33159,16 +33012,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sipPlayMalformedTitle => 'Дані гри нечитабельні';
-
-  @override
-  String sipPlayOfferOutgoingTitle(String game) {
-    return 'Ви запропонували $game';
-  }
-
-  @override
-  String sipPlayOfferIncomingTitle(String game) {
-    return '$game - вас запрошують зіграти';
-  }
 
   @override
   String get sipPlayOfferAccept => 'Прийняти';
@@ -33196,13 +33039,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipPlayStatusYourTurn => 'Ваш хід';
 
   @override
-  String get sipPlayStatusTheirTurn => 'Хід суперника';
-
-  @override
   String get sipPlayStatusYouWon => 'Ви перемогли';
-
-  @override
-  String get sipPlayStatusTheyWon => 'Суперник переміг';
 
   @override
   String get sipPlayStatusDraw => 'Нічия';
@@ -33211,45 +33048,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipPlayStatusYouResigned => 'Ви здалися';
 
   @override
-  String get sipPlayStatusTheyResigned => 'Суперник здався';
-
-  @override
   String get sipPlayStatusYouDeclined => 'Ви відхилили пропозицію';
-
-  @override
-  String get sipPlayStatusTheyDeclined => 'Суперник відхилив пропозицію';
-
-  @override
-  String get sipDmComposerModeSketch => 'Малюнок';
-
-  @override
-  String get sipDmComposerModePlay => 'Гра';
-
-  @override
-  String get sipDmComposerModeSignal => 'Сигнал';
-
-  @override
-  String get sipDmComposerSheetTitle => 'Скласти';
-
-  @override
-  String get sipDmComposerSheetTooltip => 'Відкрити параметри складання';
-
-  @override
-  String get sipDmComposerSheetTooltipPending =>
-      'Перевірка можливостей учасника…';
-
-  @override
-  String get sipSignalPanelTitle => 'Надіслати сигнал';
-
-  @override
-  String get sipSignalPanelSubtitle =>
-      'Коротка музична фраза або повідомлення азбукою Морзе - синтезується локально на обох пристроях.';
-
-  @override
-  String get sipSignalSubModeTone => 'Тон';
-
-  @override
-  String get sipSignalSubModeMorse => 'Морзе';
 
   @override
   String get sipSignalToneEmpty => 'Торкайтеся клавіш, щоб скласти фразу';
@@ -33282,33 +33081,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipSignalReplay => 'Відтворити знову';
 
   @override
-  String sipSignalSizeBytes(int bytes) {
-    return 'Сигнал • $bytes Б';
-  }
-
-  @override
-  String sipSignalSizeOverBudget(int bytes) {
-    return 'Сигнал • $bytes Б - завеликий для надсилання';
-  }
-
-  @override
-  String sipSignalToneFull(int count, int max) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString/$max нот • Фраза заповнена';
-  }
-
-  @override
   String get sipSignalMorseInputTap => 'Натискання';
 
   @override
   String get sipSignalMorseInputType => 'Введення';
-
-  @override
-  String get sipSignalMorseTapHint =>
-      'Натискайте крапки та тире - «Літера» завершує символ, «Пробіл» додає розрив між словами.';
 
   @override
   String get sipSignalMorseTapEmpty =>
@@ -33316,9 +33092,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sipSignalMorseTapDecodedLabel => 'Декодовано';
-
-  @override
-  String get sipSignalMorseTapPatternLabel => 'Морзе';
 
   @override
   String get sipSignalMorseTapDot => 'Крапка';
@@ -33333,9 +33106,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipSignalMorseTapSpace => 'Пробіл';
 
   @override
-  String get sipSignalMorseTapBackspace => 'Назад';
-
-  @override
   String get sipSignalMorseTapInvalidNote =>
       'Невідомі послідовності відображаються як ? - під час надсилання вони пропускаються.';
 
@@ -33346,36 +33116,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipSignalToneExampleHint => 'Спробуйте приклад';
 
   @override
-  String get sipDmSignalReplyPlaceholder => '📡 Сигнал';
-
-  @override
-  String get sipDmConversationPreviewPhrase => '🎵 Тон';
-
-  @override
-  String get sipDmConversationPreviewMorse => '📡 Морзе';
-
-  @override
-  String get sipDmConversationPreviewGame => '🎮 Гра';
-
-  @override
-  String get sipSignalMorseHint =>
-      'Введіть до 40 символів. Підтримуються A-Z, 0-9, пробіл та . , ? ! / @';
-
-  @override
-  String get sipSignalMorsePlaceholder => 'Введіть повідомлення…';
-
-  @override
-  String get sipSignalMorseUnsupportedNote =>
-      'Деякі символи не буде надіслано - дозволено лише A-Z, 0-9, пробіл та . , ? ! / @';
-
-  @override
-  String get sipSignalBubblePhraseLabel => 'Фраза';
-
-  @override
   String get sipSignalBubbleMorseLabel => 'Морзе';
-
-  @override
-  String get sipSignalBubbleMalformed => 'Сигнал неможливо прочитати';
 
   @override
   String get sipInkComposerHint =>
@@ -33384,16 +33125,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get sipInkComposerHintOver =>
       'Штрихи за пунктирною лінією не вміщаються в меші та не будуть надіслані.';
-
-  @override
-  String sipInkPointBudget(int points, int maxPoints) {
-    return '$points / $maxPoints точок';
-  }
-
-  @override
-  String sipInkPayloadUsage(int bytes, int maxBytes) {
-    return '$bytes / $maxBytes Б';
-  }
 
   @override
   String get sipInkClear => 'Очистити';
@@ -33405,18 +33136,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sipInkSend => 'Надіслати';
 
   @override
-  String get sipDmInkReplyPlaceholder => '🎨 Малюнок';
-
-  @override
-  String get sipInkUnsupportedPeer =>
-      'Цей учасник ще не може отримувати малюнки.';
-
-  @override
   String get sipInkUnsupportedSketch => 'Непідтримуваний малюнок';
-
-  @override
-  String get sipInkBlocked =>
-      'Малюнок не вміщається в меші - спростіть штрихи.';
 
   @override
   String get sipPeerDetailDeviceClass => 'Тип пристрою';
@@ -33943,13 +33663,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get meshCapacityPressureCapacityLimited => 'Обмежена ємність';
 
   @override
-  String get sipDmFirstContactBannerTitle => 'Перший контакт';
-
-  @override
-  String get sipDmFirstContactBannerBody =>
-      'Це ваша перша розмова з цим вузлом. Приймайте повідомлення лише від людей, яким ви довіряєте в меші. Торкніться, щоб закрити.';
-
-  @override
   String get sipHubScanningTitlePrefix => 'Шукаємо ';
 
   @override
@@ -33996,28 +33709,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sipScanningIndicator => 'Пошук людей поруч';
-
-  @override
-  String get sipDmReplyingTo => 'Відповідь на';
-
-  @override
-  String get sipDmActionReply => 'Відповісти';
-
-  @override
-  String get sipDmActionCopy => 'Копіювати';
-
-  @override
-  String get sipDmActionDelete => 'Видалити';
-
-  @override
-  String get sipDmMessageCopied => 'Повідомлення скопійовано';
-
-  @override
-  String get sipDmDeleteConfirmTitle => 'Видалити повідомлення?';
-
-  @override
-  String get sipDmDeleteConfirmMessage =>
-      'Це повідомлення буде видалено і для вас, і для отримувача.';
 
   @override
   String notificationSipDmTitle(String peerName) {
@@ -39895,157 +39586,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get licenseOrgOverviewStatusSuspended => 'Призупинена';
 
   @override
-  String get handshakeOnboardingSkip => 'Пропустити';
-
-  @override
-  String get handshakeOnboardingCtaContinue => 'Продовжити';
-
-  @override
-  String get handshakeOnboardingCtaNext => 'Далі';
-
-  @override
-  String get handshakeOnboardingCtaGotIt => 'Зрозуміло';
-
-  @override
-  String get handshakeOnboardingCtaEnter => 'Увійти в SocialMesh';
-
-  @override
-  String get handshakeOnboardingWelcomeHeadline => 'Мережа без інтернету';
-
-  @override
-  String get handshakeOnboardingWelcomeBody =>
-      'Знаходьте людей, надсилайте повідомлення й обмінюйтеся ідеями — повністю офлайн. Без вишок, без хмари. Лише меш навколо вас.';
-
-  @override
-  String get handshakeOnboardingWelcomeTagline =>
-      'Залишайтеся на зв\'язку, навіть коли мережі не працюють.';
-
-  @override
-  String get handshakeOnboardingHandshakeHeadline =>
-      'Зв\'язок починається з рукостискання';
-
-  @override
-  String get handshakeOnboardingHandshakeBody =>
-      'Коли хтось поруч хоче зв\'язатися, він надсилає рукостискання. Ви завжди самі вирішуєте, чи прийняти його.';
-
-  @override
-  String get handshakeOnboardingHandshakeHighlightTitle =>
-      'Контроль передусім за вами';
-
-  @override
-  String get handshakeOnboardingHandshakeHighlightBody =>
-      'Ніхто не зможе зв\'язатися з вами без вашого дозволу.';
-
-  @override
-  String get handshakeOnboardingHandshakeHint =>
-      'Натисніть «Прийняти», щоб з\'єднатися';
-
-  @override
-  String get handshakeOnboardingHandshakeAccept => 'Прийняти';
-
-  @override
-  String get handshakeOnboardingHandshakeConnected => 'З\'єднано';
-
-  @override
-  String get handshakeOnboardingDiscoveryHeadline => 'Дивіться, хто поруч';
-
-  @override
-  String get handshakeOnboardingDiscoveryBody =>
-      'Сусідні учасники з\'являються, коли приходять і йдуть. Надішліть рукостискання, відкрийте чат або долучіться до того, чим вони діляться.';
-
-  @override
-  String get handshakeOnboardingMessagingHeadline => 'Приватні розмови';
-
-  @override
-  String get handshakeOnboardingMessagingBody =>
-      'Після рукостискання ваші повідомлення захищені наскрізним шифруванням. Прочитати їх можете лише ви та ваш співрозмовник.';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureEncrypted => 'Шифрування';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureReactions => 'Реакції';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureOffline => 'Офлайн-доставка';
-
-  @override
-  String get handshakeOnboardingMessagingFeatureMesh => 'Рідний для меш';
-
-  @override
-  String get handshakeOnboardingSketchHeadline => 'Більше, ніж слова';
-
-  @override
-  String get handshakeOnboardingSketchBody =>
-      'Надсилайте ескізи, реакції та швидкі символи. Іноді малюнок скаже більше.';
-
-  @override
-  String get handshakeOnboardingSketchHint => 'Намалюйте щось';
-
-  @override
-  String get handshakeOnboardingGamesHeadline => 'Грайте разом офлайн';
-
-  @override
-  String get handshakeOnboardingGamesBody =>
-      'Кидайте виклик сусіднім учасникам у швидких іграх і спільних моментах.';
-
-  @override
-  String get handshakeOnboardingMorseHeadline =>
-      'Різні способи вийти на зв\'язок';
-
-  @override
-  String get handshakeOnboardingMorseBody =>
-      'Від шифрованого чату до легких сигналів — меш підлаштовується під момент.';
-
-  @override
-  String get handshakeOnboardingMorseTagline => 'Створено для досліджень.';
-
-  @override
-  String get handshakeOnboardingMorseHint => 'Натисніть, щоб надіслати імпульс';
-
-  @override
-  String get handshakeOnboardingServicesHeadline => 'Більше, ніж повідомлення';
-
-  @override
-  String get handshakeOnboardingServicesBody =>
-      'Деякі учасники діляться зустрічами, дошками та інструментами. Усе починається з рукостискання.';
-
-  @override
-  String get handshakeOnboardingPermissionsHeadline =>
-      'Готові приєднатися до меш?';
-
-  @override
-  String get handshakeOnboardingPermissionsBluetoothTitle => 'Bluetooth';
-
-  @override
-  String get handshakeOnboardingPermissionsBluetoothBody =>
-      'Підключайтеся до сусідніх меш-пристроїв.';
-
-  @override
-  String get handshakeOnboardingPermissionsNotificationsTitle => 'Сповіщення';
-
-  @override
-  String get handshakeOnboardingPermissionsNotificationsBody =>
-      'Дізнавайтеся про рукостискання, повідомлення й активність.';
-
-  @override
-  String get handshakeOnboardingPermissionsLocationTitle => 'Місцезнаходження';
-
-  @override
-  String get handshakeOnboardingPermissionsLocationBody =>
-      'Телефон потребує його, щоб знаходити сусідні пристрої.';
-
-  @override
-  String get handshakeOnboardingPermissionsFooter =>
-      'SocialMesh використовує лише те, що потрібно для пошуку та зв\'язку із сусідніми учасниками.';
-
-  @override
-  String get handshakeOnboardingPermissionsAllow => 'Дозволити';
-
-  @override
-  String get handshakeOnboardingPermissionsAllowed => 'Дозволено';
-
-  @override
   String get nodeDetailMenuRemoveFixedPosition => 'Видалити фіксовану позицію';
 
   @override
@@ -41717,4 +41257,666 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get handshakeOpenConversationHint => 'Відкриває розмову';
+
+  @override
+  String get handshakeNotSentNotConnected =>
+      'Не надіслано: радіо не підключено.';
+
+  @override
+  String get handshakeNotSentBlocked =>
+      'Не надіслано: ви заблокували цю людину.';
+
+  @override
+  String get handshakeNotSentTooFast =>
+      'Не надіслано: ви надсилаєте надто часто. Зачекайте трохи.';
+
+  @override
+  String get handshakeNotSentAirtime =>
+      'Не надіслано: досягнуто спільного ліміту ефірного часу. Спробуйте за хвилину.';
+
+  @override
+  String get handshakeNotSentTooLong => 'Не надіслано: задовго для надсилання.';
+
+  @override
+  String get handshakeNotSentEnded => 'Не надіслано: цю розмову завершено.';
+
+  @override
+  String get handshakeNotSentUnsupported =>
+      'Не надіслано: застосунок співрозмовника не може це прийняти.';
+
+  @override
+  String get handshakeNotSentFailed =>
+      'Не надіслано: не вдалося підготувати до надсилання.';
+
+  @override
+  String get handshakeTryAgain => 'Спробувати ще';
+
+  @override
+  String get handshakeFillPlenty => 'Місця достатньо';
+
+  @override
+  String get handshakeFillNearlyFull => 'Майже заповнено';
+
+  @override
+  String get handshakeFillFull => 'Заповнено';
+
+  @override
+  String get handshakeFillTooMuch =>
+      'Забагато для надсилання. Приберіть частину.';
+
+  @override
+  String handshakeFillDetail(int used, int max) {
+    return '$used з $max байтів';
+  }
+
+  @override
+  String get handshakeFillDetailsShow => 'Показати точний розмір';
+
+  @override
+  String get handshakeSketchCanvasLabel => 'Область малювання';
+
+  @override
+  String get handshakeSketchCanvasHint =>
+      'Малюйте одним пальцем. Коли ви піднімаєте палець, штрих закінчується.';
+
+  @override
+  String handshakeSketchCanvasStrokes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count штриха',
+      many: '$count штрихів',
+      few: '$count штрихи',
+      one: '$count штрих',
+      zero: 'Порожньо',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeSketchClearTitle => 'Очистити цей малюнок?';
+
+  @override
+  String get handshakeSketchClearBody =>
+      'Малюнок буде видалено з цього телефона. Це не можна скасувати.';
+
+  @override
+  String get handshakeSketchContent => 'Малюнок';
+
+  @override
+  String handshakeSketchBubbleLabel(String sender, String time) {
+    return '$sender, малюнок, $time';
+  }
+
+  @override
+  String get handshakeSketchEnlarge => 'Збільшити';
+
+  @override
+  String get handshakeMorseSubtitle =>
+      'Натискайте крапки й тире або вводьте літери. Співрозмовник зможе відтворити це тонами на своєму телефоні.';
+
+  @override
+  String get handshakeMorseTapHint =>
+      'Натискайте крапки й тире. «Літера» завершує літеру, «Пробіл» завершує слово.';
+
+  @override
+  String get handshakeMorseDelete => 'Видалити останній символ';
+
+  @override
+  String get handshakeMorseTypeHint =>
+      'До 40 символів: літери, цифри, пробіли та проста пунктуація.';
+
+  @override
+  String get handshakeMorseUnsupportedNote =>
+      'Деякі символи не надсилаються. Використовуйте літери, цифри, пробіли та просту пунктуацію.';
+
+  @override
+  String get handshakeMorseTypePlaceholder => 'Введіть повідомлення';
+
+  @override
+  String handshakeMorseCount(int count, int max) {
+    return '$count з $max символів';
+  }
+
+  @override
+  String get handshakeMorseClearTitle => 'Очистити це повідомлення Морзе?';
+
+  @override
+  String get handshakeMorseClearBody =>
+      'Введене буде видалено з цього телефона.';
+
+  @override
+  String handshakeMorseBubbleLabel(String sender, String text, String time) {
+    return '$sender, Морзе: $text, $time';
+  }
+
+  @override
+  String handshakeMorseContent(String text) {
+    return 'Морзе: $text';
+  }
+
+  @override
+  String handshakeTuneSubtitle(int max) {
+    return 'Натисніть до $max нот. Співрозмовник зможе відтворити мелодію на своєму телефоні.';
+  }
+
+  @override
+  String handshakeTuneCount(int count, int max) {
+    return '$count з $max нот';
+  }
+
+  @override
+  String get handshakeTuneFull =>
+      'Мелодію заповнено. Очистіть або надішліть її.';
+
+  @override
+  String get handshakeTuneOctaveLabel => 'Октава';
+
+  @override
+  String get handshakeTuneOctaveLow => 'Низька';
+
+  @override
+  String get handshakeTuneOctaveMiddle => 'Середня';
+
+  @override
+  String get handshakeTuneOctaveHigh => 'Висока';
+
+  @override
+  String handshakeTuneNoteSharp(String note, int octave) {
+    return '$note дієз $octave';
+  }
+
+  @override
+  String get handshakeTuneClearTitle => 'Очистити цю мелодію?';
+
+  @override
+  String get handshakeTuneClearBody =>
+      'Введені ноти буде видалено з цього телефона.';
+
+  @override
+  String get handshakeTuneBubbleTitle => 'Мелодія';
+
+  @override
+  String handshakeTuneBubbleLabel(int count, String sender, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$sender, мелодія з $count ноти, $time',
+      many: '$sender, мелодія з $count нот, $time',
+      few: '$sender, мелодія з $count нот, $time',
+      one: '$sender, мелодія з $count ноти, $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String handshakeTuneContent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Мелодія з $count ноти',
+      many: 'Мелодія з $count нот',
+      few: 'Мелодія з $count нот',
+      one: 'Мелодія з $count ноти',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handshakeTuneMalformed =>
+      'Це повідомлення Морзе або мелодію не вдається прочитати.';
+
+  @override
+  String handshakeOnboardingStep(int step, int total) {
+    return 'Крок $step з $total';
+  }
+
+  @override
+  String get handshakeOnboardingBrandName => 'Handshake';
+
+  @override
+  String get handshakeOnboardingBrandExclusive => 'Лише в SocialMesh';
+
+  @override
+  String get handshakeOnboardingBrandTagline => 'За межами каналу.';
+
+  @override
+  String get handshakeOnboardingBrandFeatures =>
+      'Спілкуйтеся. Малюйте. Грайте. Надсилайте морзянку й мелодії.';
+
+  @override
+  String get handshakeOnboardingBrandRequirements =>
+      'Інтернет не потрібен. Потрібні сумісні співрозмовники в SocialMesh і відповідні налаштування радіо.';
+
+  @override
+  String get handshakeOnboardingHowTitle => 'Як це працює';
+
+  @override
+  String get handshakeOnboardingHowWho =>
+      'Handshake зв\'язує вас із людьми поблизу, які теж користуються SocialMesh.';
+
+  @override
+  String get handshakeOnboardingHowRadio =>
+      'Вам обом потрібне радіо з однаковими налаштуваннями в зоні дії однієї мережі.';
+
+  @override
+  String get handshakeOnboardingHowRequest =>
+      'Щоб почати, один із вас надсилає запит Handshake, а інший приймає його. Після цього можна спілкуватися, малювати, грати й надсилати морзянку та мелодії.';
+
+  @override
+  String get handshakeOnboardingHowAirtime =>
+      'Усе передається радіо, а не інтернетом, тож може йти довго й не дійти.';
+
+  @override
+  String get handshakeOnboardingNotificationsTitle => 'Сповіщення';
+
+  @override
+  String get handshakeOnboardingNotificationsBody =>
+      'Дозвольте сповіщення, щоб дізнаватися про запити й повідомлення Handshake. Запит чекає на відповідь зовсім недовго.';
+
+  @override
+  String get handshakeOnboardingAllowNotifications => 'Дозволити сповіщення';
+
+  @override
+  String get handshakeOnboardingNotNow => 'Не зараз';
+
+  @override
+  String get handshakeOnboardingContinue => 'Продовжити';
+
+  @override
+  String get handshakeOnboardingDone => 'Готово';
+
+  @override
+  String get handshakeOnboardingReplayMenu => 'Як працює Handshake';
+
+  @override
+  String get handshakeGameChoose => 'Виберіть гру';
+
+  @override
+  String get handshakeGameTicTacToeAbout => 'Три в ряд на полі три на три.';
+
+  @override
+  String get handshakeGameConnectFourAbout =>
+      'Кидайте фішки в стовпці. Чотири в ряд перемагають.';
+
+  @override
+  String handshakeGameOfferConfirm(String name, String game) {
+    return 'Запропонувати $name партію в $game';
+  }
+
+  @override
+  String handshakeGameOfferHint(String name) {
+    return 'Прийняти має лише $name. Поки ви чекаєте, пропозицію можна відкликати.';
+  }
+
+  @override
+  String get handshakeGameSendOffer => 'Надіслати пропозицію';
+
+  @override
+  String handshakeGameInProgress(String game) {
+    return '$game: триває гра';
+  }
+
+  @override
+  String get handshakeGameShow => 'Показати гру';
+
+  @override
+  String handshakeGameAlreadyInProgress(String game) {
+    return 'Партія в $game уже триває.';
+  }
+
+  @override
+  String handshakeGameWaitingForAccept(String name) {
+    return 'Чекаємо, поки $name прийме';
+  }
+
+  @override
+  String get handshakeGameWithdraw => 'Відкликати';
+
+  @override
+  String handshakeGameWithdrawHint(String name) {
+    return 'Відкликання видаляє пропозицію лише з цього телефона. Уже надіслану пропозицію повернути не можна, тож $name може її побачити.';
+  }
+
+  @override
+  String handshakeGameIncomingTitle(String name, String game) {
+    return '$name хоче зіграти в $game';
+  }
+
+  @override
+  String get handshakeGameDismiss => 'Приховати';
+
+  @override
+  String get handshakeGameYourMoveSending => 'Ваш хід: надсилання';
+
+  @override
+  String handshakeGameWaitingForMove(String name) {
+    return 'Чекаємо на хід: $name';
+  }
+
+  @override
+  String handshakeGameTheyWon(String name) {
+    return '$name переміг(ла)';
+  }
+
+  @override
+  String handshakeGameTheyResigned(String name) {
+    return '$name здався(лася)';
+  }
+
+  @override
+  String handshakeGameTheyDeclined(String name) {
+    return '$name відмовився(лася)';
+  }
+
+  @override
+  String handshakeGameCellEmpty(int row, int column) {
+    return 'Рядок $row, стовпець $column, порожньо';
+  }
+
+  @override
+  String handshakeGameCellMine(int row, int column, String mark) {
+    return 'Рядок $row, стовпець $column, $mark, ваш';
+  }
+
+  @override
+  String handshakeGameCellTheirs(
+    int row,
+    int column,
+    String mark,
+    String name,
+  ) {
+    return 'Рядок $row, стовпець $column, $mark, хід: $name';
+  }
+
+  @override
+  String handshakeGameCellSending(int row, int column, String mark) {
+    return 'Рядок $row, стовпець $column, $mark, надсилання';
+  }
+
+  @override
+  String handshakeGameColumn(int column, int free) {
+    String _temp0 = intl.Intl.pluralLogic(
+      free,
+      locale: localeName,
+      other: '$free місця вільні',
+      many: '$free місць вільно',
+      few: '$free місця вільні',
+      one: '$free місце вільне',
+      zero: 'заповнений',
+    );
+    return 'Стовпець $column, $_temp0';
+  }
+
+  @override
+  String handshakeGameColumnContents(String discs) {
+    return 'Знизу вгору: $discs';
+  }
+
+  @override
+  String get handshakeGameDiscYours => 'ваша';
+
+  @override
+  String handshakeGameDiscTheirs(String name) {
+    return 'фішка $name';
+  }
+
+  @override
+  String get handshakeGameDiscSending => 'ваша, надсилання';
+
+  @override
+  String handshakeGameC4Legend(String name) {
+    return 'Ваші фішки суцільні. У фішок $name є кільце.';
+  }
+
+  @override
+  String handshakeGameTttLegend(String mark) {
+    return 'Ви граєте за $mark.';
+  }
+
+  @override
+  String handshakeGameSummaryYouOffered(String game) {
+    return 'Ви запропонували $game';
+  }
+
+  @override
+  String handshakeGameSummaryTheyOffered(String name, String game) {
+    return '$name пропонує $game';
+  }
+
+  @override
+  String handshakeGameSummaryYouAccepted(String game) {
+    return 'Ви прийняли $game';
+  }
+
+  @override
+  String handshakeGameSummaryTheyAccepted(String name, String game) {
+    return '$name приймає $game';
+  }
+
+  @override
+  String handshakeGameSummaryYouDeclined(String game) {
+    return 'Ви відмовилися від $game';
+  }
+
+  @override
+  String handshakeGameSummaryTheyDeclined(String name, String game) {
+    return '$name відмовляється від $game';
+  }
+
+  @override
+  String handshakeGameSummaryYouPlayedCell(int row, int column) {
+    return 'Ваш хід: рядок $row, стовпець $column';
+  }
+
+  @override
+  String handshakeGameSummaryTheyPlayedCell(String name, int row, int column) {
+    return 'Хід $name: рядок $row, стовпець $column';
+  }
+
+  @override
+  String handshakeGameSummaryYouPlayedColumn(int column) {
+    return 'Ваш хід: стовпець $column';
+  }
+
+  @override
+  String handshakeGameSummaryTheyPlayedColumn(String name, int column) {
+    return 'Хід $name: стовпець $column';
+  }
+
+  @override
+  String handshakeGameSummaryYouResigned(String game) {
+    return 'Ви здалися в $game';
+  }
+
+  @override
+  String handshakeGameSummaryTheyResigned(String name, String game) {
+    return '$name здається в $game';
+  }
+
+  @override
+  String get handshakeConversationTitleFallback => 'Розмова';
+
+  @override
+  String handshakeMessageFromName(String name) {
+    return 'Від $name';
+  }
+
+  @override
+  String get handshakeMessageFromYou => 'Ви';
+
+  @override
+  String handshakeMessageSemantics(String sender, String content, String time) {
+    return '$sender, $content, $time';
+  }
+
+  @override
+  String handshakeReplyQuoteSemantics(String quote) {
+    return 'У відповідь на: $quote';
+  }
+
+  @override
+  String get handshakeReplyQuoteJumpHint => 'Показує початкове повідомлення';
+
+  @override
+  String handshakeReactionMine(String emoji) {
+    return 'Ваша реакція: $emoji';
+  }
+
+  @override
+  String handshakeReactionTheirs(String name, String emoji) {
+    return 'Реакція $name: $emoji';
+  }
+
+  @override
+  String get handshakeMessageActionReply => 'Відповісти';
+
+  @override
+  String get handshakeMessageActionReact => 'Відреагувати';
+
+  @override
+  String get handshakeMessageActionCopy => 'Копіювати';
+
+  @override
+  String get handshakeMessageActionDeleteForMe => 'Видалити в себе';
+
+  @override
+  String get handshakeMessageCopied => 'Скопійовано';
+
+  @override
+  String handshakeReactWith(String emoji) {
+    return 'Реакція $emoji';
+  }
+
+  @override
+  String get handshakeReactionNoRemove =>
+      'Щоб змінити реакцію, виберіть іншу. Прибрати реакцію поки не можна.';
+
+  @override
+  String get handshakeDeleteMessageTitle => 'Видалити це повідомлення в себе?';
+
+  @override
+  String handshakeDeleteMessageBody(String name) {
+    return 'Його буде видалено лише з цього телефона. У $name копія залишиться.';
+  }
+
+  @override
+  String get handshakeDeleteAction => 'Видалити';
+
+  @override
+  String get handshakeMenuMute => 'Вимкнути сповіщення';
+
+  @override
+  String get handshakeMenuUnmute => 'Знову ввімкнути сповіщення';
+
+  @override
+  String handshakeMutedSnack(String name) {
+    return 'Сповіщення від $name вимкнено.';
+  }
+
+  @override
+  String handshakeUnmutedSnack(String name) {
+    return 'Сповіщення від $name знову ввімкнено.';
+  }
+
+  @override
+  String get handshakeMenuDeleteConversation => 'Видалити розмову';
+
+  @override
+  String get handshakeDeleteConversationTitle => 'Видалити цю розмову?';
+
+  @override
+  String handshakeDeleteConversationBody(String name) {
+    return 'Усі повідомлення тут буде видалено з цього телефона. У $name копія залишиться, а розмова залишиться відкритою.';
+  }
+
+  @override
+  String get handshakeMenuEndConversation => 'Завершити розмову';
+
+  @override
+  String get handshakeEndConversationTitle => 'Завершити цю розмову?';
+
+  @override
+  String handshakeEndConversationBody(String name) {
+    return 'Тут більше не можна надсилати повідомлення. Щоб знову спілкуватися, один із вас надсилає новий запит Handshake. $name дізнається, коли радіоповідомлення дійде.';
+  }
+
+  @override
+  String get handshakeEndConversationAction => 'Завершити';
+
+  @override
+  String get handshakeConversationEnded => 'Цю розмову завершено.';
+
+  @override
+  String get handshakeConversationEndedByYou => 'Ви завершили цю розмову.';
+
+  @override
+  String get handshakeConversationHistoryGone =>
+      'Її повідомлень на цьому телефоні більше немає.';
+
+  @override
+  String get handshakeConversationEmptyTitlePrefix => 'Привітайтеся: ';
+
+  @override
+  String get handshakeConversationEmptyTitleSuffix => '';
+
+  @override
+  String get handshakeConversationEmptyTagline =>
+      'Напишіть повідомлення нижче, щоб почати.';
+
+  @override
+  String get handshakeComposerHint => 'Повідомлення';
+
+  @override
+  String get handshakeComposerSend => 'Надіслати';
+
+  @override
+  String get handshakeToolsButton => 'Додати малюнок, гру, Морзе або мелодію';
+
+  @override
+  String get handshakeToolsChecking =>
+      'Перевіряємо, що може прийняти застосунок співрозмовника';
+
+  @override
+  String handshakeReplyingTo(String name) {
+    return 'Відповідь для $name';
+  }
+
+  @override
+  String get handshakeReplyingToYou => 'Відповідь на ваше повідомлення';
+
+  @override
+  String get handshakeCancelReply => 'Скасувати відповідь';
+
+  @override
+  String get handshakeToolTrayTitle => 'Додати до розмови';
+
+  @override
+  String get handshakeToolSketch => 'Малюнок';
+
+  @override
+  String get handshakeToolGame => 'Гра';
+
+  @override
+  String get handshakeToolMorse => 'Морзе';
+
+  @override
+  String get handshakeToolTune => 'Мелодія';
+
+  @override
+  String handshakeToolsUnavailable(String name, String tools) {
+    return 'Застосунок $name не може прийняти: $tools.';
+  }
+
+  @override
+  String get handshakeToolsBack => 'Усі інструменти';
+
+  @override
+  String get handshakeContentMorseOrTune => 'Повідомлення Морзе або мелодія';
+
+  @override
+  String get handshakeContentMorse => 'Повідомлення Морзе';
+
+  @override
+  String get handshakeContentGame => 'Гра';
 }

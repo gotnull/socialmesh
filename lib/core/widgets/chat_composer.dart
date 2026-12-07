@@ -13,7 +13,10 @@ import 'chat_formatting_toolbar.dart';
 typedef ChatComposerBudgetResolver = TextMessagePayloadBudget Function(
   String text,
 );
-typedef ChatComposerBudgetLabelBuilder = String Function(
+
+/// Returns the line shown under the field for [budget], or null to show
+/// nothing (for example while a draft is well within the limit).
+typedef ChatComposerBudgetLabelBuilder = String? Function(
   BuildContext context,
   TextMessagePayloadBudget budget,
 );
@@ -133,7 +136,7 @@ class ChatComposer extends StatelessWidget {
         final hasText = rawText.isNotEmpty;
         final budget = budgetResolver?.call(rawText);
         final canSend = _canSend(controller.text);
-        final counterText = budget != null && budgetLabelBuilder != null
+        final String? counterText = budget != null && budgetLabelBuilder != null
             ? budgetLabelBuilder!(context, budget)
             : null;
         final showCounter =
@@ -260,32 +263,49 @@ class _SendButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final accentColor = Theme.of(context).colorScheme.primary;
     final isEnabled = onTap != null;
+    final VoidCallback? handleTap = isEnabled
+        ? () {
+            HapticFeedback.lightImpact();
+            onTap!();
+          }
+        : null;
 
-    final button = GestureDetector(
-      onTap: isEnabled
-          ? () {
-              HapticFeedback.lightImpact();
-              onTap!();
-            }
-          : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: isEnabled ? accentColor : accentColor.withValues(alpha: 0.3),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          Icons.send,
-          color: isEnabled ? Colors.white : Colors.white.withValues(alpha: 0.4),
-          size: 20,
+    // Its own semantics node: a button with its enabled state, never
+    // merged with the budget line beside it.
+    final button = Semantics(
+      container: true,
+      button: true,
+      enabled: isEnabled,
+      label: tooltip,
+      excludeSemantics: tooltip != null,
+      onTap: handleTap,
+      child: GestureDetector(
+        onTap: handleTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: isEnabled ? accentColor : accentColor.withValues(alpha: 0.3),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.send,
+            color: isEnabled
+                ? Colors.white
+                : Colors.white.withValues(alpha: 0.4),
+            size: 20,
+          ),
         ),
       ),
     );
 
     if (tooltip != null) {
-      return Tooltip(message: tooltip!, child: button);
+      return Tooltip(
+        message: tooltip!,
+        excludeFromSemantics: true,
+        child: button,
+      );
     }
 
     return button;

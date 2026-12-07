@@ -10,9 +10,10 @@
 ///   - tapping an occupied cell never invokes onCellTap,
 ///   - tapping any cell when `enabled: false` (peer's turn /
 ///     terminal / mid-game block) never invokes onCellTap,
-///   - X / O marks render as semantically-labelled custom paints,
-///   - the optimistic pending overlay renders the ghost mark
-///     immediately and locks the cell against re-taps.
+///   - every cell is a labelled button ("Row 2, column 3, empty",
+///     "Row 1, column 1, X, yours"), disabled when taken,
+///   - the pending overlay reads "sending" and locks the board,
+///   - reduced motion stops the pending pulse.
 library;
 
 import 'package:flutter/material.dart';
@@ -38,6 +39,7 @@ void main() {
           TttBoardWidget(
             board: TttBoard.empty(),
             localMark: TttMark.x,
+            peerName: 'Sam',
             enabled: true,
             onCellTap: (_) {},
           ),
@@ -57,6 +59,7 @@ void main() {
           TttBoardWidget(
             board: TttBoard.empty(),
             localMark: TttMark.x,
+            peerName: 'Sam',
             enabled: true,
             onCellTap: (cell) => lastTapped = cell,
           ),
@@ -77,6 +80,7 @@ void main() {
           TttBoardWidget(
             board: board,
             localMark: TttMark.x,
+            peerName: 'Sam',
             enabled: true,
             onCellTap: (_) => taps += 1,
           ),
@@ -98,6 +102,7 @@ void main() {
           TttBoardWidget(
             board: TttBoard.empty(),
             localMark: TttMark.x,
+            peerName: 'Sam',
             enabled: false,
             onCellTap: (_) => taps += 1,
           ),
@@ -112,30 +117,59 @@ void main() {
       expect(taps, equals(0));
     });
 
-    testWidgets('confirmed X / O marks render with semantic labels', (
-      tester,
-    ) async {
+    testWidgets('every cell is a labelled button naming row, column and '
+        'owner', (tester) async {
       final board = TttBoard.empty().apply(0, TttMark.x).apply(4, TttMark.o);
       await tester.pumpWidget(
         _wrap(
           TttBoardWidget(
             board: board,
             localMark: TttMark.x,
+            peerName: 'Sam',
             enabled: true,
             onCellTap: (_) {},
           ),
         ),
       );
-      // Pump past the draw-in animation so the painter is fully drawn.
-      // Bounded pump - the parent's pulse animation runs forever
-      // by design (overlay breathing) so pumpAndSettle would deadlock.
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.bySemanticsLabel('X'), findsOneWidget);
-      expect(find.bySemanticsLabel('O'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Row 1, column 1, X, yours'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel("Row 2, column 2, O, Sam's"),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Row 2, column 3, empty'), findsOneWidget);
+      final empty = tester.getSemantics(
+        find.bySemanticsLabel('Row 2, column 3, empty'),
+      );
+      expect(
+        empty,
+        matchesSemantics(
+          label: 'Row 2, column 3, empty',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      final taken = tester.getSemantics(
+        find.bySemanticsLabel('Row 1, column 1, X, yours'),
+      );
+      expect(
+        taken,
+        matchesSemantics(
+          label: 'Row 1, column 1, X, yours',
+          isButton: true,
+          hasEnabledState: true,
+        ),
+        reason: 'an occupied cell is a disabled button with no tap action',
+      );
     });
 
-    testWidgets('pending move renders the ghost overlay immediately', (
+    testWidgets('pending move reads "sending", never as placed', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -143,6 +177,7 @@ void main() {
           TttBoardWidget(
             board: TttBoard.empty(),
             localMark: TttMark.x,
+            peerName: 'Sam',
             enabled: false, // parent locks input while pending
             pendingMove: TttMove(cell: 4, mark: TttMark.x),
             onCellTap: (_) {},
@@ -150,11 +185,38 @@ void main() {
         ),
       );
       await tester.pump();
-      // Pending overlay surfaces a distinct semantics label so screen
-      // readers + tests can tell it apart from a confirmed mark.
-      expect(find.bySemanticsLabel('X (pending)'), findsOneWidget);
-      // No confirmed X has been placed on the board yet.
-      expect(find.bySemanticsLabel('X'), findsNothing);
+      expect(
+        find.bySemanticsLabel('Row 2, column 2, X, sending'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Row 2, column 2, X, yours'), findsNothing);
+    });
+
+    testWidgets('reduced motion: the pending ghost holds still', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: _wrap(
+            TttBoardWidget(
+              board: TttBoard.empty(),
+              localMark: TttMark.x,
+              peerName: 'Sam',
+              enabled: false,
+              pendingMove: TttMove(cell: 4, mark: TttMark.x),
+              onCellTap: (_) {},
+            ),
+          ),
+        ),
+      );
+      // A repeating pulse would never settle; under reduced motion it
+      // is stopped, so this returns.
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel('Row 2, column 2, X, sending'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tapping a cell while pendingMove is set does NOT fire '
@@ -165,6 +227,7 @@ void main() {
           TttBoardWidget(
             board: TttBoard.empty(),
             localMark: TttMark.x,
+            peerName: 'Sam',
             enabled: false, // parent passes false while pending in-flight
             pendingMove: TttMove(cell: 4, mark: TttMark.x),
             onCellTap: (_) => taps += 1,

@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
+import 'package:socialmesh/features/sip/onboarding/handshake_onboarding_permission.dart';
 import 'package:socialmesh/features/sip/providers/handshake_people_providers.dart';
 import 'package:socialmesh/features/sip/sip_hub_screen.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
@@ -32,6 +33,7 @@ import 'package:socialmesh/services/protocol/sip/sip_replay_cache.dart';
 import 'package:socialmesh/services/protocol/sip/sip_types.dart';
 import 'package:socialmesh/services/storage/storage_service.dart';
 
+import 'onboarding/onboarding_test_support.dart';
 import 'widgets/handshake_test_harness.dart';
 
 const _alice = 0xA1;
@@ -60,6 +62,14 @@ class _RecordingProtocol extends Fake implements ProtocolService {
   }
 }
 
+/// Advances about a second of frames. The empty state animates for ever,
+/// so pumpAndSettle never returns on these screens.
+Future<void> _frames(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 Future<_RecordingProtocol> _pump(
   WidgetTester tester, {
   bool connected = true,
@@ -72,6 +82,8 @@ Future<_RecordingProtocol> _pump(
   Map<int, HandshakeRelationshipView> views = const {},
   double width = 1200,
   TextScaler textScaler = TextScaler.noScaling,
+  SettingsService? settings,
+  bool openedFromRequest = false,
 }) async {
   usePhoneSurface(tester, width: width);
   final protocol = _RecordingProtocol();
@@ -80,7 +92,12 @@ Future<_RecordingProtocol> _pump(
     ProviderScope(
       overrides: [
         settingsServiceProvider.overrideWith(
-          (_) => Completer<SettingsService>().future,
+          (_) => settings != null
+              ? Future.value(settings)
+              : Completer<SettingsService>().future,
+        ),
+        handshakeNotificationPermissionProvider.overrideWithValue(
+          FakeNotificationPermission(granted: true),
         ),
         protocolServiceProvider.overrideWithValue(protocol),
         isLinkConnectedProvider.overrideWith((_) => connected),
@@ -129,7 +146,7 @@ Future<_RecordingProtocol> _pump(
           data: MediaQuery.of(context).copyWith(textScaler: textScaler),
           child: child!,
         ),
-        home: const SipHubScreen(),
+        home: SipHubScreen(openedFromRequest: openedFromRequest),
       ),
     ),
   );
@@ -338,5 +355,48 @@ void main() {
       connected: false,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  group('first-visit introduction', () {
+    testWidgets('opens on a first visit with nothing pending', (tester) async {
+      final settings = await freshSettings();
+      await _pump(tester, settings: settings);
+      await _frames(tester);
+      expect(find.text('Step 1 of 2'), findsOneWidget);
+    });
+
+    testWidgets('waits while a request is pending', (tester) async {
+      final settings = await freshSettings();
+      await _pump(tester, settings: settings, pending: const [_alice]);
+      await _frames(tester);
+      expect(find.text('Step 1 of 2'), findsNothing);
+      expect(settings.handshakeOnboardingSeen, isFalse);
+    });
+
+    testWidgets('waits when opened from a request notification', (
+      tester,
+    ) async {
+      final settings = await freshSettings();
+      await _pump(tester, settings: settings, openedFromRequest: true);
+      await _frames(tester);
+      expect(find.text('Step 1 of 2'), findsNothing);
+      expect(settings.handshakeOnboardingSeen, isFalse);
+    });
+
+    testWidgets('How Handshake works in the overflow replays it', (
+      tester,
+    ) async {
+      final settings = await freshSettings();
+      await settings.setHandshakeOnboardingSeen(true);
+      await _pump(tester, settings: settings);
+      await _frames(tester);
+      expect(find.text('Step 1 of 2'), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await _frames(tester);
+      await tester.tap(find.text('How Handshake works'));
+      await _frames(tester);
+      expect(find.text('Step 1 of 2'), findsOneWidget);
+    });
   });
 }

@@ -35746,57 +35746,9 @@
   "sipCounterNacksSent": "NACK enviados",
   "sipCounterNacksReceived": "NACK recebidos",
   "sipDiscoveryScanButton": "Procurar pessoas",
-  "sipDmActionCopy": "Copiar",
-  "sipDmActionDelete": "Eliminar",
-  "sipDmActionMutedSnack": "Notificações silenciadas para esta conversa",
-  "sipDmActionReply": "Responder",
-  "sipDmActionResetSnack": "Sessão segura reiniciada - a próxima mensagem negociará chaves novas",
-  "sipDmActionUnmutedSnack": "Notificações reativadas",
-  "sipDmBudgetExhausted": "Orçamento de tempo de antena esgotado. Tente mais tarde.",
-  "sipDmCloseAction": "Fechar Sessão",
-  "sipDmComposerModePlay": "Jogar",
-  "sipDmComposerModeSignal": "Sinal",
-  "sipDmComposerModeSketch": "Esboço",
-  "sipDmComposerSheetTitle": "Compor",
-  "sipDmComposerSheetTooltip": "Abrir opções de composição",
-  "sipDmComposerSheetTooltipPending": "A verificar capacidades do par…",
   "sipDmConfirmCancel": "Cancelar",
-  "sipDmConversationPreviewGame": "🎮 Jogo",
-  "sipDmConversationPreviewMorse": "📡 Morse",
-  "sipDmConversationPreviewPhrase": "🎵 Tom",
-  "sipDmDeleteConfirmMessage": "Isto eliminará a mensagem para si e para o destinatário.",
-  "sipDmDeleteConfirmTitle": "Eliminar mensagem?",
-  "sipDmEmptyDescription": "Envie uma mensagem para iniciar a conversa.",
-  "sipDmEmptyState": "Sem mensagens ainda",
-  "sipDmFirstContactBannerBody": "Esta é sua primeira conversa com este nó. Aceite mensagens apenas de pessoas em quem confia na rede mesh. Toque para descartar.",
-  "sipDmFirstContactBannerTitle": "Primeiro contato",
-  "sipDmInkReplyPlaceholder": "🎨 Esboço",
-  "sipDmInputHint": "Mensagem…",
   "sipDmJumpToLatest": "Ir para o mais recente",
-  "sipDmMenuBlock": "Bloquear",
-  "sipDmMenuMute": "Silenciar notificações",
-  "sipDmMenuRemove": "Remover conversa",
-  "sipDmMenuResetSecure": "Reiniciar sessão segura",
-  "sipDmMenuUnmute": "Reativar notificações",
-  "sipDmMessageCopied": "Mensagem copiada",
-  "sipDmOverflowSectionData": "DADOS",
-  "sipDmOverflowSectionPreferences": "PREFERÊNCIAS",
-  "sipDmOverflowSectionSafety": "SEGURANÇA",
-  "sipDmOverflowSectionSession": "SESSÃO",
-  "sipDmPeerBlocked": "Você bloqueou este nó - desbloqueie no SIP Hub para enviar mensagens novamente.",
-  "sipDmPeerRateLimited": "Enviando rápido demais - diminua o ritmo por um momento.",
-  "sipDmRemoveConfirmAction": "Remover",
-  "sipDmRemoveConfirmBody": "Apaga todas as mensagens desta conversa deste dispositivo. O nó não será notificado e ainda poderá enviar novas mensagens a menos que você também o bloqueie. Esta ação não pode ser desfeita.",
-  "sipDmRemoveConfirmTitle": "Remover esta conversa?",
-  "sipDmReplyingTo": "A responder a",
-  "sipDmResetConfirmAction": "Reiniciar",
-  "sipDmResetConfirmBody": "Descarta as chaves end-to-end atuais com este nó. A próxima mensagem negociará chaves novas. Seu histórico de mensagens permanece intacto.",
-  "sipDmResetConfirmTitle": "Reiniciar sessão segura?",
-  "sipDmSendButton": "Enviar",
   "sipDmSessionClosed": "Esta sessão foi encerrada.",
-  "sipDmSignalReplyPlaceholder": "📡 Sinal",
-  "sipDmTextTooLong": "A mensagem é demasiado longa. Reduza-a para caber no limite de {maxBytes} bytes.",
-  "sipDmTitle": "DM Efémero",
   "sipHandshakePendingLabel": "Quer conectar-se",
   "sipHubAccept": "Aceitar",
   "sipHubBlock": "Bloquear",
@@ -35823,15 +35775,11 @@
   "sipHubUnblockConfirmBody": "Essa pessoa poderá enviar pedidos de Handshake e mensagens para você novamente.",
   "sipHubUnblockConfirmCancel": "Cancelar",
   "sipHubUnblockConfirmTitle": "Desbloquear esta pessoa?",
-  "sipInkBlocked": "O esboço não cabe na rede mesh - simplifique os traços.",
   "sipInkClear": "Limpar",
   "sipInkComposerHint": "Desenhe um esboço rápido - mantido pequeno para caber na rede mesh.",
   "sipInkComposerHintOver": "Os traços além da linha a tracejado não cabem na rede mesh e não serão enviados.",
-  "sipInkPayloadUsage": "{bytes} / {maxBytes} B",
-  "sipInkPointBudget": "{points} / {maxPoints} pontos",
   "sipInkSend": "Enviar",
   "sipInkUndo": "Desfazer",
-  "sipInkUnsupportedPeer": "Este par ainda não consegue receber esboços.",
   "sipInkUnsupportedSketch": "Esboço não suportado",
   "sipPeerDetailDeviceClass": "Classe do Dispositivo",
   "sipPeerDetailDeviceDesktop": "Computador",
@@ -35840,41 +35788,19 @@
   "sipPeerDetailDeviceType": "Tipo {code}",
   "sipPeerDetailDeviceUnknown": "Desconhecido",
   "sipPeerDetailExpertToggle": "Detalhes técnicos",
-  "sipPlayDuplicateOfferBlocked": "Já existe uma oferta de jogo em curso",
   "sipPlayGameConnectFour": "4 em Linha",
   "sipPlayGameNameConnectFour": "Quatro em Linha",
   "sipPlayGameNameTicTacToe": "Jogo do Galo",
   "sipPlayGameTicTacToe": "Jogo do Galo",
-  "sipPlayLifecycleAccepted": "Oferta aceite",
-  "sipPlayLifecycleDeclined": "Oferta recusada",
-  "sipPlayLifecycleSent": "Oferta enviada",
   "sipPlayMalformedTitle": "Dados do jogo ilegíveis",
   "sipPlayOfferAccept": "Aceitar",
   "sipPlayOfferDecline": "Recusar",
-  "sipPlayOfferIncomingTitle": "{game} - querem jogar consigo",
-  "sipPlayOfferOutgoingTitle": "Propôs {game}",
-  "sipPlayPanelC4SizeBadge": "Jogadas pequenas • ~7 bytes",
-  "sipPlayPanelC4Supporting": "Largue discos numa coluna. Quem fizer quatro em linha primeiro ganha.",
-  "sipPlayPanelCardSending": "A enviar oferta…",
-  "sipPlayPanelGameInProgressBody": "Percorra a conversa até ao jogo ativo, ou inicie outro.",
-  "sipPlayPanelGameInProgressJump": "Ir para o jogo",
-  "sipPlayPanelGameInProgressTitle": "Jogo em curso",
-  "sipPlayPanelSubtitle": "Pequenos jogos por turnos enviados como jogadas seguras na rede mesh.",
-  "sipPlayPanelTitle": "Jogar um jogo",
-  "sipPlayPanelTttSizeBadge": "Jogadas pequenas • ~7 bytes",
-  "sipPlayPanelTttSupporting": "Envie apenas pequenas jogadas pela rede mesh.",
-  "sipPlayPeerUnsupported": "A aplicação deste utilizador ainda não suporta jogos.",
-  "sipPlayPickerSubtitle": "Toque num jogo para enviar uma oferta a esta conversa. Ambos os lados têm de aceitar antes de o jogo começar.",
   "sipPlayResign": "Desistir",
   "sipPlayResignConfirmAction": "Desistir",
   "sipPlayResignConfirmBody": "Desistir termina o jogo. O outro jogador ganha. Pode propor um novo jogo a qualquer momento.",
   "sipPlayResignConfirmCancel": "Cancelar",
   "sipPlayResignConfirmTitle": "Desistir deste jogo?",
   "sipPlayStatusDraw": "Empate",
-  "sipPlayStatusTheirTurn": "Vez do adversário",
-  "sipPlayStatusTheyDeclined": "Recusaram a oferta",
-  "sipPlayStatusTheyResigned": "Desistiram",
-  "sipPlayStatusTheyWon": "Ganharam",
   "sipPlayStatusYouDeclined": "Recusou a oferta",
   "sipPlayStatusYouResigned": "Desistiu",
   "sipPlayStatusYouWon": "Ganhou",
@@ -35885,39 +35811,24 @@
   "sipSignalActionClear": "Limpar",
   "sipSignalActionPreview": "Pré-visualizar",
   "sipSignalActionSend": "Enviar",
-  "sipSignalBubbleMalformed": "Não é possível ler o sinal",
   "sipSignalBubbleMorseLabel": "Morse",
-  "sipSignalBubblePhraseLabel": "Frase",
   "sipSignalInstrumentBell": "Sino",
   "sipSignalInstrumentChirp": "Gorjeio",
   "sipSignalInstrumentPluck": "Dedilhado",
   "sipSignalInstrumentSine": "Sinusoidal",
-  "sipSignalMorseHint": "Escreva até 40 caracteres. São suportados A–Z, 0–9, espaço e . , ? ! / @.",
   "sipSignalMorseInputTap": "Tocar",
   "sipSignalMorseInputType": "Escrever",
-  "sipSignalMorsePlaceholder": "Escreva a sua mensagem…",
-  "sipSignalMorseTapBackspace": "Voltar",
   "sipSignalMorseTapDash": "Traço",
   "sipSignalMorseTapDecodedLabel": "Decodificado",
   "sipSignalMorseTapDot": "Ponto",
   "sipSignalMorseTapEmpty": "A mensagem decodificada aparecerá aqui.",
-  "sipSignalMorseTapHint": "Toque pontos e traços - Letra finaliza um símbolo, Espaço adiciona uma pausa entre palavras.",
   "sipSignalMorseTapInvalidNote": "Sequências desconhecidas aparecem como ? - são ignoradas no envio.",
   "sipSignalMorseTapLetter": "Letra",
-  "sipSignalMorseTapPatternLabel": "Morse",
   "sipSignalMorseTapSpace": "Espaço",
-  "sipSignalMorseUnsupportedNote": "Alguns caracteres não serão enviados - apenas A–Z, 0–9, espaço e . , ? ! / @ são permitidos.",
-  "sipSignalPanelSubtitle": "Uma frase musical curta ou uma mensagem Morse - sintetizada localmente em ambos os lados.",
-  "sipSignalPanelTitle": "Enviar um sinal",
   "sipSignalReplay": "Repetir",
-  "sipSignalSizeBytes": "Sinal • {bytes} B",
-  "sipSignalSizeOverBudget": "Sinal • {bytes} B - grande demais para enviar",
-  "sipSignalSubModeMorse": "Morse",
-  "sipSignalSubModeTone": "Tom",
   "sipSignalToneEmpty": "Toque nas teclas para compor uma frase",
   "sipSignalToneExampleCloseEncounters": "Contatos imediatos",
   "sipSignalToneExampleHint": "Experimente o exemplo",
-  "sipSignalToneFull": "{count}/{max} notas • Frase cheia",
   "sipSignalToneInstrument": "Instrumento",
   "socialLike": "Curtir",
   "statusConfiguring": "A configurar o SocialMesh…",
@@ -37847,50 +37758,6 @@
   "@licenseOrgInviteMintSubmit": {
     "description": "Submit button label on the mint-invite sheet. Calls inviteLicenseOrgMember and renders the resulting URL."
   },
-  "handshakeOnboardingSkip": "Pular",
-  "handshakeOnboardingCtaContinue": "Continuar",
-  "handshakeOnboardingCtaNext": "Avançar",
-  "handshakeOnboardingCtaGotIt": "Entendi",
-  "handshakeOnboardingCtaEnter": "Entrar no SocialMesh",
-  "handshakeOnboardingWelcomeHeadline": "Uma rede sem internet",
-  "handshakeOnboardingWelcomeBody": "Descubra pessoas, compartilhe mensagens e troque ideias, totalmente offline. Sem torres, sem nuvem. Apenas a mesh ao seu redor.",
-  "handshakeOnboardingWelcomeTagline": "Continue conectado mesmo quando as redes falham.",
-  "handshakeOnboardingHandshakeHeadline": "As conexões começam com um aperto de mão",
-  "handshakeOnboardingHandshakeBody": "Quando alguém por perto quer se conectar, envia um aperto de mão. Você sempre escolhe se aceita.",
-  "handshakeOnboardingHandshakeHighlightTitle": "O controle é seu primeiro",
-  "handshakeOnboardingHandshakeHighlightBody": "Ninguém pode falar com você sem a sua aprovação.",
-  "handshakeOnboardingHandshakeHint": "Toque em Aceitar para conectar",
-  "handshakeOnboardingHandshakeAccept": "Aceitar",
-  "handshakeOnboardingHandshakeConnected": "Conectado",
-  "handshakeOnboardingDiscoveryHeadline": "Veja quem está perto de você",
-  "handshakeOnboardingDiscoveryBody": "Os peers próximos aparecem conforme vão e voltam. Envie um aperto de mão, abra um chat ou participe do que eles compartilham.",
-  "handshakeOnboardingMessagingHeadline": "Conversas privadas",
-  "handshakeOnboardingMessagingBody": "Depois de um aperto de mão, suas mensagens são criptografadas de ponta a ponta. Só você e a pessoa com quem fala podem lê-las.",
-  "handshakeOnboardingMessagingFeatureEncrypted": "Criptografadas",
-  "handshakeOnboardingMessagingFeatureReactions": "Reações",
-  "handshakeOnboardingMessagingFeatureOffline": "Entrega offline",
-  "handshakeOnboardingMessagingFeatureMesh": "Nativo da mesh",
-  "handshakeOnboardingSketchHeadline": "Mais que palavras",
-  "handshakeOnboardingSketchBody": "Envie rabiscos, reações e símbolos rápidos. Às vezes um desenho diz mais.",
-  "handshakeOnboardingSketchHint": "Desenhe algo",
-  "handshakeOnboardingGamesHeadline": "Joguem juntos offline",
-  "handshakeOnboardingGamesBody": "Desafie os peers próximos para jogos rápidos e momentos compartilhados.",
-  "handshakeOnboardingMorseHeadline": "Maneiras diferentes de se comunicar",
-  "handshakeOnboardingMorseBody": "Do chat criptografado aos sinais leves, a mesh se adapta ao momento.",
-  "handshakeOnboardingMorseTagline": "Feito para explorar.",
-  "handshakeOnboardingMorseHint": "Toque para enviar um pulso",
-  "handshakeOnboardingServicesHeadline": "Mais que mensagens",
-  "handshakeOnboardingServicesBody": "Alguns peers compartilham encontros, murais e ferramentas. Tudo começa com o aperto de mão.",
-  "handshakeOnboardingPermissionsHeadline": "Pronto para entrar na mesh?",
-  "handshakeOnboardingPermissionsBluetoothTitle": "Bluetooth",
-  "handshakeOnboardingPermissionsBluetoothBody": "Conecte-se aos dispositivos mesh próximos.",
-  "handshakeOnboardingPermissionsNotificationsTitle": "Notificações",
-  "handshakeOnboardingPermissionsNotificationsBody": "Saiba sobre apertos de mão, mensagens e atividade.",
-  "handshakeOnboardingPermissionsLocationTitle": "Localização",
-  "handshakeOnboardingPermissionsLocationBody": "Seu telefone exige isso para descobrir dispositivos próximos.",
-  "handshakeOnboardingPermissionsFooter": "O SocialMesh usa apenas o necessário para encontrar e alcançar peers próximos.",
-  "handshakeOnboardingPermissionsAllow": "Permitir",
-  "handshakeOnboardingPermissionsAllowed": "Permitido",
   "scannerExploreMapOffline": "Explore o mapa sem um dispositivo",
   "offlineMapTitle": "Mapa offline",
   "offlineMapDownloadArea": "Baixar esta área",
@@ -38713,5 +38580,1029 @@
   "handshakeMessagePreviewYou": "Você: {message}",
   "handshakeUnread": "Não lido",
   "notificationHandshakeMessageBody": "Nova mensagem do Handshake",
-  "handshakeOpenConversationHint": "Abre a conversa"
+  "handshakeOpenConversationHint": "Abre a conversa",
+  "handshakeNotSentNotConnected": "Não enviado: o rádio não está conectado.",
+  "@handshakeNotSentNotConnected": {
+    "description": "Shown under a Handshake item that was refused before sending because no radio is connected."
+  },
+  "handshakeNotSentBlocked": "Não enviado: você bloqueou esta pessoa.",
+  "@handshakeNotSentBlocked": {
+    "description": "Shown when a Handshake send is refused because the user blocked the person."
+  },
+  "handshakeNotSentTooFast": "Não enviado: você está enviando rápido demais. Aguarde um momento.",
+  "@handshakeNotSentTooFast": {
+    "description": "Shown when the per-person send rate refused a Handshake send."
+  },
+  "handshakeNotSentAirtime": "Não enviado: o limite compartilhado de tempo de transmissão foi atingido. Tente novamente em um minuto.",
+  "@handshakeNotSentAirtime": {
+    "description": "Shown when the shared airtime budget refused a Handshake send."
+  },
+  "handshakeNotSentTooLong": "Não enviado: é longo demais para enviar.",
+  "@handshakeNotSentTooLong": {
+    "description": "Shown when a Handshake item is too large to send."
+  },
+  "handshakeNotSentEnded": "Não enviado: esta conversa terminou.",
+  "@handshakeNotSentEnded": {
+    "description": "Shown when a Handshake send is refused because the conversation is closed or no longer known."
+  },
+  "handshakeNotSentUnsupported": "Não enviado: o app dessa pessoa não pode receber isto.",
+  "@handshakeNotSentUnsupported": {
+    "description": "Shown when the other person's app does not support this kind of Handshake item."
+  },
+  "handshakeNotSentFailed": "Não enviado: não foi possível preparar o envio.",
+  "@handshakeNotSentFailed": {
+    "description": "Shown when a Handshake item could not be encoded for sending."
+  },
+  "handshakeTryAgain": "Tentar novamente",
+  "@handshakeTryAgain": {
+    "description": "Button that retries a Handshake send that was refused before sending."
+  },
+  "handshakeFillPlenty": "Bastante espaço",
+  "@handshakeFillPlenty": {
+    "description": "Fill meter words when a Handshake draft uses under three quarters of what one message can carry."
+  },
+  "handshakeFillNearlyFull": "Quase cheio",
+  "@handshakeFillNearlyFull": {
+    "description": "Fill meter words when a Handshake draft is close to the most one message can carry."
+  },
+  "handshakeFillFull": "Cheio",
+  "@handshakeFillFull": {
+    "description": "Fill meter words when a Handshake draft uses all of what one message can carry."
+  },
+  "handshakeFillTooMuch": "Grande demais para enviar. Remova um pouco.",
+  "@handshakeFillTooMuch": {
+    "description": "Fill meter words when a Handshake draft is larger than one message can carry."
+  },
+  "handshakeFillDetail": "{used} de {max} bytes",
+  "@handshakeFillDetail": {
+    "description": "Technical detail line under the Handshake fill meter with the exact size.",
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeFillDetailsShow": "Mostrar tamanho exato",
+  "@handshakeFillDetailsShow": {
+    "description": "Accessibility hint on the Handshake fill meter: tapping reveals the exact size."
+  },
+  "handshakeSketchCanvasLabel": "Área de desenho",
+  "@handshakeSketchCanvasLabel": {
+    "description": "Screen reader label of the Handshake sketch canvas."
+  },
+  "handshakeSketchCanvasHint": "Desenhe com um dedo. Levantar o dedo termina o traço.",
+  "@handshakeSketchCanvasHint": {
+    "description": "Screen reader hint on the Handshake sketch canvas."
+  },
+  "handshakeSketchCanvasStrokes": "{count, plural, =0{Vazia} =1{1 traço} other{{count} traços}}",
+  "@handshakeSketchCanvasStrokes": {
+    "description": "Screen reader value of the Handshake sketch canvas: how many strokes it holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeSketchClearTitle": "Limpar este desenho?",
+  "@handshakeSketchClearTitle": {
+    "description": "Title of the confirmation before clearing a Handshake sketch draft."
+  },
+  "handshakeSketchClearBody": "O desenho é removido deste telefone. Isto não pode ser desfeito.",
+  "@handshakeSketchClearBody": {
+    "description": "Body of the confirmation before clearing a Handshake sketch draft."
+  },
+  "handshakeSketchContent": "Desenho",
+  "@handshakeSketchContent": {
+    "description": "Content word for a sketch in a Handshake conversation, also the title of the enlarged view."
+  },
+  "handshakeSketchBubbleLabel": "{sender}, desenho, {time}",
+  "@handshakeSketchBubbleLabel": {
+    "description": "Screen reader label of a sketch in a Handshake conversation. sender is From name or You.",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeSketchEnlarge": "Ampliar",
+  "@handshakeSketchEnlarge": {
+    "description": "Screen reader action on a Handshake sketch: opens it larger."
+  },
+  "handshakeMorseSubtitle": "Toque pontos e traços, ou digite letras. A outra pessoa pode reproduzir como tons no telefone dela.",
+  "@handshakeMorseSubtitle": {
+    "description": "Subtitle of the Handshake Morse composer."
+  },
+  "handshakeMorseTapHint": "Toque pontos e traços. Letra termina uma letra, Espaço termina uma palavra.",
+  "@handshakeMorseTapHint": {
+    "description": "Hint under the Handshake tap Morse keys. Letter and Space name the keys."
+  },
+  "handshakeMorseDelete": "Apagar o último símbolo",
+  "@handshakeMorseDelete": {
+    "description": "Screen reader label of the backspace key in the Handshake tap Morse keys."
+  },
+  "handshakeMorseTypeHint": "Até 40 caracteres: letras, dígitos, espaços e pontuação básica.",
+  "@handshakeMorseTypeHint": {
+    "description": "Hint under the Handshake typed Morse field."
+  },
+  "handshakeMorseUnsupportedNote": "Alguns caracteres não são enviados. Use letras, dígitos, espaços e pontuação básica.",
+  "@handshakeMorseUnsupportedNote": {
+    "description": "Warning when the typed Handshake Morse text has characters Morse cannot carry."
+  },
+  "handshakeMorseTypePlaceholder": "Digite uma mensagem",
+  "@handshakeMorseTypePlaceholder": {
+    "description": "Placeholder of the Handshake typed Morse field."
+  },
+  "handshakeMorseCount": "{count} de {max} caracteres",
+  "@handshakeMorseCount": {
+    "description": "How much of a Handshake Morse message is used.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeMorseClearTitle": "Limpar esta mensagem Morse?",
+  "@handshakeMorseClearTitle": {
+    "description": "Title of the confirmation before clearing a Handshake Morse draft."
+  },
+  "handshakeMorseClearBody": "O que você digitou é removido deste telefone.",
+  "@handshakeMorseClearBody": {
+    "description": "Body of the confirmation before clearing a Handshake Morse draft."
+  },
+  "handshakeMorseBubbleLabel": "{sender}, Morse: {text}, {time}",
+  "@handshakeMorseBubbleLabel": {
+    "description": "Screen reader label of a Morse message in a Handshake conversation, read as its decoded text.",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMorseContent": "Morse: {text}",
+  "@handshakeMorseContent": {
+    "description": "Screen reader label of a Morse message when no sender or time is given.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeTuneSubtitle": "Toque até {max} notas. A outra pessoa pode reproduzir a melodia no telefone dela.",
+  "@handshakeTuneSubtitle": {
+    "description": "Subtitle of the Handshake tune composer.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneCount": "{count} de {max} notas",
+  "@handshakeTuneCount": {
+    "description": "How many notes a Handshake tune draft holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneFull": "A melodia está cheia. Limpe ou envie.",
+  "@handshakeTuneFull": {
+    "description": "Shown when a Handshake tune draft has the most notes it can hold; the note keys are disabled."
+  },
+  "handshakeTuneOctaveLabel": "Oitava",
+  "@handshakeTuneOctaveLabel": {
+    "description": "Label above the octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneOctaveLow": "Grave",
+  "@handshakeTuneOctaveLow": {
+    "description": "Lowest octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneOctaveMiddle": "Média",
+  "@handshakeTuneOctaveMiddle": {
+    "description": "Middle octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneOctaveHigh": "Aguda",
+  "@handshakeTuneOctaveHigh": {
+    "description": "Highest octave choice in the Handshake tune composer."
+  },
+  "handshakeTuneNoteSharp": "{note} sustenido {octave}",
+  "@handshakeTuneNoteSharp": {
+    "description": "Screen reader name of a sharp note key, for example C sharp 4.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "octave": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneClearTitle": "Limpar esta melodia?",
+  "@handshakeTuneClearTitle": {
+    "description": "Title of the confirmation before clearing a Handshake tune draft."
+  },
+  "handshakeTuneClearBody": "As notas que você inseriu são removidas deste telefone.",
+  "@handshakeTuneClearBody": {
+    "description": "Body of the confirmation before clearing a Handshake tune draft."
+  },
+  "handshakeTuneBubbleTitle": "Melodia",
+  "@handshakeTuneBubbleTitle": {
+    "description": "Heading of a tune in a Handshake conversation."
+  },
+  "handshakeTuneBubbleLabel": "{count, plural, =1{{sender}, melodia de 1 nota, {time}} other{{sender}, melodia de {count} notas, {time}}}",
+  "@handshakeTuneBubbleLabel": {
+    "description": "Screen reader label of a tune in a Handshake conversation. sender is From name or You.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeTuneContent": "{count, plural, =1{Melodia de 1 nota} other{Melodia de {count} notas}}",
+  "@handshakeTuneContent": {
+    "description": "Screen reader label of a tune when no sender or time is given.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeTuneMalformed": "Esta mensagem Morse ou melodia não pode ser lida.",
+  "@handshakeTuneMalformed": {
+    "description": "Shown in a Handshake conversation when a received Morse message or tune cannot be decoded."
+  },
+  "handshakeOnboardingStep": "Etapa {step} de {total}",
+  "@handshakeOnboardingStep": {
+    "description": "Title of the Handshake introduction screen giving the position of the current step.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeOnboardingBrandName": "Handshake",
+  "@handshakeOnboardingBrandName": {
+    "description": "Feature name heading on the first Handshake introduction step. Brand name, not translated."
+  },
+  "handshakeOnboardingBrandExclusive": "Exclusivo do SocialMesh",
+  "@handshakeOnboardingBrandExclusive": {
+    "description": "Line under the Handshake heading on the first introduction step. Shown in capitals."
+  },
+  "handshakeOnboardingBrandTagline": "Além do canal.",
+  "@handshakeOnboardingBrandTagline": {
+    "description": "Tagline on the first Handshake introduction step."
+  },
+  "handshakeOnboardingBrandFeatures": "Converse. Desenhe. Jogue. Envie Morse e melodias.",
+  "@handshakeOnboardingBrandFeatures": {
+    "description": "What Handshake offers, on the first introduction step."
+  },
+  "handshakeOnboardingBrandRequirements": "Não é preciso internet. São necessários usuários SocialMesh e configurações de rádio compatíveis.",
+  "@handshakeOnboardingBrandRequirements": {
+    "description": "Requirements line on the first Handshake introduction step."
+  },
+  "handshakeOnboardingHowTitle": "Como funciona",
+  "@handshakeOnboardingHowTitle": {
+    "description": "Heading of the second Handshake introduction step."
+  },
+  "handshakeOnboardingHowWho": "O Handshake conecta você a pessoas por perto que também usam o SocialMesh.",
+  "@handshakeOnboardingHowWho": {
+    "description": "Who Handshake reaches, on the second introduction step."
+  },
+  "handshakeOnboardingHowRadio": "Vocês dois precisam de um rádio com configurações iguais, ao alcance da mesma malha.",
+  "@handshakeOnboardingHowRadio": {
+    "description": "What both people need, on the second Handshake introduction step."
+  },
+  "handshakeOnboardingHowRequest": "Para começar, um de vocês envia um pedido de Handshake e o outro aceita. Depois vocês podem conversar, desenhar, jogar e enviar Morse e melodias.",
+  "@handshakeOnboardingHowRequest": {
+    "description": "How a Handshake conversation starts, on the second introduction step."
+  },
+  "handshakeOnboardingHowAirtime": "Tudo viaja por rádio, não pela internet, então pode demorar e talvez não chegue.",
+  "@handshakeOnboardingHowAirtime": {
+    "description": "Honest note about radio delivery, on the second Handshake introduction step."
+  },
+  "handshakeOnboardingNotificationsTitle": "Notificações",
+  "@handshakeOnboardingNotificationsTitle": {
+    "description": "Heading of the optional notifications step of the Handshake introduction."
+  },
+  "handshakeOnboardingNotificationsBody": "Permita notificações para saber de pedidos e mensagens do Handshake. Um pedido espera resposta só por pouco tempo.",
+  "@handshakeOnboardingNotificationsBody": {
+    "description": "Why Handshake asks for notifications, on the optional notifications step."
+  },
+  "handshakeOnboardingAllowNotifications": "Permitir notificações",
+  "@handshakeOnboardingAllowNotifications": {
+    "description": "Button that asks the system for notification permission on the Handshake introduction."
+  },
+  "handshakeOnboardingNotNow": "Agora não",
+  "@handshakeOnboardingNotNow": {
+    "description": "Button that skips the notification permission and closes the Handshake introduction."
+  },
+  "handshakeOnboardingContinue": "Continuar",
+  "@handshakeOnboardingContinue": {
+    "description": "Moves to the next step of the Handshake introduction."
+  },
+  "handshakeOnboardingDone": "Concluir",
+  "@handshakeOnboardingDone": {
+    "description": "Closes the Handshake introduction on its last step."
+  },
+  "handshakeOnboardingReplayMenu": "Como o Handshake funciona",
+  "@handshakeOnboardingReplayMenu": {
+    "description": "Handshake screen overflow menu item that shows the introduction again."
+  },
+  "handshakeGameChoose": "Escolha um jogo",
+  "@handshakeGameChoose": {
+    "description": "Heading above the game choices in the Handshake game panel."
+  },
+  "handshakeGameTicTacToeAbout": "Três em linha numa grade de três por três.",
+  "@handshakeGameTicTacToeAbout": {
+    "description": "One-line description of Tic-Tac-Toe in the game chooser."
+  },
+  "handshakeGameConnectFourAbout": "Solte discos nas colunas. Quatro em linha vence.",
+  "@handshakeGameConnectFourAbout": {
+    "description": "One-line description of Connect Four in the game chooser."
+  },
+  "handshakeGameOfferConfirm": "Oferecer a {name} uma partida de {game}",
+  "@handshakeGameOfferConfirm": {
+    "description": "Confirmation line before a game offer is sent.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameOfferHint": "Só {name} precisa aceitar. Você pode retirar a oferta enquanto espera.",
+  "@handshakeGameOfferHint": {
+    "description": "Explains who accepts a game offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSendOffer": "Enviar oferta",
+  "@handshakeGameSendOffer": {
+    "description": "Button that sends a game offer after the user chose a game."
+  },
+  "handshakeGameInProgress": "{game} em andamento",
+  "@handshakeGameInProgress": {
+    "description": "Game panel row for a game being played.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameShow": "Mostrar jogo",
+  "@handshakeGameShow": {
+    "description": "Button that scrolls the conversation to a game."
+  },
+  "handshakeGameAlreadyInProgress": "Já existe uma partida de {game} em andamento.",
+  "@handshakeGameAlreadyInProgress": {
+    "description": "Shown when a second offer of the same game is refused.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameWaitingForAccept": "Aguardando {name} aceitar",
+  "@handshakeGameWaitingForAccept": {
+    "description": "Pending outgoing game offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameWithdraw": "Retirar",
+  "@handshakeGameWithdraw": {
+    "description": "Button that withdraws a pending game offer on this phone."
+  },
+  "handshakeGameWithdrawHint": "Retirar remove a oferta apenas deste telefone. Não é possível recuperar uma oferta já enviada, então {name} ainda pode vê-la.",
+  "@handshakeGameWithdrawHint": {
+    "description": "Explains that withdrawing a game offer is local only.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameIncomingTitle": "{name} quer jogar {game}",
+  "@handshakeGameIncomingTitle": {
+    "description": "Incoming game offer card title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameDismiss": "Dispensar",
+  "@handshakeGameDismiss": {
+    "description": "Removes a finished or declined game from this conversation on this phone."
+  },
+  "handshakeGameYourMoveSending": "Sua jogada: enviando",
+  "@handshakeGameYourMoveSending": {
+    "description": "Turn caption while the user's move is being handed to the radio."
+  },
+  "handshakeGameWaitingForMove": "Aguardando a jogada de {name}",
+  "@handshakeGameWaitingForMove": {
+    "description": "Turn caption while it is the other person's turn.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTheyWon": "{name} venceu",
+  "@handshakeGameTheyWon": {
+    "description": "Game result when the other person won.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTheyResigned": "{name} desistiu",
+  "@handshakeGameTheyResigned": {
+    "description": "Game result when the other person resigned.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTheyDeclined": "{name} recusou",
+  "@handshakeGameTheyDeclined": {
+    "description": "Game result when the other person declined the offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameCellEmpty": "Linha {row}, coluna {column}, vazia",
+  "@handshakeGameCellEmpty": {
+    "description": "Screen reader label for an empty Tic-Tac-Toe square.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameCellMine": "Linha {row}, coluna {column}, {mark}, sua",
+  "@handshakeGameCellMine": {
+    "description": "Screen reader label for a Tic-Tac-Toe square holding the user's mark.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameCellTheirs": "Linha {row}, coluna {column}, {mark} de {name}",
+  "@handshakeGameCellTheirs": {
+    "description": "Screen reader label for a Tic-Tac-Toe square holding the other person's mark.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "mark": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameCellSending": "Linha {row}, coluna {column}, {mark}, enviando",
+  "@handshakeGameCellSending": {
+    "description": "Screen reader label for a Tic-Tac-Toe square with the user's move being sent.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameColumn": "Coluna {column}, {free, plural, =0{cheia} =1{1 espaço livre} other{{free} espaços livres}}",
+  "@handshakeGameColumn": {
+    "description": "Screen reader label for a Connect Four column.",
+    "placeholders": {
+      "column": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameColumnContents": "De baixo para cima: {discs}",
+  "@handshakeGameColumnContents": {
+    "description": "Lists the discs in a Connect Four column, bottom first.",
+    "placeholders": {
+      "discs": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameDiscYours": "sua",
+  "@handshakeGameDiscYours": {
+    "description": "One of the user's discs in a Connect Four column description."
+  },
+  "handshakeGameDiscTheirs": "de {name}",
+  "@handshakeGameDiscTheirs": {
+    "description": "One of the other person's discs in a Connect Four column description.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameDiscSending": "sua, enviando",
+  "@handshakeGameDiscSending": {
+    "description": "The user's disc whose move is being sent, in a Connect Four column description."
+  },
+  "handshakeGameC4Legend": "Seus discos são lisos. Os discos de {name} têm um anel.",
+  "@handshakeGameC4Legend": {
+    "description": "Legend under the Connect Four board explaining the shape mark.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameTttLegend": "Você joga com {mark}.",
+  "@handshakeGameTttLegend": {
+    "description": "Legend under the Tic-Tac-Toe board naming the user's mark.",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouOffered": "Você ofereceu {game}",
+  "@handshakeGameSummaryYouOffered": {
+    "description": "One-line summary left where an older game card was.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyOffered": "{name} ofereceu {game}",
+  "@handshakeGameSummaryTheyOffered": {
+    "description": "One-line summary of the other person's game offer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouAccepted": "Você aceitou {game}",
+  "@handshakeGameSummaryYouAccepted": {
+    "description": "One-line summary of the user's acceptance.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyAccepted": "{name} aceitou {game}",
+  "@handshakeGameSummaryTheyAccepted": {
+    "description": "One-line summary of the other person's acceptance.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouDeclined": "Você recusou {game}",
+  "@handshakeGameSummaryYouDeclined": {
+    "description": "One-line summary of the user declining a game.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyDeclined": "{name} recusou {game}",
+  "@handshakeGameSummaryTheyDeclined": {
+    "description": "One-line summary of the other person declining a game.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryYouPlayedCell": "Você jogou na linha {row}, coluna {column}",
+  "@handshakeGameSummaryYouPlayedCell": {
+    "description": "One-line summary of the user's Tic-Tac-Toe move.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyPlayedCell": "{name} jogou na linha {row}, coluna {column}",
+  "@handshakeGameSummaryTheyPlayedCell": {
+    "description": "One-line summary of the other person's Tic-Tac-Toe move.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryYouPlayedColumn": "Você jogou na coluna {column}",
+  "@handshakeGameSummaryYouPlayedColumn": {
+    "description": "One-line summary of the user's Connect Four move.",
+    "placeholders": {
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyPlayedColumn": "{name} jogou na coluna {column}",
+  "@handshakeGameSummaryTheyPlayedColumn": {
+    "description": "One-line summary of the other person's Connect Four move.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "handshakeGameSummaryYouResigned": "Você desistiu de {game}",
+  "@handshakeGameSummaryYouResigned": {
+    "description": "One-line summary of the user resigning.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeGameSummaryTheyResigned": "{name} desistiu de {game}",
+  "@handshakeGameSummaryTheyResigned": {
+    "description": "One-line summary of the other person resigning.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeConversationTitleFallback": "Conversa",
+  "@handshakeConversationTitleFallback": {
+    "description": "Title of a Handshake conversation when the person is no longer known on this phone."
+  },
+  "handshakeMessageFromName": "De {name}",
+  "@handshakeMessageFromName": {
+    "description": "Screen reader sender part of a received Handshake message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMessageFromYou": "Você",
+  "@handshakeMessageFromYou": {
+    "description": "Screen reader sender part of a Handshake message the user sent."
+  },
+  "handshakeMessageSemantics": "{sender}, {content}, {time}",
+  "@handshakeMessageSemantics": {
+    "description": "What a screen reader says for one Handshake message: sender, content, then time.",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReplyQuoteSemantics": "Em resposta a: {quote}",
+  "@handshakeReplyQuoteSemantics": {
+    "description": "Screen reader label for the quoted message inside a Handshake reply.",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReplyQuoteJumpHint": "Mostra a mensagem original",
+  "@handshakeReplyQuoteJumpHint": {
+    "description": "Screen reader hint on a reply quote that scrolls to the quoted message."
+  },
+  "handshakeReactionMine": "Você reagiu com {emoji}",
+  "@handshakeReactionMine": {
+    "description": "Screen reader text for the user's own reaction on a Handshake message.",
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReactionTheirs": "{name} reagiu com {emoji}",
+  "@handshakeReactionTheirs": {
+    "description": "Screen reader text for the other person's reaction on a Handshake message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMessageActionReply": "Responder",
+  "@handshakeMessageActionReply": {
+    "description": "Action on a Handshake message: reply to it."
+  },
+  "handshakeMessageActionReact": "Reagir",
+  "@handshakeMessageActionReact": {
+    "description": "Action on a Handshake message: open the reaction choices."
+  },
+  "handshakeMessageActionCopy": "Copiar",
+  "@handshakeMessageActionCopy": {
+    "description": "Action on a Handshake message: copy its text."
+  },
+  "handshakeMessageActionDeleteForMe": "Apagar para mim",
+  "@handshakeMessageActionDeleteForMe": {
+    "description": "Action on a Handshake message: delete it from this phone only."
+  },
+  "handshakeMessageCopied": "Copiado",
+  "@handshakeMessageCopied": {
+    "description": "Confirmation after copying a Handshake message."
+  },
+  "handshakeReactWith": "Reagir com {emoji}",
+  "@handshakeReactWith": {
+    "description": "Screen reader label of one reaction choice.",
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReactionNoRemove": "Para mudar sua reação, escolha outra. Ainda não é possível remover uma reação.",
+  "@handshakeReactionNoRemove": {
+    "description": "Note under the reaction choices when the user has already reacted."
+  },
+  "handshakeDeleteMessageTitle": "Apagar esta mensagem para você?",
+  "@handshakeDeleteMessageTitle": {
+    "description": "Title of the confirm before deleting one Handshake message from this phone."
+  },
+  "handshakeDeleteMessageBody": "Ela é removida apenas deste telefone. {name} mantém a própria cópia.",
+  "@handshakeDeleteMessageBody": {
+    "description": "Body of the confirm before deleting one Handshake message from this phone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeDeleteAction": "Apagar",
+  "@handshakeDeleteAction": {
+    "description": "Confirm button for deleting Handshake messages from this phone."
+  },
+  "handshakeMenuMute": "Silenciar notificações",
+  "@handshakeMenuMute": {
+    "description": "Conversation menu item that silences notifications from this person."
+  },
+  "handshakeMenuUnmute": "Reativar notificações",
+  "@handshakeMenuUnmute": {
+    "description": "Conversation menu item that turns notifications from this person back on."
+  },
+  "handshakeMutedSnack": "As notificações de {name} estão silenciadas.",
+  "@handshakeMutedSnack": {
+    "description": "Confirmation after muting a Handshake conversation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeUnmutedSnack": "As notificações de {name} foram reativadas.",
+  "@handshakeUnmutedSnack": {
+    "description": "Confirmation after unmuting a Handshake conversation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMenuDeleteConversation": "Apagar conversa",
+  "@handshakeMenuDeleteConversation": {
+    "description": "Conversation menu item that deletes the messages from this phone."
+  },
+  "handshakeDeleteConversationTitle": "Apagar esta conversa?",
+  "@handshakeDeleteConversationTitle": {
+    "description": "Title of the confirm before deleting a Handshake conversation from this phone."
+  },
+  "handshakeDeleteConversationBody": "Todas as mensagens daqui são removidas deste telefone. {name} mantém a própria cópia e a conversa continua aberta.",
+  "@handshakeDeleteConversationBody": {
+    "description": "Body of the confirm before deleting a Handshake conversation from this phone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeMenuEndConversation": "Encerrar conversa",
+  "@handshakeMenuEndConversation": {
+    "description": "Conversation menu item that ends the conversation."
+  },
+  "handshakeEndConversationTitle": "Encerrar esta conversa?",
+  "@handshakeEndConversationTitle": {
+    "description": "Title of the confirm before ending a Handshake conversation."
+  },
+  "handshakeEndConversationBody": "Não é mais possível enviar mensagens aqui. Para conversar de novo, um de vocês envia um novo pedido de Handshake. {name} fica sabendo quando a mensagem de rádio chegar.",
+  "@handshakeEndConversationBody": {
+    "description": "Body of the confirm before ending a Handshake conversation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeEndConversationAction": "Encerrar",
+  "@handshakeEndConversationAction": {
+    "description": "Confirm button for ending a Handshake conversation."
+  },
+  "handshakeConversationEnded": "Esta conversa terminou.",
+  "@handshakeConversationEnded": {
+    "description": "Closing row of a Handshake conversation that ended or expired."
+  },
+  "handshakeConversationEndedByYou": "Você encerrou esta conversa.",
+  "@handshakeConversationEndedByYou": {
+    "description": "Closing row of a Handshake conversation the user ended."
+  },
+  "handshakeConversationHistoryGone": "As mensagens dela não estão mais neste telefone.",
+  "@handshakeConversationHistoryGone": {
+    "description": "Shown under the closing row when an ended Handshake conversation's messages are gone from this phone."
+  },
+  "handshakeConversationEmptyTitlePrefix": "Diga olá para ",
+  "@handshakeConversationEmptyTitlePrefix": {
+    "description": "Text before the person's name in the empty Handshake conversation title. Keep the trailing space."
+  },
+  "handshakeConversationEmptyTitleSuffix": "",
+  "@handshakeConversationEmptyTitleSuffix": {
+    "description": "Text after the person's name in the empty Handshake conversation title."
+  },
+  "handshakeConversationEmptyTagline": "Escreva uma mensagem abaixo para começar.",
+  "@handshakeConversationEmptyTagline": {
+    "description": "Tagline of the empty Handshake conversation."
+  },
+  "handshakeComposerHint": "Mensagem",
+  "@handshakeComposerHint": {
+    "description": "Placeholder of the Handshake message field."
+  },
+  "handshakeComposerSend": "Enviar",
+  "@handshakeComposerSend": {
+    "description": "Send button of the Handshake message field."
+  },
+  "handshakeToolsButton": "Adicionar desenho, jogo, Morse ou melodia",
+  "@handshakeToolsButton": {
+    "description": "Label of the plus button that opens the Handshake tool tray."
+  },
+  "handshakeToolsChecking": "Verificando o que o app dessa pessoa pode receber",
+  "@handshakeToolsChecking": {
+    "description": "Label of the disabled plus button while the other person's app features are not known yet."
+  },
+  "handshakeReplyingTo": "Respondendo a {name}",
+  "@handshakeReplyingTo": {
+    "description": "Composer line while replying to the other person's message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeReplyingToYou": "Respondendo à sua mensagem",
+  "@handshakeReplyingToYou": {
+    "description": "Composer line while replying to the user's own message."
+  },
+  "handshakeCancelReply": "Cancelar resposta",
+  "@handshakeCancelReply": {
+    "description": "Button that cancels replying in the Handshake composer."
+  },
+  "handshakeToolTrayTitle": "Adicionar à conversa",
+  "@handshakeToolTrayTitle": {
+    "description": "Title of the Handshake tool tray."
+  },
+  "handshakeToolSketch": "Desenho",
+  "@handshakeToolSketch": {
+    "description": "Tool tray tile that opens the sketch composer."
+  },
+  "handshakeToolGame": "Jogo",
+  "@handshakeToolGame": {
+    "description": "Tool tray tile that opens the game offer."
+  },
+  "handshakeToolMorse": "Morse",
+  "@handshakeToolMorse": {
+    "description": "Tool tray tile that opens the Morse composer."
+  },
+  "handshakeToolTune": "Melodia",
+  "@handshakeToolTune": {
+    "description": "Tool tray tile that opens the tune composer."
+  },
+  "handshakeToolsUnavailable": "O app de {name} não pode receber: {tools}.",
+  "@handshakeToolsUnavailable": {
+    "description": "One line in the tool tray naming the tools hidden because the other person's app cannot receive them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tools": {
+        "type": "String"
+      }
+    }
+  },
+  "handshakeToolsBack": "Todas as ferramentas",
+  "@handshakeToolsBack": {
+    "description": "Button in a Handshake tool that goes back to the tool tray."
+  },
+  "handshakeContentMorseOrTune": "Mensagem Morse ou melodia",
+  "@handshakeContentMorseOrTune": {
+    "description": "Shown for a quoted Morse message or tune in a Handshake reply."
+  },
+  "handshakeContentMorse": "Mensagem Morse",
+  "@handshakeContentMorse": {
+    "description": "Conversation list preview for a Morse message."
+  },
+  "handshakeContentGame": "Jogo",
+  "@handshakeContentGame": {
+    "description": "Conversation list preview for a game."
+  }
 }

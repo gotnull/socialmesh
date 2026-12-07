@@ -1,36 +1,75 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
-// lint-allow: scaffold - full-screen pre-hub onboarding, no app bar
 
-// Cinematic first-visit onboarding for the Handshake hub.
+// The Handshake introduction: at most three steps. Brand, how it works,
+// then notifications only when they are not yet allowed. It never asks for
+// Bluetooth or Location and makes no claim about encryption; the encrypted
+// connection is shown where it happens, inside a conversation.
 //
-// Nine pages introduce the living, offline, consent-based mesh: welcome,
-// what a handshake is (interactive), discovery, private messaging, sketches
-// (interactive), play, lightweight signals (interactive), shared services, and
-// permissions. A shared drifting-mesh backdrop runs behind every page so the
-// whole flow reads as one continuous space the user is entering.
-//
-// This is separate from the Meshtastic device OnboardingScreen and never
-// touches it. It fires once, the first time the user opens the hub.
+// It opens once, the first time Handshake opens, but never over a pending
+// request: a request waits only a short time, so the person answers it
+// first and sees this on a later visit. Leaving by any route, the system
+// back gesture included, counts as seen. "How Handshake works" in the
+// Handshake overflow menu opens it again.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/logging.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/bottom_action_bar.dart';
+import '../../../core/widgets/glass_scaffold.dart';
+import '../../../core/widgets/platform_text_scale.dart';
+import '../../../core/widgets/primary_gradient_button.dart';
 import '../../../providers/app_providers.dart';
 import '../../../services/haptic_service.dart';
 import 'animation/onboarding_backdrop.dart';
-import 'handshake_onboarding_models.dart';
-import 'widgets/handshake_onboarding_page.dart';
-import 'widgets/handshake_permissions_page.dart';
+import 'handshake_onboarding_permission.dart';
 
-/// Full-screen Handshake onboarding. Pop occurs on completion; the caller
-/// persists the "seen" flag is handled here so the flow is self-contained.
+/// Whether the first-visit introduction may open now. It waits while an
+/// incoming request is pending, or when Handshake was opened from a
+/// request notification, so the request is answered before it lapses.
+bool shouldOfferHandshakeOnboarding({
+  required bool seen,
+  required bool requestPending,
+  required bool openedFromRequest,
+}) {
+  return !seen && !requestPending && !openedFromRequest;
+}
+
+enum _Step { brand, howItWorks, notifications }
+
+/// The Handshake introduction screen.
 class HandshakeOnboardingScreen extends ConsumerStatefulWidget {
-  const HandshakeOnboardingScreen({super.key});
+  const HandshakeOnboardingScreen({
+    super.key,
+    required this.askForNotifications,
+  });
+
+  /// Adds the notifications step. False when notifications are already
+  /// allowed.
+  final bool askForNotifications;
+
+  /// Opens the introduction. The permission is read first so the number of
+  /// steps is known before the first frame.
+  static Future<void> open(BuildContext context, WidgetRef ref) async {
+    final navigator = Navigator.of(context);
+    final granted = await ref
+        .read(handshakeNotificationPermissionProvider)
+        .isGranted();
+    if (!context.mounted) return;
+    await navigator.push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) =>
+            HandshakeOnboardingScreen(askForNotifications: !granted),
+      ),
+    );
+  }
 
   @override
   ConsumerState<HandshakeOnboardingScreen> createState() =>
@@ -40,354 +79,287 @@ class HandshakeOnboardingScreen extends ConsumerStatefulWidget {
 class _HandshakeOnboardingScreenState
     extends ConsumerState<HandshakeOnboardingScreen>
     with LifecycleSafeMixin<HandshakeOnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentIndex = 0;
-  double _pagePos = 0.0;
-  bool _finishing = false;
+  int _index = 0;
+  bool _seenWritten = false;
+  bool _requesting = false;
 
-  static const List<Color> _accents = [
-    AccentColors.magenta,
-    AccentColors.purple,
-    AccentColors.cyan,
-    AccentColors.blue,
-    AccentColors.pink,
-    AccentColors.green,
-    AccentColors.orange,
-    AccentColors.teal,
-    AccentColors.indigo,
+  List<_Step> get _steps => [
+    _Step.brand,
+    _Step.howItWorks,
+    if (widget.askForNotifications) _Step.notifications,
   ];
 
-  int get _lastIndex => _accents.length - 1; // 8 (permissions)
+  _Step get _step => _steps[_index];
 
-  @override
-  void initState() {
-    super.initState();
-    _pageController.addListener(() {
-      final page = _pageController.page;
-      if (page != null) safeSetState(() => _pagePos = page);
-    });
+  bool get _isLast => _index == _steps.length - 1;
+
+  // Written once, on the first exit of any kind.
+  void _markSeen() {
+    if (_seenWritten) return;
+    _seenWritten = true;
+    final settings = ref.read(settingsServiceProvider.future);
+    unawaited(
+      settings.then((s) => s.setHandshakeOnboardingSeen(true)).catchError((
+        Object error,
+      ) {
+        AppLogging.sip('HANDSHAKE_ONBOARDING: seen flag not saved: $error');
+      }),
+    );
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  void _finish() {
+    _markSeen();
+    safeNavigatorPop();
   }
 
-  Color get _interpolatedAccent {
-    final lo = _pagePos.floor().clamp(0, _accents.length - 1);
-    final hi = (lo + 1).clamp(0, _accents.length - 1);
-    return Color.lerp(_accents[lo], _accents[hi], _pagePos - lo) ??
-        _accents[lo];
-  }
-
-  List<HandshakeOnboardingPageData> _contentPages(BuildContext context) {
-    final l10n = context.l10n;
-    return [
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.welcome,
-        accent: _accents[0],
-        headline: l10n.handshakeOnboardingWelcomeHeadline,
-        body: l10n.handshakeOnboardingWelcomeBody,
-        tagline: l10n.handshakeOnboardingWelcomeTagline,
-        cta: l10n.handshakeOnboardingCtaContinue,
-      ),
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.handshake,
-        accent: _accents[1],
-        headline: l10n.handshakeOnboardingHandshakeHeadline,
-        body: l10n.handshakeOnboardingHandshakeBody,
-        highlightTitle: l10n.handshakeOnboardingHandshakeHighlightTitle,
-        highlightBody: l10n.handshakeOnboardingHandshakeHighlightBody,
-        interactiveHint: l10n.handshakeOnboardingHandshakeHint,
-        cta: l10n.handshakeOnboardingCtaGotIt,
-      ),
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.discovery,
-        accent: _accents[2],
-        headline: l10n.handshakeOnboardingDiscoveryHeadline,
-        body: l10n.handshakeOnboardingDiscoveryBody,
-        cta: l10n.handshakeOnboardingCtaNext,
-      ),
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.messaging,
-        accent: _accents[3],
-        headline: l10n.handshakeOnboardingMessagingHeadline,
-        body: l10n.handshakeOnboardingMessagingBody,
-        features: [
-          HandshakeFeature(
-            icon: Icons.lock_outline,
-            label: l10n.handshakeOnboardingMessagingFeatureEncrypted,
-          ),
-          HandshakeFeature(
-            icon: Icons.add_reaction_outlined,
-            label: l10n.handshakeOnboardingMessagingFeatureReactions,
-          ),
-          HandshakeFeature(
-            icon: Icons.cloud_off_outlined,
-            label: l10n.handshakeOnboardingMessagingFeatureOffline,
-          ),
-          HandshakeFeature(
-            icon: Icons.hub_outlined,
-            label: l10n.handshakeOnboardingMessagingFeatureMesh,
-          ),
-        ],
-        cta: l10n.handshakeOnboardingCtaContinue,
-      ),
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.sketch,
-        accent: _accents[4],
-        headline: l10n.handshakeOnboardingSketchHeadline,
-        body: l10n.handshakeOnboardingSketchBody,
-        interactiveHint: l10n.handshakeOnboardingSketchHint,
-        cta: l10n.handshakeOnboardingCtaNext,
-      ),
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.games,
-        accent: _accents[5],
-        headline: l10n.handshakeOnboardingGamesHeadline,
-        body: l10n.handshakeOnboardingGamesBody,
-        cta: l10n.handshakeOnboardingCtaContinue,
-      ),
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.morse,
-        accent: _accents[6],
-        headline: l10n.handshakeOnboardingMorseHeadline,
-        body: l10n.handshakeOnboardingMorseBody,
-        tagline: l10n.handshakeOnboardingMorseTagline,
-        interactiveHint: l10n.handshakeOnboardingMorseHint,
-        cta: l10n.handshakeOnboardingCtaNext,
-      ),
-      HandshakeOnboardingPageData(
-        visual: HandshakeVisual.services,
-        accent: _accents[7],
-        headline: l10n.handshakeOnboardingServicesHeadline,
-        body: l10n.handshakeOnboardingServicesBody,
-        cta: l10n.handshakeOnboardingCtaContinue,
-      ),
-    ];
-  }
-
-  void _onInteract() {
-    // Subtle confirm for the hands-on screens (accept / sketch / morse).
-    // Kept light because sketch and morse fire it repeatedly.
-    ref.read(hapticServiceProvider).trigger(HapticType.selection);
-  }
-
-  void _onPrimary() {
-    if (_currentIndex >= _lastIndex) {
+  void _onContinue() {
+    ref.read(hapticServiceProvider).trigger(HapticType.light);
+    if (_isLast) {
       _finish();
       return;
     }
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 420),
-      curve: Curves.easeOutCubic,
-    );
+    safeSetState(() => _index += 1);
   }
 
-  void _skip() {
+  Future<void> _onAllowNotifications() async {
+    if (_requesting) return;
     ref.read(hapticServiceProvider).trigger(HapticType.light);
-    _pageController.animateToPage(
-      _lastIndex,
-      duration: const Duration(milliseconds: 480),
-      curve: Curves.easeOutCubic,
-    );
+    final permission = ref.read(handshakeNotificationPermissionProvider);
+    safeSetState(() => _requesting = true);
+    final granted = await permission.request();
+    AppLogging.sip('HANDSHAKE_ONBOARDING: notifications allowed=$granted');
+    if (!mounted) return;
+    _finish();
   }
 
-  Future<void> _finish() async {
-    if (_finishing) return;
-    safeSetState(() => _finishing = true);
-    ref.read(hapticServiceProvider).trigger(HapticType.success);
-    final settings = await ref.read(settingsServiceProvider.future);
-    await settings.setHandshakeOnboardingSeen(true);
-    safeNavigatorPop();
+  void _onNotNow() {
+    ref.read(hapticServiceProvider).trigger(HapticType.light);
+    _finish();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final pages = _contentPages(context);
-    final accent = _interpolatedAccent;
-
-    final ctas = [
-      for (final p in pages) p.cta,
-      l10n.handshakeOnboardingCtaEnter,
-    ];
-    final currentCta = ctas[_currentIndex.clamp(0, ctas.length - 1)];
-
-    return Scaffold(
-      backgroundColor: context.background,
-      body: Stack(
-        children: [
-          Positioned.fill(child: OnboardingBackdrop(accent: accent)),
-          SafeArea(
-            child: Column(
-              children: [
-                // De-emphasized skip, hidden on the final page.
-                SizedBox(
-                  height: 48,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 200),
-                      opacity: _currentIndex < _lastIndex ? 0.6 : 0.0,
-                      child: TextButton(
-                        onPressed: _currentIndex < _lastIndex ? _skip : null,
-                        child: Text(
-                          l10n.handshakeOnboardingSkip,
-                          style: TextStyle(
-                            color: context.textSecondary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+    final step = _step;
+    return FullSystemTextScale(
+      child: PopScope(
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) _markSeen();
+        },
+        child: GlassScaffold(
+          title: l10n.handshakeOnboardingStep(_index + 1, _steps.length),
+          backgroundLayer: step == _Step.brand
+              ? OnboardingBackdrop(accent: context.accentColor)
+              : null,
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: true,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppTheme.spacing24),
+                      // A new key per step gives each step fresh semantics,
+                      // so its live-region heading is announced on arrival.
+                      child: KeyedSubtree(
+                        key: ValueKey<_Step>(step),
+                        child: switch (step) {
+                          _Step.brand => const _BrandStep(),
+                          _Step.howItWorks => const _HowItWorksStep(),
+                          _Step.notifications => const _NotificationsStep(),
+                        },
                       ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    onPageChanged: (i) => safeSetState(() => _currentIndex = i),
-                    children: [
-                      for (var i = 0; i < pages.length; i++)
-                        HandshakeOnboardingPage(
-                          data: pages[i],
-                          active: _currentIndex == i,
-                          onInteract: _onInteract,
-                        ),
-                      HandshakePermissionsPage(accent: _accents[_lastIndex]),
-                    ],
+                  BottomActionBar(
+                    child: step == _Step.notifications
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              PrimaryGradientButton(
+                                label:
+                                    l10n.handshakeOnboardingAllowNotifications,
+                                isLoading: _requesting,
+                                onPressed: _onAllowNotifications,
+                              ),
+                              const SizedBox(height: AppTheme.spacing8),
+                              TextButton(
+                                onPressed: _requesting ? null : _onNotNow,
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(
+                                    kMinInteractiveDimension,
+                                  ),
+                                  foregroundColor: context.accentTextColor,
+                                ),
+                                child: Text(l10n.handshakeOnboardingNotNow),
+                              ),
+                            ],
+                          )
+                        : PrimaryGradientButton(
+                            label: _isLast
+                                ? l10n.handshakeOnboardingDone
+                                : l10n.handshakeOnboardingContinue,
+                            onPressed: _onContinue,
+                          ),
                   ),
-                ),
-                _PageDots(
-                  count: ctas.length,
-                  index: _currentIndex,
-                  accent: accent,
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.spacing24,
-                    AppTheme.spacing16,
-                    AppTheme.spacing24,
-                    AppTheme.spacing24,
-                  ),
-                  child: _PrimaryButton(
-                    label: currentCta,
-                    accent: accent,
-                    loading: _finishing,
-                    onTap: _onPrimary,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Compact animated page indicator.
-class _PageDots extends StatelessWidget {
-  const _PageDots({
-    required this.count,
-    required this.index,
-    required this.accent,
-  });
+/// Step heading: a header for screen readers and a live region, so moving
+/// to a step announces it.
+class _StepHeading extends StatelessWidget {
+  const _StepHeading({required this.text, this.textAlign});
 
-  final int count;
-  final int index;
-  final Color accent;
+  final String text;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Semantics(
+      header: true,
+      liveRegion: true,
+      child: Text(
+        text,
+        textAlign: textAlign,
+        style: Theme.of(context).textTheme.headlineSmall
+            ?.copyWith(color: context.textPrimary, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+class _BrandStep extends StatelessWidget {
+  const _BrandStep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final exclusive = l10n.handshakeOnboardingBrandExclusive;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < count; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            margin: const EdgeInsets.symmetric(horizontal: AppTheme.spacing3),
-            width: i == index ? 22 : 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: i == index
-                  ? accent
-                  : context.textTertiary.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(AppTheme.radius5),
-            ),
+        const SizedBox(height: AppTheme.spacing32),
+        _StepHeading(
+          text: l10n.handshakeOnboardingBrandName,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppTheme.spacing8),
+        Text(
+          // Shown in capitals; read in the stored case so it is spoken as
+          // words, not letters.
+          exclusive.toUpperCase(),
+          semanticsLabel: exclusive,
+          textAlign: TextAlign.center,
+          style: textTheme.labelLarge?.copyWith(
+            color: context.accentTextColor,
+            fontWeight: FontWeight.w700,
           ),
+        ),
+        const SizedBox(height: AppTheme.spacing24),
+        Text(
+          l10n.handshakeOnboardingBrandTagline,
+          textAlign: TextAlign.center,
+          style: textTheme.titleLarge?.copyWith(color: context.textPrimary),
+        ),
+        const SizedBox(height: AppTheme.spacing12),
+        Text(
+          l10n.handshakeOnboardingBrandFeatures,
+          textAlign: TextAlign.center,
+          style: textTheme.bodyLarge?.copyWith(color: context.textPrimary),
+        ),
+        const SizedBox(height: AppTheme.spacing24),
+        Text(
+          l10n.handshakeOnboardingBrandRequirements,
+          textAlign: TextAlign.center,
+          style: textTheme.bodyMedium?.copyWith(color: context.textSecondary),
+        ),
       ],
     );
   }
 }
 
-/// Bottom gradient primary button (mirrors the app's PrimaryGradientButton
-/// shape but takes a per-page accent that animates as pages change).
-class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({
-    required this.label,
-    required this.accent,
-    required this.loading,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color accent;
-  final bool loading;
-  final VoidCallback onTap;
+class _HowItWorksStep extends StatelessWidget {
+  const _HowItWorksStep();
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: loading
-          ? null
-          : () {
-              HapticFeedback.lightImpact();
-              onTap();
-            },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [accent, accent.withValues(alpha: 0.75)],
-          ),
-          borderRadius: BorderRadius.circular(AppTheme.radius16),
-          boxShadow: [
-            BoxShadow(
-              color: accent.withValues(alpha: 0.35),
-              blurRadius: AppTheme.spacing16,
-              offset: const Offset(0, 4),
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _StepHeading(text: l10n.handshakeOnboardingHowTitle),
+        const SizedBox(height: AppTheme.spacing24),
+        _Point(
+          icon: Icons.people_outline,
+          text: l10n.handshakeOnboardingHowWho,
+        ),
+        _Point(
+          icon: Icons.settings_input_antenna,
+          text: l10n.handshakeOnboardingHowRadio,
+        ),
+        _Point(
+          icon: Icons.handshake_outlined,
+          text: l10n.handshakeOnboardingHowRequest,
+        ),
+        _Point(icon: Icons.schedule, text: l10n.handshakeOnboardingHowAirtime),
+      ],
+    );
+  }
+}
+
+class _NotificationsStep extends StatelessWidget {
+  const _NotificationsStep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _StepHeading(text: l10n.handshakeOnboardingNotificationsTitle),
+        const SizedBox(height: AppTheme.spacing24),
+        _Point(
+          icon: Icons.notifications_none,
+          text: l10n.handshakeOnboardingNotificationsBody,
+        ),
+      ],
+    );
+  }
+}
+
+/// One point of a step: a decorative icon beside wrapping text.
+class _Point extends StatelessWidget {
+  const _Point({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTheme.spacing16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(child: Icon(icon, color: context.accentColor)),
+          const SizedBox(width: AppTheme.spacing16),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: context.textPrimary),
             ),
-          ],
-        ),
-        child: Center(
-          child: loading
-              ? const SizedBox(
-                  width: AppTheme.spacing20,
-                  height: AppTheme.spacing20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      SemanticColors.onAccent,
-                    ),
-                  ),
-                )
-              : Text(
-                  label,
-                  style: const TextStyle(
-                    color: SemanticColors.onAccent,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-        ),
+          ),
+        ],
       ),
     );
   }

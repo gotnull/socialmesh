@@ -1,36 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-/// Sketch-mode composer for SIP DM threads.
-///
-/// Owns the local stroke buffer (the sketch draft) and the in-progress
-/// active stroke. On every gesture tick, runs the simplifier to find
-/// the largest prefix of the active stroke that still fits the
-/// airtime budget - anything past that point is the "overflow" tail
-/// rendered as a dashed red cue and discarded on stroke end.
-///
-/// Counters reflect the committed (sendable) state. Crossing into
-/// overflow triggers a single medium-impact haptic and turns the
-/// counters / canvas border red, then reverts when the user lifts and
-/// the overflow tail is dropped.
-library;
+// Sketch composer for a Handshake conversation. Owns the in-progress
+// stroke; the finished strokes live in the parent's draft list so they
+// survive the tool tray closing. Every gesture tick re-runs the
+// simplifier to find the largest prefix of the stroke that still fits one
+// message; anything past it is the dashed overflow tail, dropped when the
+// finger lifts. The canvas shows exactly what would be sent.
+
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/logging.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/app_bottom_sheet.dart';
+import '../../../core/widgets/primary_gradient_button.dart';
+import '../../../providers/app_providers.dart';
 import '../../../providers/sip_dm_secure_router.dart';
 import '../../../services/haptic_service.dart';
-import '../../../services/protocol/sip/sip_dm.dart';
 import '../../../services/protocol/sip/sip_ink_constants.dart';
 import '../../../services/protocol/sip/sip_ink_encoder.dart';
 import '../../../services/protocol/sip/sip_ink_payload.dart';
 import '../../../services/protocol/sip/sip_ink_simplifier.dart';
-import '../../../utils/snackbar.dart';
+import '../widgets/handshake_send_feedback.dart';
 import 'sip_ink_canvas.dart';
 
 class SipInkComposer extends ConsumerStatefulWidget {
@@ -87,6 +83,12 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
   Uint8List? _encodedBytes;
 
   bool _sending = false;
+
+  /// Why the last send was refused before it left the phone, if it was.
+  HandshakeNotSentReason? _notSent;
+
+  /// Largest side of the drawing area; it shrinks to fit narrow sheets.
+  static const double _maxCanvasSide = 320;
 
   @override
   void initState() {
@@ -192,7 +194,7 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
 
     if (isRealOverflow && !_overflowHapticFiredThisStroke) {
       _overflowHapticFiredThisStroke = true;
-      HapticFeedback.mediumImpact();
+      ref.read(hapticServiceProvider).trigger(HapticType.medium);
       AppLogging.sipInk(
         'overflow_started raw_points=${_activeRaw.length} '
         'committed_boundary=$_committedBoundary error=${error?.name}',
@@ -206,6 +208,7 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
   // ---------------------------------------------------------------
 
   void _onStrokeStart(({double x, double y}) p) {
+    if (_notSent != null) _notSent = null;
     if (widget.draft.length >= SipInkConstants.maxStrokes) {
       // Already at max strokes - gesture is consumed but produces no
       // committed output. Visualise immediately as overflow.
@@ -213,8 +216,8 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
         _activeRaw = [p];
         _committedBoundary = -1;
         _overflowHapticFiredThisStroke = true;
-        HapticFeedback.mediumImpact();
       });
+      ref.read(hapticServiceProvider).trigger(HapticType.medium);
       return;
     }
     setState(() {
@@ -286,14 +289,25 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
     widget.onDraftChanged();
   }
 
-  void _onClear() {
+  Future<void> _onClear() async {
     if (widget.draft.isEmpty && _activeRaw.isEmpty) return;
+    final l10n = context.l10n;
     ref.read(hapticServiceProvider).trigger(HapticType.medium);
+    final confirmed = await AppBottomSheet.showConfirm(
+      context: context,
+      title: l10n.handshakeSketchClearTitle,
+      message: l10n.handshakeSketchClearBody,
+      confirmLabel: l10n.sipInkClear,
+      cancelLabel: l10n.commonCancel,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) return;
     setState(() {
       widget.draft.clear();
       _activeRaw = const [];
       _committedBoundary = -1;
       _overflowHapticFiredThisStroke = false;
+      _notSent = null;
       _resimplifyCommitted();
     });
     widget.onDraftChanged();
@@ -302,14 +316,21 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
   Future<void> _onSend() async {
     final bytes = _encodedBytes;
     if (bytes == null || _sending) return;
+    final haptics = ref.read(hapticServiceProvider);
+    if (!ref.read(isLinkConnectedProvider)) {
+      haptics.trigger(HapticType.error);
+      setState(() => _notSent = HandshakeNotSentReason.notConnected);
+      return;
+    }
 
-    // Capture the navigator BEFORE the await - needed to dismiss
-    // the compose sheet on success without tripping the
-    // `use_build_context_synchronously` lint or risking the context
-    // having been deactivated by the time the future resolves.
+    // Captured before the await so the sheet can close on success.
     final navigator = Navigator.of(context);
+    final router = ref.read(sipDmRouterProvider);
 
-    setState(() => _sending = true);
+    setState(() {
+      _sending = true;
+      _notSent = null;
+    });
     AppLogging.sipInk(
       'composer_send_attempt tag=0x${widget.sessionTag.toRadixString(16)} '
       'strokes=${_simplifiedSketch?.strokes.length ?? 0} '
@@ -317,21 +338,27 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
       'bytes=${bytes.length}',
     );
 
-    final outcome = await ref
-        .read(sipDmRouterProvider)
-        .sendSketch(sessionTag: widget.sessionTag, inkPayload: bytes);
+    final outcome = await router.sendSketch(
+      sessionTag: widget.sessionTag,
+      inkPayload: bytes,
+    );
 
     if (!mounted) return;
-    setState(() => _sending = false);
 
     if (!outcome.isOk) {
-      ref.read(hapticServiceProvider).trigger(HapticType.error);
-      _showSendError(outcome);
+      haptics.trigger(HapticType.error);
+      setState(() {
+        _sending = false;
+        _notSent = outcome.inkBlockReason != null
+            ? HandshakeNotSentReason.unsupported
+            : handshakeNotSentReasonFor(outcome.error);
+      });
       return;
     }
 
-    ref.read(hapticServiceProvider).trigger(HapticType.light);
+    haptics.trigger(HapticType.light);
     setState(() {
+      _sending = false;
       widget.draft.clear();
       _activeRaw = const [];
       _committedBoundary = -1;
@@ -340,32 +367,17 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
     });
     widget.onDraftChanged();
     widget.onSent();
-    // Auto-dismiss the compose sheet on success - matches the
-    // SIP Play offer flow. `maybePop` is a no-op if the topmost
-    // route isn't the compose sheet, so this is safe to call
-    // unconditionally.
+    // The composer closes its own sheet; onSent must not pop.
     navigator.maybePop();
   }
 
-  void _showSendError(SipDmRouterOutcome outcome) {
-    final l10n = context.l10n;
-    if (outcome.inkBlockReason != null) {
-      showErrorSnackBar(context, l10n.sipInkUnsupportedPeer);
-      return;
-    }
-    final message = switch (outcome.error) {
-      // T+S: same mapping as text DM - sketch-specific text would
-      // confuse users who muted/blocked once and now hit the same
-      // gate here.
-      SipDmSendError.peerBlocked => l10n.sipDmPeerBlocked,
-      SipDmSendError.peerRateLimited => l10n.sipDmPeerRateLimited,
-      SipDmSendError.budgetExhausted => l10n.sipDmBudgetExhausted,
-      SipDmSendError.sessionClosed => l10n.sipDmSessionClosed,
-      SipDmSendError.sessionNotFound => l10n.sipDmSessionClosed,
-      _ => l10n.sipInkBlocked,
-    };
-    showErrorSnackBar(context, message);
-  }
+  static bool _canRetry(HandshakeNotSentReason reason) => switch (reason) {
+    HandshakeNotSentReason.blocked ||
+    HandshakeNotSentReason.ended ||
+    HandshakeNotSentReason.unsupported ||
+    HandshakeNotSentReason.tooLong => false,
+    _ => true,
+  };
 
   // ---------------------------------------------------------------
   // Build
@@ -396,31 +408,18 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
     final hasDraft = widget.draft.isNotEmpty;
-    final canSend = widget.enabled && _encodedBytes != null && !_sending;
-    final pointCount = _simplifiedSketch?.totalPointCount ?? 0;
+    final canSend = widget.enabled && _encodedBytes != null;
     final byteCount = _encodedBytes?.length ?? 0;
     final overBudget = _isOverBudget;
-    final errorColor = Theme.of(context).colorScheme.error;
-    final hintText = overBudget
-        ? l10n.sipInkComposerHintOver
-        : l10n.sipInkComposerHint;
-    final hintColor = overBudget
-        ? errorColor.withValues(alpha: 0.9)
-        : context.textTertiary;
+    final notSent = _notSent;
 
-    // Body + sticky full-width action bar at the bottom - mirrors
-    // the Signal composer panel for consistency. The canvas itself
-    // expands to fill the available vertical slot so it doesn't
-    // read as a tiny island in a sea of empty sheet. Wire output is
-    // unchanged: `SipInkCanvas` always maps screen pixels into
-    // 0..[_canvasSize] regardless of how large it's rendered.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.max,
       children: [
         Expanded(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               AppTheme.spacing16,
               AppTheme.spacing8,
@@ -430,292 +429,108 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 150),
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: hintColor,
-                    fontFamily: AppTheme.fontFamily,
-                  ),
-                  child: Text(hintText, textAlign: TextAlign.center),
-                ),
-                const SizedBox(height: AppTheme.spacing8),
-                Expanded(
-                  // The canvas claims whatever vertical space remains
-                  // between the hint and the action bar. `Center` +
-                  // `AspectRatio(1)` keeps it square and horizontally
-                  // centred - width-limited on narrow phones,
-                  // height-limited when the sheet is dragged short.
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: SipInkCanvas(
-                        simplifiedSketch: _simplifiedSketch,
-                        activeOverflow: _activeOverflowSlice,
-                        isOverBudget: overBudget,
-                        enabled: widget.enabled && !_sending,
-                        strokeWidth: _strokeWidth,
-                        canvasSize: _canvasSize,
-                        onStrokeStart: _onStrokeStart,
-                        onStrokeUpdate: _onStrokeUpdate,
-                        onStrokeEnd: _onStrokeEnd,
-                      ),
+                // Over the limit the words change, so the state is never
+                // carried by the border colour alone.
+                Semantics(
+                  liveRegion: overBudget,
+                  child: Text(
+                    overBudget
+                        ? l10n.sipInkComposerHintOver
+                        : l10n.sipInkComposerHint,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: overBudget
+                          ? context.errorTextColor
+                          : context.textSecondary,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-        _buildStickyActionBar(
-          context: context,
-          pointCount: pointCount,
-          byteCount: byteCount,
-          overBudget: overBudget,
-          hasDraft: hasDraft,
-          canSend: canSend,
-        ),
-      ],
-    );
-  }
-
-  /// Sticky bottom action bar - pinned to the bottom of the compose
-  /// panel so Undo / Clear / Send are always reachable regardless of
-  /// the canvas / chip-row vertical footprint. Mirrors the Signal
-  /// composer's `_buildStickyActionBar` so the two composer modes
-  /// read in the same visual language.
-  Widget _buildStickyActionBar({
-    required BuildContext context,
-    required int pointCount,
-    required int byteCount,
-    required bool overBudget,
-    required bool hasDraft,
-    required bool canSend,
-  }) {
-    final l10n = context.l10n;
-    // No BoxDecoration - earlier we drew a tinted background +
-    // top-divider here to visually anchor the action row to the
-    // sheet's bottom edge. In a DraggableScrollableSheet the row
-    // moves with the sheet on drag, and the tinted rectangle reads
-    // as a stranded box rather than a fixed bar - uglier than just
-    // letting the buttons sit transparently on the sheet's own
-    // surface. Padding is symmetric and tight; the sheet's
-    // safe-area inset provides the visual gap below.
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spacing4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Budget chips (points + bytes) above the buttons.
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-            child: Wrap(
-              spacing: AppTheme.spacing6,
-              runSpacing: AppTheme.spacing4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _BudgetChip(
-                  icon: Icons.gesture,
-                  label: l10n.sipInkPointBudget(
-                    pointCount,
-                    SipInkConstants.maxTotalPoints,
-                  ),
-                  isOver: overBudget,
-                ),
-                _BudgetChip(
-                  icon: Icons.data_usage,
-                  label: l10n.sipInkPayloadUsage(
-                    byteCount,
-                    SipInkConstants.maxPayloadBytes,
-                  ),
-                  isOver: overBudget,
+                const SizedBox(height: AppTheme.spacing12),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final side = constraints.maxWidth < _maxCanvasSide
+                        ? constraints.maxWidth
+                        : _maxCanvasSide;
+                    return Center(
+                      child: SizedBox(
+                        width: side,
+                        height: side,
+                        child: SipInkCanvas(
+                          simplifiedSketch: _simplifiedSketch,
+                          activeOverflow: _activeOverflowSlice,
+                          isOverBudget: overBudget,
+                          enabled: widget.enabled && !_sending,
+                          strokeWidth: _strokeWidth,
+                          canvasSize: _canvasSize,
+                          onStrokeStart: _onStrokeStart,
+                          onStrokeUpdate: _onStrokeUpdate,
+                          onStrokeEnd: _onStrokeEnd,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
           ),
-          Row(
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTheme.spacing16,
+            AppTheme.spacing4,
+            AppTheme.spacing16,
+            AppTheme.spacing8,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: _StickyActionButton(
-                  icon: Icons.undo,
-                  tooltip: l10n.sipInkUndo,
-                  onPressed: hasDraft && !_sending ? _onUndo : null,
-                ),
+              HandshakeFillMeter(
+                used: byteCount,
+                max: SipInkConstants.maxPayloadBytes,
               ),
-              const SizedBox(width: AppTheme.spacing8),
-              Expanded(
-                child: _StickyActionButton(
-                  icon: Icons.delete_outline,
-                  tooltip: l10n.sipInkClear,
-                  onPressed: (hasDraft || _activeRaw.isNotEmpty) && !_sending
-                      ? _onClear
-                      : null,
-                  tone: _StickyActionTone.destructive,
+              if (notSent != null)
+                HandshakeNotSentNotice(
+                  reason: notSent,
+                  onRetry: _canRetry(notSent) ? () => _onSend() : null,
                 ),
+              // Clear sits on the far side from Send and asks first.
+              OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                overflowSpacing: AppTheme.spacing4,
+                children: [
+                  TextButton.icon(
+                    onPressed: (hasDraft || _activeRaw.isNotEmpty) && !_sending
+                        ? _onClear
+                        : null,
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l10n.sipInkClear),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.errorTextColor,
+                      minimumSize: const Size(0, kMinInteractiveDimension),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: hasDraft && !_sending ? _onUndo : null,
+                    icon: const Icon(Icons.undo),
+                    label: Text(l10n.sipInkUndo),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, kMinInteractiveDimension),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: AppTheme.spacing8),
-              Expanded(
-                child: _StickyActionButton(
-                  icon: Icons.send_rounded,
-                  tooltip: l10n.sipInkSend,
-                  onPressed: canSend ? _onSend : null,
-                  tone: _StickyActionTone.primary,
-                  showProgress: _sending,
-                ),
+              const SizedBox(height: AppTheme.spacing8),
+              PrimaryGradientButton(
+                label: l10n.sipInkSend,
+                icon: Icons.send_rounded,
+                enabled: canSend,
+                isLoading: _sending,
+                onPressed: _onSend,
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Pill-shaped chip showing one budget counter (points or bytes).
-///
-/// Compact, icon + small label, subtle card background, soft border.
-/// Tints to the theme's error color (and bumps weight) when the
-/// composer is over the airtime budget.
-class _BudgetChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isOver;
-
-  const _BudgetChip({
-    required this.icon,
-    required this.label,
-    required this.isOver,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final errorColor = Theme.of(context).colorScheme.error;
-    final fg = isOver ? errorColor : context.textSecondary;
-    final bg = isOver
-        ? errorColor.withValues(alpha: 0.10)
-        : context.card.withValues(alpha: 0.6);
-    final borderColor = isOver
-        ? errorColor.withValues(alpha: 0.45)
-        : context.border.withValues(alpha: 0.45);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spacing8,
-        vertical: AppTheme.spacing4,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: fg),
-          const SizedBox(width: AppTheme.spacing4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isOver ? FontWeight.w600 : FontWeight.w500,
-              color: fg,
-              fontFamily: AppTheme.fontFamily,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Action-bar button tone - mirrors the Signal composer's
-/// `_IconActionTone` so the two composer panels render the same
-/// visual language (neutral / destructive / primary).
-enum _StickyActionTone { neutral, destructive, primary }
-
-/// Full-width sticky-bottom-bar action button - used by the sketch
-/// composer's bottom action row. Equivalent to the same-named widget
-/// in `sip_signal_composer_panel.dart`; both composers use the same
-/// shape so Sketch and Signal feel identical when the user taps
-/// between them. Each button fills its parent (via the wrapping
-/// [Expanded]) and is fixed at 44 pt height.
-class _StickyActionButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-  final _StickyActionTone tone;
-  final bool showProgress;
-
-  const _StickyActionButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.tone = _StickyActionTone.neutral,
-    this.showProgress = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final disabled = onPressed == null;
-    final accent = context.accentColor;
-    final (bg, border, fg) = switch (tone) {
-      _StickyActionTone.neutral => (
-        Colors.transparent,
-        context.border.withValues(alpha: 0.5),
-        context.textPrimary,
-      ),
-      _StickyActionTone.destructive => (
-        Colors.transparent,
-        AccentColors.red.withValues(alpha: 0.55),
-        AccentColors.red,
-      ),
-      _StickyActionTone.primary => (accent, accent, Colors.white),
-    };
-    return Tooltip(
-      message: tooltip,
-      child: SizedBox(
-        height: 44,
-        child: Material(
-          color: disabled ? bg.withValues(alpha: 0.4) : bg,
-          borderRadius: BorderRadius.circular(AppTheme.radius10),
-          child: InkWell(
-            onTap: onPressed == null
-                ? null
-                : () {
-                    HapticFeedback.lightImpact();
-                    onPressed!();
-                  },
-            borderRadius: BorderRadius.circular(AppTheme.radius10),
-            child: Ink(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppTheme.radius10),
-                border: Border.all(
-                  color: disabled ? border.withValues(alpha: 0.4) : border,
-                ),
-              ),
-              child: Center(
-                child: showProgress
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            disabled ? fg.withValues(alpha: 0.4) : fg,
-                          ),
-                        ),
-                      )
-                    : Icon(
-                        icon,
-                        size: 22,
-                        color: disabled ? fg.withValues(alpha: 0.4) : fg,
-                      ),
-              ),
-            ),
-          ),
         ),
-      ),
+      ],
     );
   }
 }

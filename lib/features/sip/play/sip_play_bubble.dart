@@ -1,78 +1,63 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-/// Inline message-timeline bubble for one SIP Play instance.
-///
-/// Reads the derived `SipPlayInstanceState` from
-/// `sipPlayInstanceStateProvider` and dispatches by status:
-///
-///   - pendingOffer + outbound → "You offered" + waiting status
-///   - pendingOffer + inbound  → Accept / Decline controls
-///   - active                  → 3x3 board + status caption + Resign
-///   - terminal (won/draw/...) → board (read-only) + final caption
-///   - unsupported game type   → safe fallback
-///   - malformed envelope      → informational fallback (no state)
-///
-/// Render-layer only - no protocol or session mutation here. All
-/// outbound moves flow through `sipDmRouterProvider.sendPlay`.
-library;
+// Timeline item for one game entry.
+//
+// A game is one card that sits at its newest entry: when a move, an
+// answer or a resignation arrives, the card moves to the bottom with the
+// conversation, and every older entry of the same game leaves a one-line
+// summary in words ("Sam played column 4"). The card's state is derived
+// from the whole entry log by `sipPlayInstanceStateProvider`.
+//
+// Honest states only: a move the user made reads "Your move: sending"
+// while the router has it and then "Waiting for Sam's move". Nothing
+// claims the other player received a move or an offer. Withdraw and
+// Dismiss remove the game from this phone and send nothing.
+//
+// Render layer only: every send goes through `handshakeGameActionsProvider`.
 
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../core/logging.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
+import '../../../core/widgets/primary_gradient_button.dart';
 import '../../../providers/peer_safety_providers.dart';
-import '../../../providers/sip_dm_secure_router.dart';
 import '../../../providers/sip_play_providers.dart';
-import '../../../services/audio/sip_play_sound_service.dart';
 import '../../../providers/sip_providers.dart';
 import '../../../services/haptic_service.dart';
-import '../../../services/protocol/sip/sip_dm.dart';
-import '../../../services/protocol/sip/play/games/connectfour/c4_codec.dart';
 import '../../../services/protocol/sip/play/games/connectfour/c4_payload.dart';
-import '../../../services/protocol/sip/play/games/connectfour/c4_rules.dart';
-import '../../../services/protocol/sip/play/games/tictactoe/ttt_codec.dart';
 import '../../../services/protocol/sip/play/games/tictactoe/ttt_payload.dart';
-import '../../../services/protocol/sip/play/sip_play_codec.dart';
 import '../../../services/protocol/sip/play/sip_play_constants.dart';
 import '../../../services/protocol/sip/play/sip_play_engine.dart';
-import '../../../services/protocol/sip/play/sip_play_payload.dart';
 import '../../../services/protocol/sip/play/sip_play_registry.dart';
-import '../../../utils/snackbar.dart';
-import 'games/connectfour/c4_board_widget.dart';
-import 'games/tictactoe/ttt_board_widget.dart';
+import '../../../services/protocol/sip/sip_dm.dart';
+import '../providers/handshake_people_providers.dart';
+import '../widgets/handshake_send_feedback.dart';
+import 'handshake_game_actions.dart';
+import 'handshake_game_adapters.dart';
 import 'play_status_caption.dart';
 
 class SipPlayBubble extends ConsumerWidget {
-  /// SIP DM session this play instance belongs to.
+  /// Conversation this game belongs to.
   final int sessionTag;
 
-  /// Peer node id (used for the mid-game block check).
+  /// The other player.
   final int peerNodeId;
 
-  /// Wire payload of the SIP DM history entry that produced this
-  /// bubble. We decode it once to extract the instance id, then read
-  /// the derived state via the provider so the bubble updates as
-  /// further entries arrive.
+  /// Wire payload of the history entry this item renders.
   final Uint8List entryPayload;
 
-  /// Wall-clock timestamp (ms since epoch) of the offer entry that
-  /// produced this bubble. Surfaced on terminal cards (declined /
-  /// resigned / won / draw) so the user can see when the game ended.
+  /// Time of the history entry this item renders. With [entryPayload]
+  /// it identifies the entry in the conversation history.
   final int entryTimestampMs;
 
-  /// Optional dismiss callback. When non-null the terminal-decline
-  /// card renders an explicit close (×) button on the right; tapping
-  /// it should remove the underlying offer entry from the session
-  /// history (the only general long-press menu is suppressed for
-  /// play bubbles, so terminal cards otherwise have no way out).
+  /// Called after the user withdrew or dismissed this game. The game's
+  /// entries are already removed from this phone when it runs.
   final VoidCallback? onDismiss;
 
   const SipPlayBubble({
@@ -93,13 +78,20 @@ class SipPlayBubble extends ConsumerWidget {
         'sessionTag=$sessionTag peer=0x${peerNodeId.toRadixString(16)} '
         'payloadBytes=${entryPayload.length}',
       );
-      return _MalformedFallback();
+      return const _MalformedFallback();
     }
 
-    // We only render a bubble for the FIRST entry of an instance
-    // (the offer). Subsequent moves don't get their own bubble -
-    // they update the offer bubble's state in place via the engine.
-    if (header.action != SipPlayAction.offer) {
+    ref.watch(sipDmEpochProvider);
+    final history = ref.read(sipDmManagerProvider)?.getHistory(sessionTag);
+    final placement = HandshakeGamePlacement.locate(
+      history: history ?? const [],
+      instanceId: header.instanceId,
+      entryPayload: entryPayload,
+      entryTimestampMs: entryTimestampMs,
+    );
+    // A game whose offer is gone from this phone (withdrawn, dismissed or
+    // deleted) leaves nothing behind.
+    if (!placement.offerPresent || placement.self == null) {
       return const SizedBox.shrink();
     }
 
@@ -109,281 +101,303 @@ class SipPlayBubble extends ConsumerWidget {
         'gameType=0x${header.gameTypeCode.toRadixString(16)} '
         'instance=0x${header.instanceId.toRadixString(16)}',
       );
-      return _UnsupportedFallback();
+      return placement.isNewest
+          ? const _UnsupportedFallback()
+          : const SizedBox.shrink();
+    }
+
+    final peerName = ref.watch(handshakeDisplayNameProvider(peerNodeId));
+    if (!placement.isNewest) {
+      final decoded = decodeHandshakePlayEntry(placement.self!);
+      final summary = decoded == null
+          ? null
+          : handshakeGameEntrySummary(
+              context.l10n,
+              envelope: decoded.envelope,
+              outbound: decoded.direction == SipPlayEntryDirection.outbound,
+              peerName: peerName,
+            );
+      if (summary == null) return const SizedBox.shrink();
+      return HandshakeGameSummaryRow(
+        text: summary,
+        gameTypeCode: header.gameTypeCode,
+      );
     }
 
     final stateKey = (sessionTag: sessionTag, instanceId: header.instanceId);
-    // Lifecycle feedback (UX #3): when an outbound offer's status
-    // transitions from pendingOffer to active or declinedByRemote,
-    // surface a one-shot snackbar. ref.listen fires once per state
-    // change rather than on every rebuild, so the snackbar doesn't
-    // duplicate. We restrict to outbound offers - the receiver
-    // already has visible UI feedback (the offer card morphs into
-    // the board for accept, into a decline card for decline).
-    ref.listen<SipPlayInstanceState?>(sipPlayInstanceStateProvider(stateKey), (
-      prev,
-      next,
-    ) {
-      if (prev?.status != SipPlayInstanceStatus.pendingOffer) return;
-      if (next == null) return;
-      final isOutbound = _readFirstOfferDirectionIsOutbound(
-        ref,
-        sessionTag,
-        header.instanceId,
-      );
-      if (!isOutbound) return;
-      final l10n = context.l10n;
-      switch (next.status) {
-        case SipPlayInstanceStatus.active:
-          showInfoSnackBar(context, l10n.sipPlayLifecycleAccepted);
-          break;
-        case SipPlayInstanceStatus.declinedByRemote:
-          showWarningSnackBar(context, l10n.sipPlayLifecycleDeclined);
-          break;
-        default:
-          break;
-      }
-    });
     final state = ref.watch(sipPlayInstanceStateProvider(stateKey));
     if (state == null) {
-      // Race: history entry exists but engine hasn't seen it. Render
-      // the malformed fallback rather than blanking - the user gets
-      // a hint something is off without a crash.
       AppLogging.sipPlay(
-        'BUBBLE_FALLBACK reason=stateNull '
-        'sessionTag=$sessionTag '
+        'BUBBLE_FALLBACK reason=stateNull sessionTag=$sessionTag '
         'instance=0x${header.instanceId.toRadixString(16)}',
       );
-      return _MalformedFallback();
+      return const _MalformedFallback();
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      observeHandshakeGameCue(ref, sessionTag: sessionTag, state: state);
+    });
 
-    // Mid-game block: freeze input, no inbound applied. The protocol
-    // layer already drops further inbound envelopes and the router
-    // already returns peerBlocked on outbound; this gate just makes
-    // the visible affordance match the locked-in policy.
-    final isPeerBlocked = ref
+    // A blocked player's game freezes: the router refuses their moves
+    // and the protocol drops theirs; the card matches that.
+    ref.watch(peerSafetyManagerProvider);
+    final peerBlocked = ref
         .read(peerSafetyManagerProvider.notifier)
         .isBlocked(peerNodeId);
 
-    final perGameLog = switch (state) {
-      TttInstanceState s => 'localMark=${s.localMark?.name ?? "null"}',
-      C4InstanceState s => 'localDisc=${s.localDisc?.name ?? "null"}',
-      UnsupportedInstanceState _ => 'unsupported',
-    };
     AppLogging.sipPlay(
       'BUBBLE_BUILD sessionTag=$sessionTag '
       'peer=0x${peerNodeId.toRadixString(16)} '
       'instance=0x${state.instanceId.toRadixString(16)} '
-      'status=${state.status.name} '
-      '$perGameLog '
-      'isLocalTurn=${state.isLocalTurn} '
-      'lastAppliedSeq=${state.lastAppliedSeq} '
-      'peerBlocked=$isPeerBlocked',
+      'status=${state.status.name} isLocalTurn=${state.isLocalTurn} '
+      'lastAppliedSeq=${state.lastAppliedSeq} peerBlocked=$peerBlocked',
     );
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spacing6),
-      padding: const EdgeInsets.all(AppTheme.spacing12),
-      decoration: BoxDecoration(
-        color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        border: Border.all(color: context.border.withValues(alpha: 0.4)),
-      ),
-      child: _DispatchBody(
+    return _CardFrame(
+      timestampMs: entryTimestampMs,
+      child: _GameCardBody(
         state: state,
         sessionTag: sessionTag,
-        peerNodeId: peerNodeId,
-        peerBlocked: isPeerBlocked,
-        entryTimestampMs: entryTimestampMs,
+        peerName: peerName,
+        peerBlocked: peerBlocked,
+        offerOutbound: placement.offerOutbound,
         onDismiss: onDismiss,
       ),
     );
   }
 }
 
-class _DispatchBody extends ConsumerWidget {
-  final SipPlayInstanceState state;
-  final int sessionTag;
-  final int peerNodeId;
-  final bool peerBlocked;
-  final int entryTimestampMs;
-  final VoidCallback? onDismiss;
-
-  const _DispatchBody({
-    required this.state,
-    required this.sessionTag,
-    required this.peerNodeId,
-    required this.peerBlocked,
-    required this.entryTimestampMs,
-    required this.onDismiss,
+/// Where one entry sits within its game: whether the game's offer is
+/// still on this phone, which entry is the game's newest (the one that
+/// shows the card), and the entry itself.
+@immutable
+class HandshakeGamePlacement {
+  const HandshakeGamePlacement._({
+    required this.offerPresent,
+    required this.offerOutbound,
+    required this.self,
+    required this.newest,
   });
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    AppLogging.sipPlay(
-      'DISPATCH status=${state.status.name} '
-      'instance=0x${state.instanceId.toRadixString(16)} '
-      'peerBlocked=$peerBlocked',
-    );
-    // Outer switch: sealed-state subtype. The compiler enforces
-    // exhaustiveness so adding a new game (C4 etc.) forces a render
-    // path here. Inner switch: lifecycle status, scoped to the now-
-    // narrowed game subclass.
-    return switch (state) {
-      UnsupportedInstanceState _ => _UnsupportedFallback(),
-      TttInstanceState s => _dispatchTtt(context, ref, s),
-      C4InstanceState s => _dispatchC4(context, ref, s),
-    };
-  }
+  final bool offerPresent;
+  final bool offerOutbound;
+  final SipDmHistoryEntry? self;
+  final SipDmHistoryEntry? newest;
 
-  /// Pendingoffer rows are game-agnostic - they only access fields on
-  /// the sealed base. Both [_dispatchTtt] and [_dispatchC4] use them.
-  Widget _pendingOfferRow(
-    BuildContext context,
-    WidgetRef ref,
-    SipPlayInstanceState s,
-  ) {
-    final isOutbound = _readFirstOfferDirectionIsOutbound(
-      ref,
-      sessionTag,
-      s.instanceId,
-    );
-    AppLogging.sipPlay(
-      'DISPATCH_PENDING_OFFER isOutbound=$isOutbound '
-      'instance=0x${s.instanceId.toRadixString(16)}',
-    );
-    return isOutbound
-        ? _OutgoingOfferRow(state: s)
-        : _IncomingOfferRow(
-            state: s,
-            sessionTag: sessionTag,
-            peerNodeId: peerNodeId,
-            peerBlocked: peerBlocked,
-          );
-  }
+  bool get isNewest => self != null && identical(self, newest);
 
-  Widget _dispatchC4(BuildContext context, WidgetRef ref, C4InstanceState s) {
-    switch (s.status) {
-      case SipPlayInstanceStatus.unsupported:
-        return _UnsupportedFallback();
-      case SipPlayInstanceStatus.pendingOffer:
-        return _pendingOfferRow(context, ref, s);
-      case SipPlayInstanceStatus.declinedByLocal:
-      case SipPlayInstanceStatus.declinedByRemote:
-      case SipPlayInstanceStatus.active:
-      case SipPlayInstanceStatus.resignedByLocal:
-      case SipPlayInstanceStatus.resignedByRemote:
-      case SipPlayInstanceStatus.won:
-      case SipPlayInstanceStatus.draw:
-        return _C4BoardSection(
-          state: s,
-          sessionTag: sessionTag,
-          peerBlocked: peerBlocked,
-          entryTimestampMs: entryTimestampMs,
-          onDismiss: onDismiss,
-        );
+  static HandshakeGamePlacement locate({
+    required List<SipDmHistoryEntry> history,
+    required int instanceId,
+    required Uint8List entryPayload,
+    required int entryTimestampMs,
+  }) {
+    var offerPresent = false;
+    var offerOutbound = false;
+    SipDmHistoryEntry? self;
+    SipDmHistoryEntry? newest;
+    for (final entry in history) {
+      final decoded = decodeHandshakePlayEntry(entry);
+      if (decoded == null || decoded.envelope.instanceId != instanceId) {
+        continue;
+      }
+      if (decoded.envelope.action == SipPlayAction.offer && !offerPresent) {
+        offerPresent = true;
+        offerOutbound = decoded.direction == SipPlayEntryDirection.outbound;
+      }
+      newest = entry;
+      if (self == null &&
+          entry.timestampMs == entryTimestampMs &&
+          listEquals(entry.payload, entryPayload)) {
+        self = entry;
+      }
     }
-  }
-
-  Widget _dispatchTtt(BuildContext context, WidgetRef ref, TttInstanceState s) {
-    switch (s.status) {
-      case SipPlayInstanceStatus.unsupported:
-        // Not reachable here (sealed switch already routed unsupported
-        // states to _UnsupportedFallback before construction), but the
-        // case is kept for status-switch exhaustiveness.
-        return _UnsupportedFallback();
-
-      case SipPlayInstanceStatus.pendingOffer:
-        return _pendingOfferRow(context, ref, s);
-
-      case SipPlayInstanceStatus.declinedByLocal:
-      case SipPlayInstanceStatus.declinedByRemote:
-      case SipPlayInstanceStatus.active:
-      case SipPlayInstanceStatus.resignedByLocal:
-      case SipPlayInstanceStatus.resignedByRemote:
-      case SipPlayInstanceStatus.won:
-      case SipPlayInstanceStatus.draw:
-        return _TttBoardSection(
-          state: s,
-          sessionTag: sessionTag,
-          peerBlocked: peerBlocked,
-          entryTimestampMs: entryTimestampMs,
-          onDismiss: onDismiss,
-        );
-    }
+    return HandshakeGamePlacement._(
+      offerPresent: offerPresent,
+      offerOutbound: offerOutbound,
+      self: self,
+      newest: newest,
+    );
   }
 }
 
-/// Localised game name for an envelope's `gameTypeCode`. Falls back
-/// to the TTT name for unknown codes - the unsupported fallback path
-/// renders elsewhere, this is just defensive copy.
-String _gameNameFor(AppLocalizations l10n, int gameTypeCode) {
-  return switch (SipPlayGameType.fromCode(gameTypeCode)) {
-    SipPlayGameType.connectFour => l10n.sipPlayGameConnectFour,
-    SipPlayGameType.ticTacToe => l10n.sipPlayGameTicTacToe,
-    null => l10n.sipPlayGameTicTacToe,
-  };
-}
-
-/// Icon glyph that visually identifies the game on offer rows. Mirrors
-/// the picker-tile icon choices in `_GameOfferCard`.
-IconData _iconForGameType(int gameTypeCode) {
-  return switch (SipPlayGameType.fromCode(gameTypeCode)) {
-    SipPlayGameType.connectFour => Icons.view_column_outlined,
-    SipPlayGameType.ticTacToe => Icons.grid_3x3,
-    null => Icons.grid_3x3,
-  };
-}
-
-/// Was the offer envelope for [instanceId] sent by the local user?
-///
-/// The engine doesn't expose offer direction on
-/// [SipPlayInstanceState] directly - it only matters during the
-/// brief pendingOffer window so the UI can decide between the
-/// "you offered" and "they offered" variants. We re-scan the raw
-/// session history (cheap: only the first matching entry is
-/// inspected) rather than enlarging the state object for one
-/// transitional view.
-bool _readFirstOfferDirectionIsOutbound(
-  WidgetRef ref,
-  int sessionTag,
+/// Whether the offer that started [instanceId] was sent from this phone.
+bool handshakeGameOfferIsOutbound(
+  List<SipDmHistoryEntry> history,
   int instanceId,
 ) {
-  final dm = ref.read(sipDmManagerProvider);
-  if (dm == null) return false;
-  final history = dm.getHistory(sessionTag);
-  if (history == null) return false;
   for (final entry in history) {
-    if (entry.contentType != SipDmContentType.play) continue;
-    final payload = entry.payload;
-    if (payload == null || payload.isEmpty) continue;
-    final decoded = SipPlayEngine.decodeEntry(
-      payload: Uint8List.fromList(payload),
-      direction: entry.direction == SipDmDirection.outbound
-          ? SipPlayEntryDirection.outbound
-          : SipPlayEntryDirection.inbound,
-    );
-    if (decoded == null) continue;
-    if (decoded.envelope.instanceId != instanceId) continue;
-    if (decoded.envelope.action != SipPlayAction.offer) continue;
+    final decoded = decodeHandshakePlayEntry(entry);
+    if (decoded == null ||
+        decoded.envelope.instanceId != instanceId ||
+        decoded.envelope.action != SipPlayAction.offer) {
+      continue;
+    }
     return decoded.direction == SipPlayEntryDirection.outbound;
   }
   return false;
 }
 
-class _OutgoingOfferRow extends StatelessWidget {
-  final SipPlayInstanceState state;
-  const _OutgoingOfferRow({required this.state});
+/// The one line an older game entry leaves in the conversation.
+class HandshakeGameSummaryRow extends StatelessWidget {
+  const HandshakeGameSummaryRow({
+    super.key,
+    required this.text,
+    required this.gameTypeCode,
+  });
+
+  final String text;
+  final int gameTypeCode;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing4),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(handshakeGameIcon(gameTypeCode), color: context.textSecondary),
+            const SizedBox(width: AppTheme.spacing8),
+            Expanded(
+              child: Text(
+                text,
+                style: context.bodySecondaryStyle?.copyWith(
+                  color: context.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CardFrame extends StatelessWidget {
+  const _CardFrame({required this.timestampMs, required this.child});
+
+  final int timestampMs;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spacing6),
+      padding: const EdgeInsets.all(AppTheme.spacing12),
+      decoration: BoxDecoration(
+        color: context.card,
+        borderRadius: BorderRadius.circular(AppTheme.radius12),
+        border: Border.all(color: context.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          child,
+          const SizedBox(height: AppTheme.spacing8),
+          Text(
+            // The user's locale and 12 or 24 hour preference.
+            TimeOfDay.fromDateTime(
+              DateTime.fromMillisecondsSinceEpoch(timestampMs),
+            ).format(context),
+            style: context.bodySmallStyle?.copyWith(
+              color: context.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GameCardBody extends StatelessWidget {
+  const _GameCardBody({
+    required this.state,
+    required this.sessionTag,
+    required this.peerName,
+    required this.peerBlocked,
+    required this.offerOutbound,
+    required this.onDismiss,
+  });
+
+  final SipPlayInstanceState state;
+  final int sessionTag;
+  final String peerName;
+  final bool peerBlocked;
+  final bool offerOutbound;
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = this.state;
+    if (state is UnsupportedInstanceState) return const _UnsupportedFallback();
+    if (state.status == SipPlayInstanceStatus.pendingOffer) {
+      return offerOutbound
+          ? _OutgoingOfferCard(
+              state: state,
+              sessionTag: sessionTag,
+              peerName: peerName,
+              onDismiss: onDismiss,
+            )
+          : _IncomingOfferCard(
+              state: state,
+              sessionTag: sessionTag,
+              peerName: peerName,
+              peerBlocked: peerBlocked,
+            );
+    }
+    return switch (state) {
+      TttInstanceState s => _BoardSection<TttInstanceState, TttMove>(
+        key: ValueKey<int>(s.instanceId),
+        state: s,
+        adapter: const TttGameAdapter(),
+        sessionTag: sessionTag,
+        peerName: peerName,
+        peerBlocked: peerBlocked,
+        onDismiss: onDismiss,
+      ),
+      C4InstanceState s => _BoardSection<C4InstanceState, C4Move>(
+        key: ValueKey<int>(s.instanceId),
+        state: s,
+        adapter: const C4GameAdapter(),
+        sessionTag: sessionTag,
+        peerName: peerName,
+        peerBlocked: peerBlocked,
+        onDismiss: onDismiss,
+      ),
+      UnsupportedInstanceState _ => const _UnsupportedFallback(),
+    };
+  }
+}
+
+/// Title row shared by every card: the game's icon and a title that
+/// wraps, with an optional 48dp action on the right.
+class _CardTitle extends StatelessWidget {
+  const _CardTitle({
+    required this.gameTypeCode,
+    required this.title,
+    this.subtitle,
+    this.action,
+  });
+
+  final int gameTypeCode;
+  final String title;
+  final String? subtitle;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          _iconForGameType(state.gameTypeCode),
-          size: 22,
-          color: context.accentColor,
+        Padding(
+          padding: const EdgeInsets.only(top: AppTheme.spacing2),
+          child: ExcludeSemantics(
+            child: Icon(
+              handshakeGameIcon(gameTypeCode),
+              color: context.accentColor,
+            ),
+          ),
         ),
         const SizedBox(width: AppTheme.spacing8),
         Expanded(
@@ -391,363 +405,273 @@ class _OutgoingOfferRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.sipPlayOfferOutgoingTitle(
-                  _gameNameFor(l10n, state.gameTypeCode),
-                ),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                title,
+                style: context.titleSmallStyle?.copyWith(
                   color: context.textPrimary,
-                  fontFamily: AppTheme.fontFamily,
                 ),
               ),
-              const SizedBox(height: AppTheme.spacing2),
-              Text(
-                l10n.sipPlayPickerSubtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: context.textTertiary,
-                  fontFamily: AppTheme.fontFamily,
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: context.bodySecondaryStyle?.copyWith(
+                    color: context.textSecondary,
+                  ),
                 ),
-              ),
             ],
           ),
+        ),
+        ?action,
+      ],
+    );
+  }
+}
+
+/// The user's own offer, waiting for an answer. Withdraw is local.
+class _OutgoingOfferCard extends ConsumerWidget {
+  const _OutgoingOfferCard({
+    required this.state,
+    required this.sessionTag,
+    required this.peerName,
+    required this.onDismiss,
+  });
+
+  final SipPlayInstanceState state;
+  final int sessionTag;
+  final String peerName;
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _CardTitle(
+          gameTypeCode: state.gameTypeCode,
+          title: l10n.handshakeGameWaitingForAccept(peerName),
+          subtitle: handshakeGameName(l10n, state.gameTypeCode),
+        ),
+        const SizedBox(height: AppTheme.spacing12),
+        OutlinedButton(
+          onPressed: () {
+            ref.read(hapticServiceProvider).trigger(HapticType.light);
+            ref
+                .read(handshakeGameActionsProvider)
+                .removeLocally(
+                  sessionTag: sessionTag,
+                  instanceId: state.instanceId,
+                );
+            onDismiss?.call();
+          },
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(kMinInteractiveDimension),
+            foregroundColor: context.textPrimary,
+            side: BorderSide(color: context.border),
+          ),
+          child: Text(l10n.handshakeGameWithdraw),
+        ),
+        const SizedBox(height: AppTheme.spacing4),
+        Text(
+          l10n.handshakeGameWithdrawHint(peerName),
+          style: context.bodySmallStyle?.copyWith(color: context.textSecondary),
         ),
       ],
     );
   }
 }
 
-/// Inbound offer card with optimistic UX:
-///   - tapping Accept / Decline immediately disables both buttons
-///     and surfaces an inline spinner (`_responding` flag),
-///   - on success the engine state advances pendingOffer → active
-///     (or → declinedByLocal) and the parent dispatcher swaps in the
-///     board section - no flicker because the bubble's outer
-///     container is unchanged,
-///   - on failure the flag clears, both buttons re-enable, and we
-///     surface a snackbar with the typed error.
-class _IncomingOfferRow extends ConsumerStatefulWidget {
-  // Game-agnostic: only reads `gameTypeCode`, `instanceId`, and
-  // `lastAppliedSeq` from the base class - the offer-response
-  // envelope it builds is the same shape for every game.
-  final SipPlayInstanceState state;
-  final int sessionTag;
-  final int peerNodeId;
-  final bool peerBlocked;
-  const _IncomingOfferRow({
+/// Someone else's offer: Decline (left) and Accept (right).
+class _IncomingOfferCard extends ConsumerStatefulWidget {
+  const _IncomingOfferCard({
     required this.state,
     required this.sessionTag,
-    required this.peerNodeId,
+    required this.peerName,
     required this.peerBlocked,
   });
 
+  final SipPlayInstanceState state;
+  final int sessionTag;
+  final String peerName;
+  final bool peerBlocked;
+
   @override
-  ConsumerState<_IncomingOfferRow> createState() => _IncomingOfferRowState();
+  ConsumerState<_IncomingOfferCard> createState() => _IncomingOfferCardState();
 }
 
-class _IncomingOfferRowState extends ConsumerState<_IncomingOfferRow>
+class _IncomingOfferCardState extends ConsumerState<_IncomingOfferCard>
     with LifecycleSafeMixin {
-  /// Tracks an in-flight Accept / Decline send. While true, both
-  /// buttons disable and a spinner replaces the active button's icon.
-  /// Cleared on send completion (parent rebuild handles the success
-  /// case implicitly because the dispatcher routes elsewhere when
-  /// status flips - this State is unmounted then).
+  /// True while an answer is with the router. Both buttons lock.
   bool _responding = false;
 
-  /// True when the LAST attempt was an Accept. Drives which button
-  /// shows the spinner.
+  /// True when the answer in flight is Accept.
   bool _respondingAccept = false;
+
+  /// Why the last answer was refused, with its retry.
+  HandshakeNotSentReason? _refusal;
+  bool _refusedAccept = false;
+
+  /// Text scale above which the two answers stack.
+  static const double _stackAboveScale = 1.5;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final disabled = widget.peerBlocked || _responding;
-
+    final game = handshakeGameName(l10n, widget.state.gameTypeCode);
+    final decline = OutlinedButton(
+      onPressed: disabled ? null : () => _respond(accept: false),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(kMinInteractiveDimension),
+        foregroundColor: context.textPrimary,
+        side: BorderSide(color: context.border),
+      ),
+      child: Text(l10n.sipPlayOfferDecline),
+    );
+    final accept = PrimaryGradientButton(
+      label: l10n.sipPlayOfferAccept,
+      icon: Icons.check,
+      isLoading: _responding && _respondingAccept,
+      enabled: !disabled,
+      onPressed: disabled ? null : () => _respond(accept: true),
+    );
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(1) > _stackAboveScale;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Icon(
-              _iconForGameType(widget.state.gameTypeCode),
-              size: 22,
-              color: context.accentColor,
-            ),
-            const SizedBox(width: AppTheme.spacing8),
-            Expanded(
-              child: Text(
-                l10n.sipPlayOfferIncomingTitle(
-                  _gameNameFor(l10n, widget.state.gameTypeCode),
-                ),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: context.textPrimary,
-                  fontFamily: AppTheme.fontFamily,
-                ),
-              ),
-            ),
-          ],
+        _CardTitle(
+          gameTypeCode: widget.state.gameTypeCode,
+          title: l10n.handshakeGameIncomingTitle(widget.peerName, game),
         ),
         const SizedBox(height: AppTheme.spacing12),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: disabled ? null : () => _respond(accept: true),
-                icon: _responding && _respondingAccept
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
-                    : const Icon(Icons.check, size: 16),
-                label: Text(l10n.sipPlayOfferAccept),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AccentColors.green,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(34),
-                ),
-              ),
-            ),
-            const SizedBox(width: AppTheme.spacing8),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: disabled ? null : () => _respond(accept: false),
-                icon: _responding && !_respondingAccept
-                    ? SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            AccentColors.red,
-                          ),
-                        ),
-                      )
-                    : const Icon(Icons.close, size: 16),
-                label: Text(l10n.sipPlayOfferDecline),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AccentColors.red,
-                  side: BorderSide(
-                    color: AccentColors.red.withValues(alpha: 0.6),
-                  ),
-                  minimumSize: const Size.fromHeight(34),
-                ),
-              ),
-            ),
-          ],
-        ),
+        if (stacked) ...[
+          accept,
+          const SizedBox(height: AppTheme.spacing8),
+          decline,
+        ] else
+          Row(
+            children: [
+              Expanded(child: decline),
+              const SizedBox(width: AppTheme.spacing8),
+              Expanded(child: accept),
+            ],
+          ),
+        if (_refusal != null) ...[
+          const SizedBox(height: AppTheme.spacing8),
+          HandshakeNotSentNotice(
+            reason: _refusal!,
+            onRetry: _refusal == HandshakeNotSentReason.blocked
+                ? null
+                : () => _respond(accept: _refusedAccept),
+          ),
+        ],
       ],
     );
   }
 
   Future<void> _respond({required bool accept}) async {
-    if (_responding) return; // double-tap guard
-    final l10n = context.l10n;
-    final peerHex = '0x${widget.peerNodeId.toRadixString(16)}';
-
+    if (_responding) return;
+    final peerHex = '0x${widget.state.instanceId.toRadixString(16)}';
     AppLogging.sipPlay(
       accept
-          ? 'PLAY_ACCEPT_TAP peer=$peerHex '
-                'instance=0x${widget.state.instanceId.toRadixString(16)}'
-          : 'PLAY_DECLINE_TAP peer=$peerHex '
-                'instance=0x${widget.state.instanceId.toRadixString(16)}',
+          ? 'PLAY_ACCEPT_TAP instance=$peerHex'
+          : 'PLAY_DECLINE_TAP instance=$peerHex',
     );
-
     setState(() {
       _responding = true;
       _respondingAccept = accept;
+      _refusal = null;
     });
-
     ref.read(hapticServiceProvider).trigger(HapticType.medium);
-    final router = ref.read(sipDmRouterProvider);
-
-    final envelope = SipPlayEnvelope(
-      typeAndVersion: SipPlayConstants.envelopeTypeAndVersionV1,
-      gameTypeCode: widget.state.gameTypeCode,
-      instanceId: widget.state.instanceId,
-      action: accept ? SipPlayAction.accept : SipPlayAction.decline,
-      // Strict-seq: response is always seq=1, paired with the offer's
-      // seq=0. The engine rejects anything else.
-      seq: widget.state.lastAppliedSeq + 1,
-      gamePayload: Uint8List(0),
-    );
-    final bytes = SipPlayCodec.encode(envelope);
-    if (bytes == null) {
-      AppLogging.sipPlay(
-        accept
-            ? 'PLAY_ACCEPT_FAIL reason=encode '
-                  'instance=0x${widget.state.instanceId.toRadixString(16)}'
-            : 'PLAY_DECLINE_FAIL reason=encode '
-                  'instance=0x${widget.state.instanceId.toRadixString(16)}',
-      );
-      if (mounted) setState(() => _responding = false);
-      return;
-    }
-    final SipDmRouterOutcome outcome;
-    try {
-      outcome = await router.sendPlay(
-        sessionTag: widget.sessionTag,
-        playPayload: bytes,
-      );
-    } catch (err) {
-      // Defensive: if the send path throws synchronously (e.g. a
-      // native plugin dlopen failure on a misbuilt iOS Runner), the
-      // outcome-based branches below never fire and the spinner would
-      // remain forever. Always re-enable the buttons and surface a
-      // generic failure snackbar.
-      AppLogging.sipPlay(
-        'PLAY_${accept ? 'ACCEPT' : 'DECLINE'}_FAIL reason=throw '
-        'detail=${err.runtimeType} peer=$peerHex '
-        'instance=0x${widget.state.instanceId.toRadixString(16)}',
-      );
-      if (mounted) {
-        setState(() => _responding = false);
-        showErrorSnackBar(context, l10n.sipDmSessionClosed);
-      }
-      return;
-    }
+    final result = await ref
+        .read(handshakeGameActionsProvider)
+        .respond(
+          sessionTag: widget.sessionTag,
+          state: widget.state,
+          accept: accept,
+        );
     if (!mounted) return;
-    if (!outcome.isOk) {
+    if (result.isAccepted) {
       AppLogging.sipPlay(
         accept
-            ? 'PLAY_ACCEPT_FAIL reason=${outcome.error?.name} peer=$peerHex '
-                  'instance=0x${widget.state.instanceId.toRadixString(16)}'
-            : 'PLAY_DECLINE_FAIL reason=${outcome.error?.name} peer=$peerHex '
-                  'instance=0x${widget.state.instanceId.toRadixString(16)}',
+            ? 'PLAY_ACCEPT_SUCCESS instance=$peerHex'
+            : 'PLAY_DECLINE_SUCCESS instance=$peerHex',
       );
-      setState(() => _responding = false);
-      final message = switch (outcome.error) {
-        SipDmSendError.peerBlocked => l10n.sipDmPeerBlocked,
-        SipDmSendError.peerRateLimited => l10n.sipDmPeerRateLimited,
-        SipDmSendError.budgetExhausted => l10n.sipDmBudgetExhausted,
-        SipDmSendError.peerUnsupported => l10n.sipPlayPeerUnsupported,
-        _ => l10n.sipDmSessionClosed,
-      };
-      showErrorSnackBar(context, message);
+      // The game's state advances and this card is replaced; keep the
+      // buttons locked until then.
       return;
     }
     AppLogging.sipPlay(
       accept
-          ? 'PLAY_ACCEPT_SUCCESS peer=$peerHex '
-                'instance=0x${widget.state.instanceId.toRadixString(16)}'
-          : 'PLAY_DECLINE_SUCCESS peer=$peerHex '
-                'instance=0x${widget.state.instanceId.toRadixString(16)}',
+          ? 'PLAY_ACCEPT_FAIL reason=${result.reason?.name} instance=$peerHex'
+          : 'PLAY_DECLINE_FAIL reason=${result.reason?.name} instance=$peerHex',
     );
-    // Don't clear _responding - the engine state has flipped to
-    // active (or declinedByLocal), the dispatcher will swap _BoardSection
-    // in on the next rebuild and this State is disposed cleanly.
+    ref.read(hapticServiceProvider).trigger(HapticType.error);
+    setState(() {
+      _responding = false;
+      _refusal = result.reason ?? HandshakeNotSentReason.failed;
+      _refusedAccept = accept;
+    });
   }
 }
 
-/// Active / terminal board view with optimistic move handling.
-///
-/// Local UI state added on top of the engine:
-///   - `_pendingMove`: a TttMove the local user just tapped that has
-///     not yet been reflected in `widget.state.board`. Renders as a
-///     pulsing ghost on the target cell.
-///   - `_interactionLock`: while a pending move is in flight no
-///     further taps register, preventing double-sends.
-///
-/// **The pending overlay never enters the entry log** - it's pure
-/// UI. The instant the engine state advances and the cell shows the
-/// expected mark, `didUpdateWidget` clears the overlay. If the send
-/// fails the overlay clears too because the engine never saw it.
-class _TttBoardSection extends ConsumerStatefulWidget {
-  final TttInstanceState state;
-  final int sessionTag;
-  final bool peerBlocked;
-  final int entryTimestampMs;
-  final VoidCallback? onDismiss;
-  const _TttBoardSection({
+/// The board for any game, in play or finished. Game specifics come from
+/// [adapter]; this section owns the move being sent, the refusal notice
+/// and the Resign and Dismiss actions.
+class _BoardSection<S extends SipPlayInstanceState, M extends Object>
+    extends ConsumerStatefulWidget {
+  const _BoardSection({
+    super.key,
     required this.state,
+    required this.adapter,
     required this.sessionTag,
-    required this.entryTimestampMs,
-    required this.onDismiss,
+    required this.peerName,
     required this.peerBlocked,
+    required this.onDismiss,
   });
 
+  final S state;
+  final HandshakeGameAdapter<S, M> adapter;
+  final int sessionTag;
+  final String peerName;
+  final bool peerBlocked;
+  final VoidCallback? onDismiss;
+
   @override
-  ConsumerState<_TttBoardSection> createState() => _TttBoardSectionState();
+  ConsumerState<_BoardSection<S, M>> createState() =>
+      _BoardSectionState<S, M>();
 }
 
-class _TttBoardSectionState extends ConsumerState<_TttBoardSection>
+class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
+    extends ConsumerState<_BoardSection<S, M>>
     with LifecycleSafeMixin {
-  /// Optimistic-overlay move. Never mutated by the engine - set when
-  /// the user taps a legal cell, cleared when the engine state
-  /// advances OR a send-error returns.
-  TttMove? _pendingMove;
+  static final ButtonStyle _actionStyle = IconButton.styleFrom(
+    minimumSize: const Size.square(kMinInteractiveDimension),
+  );
 
-  /// Defensive guard against double-tapping the same cell while the
-  /// router is in flight. The pending overlay already stops the
-  /// child board from registering further taps but this lock also
-  /// suppresses re-entry into `_sendMove`.
+  /// The move with the router. It never enters the entry log; it clears
+  /// when the router answers or the game's state advances.
+  M? _pendingMove;
+
+  /// Locks taps while a move or resignation is with the router.
   bool _interactionLock = false;
 
+  /// Why the last action was refused, and how to retry it.
+  HandshakeNotSentReason? _refusal;
+  VoidCallback? _retry;
+
   @override
-  void didUpdateWidget(covariant _TttBoardSection oldWidget) {
+  void didUpdateWidget(covariant _BoardSection<S, M> oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    // Audio cues on lifecycle transitions. The engine state is the
-    // authoritative trigger - we compare the previous frame's status
-    // with the current frame's, so each cue fires exactly once per
-    // transition regardless of how many rebuilds happen between.
-    final prevStatus = oldWidget.state.status;
-    final nextStatus = widget.state.status;
-    final instanceHex = '0x${widget.state.instanceId.toRadixString(16)}';
-    if (prevStatus != nextStatus) {
+    if (oldWidget.state.lastAppliedSeq != widget.state.lastAppliedSeq &&
+        _pendingMove != null) {
       AppLogging.sipPlay(
-        'BOARD_STATUS_CHANGE instance=$instanceHex '
-        '${prevStatus.name}->${nextStatus.name}',
-      );
-      // pendingOffer → active = "game starts" for both sides.
-      if (prevStatus == SipPlayInstanceStatus.pendingOffer &&
-          nextStatus == SipPlayInstanceStatus.active) {
-        ref.read(sipPlaySoundServiceProvider).play(SipPlaySoundCue.gameStart);
-      }
-      // Any → declined = the offer was rejected (either side).
-      // Reuses the handshake-decline SFX so the user has one
-      // consistent "no thanks" cue across SIP layers.
-      if (nextStatus == SipPlayInstanceStatus.declinedByLocal ||
-          nextStatus == SipPlayInstanceStatus.declinedByRemote) {
-        ref
-            .read(sipPlaySoundServiceProvider)
-            .play(SipPlaySoundCue.rejectedDeclined);
-      }
-    }
-    if (oldWidget.state.lastAppliedSeq != widget.state.lastAppliedSeq) {
-      AppLogging.sipPlay(
-        'BOARD_SEQ_ADVANCE instance=$instanceHex '
-        '${oldWidget.state.lastAppliedSeq}->${widget.state.lastAppliedSeq} '
-        'turn=${widget.state.turn?.name ?? "null"} '
-        'isLocalTurn=${widget.state.isLocalTurn}',
-      );
-    }
-
-    final pending = _pendingMove;
-    if (pending == null) return;
-    // Engine state caught up - the cell now holds the expected mark.
-    // Clear the overlay so the confirmed glyph renders normally.
-    final boardCell = widget.state.board.cells[pending.cell];
-    if (boardCell == pending.mark) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_RESOLVED instance=$instanceHex cell=${pending.cell}',
+        'PLAY_MOVE_RESOLVED '
+        'instance=0x${widget.state.instanceId.toRadixString(16)} '
+        'seq=${widget.state.lastAppliedSeq}',
       );
       _pendingMove = null;
       _interactionLock = false;
-    } else {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_PENDING_HOLDS instance=$instanceHex '
-        'cell=${pending.cell} expected=${pending.mark.name} '
-        'actual=${boardCell?.name ?? "null"}',
-      );
     }
   }
 
@@ -755,302 +679,162 @@ class _TttBoardSectionState extends ConsumerState<_TttBoardSection>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = widget.state;
-
-    final boardEnabled =
-        !widget.peerBlocked &&
-        state.status == SipPlayInstanceStatus.active &&
-        state.isLocalTurn &&
-        _pendingMove == null;
-
-    final canResign =
-        state.status == SipPlayInstanceStatus.active && !widget.peerBlocked;
-
-    final isDeclined =
+    final adapter = widget.adapter;
+    final active = state.status == SipPlayInstanceStatus.active;
+    final declined =
         state.status == SipPlayInstanceStatus.declinedByLocal ||
         state.status == SipPlayInstanceStatus.declinedByRemote;
-
-    AppLogging.sipPlay(
-      'BOARD_SECTION_BUILD instance=0x${state.instanceId.toRadixString(16)} '
-      'boardEnabled=$boardEnabled '
-      'peerBlocked=${widget.peerBlocked} '
-      'statusActive=${state.status == SipPlayInstanceStatus.active} '
-      'status=${state.status.name} '
-      'isLocalTurn=${state.isLocalTurn} '
-      'turn=${state.turn?.name ?? "null"} '
-      'localMark=${state.localMark?.name ?? "null"} '
-      'pendingMoveCell=${_pendingMove?.cell ?? "null"} '
-      'interactionLock=$_interactionLock',
+    final boardEnabled =
+        !widget.peerBlocked &&
+        active &&
+        state.isLocalTurn &&
+        _pendingMove == null &&
+        !_interactionLock;
+    final localWon = adapter.localWon(state);
+    final caption = playStatusCaption(
+      l10n,
+      status: state.status,
+      isLocalTurn: state.isLocalTurn,
+      localWon: localWon,
+      sending: _pendingMove != null,
+      peerName: widget.peerName,
     );
+    final legend = adapter.legend(l10n, state, widget.peerName);
+
+    Widget? action;
+    if (active && !widget.peerBlocked) {
+      action = IconButton(
+        onPressed: _interactionLock ? null : _confirmResign,
+        tooltip: l10n.sipPlayResign,
+        style: _actionStyle,
+        icon: Icon(Icons.flag_outlined, color: context.errorTextColor),
+      );
+    } else if (state.isTerminal) {
+      action = IconButton(
+        onPressed: _dismiss,
+        tooltip: l10n.handshakeGameDismiss,
+        style: _actionStyle,
+        icon: Icon(Icons.close_rounded, color: context.textSecondary),
+      );
+    }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header row: title + (optional) pulse turn dot + status
-        // caption + resign button (top-right, low-prominence).
-        Row(
-          children: [
-            Text(
-              l10n.sipPlayGameTicTacToe,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: context.textPrimary,
-                fontFamily: AppTheme.fontFamily,
-              ),
-            ),
-            const SizedBox(width: AppTheme.spacing8),
-            if (state.isLocalTurn &&
-                state.status == SipPlayInstanceStatus.active)
-              PlayTurnPulseDot(color: context.accentColor),
-            const SizedBox(width: AppTheme.spacing4),
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: PlayStatusBanner(
-                  isLocalTurn: state.isLocalTurn,
-                  isActive: state.status == SipPlayInstanceStatus.active,
-                  localWon:
-                      state.status == SipPlayInstanceStatus.won &&
-                      state.winner == state.localMark,
-                  remoteWon:
-                      state.status == SipPlayInstanceStatus.won &&
-                      state.winner == state.remoteMark,
-                  draw: state.status == SipPlayInstanceStatus.draw,
-                  localResigned:
-                      state.status == SipPlayInstanceStatus.resignedByLocal,
-                  remoteResigned:
-                      state.status == SipPlayInstanceStatus.resignedByRemote,
-                  localDeclined:
-                      state.status == SipPlayInstanceStatus.declinedByLocal,
-                  remoteDeclined:
-                      state.status == SipPlayInstanceStatus.declinedByRemote,
-                ),
-              ),
-            ),
-            if (canResign)
-              Padding(
-                padding: const EdgeInsets.only(left: AppTheme.spacing4),
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: IconButton(
-                    onPressed: _confirmResign,
-                    padding: EdgeInsets.zero,
-                    iconSize: 16,
-                    splashRadius: 18,
-                    tooltip: l10n.sipPlayResign,
-                    icon: Icon(
-                      Icons.flag_outlined,
-                      color: SemanticColors.error.withValues(alpha: 0.85),
-                    ),
-                  ),
-                ),
-              ),
-            if (isDeclined && widget.onDismiss != null)
-              Padding(
-                padding: const EdgeInsets.only(left: AppTheme.spacing4),
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: IconButton(
-                    onPressed: widget.onDismiss,
-                    padding: EdgeInsets.zero,
-                    iconSize: 16,
-                    splashRadius: 18,
-                    tooltip: l10n.sipDmActionDelete,
-                    icon: Icon(
-                      Icons.close_rounded,
-                      color: context.textTertiary,
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        _CardTitle(
+          gameTypeCode: state.gameTypeCode,
+          title: handshakeGameName(l10n, state.gameTypeCode),
+          action: action,
         ),
-        // The header→board spacer renders only when the board itself
-        // does. On terminal-declined cards the board is hidden, and
-        // an orphan spacer would leave the card visibly bottom-heavy
-        // (more whitespace under the header than above it).
-        if (state.status != SipPlayInstanceStatus.declinedByLocal &&
-            state.status != SipPlayInstanceStatus.declinedByRemote) ...[
+        const SizedBox(height: AppTheme.spacing4),
+        PlayStatusBanner(
+          caption: caption,
+          isLocalTurn: active && state.isLocalTurn && _pendingMove == null,
+          outcome: playOutcomeStyle(
+            context,
+            status: state.status,
+            localWon: localWon,
+          ),
+        ),
+        if (!declined) ...[
           const SizedBox(height: AppTheme.spacing8),
-          TttBoardWidget(
-            board: state.board,
-            localMark: state.localMark,
+          adapter.board(
+            state: state,
+            peerName: widget.peerName,
             enabled: boardEnabled,
-            pendingMove: _pendingMove,
-            onCellTap: _onCellTap,
+            pending: _pendingMove,
+            onTarget: _onTarget,
           ),
-        ],
-        if (isDeclined) ...[
-          const SizedBox(height: AppTheme.spacing4),
-          Text(
-            // Format with the user's locale + 24/12-hour preference,
-            // matching the style text bubbles use just below the body.
-            TimeOfDay.fromDateTime(
-              DateTime.fromMillisecondsSinceEpoch(widget.entryTimestampMs),
-            ).format(context),
-            style: TextStyle(
-              fontSize: 10,
-              color: context.textTertiary,
-              fontFamily: AppTheme.fontFamily,
+          if (legend != null) ...[
+            const SizedBox(height: AppTheme.spacing4),
+            Text(
+              legend,
+              style: context.bodySmallStyle?.copyWith(
+                color: context.textSecondary,
+              ),
             ),
-          ),
+          ],
+        ],
+        if (_refusal != null) ...[
+          const SizedBox(height: AppTheme.spacing8),
+          HandshakeNotSentNotice(reason: _refusal!, onRetry: _retry),
         ],
       ],
     );
   }
 
-  void _onCellTap(int cell) {
+  void _onTarget(int target) {
     final state = widget.state;
     final instanceHex = '0x${state.instanceId.toRadixString(16)}';
+    if (_interactionLock || !state.isLocalTurn) {
+      AppLogging.sipPlay(
+        'PLAY_MOVE_TAP_IGNORED instance=$instanceHex target=$target '
+        'lock=$_interactionLock isLocalTurn=${state.isLocalTurn}',
+      );
+      return;
+    }
+    final move = widget.adapter.moveAt(state, target);
+    if (move == null) {
+      AppLogging.sipPlay(
+        'PLAY_MOVE_TAP_IGNORED reason=illegal instance=$instanceHex '
+        'target=$target',
+      );
+      return;
+    }
     AppLogging.sipPlay(
-      'PLAY_MOVE_TAP_ENTER instance=$instanceHex cell=$cell '
-      'interactionLock=$_interactionLock '
-      'localMark=${state.localMark?.name ?? "null"} '
-      'isLocalTurn=${state.isLocalTurn} '
-      'turn=${state.turn?.name ?? "null"} '
-      'status=${state.status.name} '
-      'cellMark=${state.board.cells[cell]?.name ?? "null"} '
-      'isLegal=${state.board.isLegalMove(cell)}',
+      'PLAY_MOVE_TAP instance=$instanceHex target=$target pending=true',
     );
-    if (_interactionLock) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=interactionLock '
-        'instance=$instanceHex cell=$cell',
-      );
-      return;
-    }
-    if (state.localMark == null) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=noLocalMark '
-        'instance=$instanceHex cell=$cell status=${state.status.name}',
-      );
-      return;
-    }
-    if (!state.isLocalTurn) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=notLocalTurn '
-        'instance=$instanceHex cell=$cell '
-        'turn=${state.turn?.name ?? "null"} '
-        'localMark=${state.localMark?.name ?? "null"} '
-        'status=${state.status.name}',
-      );
-      return;
-    }
-    if (!state.board.isLegalMove(cell)) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=illegalMove '
-        'instance=$instanceHex cell=$cell '
-        'cellMark=${state.board.cells[cell]?.name ?? "null"}',
-      );
-      return;
-    }
-
-    final mark = state.localMark!;
-    AppLogging.sipPlay(
-      'PLAY_MOVE_TAP instance=$instanceHex cell=$cell pending=true',
-    );
-    setState(() {
-      _pendingMove = TttMove(cell: cell, mark: mark);
-      _interactionLock = true;
-    });
-    _sendMove(cell: cell, mark: mark);
+    _sendMove(move);
   }
 
-  Future<void> _sendMove({required int cell, required TttMark mark}) async {
-    final l10n = context.l10n;
+  Future<void> _sendMove(M move) async {
     final state = widget.state;
+    setState(() {
+      _pendingMove = move;
+      _interactionLock = true;
+      _refusal = null;
+      _retry = null;
+    });
     ref.read(hapticServiceProvider).trigger(HapticType.selection);
-    final router = ref.read(sipDmRouterProvider);
-
-    final movePayload = TttCodec.encodeMove(TttMove(cell: cell, mark: mark));
-    if (movePayload == null) {
-      AppLogging.sipPlay(
-        'move_encode_failed cell=$cell '
-        'instance=0x${state.instanceId.toRadixString(16)}',
-      );
-      _clearPending();
-      return;
-    }
-
-    final envelope = SipPlayEnvelope(
-      typeAndVersion: SipPlayConstants.envelopeTypeAndVersionV1,
-      gameTypeCode: state.gameTypeCode,
-      instanceId: state.instanceId,
-      action: SipPlayAction.move,
-      seq: state.lastAppliedSeq + 1,
-      gamePayload: movePayload,
-    );
-    final bytes = SipPlayCodec.encode(envelope);
-    if (bytes == null) {
-      AppLogging.sipPlay(
-        'move_envelope_encode_failed '
-        'instance=0x${state.instanceId.toRadixString(16)}',
-      );
-      _clearPending();
+    final bytes = widget.adapter.encode(move);
+    final result = bytes == null
+        ? const HandshakeGameSendResult.notSent(HandshakeNotSentReason.failed)
+        : await ref
+              .read(handshakeGameActionsProvider)
+              .move(
+                sessionTag: widget.sessionTag,
+                state: state,
+                movePayload: bytes,
+              );
+    if (!mounted) return;
+    if (result.isAccepted) {
+      // The local entry is appended and the card moves to it; the
+      // pending move clears when the state advances.
       return;
     }
     AppLogging.sipPlay(
-      'move_attempt instance=0x${state.instanceId.toRadixString(16)} '
-      'cell=$cell seq=${envelope.seq} bytes=${bytes.length}',
+      'move_blocked reason=${result.reason?.name} '
+      'instance=0x${state.instanceId.toRadixString(16)}',
     );
-
-    final outcome = await router.sendPlay(
-      sessionTag: widget.sessionTag,
-      playPayload: bytes,
-    );
-    if (!mounted) {
-      AppLogging.sipPlay(
-        'move_after_send_unmounted '
-        'instance=0x${state.instanceId.toRadixString(16)} cell=$cell',
-      );
-      return;
-    }
-    if (!outcome.isOk) {
-      final message = switch (outcome.error) {
-        SipDmSendError.peerBlocked => l10n.sipDmPeerBlocked,
-        SipDmSendError.peerRateLimited => l10n.sipDmPeerRateLimited,
-        SipDmSendError.budgetExhausted => l10n.sipDmBudgetExhausted,
-        SipDmSendError.peerUnsupported => l10n.sipPlayPeerUnsupported,
-        _ => l10n.sipDmSessionClosed,
-      };
-      AppLogging.sipPlay(
-        'move_blocked reason=${outcome.error?.name} '
-        'instance=0x${state.instanceId.toRadixString(16)} cell=$cell',
-      );
-      // Send failed - engine state never advanced, so the pending
-      // overlay must be cleared explicitly here. didUpdateWidget
-      // would clear it on a successful send because the cell flips
-      // to the target mark; a failure leaves the cell empty so the
-      // overlay would otherwise stick forever.
-      _clearPending();
-      showErrorSnackBar(context, message);
-      return;
-    }
-    AppLogging.sipPlay(
-      'move_send_ok instance=0x${state.instanceId.toRadixString(16)} '
-      'cell=$cell seq=${envelope.seq} bytes=${bytes.length}',
-    );
-    // Success path: engine state will rebuild this widget; clearing
-    // is handled in didUpdateWidget once the cell shows the target
-    // mark.
+    ref.read(hapticServiceProvider).trigger(HapticType.error);
+    _refuse(result, () => _sendMove(move));
   }
 
-  void _clearPending() {
-    if (!mounted) return;
+  void _refuse(HandshakeGameSendResult result, VoidCallback retry) {
+    final reason = result.reason ?? HandshakeNotSentReason.failed;
     setState(() {
       _pendingMove = null;
       _interactionLock = false;
+      _refusal = reason;
+      // Retrying is always the user's tap, and never offered when the
+      // person is blocked.
+      _retry = reason == HandshakeNotSentReason.blocked ? null : retry;
     });
   }
 
   Future<void> _confirmResign() async {
     final l10n = context.l10n;
-    final state = widget.state;
     ref.read(hapticServiceProvider).trigger(HapticType.heavy);
-    final router = ref.read(sipDmRouterProvider);
-
     final confirmed = await AppBottomSheet.showConfirm(
       context: context,
       title: l10n.sipPlayResignConfirmTitle,
@@ -1059,516 +843,105 @@ class _TttBoardSectionState extends ConsumerState<_TttBoardSection>
       cancelLabel: l10n.sipPlayResignConfirmCancel,
       isDestructive: true,
     );
-    if (confirmed != true) return;
-
-    final envelope = SipPlayEnvelope(
-      typeAndVersion: SipPlayConstants.envelopeTypeAndVersionV1,
-      gameTypeCode: state.gameTypeCode,
-      instanceId: state.instanceId,
-      action: SipPlayAction.resign,
-      seq: state.lastAppliedSeq + 1,
-      gamePayload: Uint8List(0),
-    );
-    final bytes = SipPlayCodec.encode(envelope);
-    if (bytes == null) return;
-    final outcome = await router.sendPlay(
-      sessionTag: widget.sessionTag,
-      playPayload: bytes,
-    );
-    if (!mounted) return;
-    if (!outcome.isOk) {
-      AppLogging.sipPlay(
-        'resign_blocked reason=${outcome.error?.name} '
-        'instance=0x${state.instanceId.toRadixString(16)}',
-      );
-    }
-  }
-}
-
-/// Active / terminal Connect Four board view with optimistic move
-/// handling. Mirrors [_TttBoardSection]'s lifecycle 1:1 - same audio
-/// cues, same pending-overlay + interaction-lock pattern, same
-/// dismiss + resign affordances. Differences are confined to the
-/// inner board widget (column-tap C4 grid instead of cell-tap TTT
-/// grid), the move encoding (C4Codec), and the pending-resolution
-/// check (compare against the disc that lands at gravity row, not a
-/// fixed cell index).
-class _C4BoardSection extends ConsumerStatefulWidget {
-  final C4InstanceState state;
-  final int sessionTag;
-  final bool peerBlocked;
-  final int entryTimestampMs;
-  final VoidCallback? onDismiss;
-  const _C4BoardSection({
-    required this.state,
-    required this.sessionTag,
-    required this.entryTimestampMs,
-    required this.onDismiss,
-    required this.peerBlocked,
-  });
-
-  @override
-  ConsumerState<_C4BoardSection> createState() => _C4BoardSectionState();
-}
-
-class _C4BoardSectionState extends ConsumerState<_C4BoardSection>
-    with LifecycleSafeMixin {
-  C4Move? _pendingMove;
-  bool _interactionLock = false;
-
-  @override
-  void didUpdateWidget(covariant _C4BoardSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    final prevStatus = oldWidget.state.status;
-    final nextStatus = widget.state.status;
-    final instanceHex = '0x${widget.state.instanceId.toRadixString(16)}';
-    if (prevStatus != nextStatus) {
-      AppLogging.sipPlay(
-        'BOARD_STATUS_CHANGE instance=$instanceHex '
-        '${prevStatus.name}->${nextStatus.name}',
-      );
-      if (prevStatus == SipPlayInstanceStatus.pendingOffer &&
-          nextStatus == SipPlayInstanceStatus.active) {
-        ref.read(sipPlaySoundServiceProvider).play(SipPlaySoundCue.gameStart);
-      }
-      if (nextStatus == SipPlayInstanceStatus.declinedByLocal ||
-          nextStatus == SipPlayInstanceStatus.declinedByRemote) {
-        ref
-            .read(sipPlaySoundServiceProvider)
-            .play(SipPlaySoundCue.rejectedDeclined);
-      }
-    }
-    if (oldWidget.state.lastAppliedSeq != widget.state.lastAppliedSeq) {
-      AppLogging.sipPlay(
-        'BOARD_SEQ_ADVANCE instance=$instanceHex '
-        '${oldWidget.state.lastAppliedSeq}->${widget.state.lastAppliedSeq} '
-        'turn=${widget.state.turn?.name ?? "null"} '
-        'isLocalTurn=${widget.state.isLocalTurn}',
-      );
-    }
-
-    final pending = _pendingMove;
-    if (pending == null) return;
-    // Engine state caught up - the disc with our pending colour has
-    // landed somewhere in the targeted column. Find the topmost disc
-    // there: if it's our pending mark, the move resolved.
-    final topRow = _topFilledRow(widget.state.board, pending.column);
-    final topDisc = topRow == null
-        ? null
-        : widget.state.board.cellAt(topRow, pending.column);
-    if (topDisc == pending.disc) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_RESOLVED instance=$instanceHex column=${pending.column}',
-      );
-      _pendingMove = null;
-      _interactionLock = false;
-    } else {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_PENDING_HOLDS instance=$instanceHex '
-        'column=${pending.column} expected=${pending.disc.name} '
-        'actual=${topDisc?.name ?? "null"}',
-      );
-    }
+    if (confirmed != true || !mounted) return;
+    await _sendResign();
   }
 
-  int? _topFilledRow(C4Board board, int column) {
-    for (var r = 0; r < C4Board.rows; r += 1) {
-      if (board.cellAt(r, column) != null) return r;
-    }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final state = widget.state;
-
-    final boardEnabled =
-        !widget.peerBlocked &&
-        state.status == SipPlayInstanceStatus.active &&
-        state.isLocalTurn &&
-        _pendingMove == null;
-
-    final canResign =
-        state.status == SipPlayInstanceStatus.active && !widget.peerBlocked;
-
-    final isDeclined =
-        state.status == SipPlayInstanceStatus.declinedByLocal ||
-        state.status == SipPlayInstanceStatus.declinedByRemote;
-
-    AppLogging.sipPlay(
-      'BOARD_SECTION_BUILD instance=0x${state.instanceId.toRadixString(16)} '
-      'game=c4 boardEnabled=$boardEnabled '
-      'peerBlocked=${widget.peerBlocked} '
-      'statusActive=${state.status == SipPlayInstanceStatus.active} '
-      'status=${state.status.name} '
-      'isLocalTurn=${state.isLocalTurn} '
-      'turn=${state.turn?.name ?? "null"} '
-      'localDisc=${state.localDisc?.name ?? "null"} '
-      'pendingColumn=${_pendingMove?.column ?? "null"} '
-      'interactionLock=$_interactionLock',
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              l10n.sipPlayGameConnectFour,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: context.textPrimary,
-                fontFamily: AppTheme.fontFamily,
-              ),
-            ),
-            const SizedBox(width: AppTheme.spacing8),
-            if (state.isLocalTurn &&
-                state.status == SipPlayInstanceStatus.active)
-              PlayTurnPulseDot(color: context.accentColor),
-            const SizedBox(width: AppTheme.spacing4),
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: PlayStatusBanner(
-                  isLocalTurn: state.isLocalTurn,
-                  isActive: state.status == SipPlayInstanceStatus.active,
-                  localWon:
-                      state.status == SipPlayInstanceStatus.won &&
-                      state.winner == state.localDisc,
-                  remoteWon:
-                      state.status == SipPlayInstanceStatus.won &&
-                      state.winner == state.remoteDisc,
-                  draw: state.status == SipPlayInstanceStatus.draw,
-                  localResigned:
-                      state.status == SipPlayInstanceStatus.resignedByLocal,
-                  remoteResigned:
-                      state.status == SipPlayInstanceStatus.resignedByRemote,
-                  localDeclined:
-                      state.status == SipPlayInstanceStatus.declinedByLocal,
-                  remoteDeclined:
-                      state.status == SipPlayInstanceStatus.declinedByRemote,
-                ),
-              ),
-            ),
-            if (canResign)
-              Padding(
-                padding: const EdgeInsets.only(left: AppTheme.spacing4),
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: IconButton(
-                    onPressed: _confirmResign,
-                    padding: EdgeInsets.zero,
-                    iconSize: 16,
-                    splashRadius: 18,
-                    tooltip: l10n.sipPlayResign,
-                    icon: Icon(
-                      Icons.flag_outlined,
-                      color: SemanticColors.error.withValues(alpha: 0.85),
-                    ),
-                  ),
-                ),
-              ),
-            if (isDeclined && widget.onDismiss != null)
-              Padding(
-                padding: const EdgeInsets.only(left: AppTheme.spacing4),
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: IconButton(
-                    onPressed: widget.onDismiss,
-                    padding: EdgeInsets.zero,
-                    iconSize: 16,
-                    splashRadius: 18,
-                    tooltip: l10n.sipDmActionDelete,
-                    icon: Icon(
-                      Icons.close_rounded,
-                      color: context.textTertiary,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        if (state.status != SipPlayInstanceStatus.declinedByLocal &&
-            state.status != SipPlayInstanceStatus.declinedByRemote) ...[
-          const SizedBox(height: AppTheme.spacing8),
-          C4BoardWidget(
-            board: state.board,
-            localDisc: state.localDisc,
-            enabled: boardEnabled,
-            pendingMove: _pendingMove,
-            onColumnTap: _onColumnTap,
-          ),
-        ],
-        if (isDeclined) ...[
-          const SizedBox(height: AppTheme.spacing4),
-          Text(
-            TimeOfDay.fromDateTime(
-              DateTime.fromMillisecondsSinceEpoch(widget.entryTimestampMs),
-            ).format(context),
-            style: TextStyle(
-              fontSize: 10,
-              color: context.textTertiary,
-              fontFamily: AppTheme.fontFamily,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  void _onColumnTap(int column) {
-    final state = widget.state;
-    final instanceHex = '0x${state.instanceId.toRadixString(16)}';
-    AppLogging.sipPlay(
-      'PLAY_MOVE_TAP_ENTER instance=$instanceHex column=$column '
-      'interactionLock=$_interactionLock '
-      'localDisc=${state.localDisc?.name ?? "null"} '
-      'isLocalTurn=${state.isLocalTurn} '
-      'turn=${state.turn?.name ?? "null"} '
-      'status=${state.status.name} '
-      'columnFull=${!state.board.isLegalMove(column)}',
-    );
-    if (_interactionLock) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=interactionLock '
-        'instance=$instanceHex column=$column',
-      );
-      return;
-    }
-    if (state.localDisc == null) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=noLocalDisc '
-        'instance=$instanceHex column=$column status=${state.status.name}',
-      );
-      return;
-    }
-    if (!state.isLocalTurn) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=notLocalTurn '
-        'instance=$instanceHex column=$column '
-        'turn=${state.turn?.name ?? "null"} '
-        'localDisc=${state.localDisc?.name ?? "null"} '
-        'status=${state.status.name}',
-      );
-      return;
-    }
-    if (!state.board.isLegalMove(column)) {
-      AppLogging.sipPlay(
-        'PLAY_MOVE_TAP_IGNORED reason=columnFull '
-        'instance=$instanceHex column=$column',
-      );
-      return;
-    }
-
-    final disc = state.localDisc!;
-    AppLogging.sipPlay(
-      'PLAY_MOVE_TAP instance=$instanceHex column=$column pending=true',
-    );
+  Future<void> _sendResign() async {
     setState(() {
-      _pendingMove = C4Move(column: column, disc: disc);
       _interactionLock = true;
+      _refusal = null;
+      _retry = null;
     });
-    _sendMove(column: column, disc: disc);
-  }
-
-  Future<void> _sendMove({required int column, required C4Disc disc}) async {
-    final l10n = context.l10n;
-    final state = widget.state;
-    ref.read(hapticServiceProvider).trigger(HapticType.selection);
-    final router = ref.read(sipDmRouterProvider);
-
-    final movePayload = C4Codec.encodeMove(C4Move(column: column, disc: disc));
-    if (movePayload == null) {
-      AppLogging.sipPlay(
-        'move_encode_failed column=$column '
-        'instance=0x${state.instanceId.toRadixString(16)}',
-      );
-      _clearPending();
-      return;
-    }
-
-    final envelope = SipPlayEnvelope(
-      typeAndVersion: SipPlayConstants.envelopeTypeAndVersionV1,
-      gameTypeCode: state.gameTypeCode,
-      instanceId: state.instanceId,
-      action: SipPlayAction.move,
-      seq: state.lastAppliedSeq + 1,
-      gamePayload: movePayload,
-    );
-    final bytes = SipPlayCodec.encode(envelope);
-    if (bytes == null) {
-      AppLogging.sipPlay(
-        'move_envelope_encode_failed '
-        'instance=0x${state.instanceId.toRadixString(16)}',
-      );
-      _clearPending();
-      return;
-    }
-    AppLogging.sipPlay(
-      'move_attempt instance=0x${state.instanceId.toRadixString(16)} '
-      'column=$column seq=${envelope.seq} bytes=${bytes.length}',
-    );
-
-    final outcome = await router.sendPlay(
-      sessionTag: widget.sessionTag,
-      playPayload: bytes,
-    );
-    if (!mounted) {
-      AppLogging.sipPlay(
-        'move_after_send_unmounted '
-        'instance=0x${state.instanceId.toRadixString(16)} column=$column',
-      );
-      return;
-    }
-    if (!outcome.isOk) {
-      final message = switch (outcome.error) {
-        SipDmSendError.peerBlocked => l10n.sipDmPeerBlocked,
-        SipDmSendError.peerRateLimited => l10n.sipDmPeerRateLimited,
-        SipDmSendError.budgetExhausted => l10n.sipDmBudgetExhausted,
-        SipDmSendError.peerUnsupported => l10n.sipPlayPeerUnsupported,
-        _ => l10n.sipDmSessionClosed,
-      };
-      AppLogging.sipPlay(
-        'move_blocked reason=${outcome.error?.name} '
-        'instance=0x${state.instanceId.toRadixString(16)} column=$column',
-      );
-      _clearPending();
-      showErrorSnackBar(context, message);
-      return;
-    }
-    AppLogging.sipPlay(
-      'move_send_ok instance=0x${state.instanceId.toRadixString(16)} '
-      'column=$column seq=${envelope.seq} bytes=${bytes.length}',
-    );
-  }
-
-  void _clearPending() {
+    final result = await ref
+        .read(handshakeGameActionsProvider)
+        .resign(sessionTag: widget.sessionTag, state: widget.state);
     if (!mounted) return;
-    setState(() {
-      _pendingMove = null;
-      _interactionLock = false;
-    });
+    if (result.isAccepted) return;
+    AppLogging.sipPlay(
+      'resign_blocked reason=${result.reason?.name} '
+      'instance=0x${widget.state.instanceId.toRadixString(16)}',
+    );
+    _refuse(result, _sendResign);
   }
 
-  Future<void> _confirmResign() async {
-    final l10n = context.l10n;
-    final state = widget.state;
-    ref.read(hapticServiceProvider).trigger(HapticType.heavy);
-    final router = ref.read(sipDmRouterProvider);
-
-    final confirmed = await AppBottomSheet.showConfirm(
-      context: context,
-      title: l10n.sipPlayResignConfirmTitle,
-      message: l10n.sipPlayResignConfirmBody,
-      confirmLabel: l10n.sipPlayResignConfirmAction,
-      cancelLabel: l10n.sipPlayResignConfirmCancel,
-      isDestructive: true,
-    );
-    if (confirmed != true) return;
-
-    final envelope = SipPlayEnvelope(
-      typeAndVersion: SipPlayConstants.envelopeTypeAndVersionV1,
-      gameTypeCode: state.gameTypeCode,
-      instanceId: state.instanceId,
-      action: SipPlayAction.resign,
-      seq: state.lastAppliedSeq + 1,
-      gamePayload: Uint8List(0),
-    );
-    final bytes = SipPlayCodec.encode(envelope);
-    if (bytes == null) return;
-    final outcome = await router.sendPlay(
-      sessionTag: widget.sessionTag,
-      playPayload: bytes,
-    );
-    if (!mounted) return;
-    if (!outcome.isOk) {
-      AppLogging.sipPlay(
-        'resign_blocked reason=${outcome.error?.name} '
-        'instance=0x${state.instanceId.toRadixString(16)}',
-      );
-    }
+  void _dismiss() {
+    ref.read(hapticServiceProvider).trigger(HapticType.light);
+    ref
+        .read(handshakeGameActionsProvider)
+        .removeLocally(
+          sessionTag: widget.sessionTag,
+          instanceId: widget.state.instanceId,
+        );
+    widget.onDismiss?.call();
   }
 }
 
 class _MalformedFallback extends StatelessWidget {
+  const _MalformedFallback();
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spacing6),
-      padding: const EdgeInsets.all(AppTheme.spacing12),
-      decoration: BoxDecoration(
-        color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        border: Border.all(color: SemanticColors.error.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: 18,
-            color: SemanticColors.error.withValues(alpha: 0.85),
-          ),
-          const SizedBox(width: AppTheme.spacing8),
-          Expanded(
-            child: Text(
-              l10n.sipPlayMalformedTitle,
-              style: TextStyle(
-                fontSize: 13,
-                color: context.textSecondary,
-                fontFamily: AppTheme.fontFamily,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return _FallbackCard(
+      icon: Icons.error_outline,
+      title: context.l10n.sipPlayMalformedTitle,
     );
   }
 }
 
 class _UnsupportedFallback extends StatelessWidget {
+  const _UnsupportedFallback();
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    return _FallbackCard(
+      icon: Icons.help_outline,
+      title: l10n.sipPlayUnsupportedGame,
+      body: l10n.sipPlayUnsupportedGameBody,
+    );
+  }
+}
+
+class _FallbackCard extends StatelessWidget {
+  const _FallbackCard({required this.icon, required this.title, this.body});
+
+  final IconData icon;
+  final String title;
+  final String? body;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: AppTheme.spacing6),
       padding: const EdgeInsets.all(AppTheme.spacing12),
       decoration: BoxDecoration(
         color: context.card,
         borderRadius: BorderRadius.circular(AppTheme.radius12),
-        border: Border.all(color: context.border.withValues(alpha: 0.4)),
+        border: Border.all(color: context.border),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.help_outline, size: 18, color: context.textTertiary),
+          ExcludeSemantics(child: Icon(icon, color: context.textSecondary)),
           const SizedBox(width: AppTheme.spacing8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.sipPlayUnsupportedGame,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  title,
+                  style: context.titleSmallStyle?.copyWith(
                     color: context.textPrimary,
-                    fontFamily: AppTheme.fontFamily,
                   ),
                 ),
-                const SizedBox(height: AppTheme.spacing2),
-                Text(
-                  l10n.sipPlayUnsupportedGameBody,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.textTertiary,
-                    fontFamily: AppTheme.fontFamily,
+                if (body != null)
+                  Text(
+                    body!,
+                    style: context.bodySecondaryStyle?.copyWith(
+                      color: context.textSecondary,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

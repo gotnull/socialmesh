@@ -54711,59 +54711,11 @@ abstract class AppLocalizations {
   /// **'Wants to connect'**
   String get sipHandshakePendingLabel;
 
-  /// Title for the SIP ephemeral DM screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh message'**
-  String get sipDmTitle;
-
-  /// Hint text for the DM message input field.
-  ///
-  /// In en, this message translates to:
-  /// **'Message…'**
-  String get sipDmInputHint;
-
-  /// Tooltip for the DM send button.
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get sipDmSendButton;
-
   /// Affordance shown when the user is scrolled up in a SIP DM conversation and can jump back to the newest messages.
   ///
   /// In en, this message translates to:
   /// **'Jump to latest'**
   String get sipDmJumpToLatest;
-
-  /// Empty state text when no messages in DM thread.
-  ///
-  /// In en, this message translates to:
-  /// **'No messages yet'**
-  String get sipDmEmptyState;
-
-  /// Description for the DM empty state.
-  ///
-  /// In en, this message translates to:
-  /// **'Send text, sketches, or start a tiny game.'**
-  String get sipDmEmptyDescription;
-
-  /// Error shown when a DM send fails because the global SIP airtime budget (1024 bytes / 60s) is exhausted. Distinct from per-peer rate limiting - this is the shared mesh budget.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending paused - mesh bandwidth limit reached. Try again shortly.'**
-  String get sipDmBudgetExhausted;
-
-  /// Error shown when a DM send fails because the local user has blocked the recipient. Surfaces the unblock path (SIP Hub Blocked section) so the user can recover from the state if they hit it accidentally.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve blocked this node - unblock from SIP Hub to send messages again.'**
-  String get sipDmPeerBlocked;
-
-  /// Error shown when a DM send fails because the per-peer × per-kind token bucket (text 6/60s, sketch 2/60s, reaction 6/60s) ran out. Distinct from sipDmBudgetExhausted, which is the global airtime cap.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending too fast - slow down for a moment.'**
-  String get sipDmPeerRateLimited;
 
   /// Message when trying to send on a closed session.
   ///
@@ -54771,227 +54723,11 @@ abstract class AppLocalizations {
   /// **'This conversation has ended.'**
   String get sipDmSessionClosed;
 
-  /// Error when DM send fails because the encoded text exceeds the SIP DM payload cap.
-  ///
-  /// In en, this message translates to:
-  /// **'Message is too long. Trim it to fit the {maxBytes}-byte limit.'**
-  String sipDmTextTooLong(int maxBytes);
-
-  /// Action to close a DM session.
-  ///
-  /// In en, this message translates to:
-  /// **'Close Session'**
-  String get sipDmCloseAction;
-
-  /// Overflow menu item that silences notifications for this peer's messages. Inbound DMs still arrive and are stored - only the system notification is suppressed. Reversible toggle.
-  ///
-  /// In en, this message translates to:
-  /// **'Mute notifications'**
-  String get sipDmMenuMute;
-
-  /// Overflow menu item shown when this peer is currently muted. Re-enables notifications for inbound messages from this peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Unmute notifications'**
-  String get sipDmMenuUnmute;
-
-  /// Overflow menu item that persistently blocks the peer. Future inbound HELLO / DM / MRRP frames are silently dropped at the protocol layer. Local conversation history is preserved.
-  ///
-  /// In en, this message translates to:
-  /// **'Block'**
-  String get sipDmMenuBlock;
-
-  /// Overflow menu item that drops the in-memory secure (X25519) session keys for this peer. The next outbound DM will renegotiate fresh ephemeral keys. No history is wiped, the underlying overlay link stays open. 'Connection' rather than 'session' to keep wording aligned with the rest of the secure-link UX.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset secure connection'**
-  String get sipDmMenuResetSecure;
-
-  /// Overflow menu item that wipes the local DM history with this peer and tears down the local session. Emits no wire frame - peer is not notified. Local-only.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove conversation'**
-  String get sipDmMenuRemove;
-
-  /// Title of the confirmation sheet for the Reset Secure Session action in the DM overflow menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset secure session?'**
-  String get sipDmResetConfirmTitle;
-
-  /// Body of the Reset Secure Session confirmation sheet. Emphasises history preservation and the renegotiation moment.
-  ///
-  /// In en, this message translates to:
-  /// **'Drops the current end-to-end keys with this peer. The next message you send will renegotiate fresh keys. Your message history stays untouched.'**
-  String get sipDmResetConfirmBody;
-
-  /// Destructive confirm button label inside the Reset Secure Session sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get sipDmResetConfirmAction;
-
-  /// Title of the confirmation sheet for the Remove Conversation action in the DM overflow menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove this conversation?'**
-  String get sipDmRemoveConfirmTitle;
-
-  /// Body of the Remove Conversation confirmation sheet. Calls out local-only deletion + ability to combine with Block.
-  ///
-  /// In en, this message translates to:
-  /// **'Deletes every message in this conversation from this device. The peer is not notified and can still send you new messages unless you also Block them. This cannot be undone.'**
-  String get sipDmRemoveConfirmBody;
-
-  /// Destructive confirm button label inside the Remove Conversation sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get sipDmRemoveConfirmAction;
-
   /// Cancel button label shared by Block / Reset / Remove confirmation sheets in the DM overflow menu.
   ///
   /// In en, this message translates to:
   /// **'Cancel'**
   String get sipDmConfirmCancel;
-
-  /// Confirmation snackbar shown after the user mutes this peer from the DM overflow menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications muted for this conversation'**
-  String get sipDmActionMutedSnack;
-
-  /// Confirmation snackbar shown after the user unmutes this peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications re-enabled'**
-  String get sipDmActionUnmutedSnack;
-
-  /// Confirmation snackbar shown after the user resets the secure session.
-  ///
-  /// In en, this message translates to:
-  /// **'Secure session reset - next message will renegotiate keys'**
-  String get sipDmActionResetSnack;
-
-  /// Replaces the game title on the picker card while the offer envelope is in-flight; pairs with a spinner.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending offer…'**
-  String get sipPlayPanelCardSending;
-
-  /// Snackbar shown when the user attempts to send a second offer for a game while the previous offer for the same game is still pending or active in this session.
-  ///
-  /// In en, this message translates to:
-  /// **'A game offer is already in progress'**
-  String get sipPlayDuplicateOfferBlocked;
-
-  /// Snackbar shown when a SIP Play frame (offer/accept/decline/resign/move) cannot be sent because the peer hasn't advertised dmPlayV1 capability and there's no session evidence either. Replaces the misleading sipDmSessionClosed fallback for the play-specific peer-unsupported error.
-  ///
-  /// In en, this message translates to:
-  /// **'This peer\'s app doesn\'t support games yet.'**
-  String get sipPlayPeerUnsupported;
-
-  /// Snackbar shown to the offerer once the offer envelope has been transmitted to the peer.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer sent'**
-  String get sipPlayLifecycleSent;
-
-  /// Snackbar shown to the offerer when the peer accepts the game offer.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer accepted'**
-  String get sipPlayLifecycleAccepted;
-
-  /// Snackbar shown to the offerer when the peer declines the game offer.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer declined'**
-  String get sipPlayLifecycleDeclined;
-
-  /// Header inside the Play composer panel - the panel shown when the user selects the Play tab.
-  ///
-  /// In en, this message translates to:
-  /// **'Play a game'**
-  String get sipPlayPanelTitle;
-
-  /// Body copy under the Play panel title explaining the airtime model.
-  ///
-  /// In en, this message translates to:
-  /// **'Tiny turn-based games sent as mesh-safe moves.'**
-  String get sipPlayPanelSubtitle;
-
-  /// Supporting copy on the Tic-Tac-Toe card inside the Play composer panel.
-  ///
-  /// In en, this message translates to:
-  /// **'Send only tiny moves over the mesh.'**
-  String get sipPlayPanelTttSupporting;
-
-  /// Optional badge on the Tic-Tac-Toe card calling out how compact each move is on the wire. Phrased as user-facing value (compact mesh moves) rather than internal metric - earlier 'B' shorthand read like a glitch.
-  ///
-  /// In en, this message translates to:
-  /// **'Tiny moves • ~7 bytes'**
-  String get sipPlayPanelTttSizeBadge;
-
-  /// Supporting copy on the Connect Four card inside the Play composer panel.
-  ///
-  /// In en, this message translates to:
-  /// **'Drop discs into a column. First to four-in-a-row wins.'**
-  String get sipPlayPanelC4Supporting;
-
-  /// Optional badge on the Connect Four card calling out how compact each move is on the wire. C4 moves are 1 byte (column only - landing row is derived) so the envelope is the same 7 bytes as TTT.
-  ///
-  /// In en, this message translates to:
-  /// **'Tiny moves • ~7 bytes'**
-  String get sipPlayPanelC4SizeBadge;
-
-  /// Banner title shown inside the Play panel when at least one non-terminal SIP Play instance exists in this session.
-  ///
-  /// In en, this message translates to:
-  /// **'Game in progress'**
-  String get sipPlayPanelGameInProgressTitle;
-
-  /// Body of the Game in Progress banner inside the Play panel.
-  ///
-  /// In en, this message translates to:
-  /// **'Scroll to your active game in the conversation, or start another.'**
-  String get sipPlayPanelGameInProgressBody;
-
-  /// Button label that scrolls the chat to the latest active SIP Play bubble.
-  ///
-  /// In en, this message translates to:
-  /// **'Jump to game'**
-  String get sipPlayPanelGameInProgressJump;
-
-  /// Uppercase section header inside the DM overflow menu grouping Mute. Rendered as a disabled label row, never tappable.
-  ///
-  /// In en, this message translates to:
-  /// **'PREFERENCES'**
-  String get sipDmOverflowSectionPreferences;
-
-  /// Uppercase section header inside the DM overflow menu grouping Block. Rendered as a disabled label row, never tappable.
-  ///
-  /// In en, this message translates to:
-  /// **'SAFETY'**
-  String get sipDmOverflowSectionSafety;
-
-  /// Uppercase section header inside the DM overflow menu grouping Reset secure connection and Close session.
-  ///
-  /// In en, this message translates to:
-  /// **'SESSION'**
-  String get sipDmOverflowSectionSession;
-
-  /// Uppercase section header inside the DM overflow menu grouping Remove conversation.
-  ///
-  /// In en, this message translates to:
-  /// **'DATA'**
-  String get sipDmOverflowSectionData;
-
-  /// Body copy beneath the picker title explaining the offer/accept flow.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a game to send an offer to this conversation. Both sides need to accept before play starts.'**
-  String get sipPlayPickerSubtitle;
 
   /// Display name for the Tic-Tac-Toe game in the SIP Play picker and game bubbles.
   ///
@@ -55022,18 +54758,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Game data unreadable'**
   String get sipPlayMalformedTitle;
-
-  /// Title on a SIP Play bubble shown to the offerer after they sent an offer. Status switches to active when the peer accepts. {game} is the localised game name (e.g. 'Tic-Tac-Toe', 'Connect Four').
-  ///
-  /// In en, this message translates to:
-  /// **'You offered {game}'**
-  String sipPlayOfferOutgoingTitle(String game);
-
-  /// Title on a SIP Play bubble for an inbound offer awaiting Accept / Decline. {game} is the localised game name.
-  ///
-  /// In en, this message translates to:
-  /// **'{game} - they want to play'**
-  String sipPlayOfferIncomingTitle(String game);
 
   /// Accept button on an inbound SIP Play offer bubble.
   ///
@@ -55083,23 +54807,11 @@ abstract class AppLocalizations {
   /// **'Your turn'**
   String get sipPlayStatusYourTurn;
 
-  /// Status caption on the active TTT board when it's the remote peer's turn.
-  ///
-  /// In en, this message translates to:
-  /// **'Their turn'**
-  String get sipPlayStatusTheirTurn;
-
   /// Terminal status caption when the local user wins.
   ///
   /// In en, this message translates to:
   /// **'You won'**
   String get sipPlayStatusYouWon;
-
-  /// Terminal status caption when the remote peer wins.
-  ///
-  /// In en, this message translates to:
-  /// **'They won'**
-  String get sipPlayStatusTheyWon;
 
   /// Terminal status caption when the TTT board fills with no winner.
   ///
@@ -55113,83 +54825,11 @@ abstract class AppLocalizations {
   /// **'You resigned'**
   String get sipPlayStatusYouResigned;
 
-  /// Terminal status caption when the remote peer resigned.
-  ///
-  /// In en, this message translates to:
-  /// **'They resigned'**
-  String get sipPlayStatusTheyResigned;
-
   /// Terminal status caption when the local user declined an inbound offer.
   ///
   /// In en, this message translates to:
   /// **'You declined the offer'**
   String get sipPlayStatusYouDeclined;
-
-  /// Terminal status caption when the remote peer declined our outbound offer.
-  ///
-  /// In en, this message translates to:
-  /// **'They declined the offer'**
-  String get sipPlayStatusTheyDeclined;
-
-  /// Sketch tab label in the DM composer mode switcher.
-  ///
-  /// In en, this message translates to:
-  /// **'Sketch'**
-  String get sipDmComposerModeSketch;
-
-  /// Play tab label in the DM composer mode switcher. Visible only when the peer supports SIP Play and is not blocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Play'**
-  String get sipDmComposerModePlay;
-
-  /// Signal tab label in the DM composer mode switcher. Visible only when the peer supports SIP Signal v1 and is not blocked. Signal is musical-phrase + Morse - 'Close Encounters over LoRa.'
-  ///
-  /// In en, this message translates to:
-  /// **'Signal'**
-  String get sipDmComposerModeSignal;
-
-  /// Header at the top of the rich-composer bottom sheet - houses the Sketch / Play / Signal tabs separately from the always-on text input.
-  ///
-  /// In en, this message translates to:
-  /// **'Compose'**
-  String get sipDmComposerSheetTitle;
-
-  /// Tooltip on the leading attach-style icon in the chat input row that opens the rich-composer bottom sheet (Sketch / Play / Signal).
-  ///
-  /// In en, this message translates to:
-  /// **'Open compose options'**
-  String get sipDmComposerSheetTooltip;
-
-  /// Tooltip shown on the rich-composer trigger when the peer's CAP_BEACON / CAP_RESP / handshake-derived feature row hasn't arrived yet. Distinguishes the brief pending placeholder state from the unsupported / hidden state - the trigger is rendered greyed-out so the input bar's leading slot stays visually stable, then snaps to the regular tooltip the moment caps land.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking peer capabilities…'**
-  String get sipDmComposerSheetTooltipPending;
-
-  /// Header inside the Signal composer panel.
-  ///
-  /// In en, this message translates to:
-  /// **'Send a signal'**
-  String get sipSignalPanelTitle;
-
-  /// Body copy under the Signal panel title explaining the no-audio-on-the-wire model.
-  ///
-  /// In en, this message translates to:
-  /// **'A short musical phrase or a Morse message - synthesised locally on both sides.'**
-  String get sipSignalPanelSubtitle;
-
-  /// Sub-mode label for the musical-phrase composer.
-  ///
-  /// In en, this message translates to:
-  /// **'Tone'**
-  String get sipSignalSubModeTone;
-
-  /// Sub-mode label for the Morse composer.
-  ///
-  /// In en, this message translates to:
-  /// **'Morse'**
-  String get sipSignalSubModeMorse;
 
   /// Placeholder shown above the pad grid when no notes have been added yet.
   ///
@@ -55251,24 +54891,6 @@ abstract class AppLocalizations {
   /// **'Replay'**
   String get sipSignalReplay;
 
-  /// Live encoded-size readout in the composer footer. Updates per keystroke / pad tap.
-  ///
-  /// In en, this message translates to:
-  /// **'Signal • {bytes} B'**
-  String sipSignalSizeBytes(int bytes);
-
-  /// Composer footer when the encoded envelope exceeds maxEnvelopeBytes. Send is disabled in this state.
-  ///
-  /// In en, this message translates to:
-  /// **'Signal • {bytes} B - too large to send'**
-  String sipSignalSizeOverBudget(int bytes);
-
-  /// Badge shown above the tone pads when the phrase has reached its hard cap. Note pads are disabled but Clear / Preview / Send remain active.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}/{max} notes • Phrase full'**
-  String sipSignalToneFull(int count, int max);
-
   /// Toggle label for the tap-first Morse input mode (dots, dashes, Letter, Space).
   ///
   /// In en, this message translates to:
@@ -55281,12 +54903,6 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get sipSignalMorseInputType;
 
-  /// Helper line below the tap-Morse keypad explaining the input model.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap dots and dashes - Letter finalises a glyph, Space adds a word gap.'**
-  String get sipSignalMorseTapHint;
-
   /// Placeholder shown above the tap-Morse keypad before any input.
   ///
   /// In en, this message translates to:
@@ -55298,12 +54914,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decoded'**
   String get sipSignalMorseTapDecodedLabel;
-
-  /// Section label above the live Morse-pattern preview in tap-Morse mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Morse'**
-  String get sipSignalMorseTapPatternLabel;
 
   /// Tooltip / accessibility label for the dot tap-Morse key.
   ///
@@ -55329,12 +54939,6 @@ abstract class AppLocalizations {
   /// **'Space'**
   String get sipSignalMorseTapSpace;
 
-  /// Label for the tap-Morse backspace key - removes the most recent symbol or separator.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get sipSignalMorseTapBackspace;
-
   /// Inline notice when the tap-Morse input contains tokens not in the international Morse table.
   ///
   /// In en, this message translates to:
@@ -55353,65 +54957,11 @@ abstract class AppLocalizations {
   /// **'Try the example'**
   String get sipSignalToneExampleHint;
 
-  /// Placeholder shown in the reply quote when replying to a SIP Signal entry. Mirrors how sketch replies use sipDmInkReplyPlaceholder - Signal envelopes carry no plaintext body to quote.
-  ///
-  /// In en, this message translates to:
-  /// **'📡 Signal'**
-  String get sipDmSignalReplyPlaceholder;
-
-  /// Conversation card preview line shown on the SIP Hub when the most recent DM entry is a SIP Signal phrase (musical tone). Replaces what would otherwise be an empty preview row because phrase entries carry no plaintext body.
-  ///
-  /// In en, this message translates to:
-  /// **'🎵 Tone'**
-  String get sipDmConversationPreviewPhrase;
-
-  /// Conversation card preview line shown on the SIP Hub when the most recent DM entry is a SIP Signal Morse message. Replaces the empty preview row because Morse entries carry no plaintext body.
-  ///
-  /// In en, this message translates to:
-  /// **'📡 Morse'**
-  String get sipDmConversationPreviewMorse;
-
-  /// Conversation card preview line shown on the SIP Hub when the most recent DM entry is a SIP Play envelope (Tic-Tac-Toe or Connect Four offer / move / accept / etc). Replaces the empty preview row because Play entries carry no plaintext body.
-  ///
-  /// In en, this message translates to:
-  /// **'🎮 Game'**
-  String get sipDmConversationPreviewGame;
-
-  /// Helper text below the Morse text input.
-  ///
-  /// In en, this message translates to:
-  /// **'Type up to 40 characters. A–Z, 0–9, space, and . , ? ! / @ are supported.'**
-  String get sipSignalMorseHint;
-
-  /// Placeholder for the Morse text input.
-  ///
-  /// In en, this message translates to:
-  /// **'Type your message…'**
-  String get sipSignalMorsePlaceholder;
-
-  /// Inline notice shown when the user types unsupported characters.
-  ///
-  /// In en, this message translates to:
-  /// **'Some characters won\'t be sent - only A–Z, 0–9, space, and . , ? ! / @ are allowed.'**
-  String get sipSignalMorseUnsupportedNote;
-
-  /// Section label inside an inbound Signal bubble for the musical-phrase variant.
-  ///
-  /// In en, this message translates to:
-  /// **'Phrase'**
-  String get sipSignalBubblePhraseLabel;
-
   /// Section label inside an inbound Signal bubble for the Morse variant.
   ///
   /// In en, this message translates to:
   /// **'Morse'**
   String get sipSignalBubbleMorseLabel;
-
-  /// Fallback bubble title when an inbound Signal envelope fails to decode. State is informational only - never crashes ingest.
-  ///
-  /// In en, this message translates to:
-  /// **'Signal can\'t be read'**
-  String get sipSignalBubbleMalformed;
 
   /// Hint shown above the SIP Ink canvas explaining the airtime constraint.
   ///
@@ -55424,18 +54974,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strokes past the dashed line won\'t fit on the mesh and won\'t be sent.'**
   String get sipInkComposerHintOver;
-
-  /// Live indicator of simplified points used in a SIP Ink sketch versus the maximum.
-  ///
-  /// In en, this message translates to:
-  /// **'{points} / {maxPoints} points'**
-  String sipInkPointBudget(int points, int maxPoints);
-
-  /// Live indicator of encoded payload size used versus the maximum for a SIP Ink sketch.
-  ///
-  /// In en, this message translates to:
-  /// **'{bytes} / {maxBytes} B'**
-  String sipInkPayloadUsage(int bytes, int maxBytes);
 
   /// Button to clear the SIP Ink canvas.
   ///
@@ -55455,29 +54993,11 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get sipInkSend;
 
-  /// Quoted text shown when a user replies to a sketch - ink has no plaintext body, so this placeholder stands in for the quote in both the local reply indicator and the recipient's wire-encoded quote prefix.
-  ///
-  /// In en, this message translates to:
-  /// **'🎨 Sketch'**
-  String get sipDmInkReplyPlaceholder;
-
-  /// Snackbar shown when the user attempts to send a sketch to a peer that hasn't advertised SIP Ink support.
-  ///
-  /// In en, this message translates to:
-  /// **'This peer can\'t receive sketches yet.'**
-  String get sipInkUnsupportedPeer;
-
   /// Fallback caption shown in place of a SIP Ink sketch bubble when the payload can't be decoded.
   ///
   /// In en, this message translates to:
   /// **'Unsupported sketch'**
   String get sipInkUnsupportedSketch;
-
-  /// Error shown when a sketch can't be reduced to fit the airtime budget.
-  ///
-  /// In en, this message translates to:
-  /// **'Sketch can\'t fit on the mesh - simplify your strokes.'**
-  String get sipInkBlocked;
 
   /// Label for the peer's device class.
   ///
@@ -56301,18 +55821,6 @@ abstract class AppLocalizations {
   /// **'Capacity-limited'**
   String get meshCapacityPressureCapacityLimited;
 
-  /// Title of the banner shown above the DM thread the first time the user opens a session with a new peer. Reminds the user that this is someone they haven't talked to before.
-  ///
-  /// In en, this message translates to:
-  /// **'First contact'**
-  String get sipDmFirstContactBannerTitle;
-
-  /// Body of the first-contact banner. Encourages skepticism and explains tap-to-dismiss.
-  ///
-  /// In en, this message translates to:
-  /// **'This is your first conversation with this node. Only accept messages from people you trust on the mesh. Tap to dismiss.'**
-  String get sipDmFirstContactBannerBody;
-
   /// Prefix for the animated SIP Hub scanning empty state title (trailing space separates from keyword).
   ///
   /// In en, this message translates to:
@@ -56396,48 +55904,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Looking for people nearby'**
   String get sipScanningIndicator;
-
-  /// Label shown above the input field when replying to a message.
-  ///
-  /// In en, this message translates to:
-  /// **'Replying to'**
-  String get sipDmReplyingTo;
-
-  /// Label for the reply action in the message context menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply'**
-  String get sipDmActionReply;
-
-  /// Label for the copy action in the message context menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get sipDmActionCopy;
-
-  /// Label for the delete action in the message context menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get sipDmActionDelete;
-
-  /// Snackbar shown after copying a message to clipboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Message copied'**
-  String get sipDmMessageCopied;
-
-  /// Title for the message delete confirmation bottom sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete message?'**
-  String get sipDmDeleteConfirmTitle;
-
-  /// Body text for the message delete confirmation bottom sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'This will delete the message for both you and the recipient.'**
-  String get sipDmDeleteConfirmMessage;
 
   /// Notification title for an incoming ephemeral DM.
   ///
@@ -66141,270 +65607,6 @@ abstract class AppLocalizations {
   /// **'Suspended'**
   String get licenseOrgOverviewStatusSuspended;
 
-  /// Handshake onboarding: de-emphasized skip action.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip'**
-  String get handshakeOnboardingSkip;
-
-  /// Handshake onboarding: continue button.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get handshakeOnboardingCtaContinue;
-
-  /// Handshake onboarding: next button.
-  ///
-  /// In en, this message translates to:
-  /// **'Next'**
-  String get handshakeOnboardingCtaNext;
-
-  /// Handshake onboarding: acknowledge button.
-  ///
-  /// In en, this message translates to:
-  /// **'Got it'**
-  String get handshakeOnboardingCtaGotIt;
-
-  /// Handshake onboarding: final button entering the app.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter SocialMesh'**
-  String get handshakeOnboardingCtaEnter;
-
-  /// Handshake onboarding welcome headline.
-  ///
-  /// In en, this message translates to:
-  /// **'A network without the internet'**
-  String get handshakeOnboardingWelcomeHeadline;
-
-  /// Handshake onboarding welcome body.
-  ///
-  /// In en, this message translates to:
-  /// **'Discover people, share messages, and trade ideas, entirely offline. No towers, no cloud. Just the mesh around you.'**
-  String get handshakeOnboardingWelcomeBody;
-
-  /// Handshake onboarding welcome tagline (offline resilience).
-  ///
-  /// In en, this message translates to:
-  /// **'Stay connected even when networks aren\'t.'**
-  String get handshakeOnboardingWelcomeTagline;
-
-  /// Handshake onboarding handshake headline.
-  ///
-  /// In en, this message translates to:
-  /// **'Connections begin with a handshake'**
-  String get handshakeOnboardingHandshakeHeadline;
-
-  /// Handshake onboarding handshake body.
-  ///
-  /// In en, this message translates to:
-  /// **'When someone nearby wants to connect, they send a handshake. You always choose whether to accept.'**
-  String get handshakeOnboardingHandshakeBody;
-
-  /// Handshake onboarding consent highlight card title.
-  ///
-  /// In en, this message translates to:
-  /// **'Your control comes first'**
-  String get handshakeOnboardingHandshakeHighlightTitle;
-
-  /// Handshake onboarding consent highlight card body.
-  ///
-  /// In en, this message translates to:
-  /// **'No one can reach you without your approval.'**
-  String get handshakeOnboardingHandshakeHighlightBody;
-
-  /// Handshake onboarding handshake interaction hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap Accept to connect'**
-  String get handshakeOnboardingHandshakeHint;
-
-  /// Handshake onboarding accept affordance label.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get handshakeOnboardingHandshakeAccept;
-
-  /// Handshake onboarding connected state label.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get handshakeOnboardingHandshakeConnected;
-
-  /// Handshake onboarding discovery headline.
-  ///
-  /// In en, this message translates to:
-  /// **'See who\'s around you'**
-  String get handshakeOnboardingDiscoveryHeadline;
-
-  /// Handshake onboarding discovery body.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearby peers appear as they come and go. Send a handshake, open a chat, or join what they\'re sharing.'**
-  String get handshakeOnboardingDiscoveryBody;
-
-  /// Handshake onboarding messaging headline.
-  ///
-  /// In en, this message translates to:
-  /// **'Private conversations'**
-  String get handshakeOnboardingMessagingHeadline;
-
-  /// Handshake onboarding messaging body.
-  ///
-  /// In en, this message translates to:
-  /// **'After a handshake, your messages are end-to-end encrypted. Only you and the person you\'re talking to can read them.'**
-  String get handshakeOnboardingMessagingBody;
-
-  /// Handshake onboarding messaging feature chip: encrypted.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted'**
-  String get handshakeOnboardingMessagingFeatureEncrypted;
-
-  /// Handshake onboarding messaging feature chip: reactions.
-  ///
-  /// In en, this message translates to:
-  /// **'Reactions'**
-  String get handshakeOnboardingMessagingFeatureReactions;
-
-  /// Handshake onboarding messaging feature chip: offline delivery.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline delivery'**
-  String get handshakeOnboardingMessagingFeatureOffline;
-
-  /// Handshake onboarding messaging feature chip: mesh-native.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh-native'**
-  String get handshakeOnboardingMessagingFeatureMesh;
-
-  /// Handshake onboarding sketch headline.
-  ///
-  /// In en, this message translates to:
-  /// **'More than words'**
-  String get handshakeOnboardingSketchHeadline;
-
-  /// Handshake onboarding sketch body.
-  ///
-  /// In en, this message translates to:
-  /// **'Send sketches, reactions, and quick symbols. Sometimes a drawing says it better.'**
-  String get handshakeOnboardingSketchBody;
-
-  /// Handshake onboarding sketch interaction hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Draw something'**
-  String get handshakeOnboardingSketchHint;
-
-  /// Handshake onboarding games headline.
-  ///
-  /// In en, this message translates to:
-  /// **'Play together offline'**
-  String get handshakeOnboardingGamesHeadline;
-
-  /// Handshake onboarding games body.
-  ///
-  /// In en, this message translates to:
-  /// **'Challenge nearby peers to quick games and shared moments.'**
-  String get handshakeOnboardingGamesBody;
-
-  /// Handshake onboarding morse headline.
-  ///
-  /// In en, this message translates to:
-  /// **'Different ways to reach out'**
-  String get handshakeOnboardingMorseHeadline;
-
-  /// Handshake onboarding morse body.
-  ///
-  /// In en, this message translates to:
-  /// **'From encrypted chat to lightweight signals, the mesh adapts to the moment.'**
-  String get handshakeOnboardingMorseBody;
-
-  /// Handshake onboarding morse tagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Built for exploration.'**
-  String get handshakeOnboardingMorseTagline;
-
-  /// Handshake onboarding morse interaction hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to send a pulse'**
-  String get handshakeOnboardingMorseHint;
-
-  /// Handshake onboarding services headline.
-  ///
-  /// In en, this message translates to:
-  /// **'More than messages'**
-  String get handshakeOnboardingServicesHeadline;
-
-  /// Handshake onboarding services body.
-  ///
-  /// In en, this message translates to:
-  /// **'Some peers share meetups, boards, and tools. It all begins with the handshake.'**
-  String get handshakeOnboardingServicesBody;
-
-  /// Handshake onboarding permissions headline.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to join the mesh?'**
-  String get handshakeOnboardingPermissionsHeadline;
-
-  /// Handshake onboarding Bluetooth permission title.
-  ///
-  /// In en, this message translates to:
-  /// **'Bluetooth'**
-  String get handshakeOnboardingPermissionsBluetoothTitle;
-
-  /// Handshake onboarding Bluetooth permission body.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect to nearby mesh devices.'**
-  String get handshakeOnboardingPermissionsBluetoothBody;
-
-  /// Handshake onboarding notifications permission title.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications'**
-  String get handshakeOnboardingPermissionsNotificationsTitle;
-
-  /// Handshake onboarding notifications permission body.
-  ///
-  /// In en, this message translates to:
-  /// **'Hear about handshakes, messages, and activity.'**
-  String get handshakeOnboardingPermissionsNotificationsBody;
-
-  /// Handshake onboarding location permission title.
-  ///
-  /// In en, this message translates to:
-  /// **'Location'**
-  String get handshakeOnboardingPermissionsLocationTitle;
-
-  /// Handshake onboarding location permission body.
-  ///
-  /// In en, this message translates to:
-  /// **'Your phone requires it to discover nearby devices.'**
-  String get handshakeOnboardingPermissionsLocationBody;
-
-  /// Handshake onboarding permissions footer reassurance.
-  ///
-  /// In en, this message translates to:
-  /// **'SocialMesh only uses what it needs to find and reach nearby peers.'**
-  String get handshakeOnboardingPermissionsFooter;
-
-  /// Handshake onboarding permission allow button.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow'**
-  String get handshakeOnboardingPermissionsAllow;
-
-  /// Handshake onboarding permission granted label.
-  ///
-  /// In en, this message translates to:
-  /// **'Allowed'**
-  String get handshakeOnboardingPermissionsAllowed;
-
   /// Overflow menu item to clear a remote node's fixed position.
   ///
   /// In en, this message translates to:
@@ -68876,6 +68078,966 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens the conversation'**
   String get handshakeOpenConversationHint;
+
+  /// Shown under a Handshake item that was refused before sending because no radio is connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the radio is not connected.'**
+  String get handshakeNotSentNotConnected;
+
+  /// Shown when a Handshake send is refused because the user blocked the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: you blocked this person.'**
+  String get handshakeNotSentBlocked;
+
+  /// Shown when the per-person send rate refused a Handshake send.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: you are sending too fast. Wait a moment.'**
+  String get handshakeNotSentTooFast;
+
+  /// Shown when the shared airtime budget refused a Handshake send.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the shared airtime limit is reached. Try again in a minute.'**
+  String get handshakeNotSentAirtime;
+
+  /// Shown when a Handshake item is too large to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: it is too long to send.'**
+  String get handshakeNotSentTooLong;
+
+  /// Shown when a Handshake send is refused because the conversation is closed or no longer known.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: this conversation has ended.'**
+  String get handshakeNotSentEnded;
+
+  /// Shown when the other person's app does not support this kind of Handshake item.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: their app cannot receive this.'**
+  String get handshakeNotSentUnsupported;
+
+  /// Shown when a Handshake item could not be encoded for sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: it could not be prepared for sending.'**
+  String get handshakeNotSentFailed;
+
+  /// Button that retries a Handshake send that was refused before sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get handshakeTryAgain;
+
+  /// Fill meter words when a Handshake draft uses under three quarters of what one message can carry.
+  ///
+  /// In en, this message translates to:
+  /// **'Plenty of room'**
+  String get handshakeFillPlenty;
+
+  /// Fill meter words when a Handshake draft is close to the most one message can carry.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearly full'**
+  String get handshakeFillNearlyFull;
+
+  /// Fill meter words when a Handshake draft uses all of what one message can carry.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get handshakeFillFull;
+
+  /// Fill meter words when a Handshake draft is larger than one message can carry.
+  ///
+  /// In en, this message translates to:
+  /// **'Too much to send. Remove some.'**
+  String get handshakeFillTooMuch;
+
+  /// Technical detail line under the Handshake fill meter with the exact size.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {max} bytes'**
+  String handshakeFillDetail(int used, int max);
+
+  /// Accessibility hint on the Handshake fill meter: tapping reveals the exact size.
+  ///
+  /// In en, this message translates to:
+  /// **'Show exact size'**
+  String get handshakeFillDetailsShow;
+
+  /// Screen reader label of the Handshake sketch canvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing area'**
+  String get handshakeSketchCanvasLabel;
+
+  /// Screen reader hint on the Handshake sketch canvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw with one finger. Lifting your finger ends a stroke.'**
+  String get handshakeSketchCanvasHint;
+
+  /// Screen reader value of the Handshake sketch canvas: how many strokes it holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Empty} =1{1 stroke} other{{count} strokes}}'**
+  String handshakeSketchCanvasStrokes(int count);
+
+  /// Title of the confirmation before clearing a Handshake sketch draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this sketch?'**
+  String get handshakeSketchClearTitle;
+
+  /// Body of the confirmation before clearing a Handshake sketch draft.
+  ///
+  /// In en, this message translates to:
+  /// **'The drawing is removed from this phone. This cannot be undone.'**
+  String get handshakeSketchClearBody;
+
+  /// Content word for a sketch in a Handshake conversation, also the title of the enlarged view.
+  ///
+  /// In en, this message translates to:
+  /// **'Sketch'**
+  String get handshakeSketchContent;
+
+  /// Screen reader label of a sketch in a Handshake conversation. sender is From name or You.
+  ///
+  /// In en, this message translates to:
+  /// **'{sender}, sketch, {time}'**
+  String handshakeSketchBubbleLabel(String sender, String time);
+
+  /// Screen reader action on a Handshake sketch: opens it larger.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge'**
+  String get handshakeSketchEnlarge;
+
+  /// Subtitle of the Handshake Morse composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap dots and dashes, or type letters. They can play it as tones on their phone.'**
+  String get handshakeMorseSubtitle;
+
+  /// Hint under the Handshake tap Morse keys. Letter and Space name the keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap dots and dashes. Letter ends a letter, Space ends a word.'**
+  String get handshakeMorseTapHint;
+
+  /// Screen reader label of the backspace key in the Handshake tap Morse keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last symbol'**
+  String get handshakeMorseDelete;
+
+  /// Hint under the Handshake typed Morse field.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 40 characters: letters, digits, spaces and basic punctuation.'**
+  String get handshakeMorseTypeHint;
+
+  /// Warning when the typed Handshake Morse text has characters Morse cannot carry.
+  ///
+  /// In en, this message translates to:
+  /// **'Some characters are not sent. Use letters, digits, spaces and basic punctuation.'**
+  String get handshakeMorseUnsupportedNote;
+
+  /// Placeholder of the Handshake typed Morse field.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message'**
+  String get handshakeMorseTypePlaceholder;
+
+  /// How much of a Handshake Morse message is used.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} characters'**
+  String handshakeMorseCount(int count, int max);
+
+  /// Title of the confirmation before clearing a Handshake Morse draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this Morse message?'**
+  String get handshakeMorseClearTitle;
+
+  /// Body of the confirmation before clearing a Handshake Morse draft.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered is removed from this phone.'**
+  String get handshakeMorseClearBody;
+
+  /// Screen reader label of a Morse message in a Handshake conversation, read as its decoded text.
+  ///
+  /// In en, this message translates to:
+  /// **'{sender}, Morse: {text}, {time}'**
+  String handshakeMorseBubbleLabel(String sender, String text, String time);
+
+  /// Screen reader label of a Morse message when no sender or time is given.
+  ///
+  /// In en, this message translates to:
+  /// **'Morse: {text}'**
+  String handshakeMorseContent(String text);
+
+  /// Subtitle of the Handshake tune composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap up to {max} notes. They can play the tune on their phone.'**
+  String handshakeTuneSubtitle(int max);
+
+  /// How many notes a Handshake tune draft holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} notes'**
+  String handshakeTuneCount(int count, int max);
+
+  /// Shown when a Handshake tune draft has the most notes it can hold; the note keys are disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'The tune is full. Clear it or send it.'**
+  String get handshakeTuneFull;
+
+  /// Label above the octave choice in the Handshake tune composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave'**
+  String get handshakeTuneOctaveLabel;
+
+  /// Lowest octave choice in the Handshake tune composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get handshakeTuneOctaveLow;
+
+  /// Middle octave choice in the Handshake tune composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get handshakeTuneOctaveMiddle;
+
+  /// Highest octave choice in the Handshake tune composer.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get handshakeTuneOctaveHigh;
+
+  /// Screen reader name of a sharp note key, for example C sharp 4.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} sharp {octave}'**
+  String handshakeTuneNoteSharp(String note, int octave);
+
+  /// Title of the confirmation before clearing a Handshake tune draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this tune?'**
+  String get handshakeTuneClearTitle;
+
+  /// Body of the confirmation before clearing a Handshake tune draft.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes you entered are removed from this phone.'**
+  String get handshakeTuneClearBody;
+
+  /// Heading of a tune in a Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Tune'**
+  String get handshakeTuneBubbleTitle;
+
+  /// Screen reader label of a tune in a Handshake conversation. sender is From name or You.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{sender}, tune of 1 note, {time}} other{{sender}, tune of {count} notes, {time}}}'**
+  String handshakeTuneBubbleLabel(int count, String sender, String time);
+
+  /// Screen reader label of a tune when no sender or time is given.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tune of 1 note} other{Tune of {count} notes}}'**
+  String handshakeTuneContent(int count);
+
+  /// Shown in a Handshake conversation when a received Morse message or tune cannot be decoded.
+  ///
+  /// In en, this message translates to:
+  /// **'This Morse message or tune cannot be read.'**
+  String get handshakeTuneMalformed;
+
+  /// Title of the Handshake introduction screen giving the position of the current step.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String handshakeOnboardingStep(int step, int total);
+
+  /// Feature name heading on the first Handshake introduction step. Brand name, not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake'**
+  String get handshakeOnboardingBrandName;
+
+  /// Line under the Handshake heading on the first introduction step. Shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive to SocialMesh'**
+  String get handshakeOnboardingBrandExclusive;
+
+  /// Tagline on the first Handshake introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'Beyond the channel.'**
+  String get handshakeOnboardingBrandTagline;
+
+  /// What Handshake offers, on the first introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat. Sketch. Play. Send Morse and tunes.'**
+  String get handshakeOnboardingBrandFeatures;
+
+  /// Requirements line on the first Handshake introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet required. Compatible SocialMesh peers and radio settings required.'**
+  String get handshakeOnboardingBrandRequirements;
+
+  /// Heading of the second Handshake introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get handshakeOnboardingHowTitle;
+
+  /// Who Handshake reaches, on the second introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'Handshake connects you with people nearby who also use SocialMesh.'**
+  String get handshakeOnboardingHowWho;
+
+  /// What both people need, on the second Handshake introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'Both of you need a radio with matching settings, within reach of the same mesh.'**
+  String get handshakeOnboardingHowRadio;
+
+  /// How a Handshake conversation starts, on the second introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'To start, one of you sends a Handshake request and the other accepts it. Then you can chat, sketch, play and send Morse and tunes.'**
+  String get handshakeOnboardingHowRequest;
+
+  /// Honest note about radio delivery, on the second Handshake introduction step.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything travels by radio, not the internet, so it can take a while and may not arrive.'**
+  String get handshakeOnboardingHowAirtime;
+
+  /// Heading of the optional notifications step of the Handshake introduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get handshakeOnboardingNotificationsTitle;
+
+  /// Why Handshake asks for notifications, on the optional notifications step.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications to hear about Handshake requests and messages. A request waits only a short time for an answer.'**
+  String get handshakeOnboardingNotificationsBody;
+
+  /// Button that asks the system for notification permission on the Handshake introduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get handshakeOnboardingAllowNotifications;
+
+  /// Button that skips the notification permission and closes the Handshake introduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get handshakeOnboardingNotNow;
+
+  /// Moves to the next step of the Handshake introduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get handshakeOnboardingContinue;
+
+  /// Closes the Handshake introduction on its last step.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get handshakeOnboardingDone;
+
+  /// Handshake screen overflow menu item that shows the introduction again.
+  ///
+  /// In en, this message translates to:
+  /// **'How Handshake works'**
+  String get handshakeOnboardingReplayMenu;
+
+  /// Heading above the game choices in the Handshake game panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a game'**
+  String get handshakeGameChoose;
+
+  /// One-line description of Tic-Tac-Toe in the game chooser.
+  ///
+  /// In en, this message translates to:
+  /// **'Three in a row on a three by three grid.'**
+  String get handshakeGameTicTacToeAbout;
+
+  /// One-line description of Connect Four in the game chooser.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop discs into columns. Four in a row wins.'**
+  String get handshakeGameConnectFourAbout;
+
+  /// Confirmation line before a game offer is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer {name} a game of {game}'**
+  String handshakeGameOfferConfirm(String name, String game);
+
+  /// Explains who accepts a game offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} needs to accept. You can withdraw the offer while you wait.'**
+  String handshakeGameOfferHint(String name);
+
+  /// Button that sends a game offer after the user chose a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Send offer'**
+  String get handshakeGameSendOffer;
+
+  /// Game panel row for a game being played.
+  ///
+  /// In en, this message translates to:
+  /// **'{game} in progress'**
+  String handshakeGameInProgress(String game);
+
+  /// Button that scrolls the conversation to a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Show game'**
+  String get handshakeGameShow;
+
+  /// Shown when a second offer of the same game is refused.
+  ///
+  /// In en, this message translates to:
+  /// **'A game of {game} is already in progress.'**
+  String handshakeGameAlreadyInProgress(String game);
+
+  /// Pending outgoing game offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to accept'**
+  String handshakeGameWaitingForAccept(String name);
+
+  /// Button that withdraws a pending game offer on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get handshakeGameWithdraw;
+
+  /// Explains that withdrawing a game offer is local only.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw removes the offer from this phone only. It cannot recall an offer already sent, so {name} may still see it.'**
+  String handshakeGameWithdrawHint(String name);
+
+  /// Incoming game offer card title.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to play {game}'**
+  String handshakeGameIncomingTitle(String name, String game);
+
+  /// Removes a finished or declined game from this conversation on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get handshakeGameDismiss;
+
+  /// Turn caption while the user's move is being handed to the radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Your move: sending'**
+  String get handshakeGameYourMoveSending;
+
+  /// Turn caption while it is the other person's turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}\'s move'**
+  String handshakeGameWaitingForMove(String name);
+
+  /// Game result when the other person won.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won'**
+  String handshakeGameTheyWon(String name);
+
+  /// Game result when the other person resigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} resigned'**
+  String handshakeGameTheyResigned(String name);
+
+  /// Game result when the other person declined the offer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} declined'**
+  String handshakeGameTheyDeclined(String name);
+
+  /// Screen reader label for an empty Tic-Tac-Toe square.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}, empty'**
+  String handshakeGameCellEmpty(int row, int column);
+
+  /// Screen reader label for a Tic-Tac-Toe square holding the user's mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}, {mark}, yours'**
+  String handshakeGameCellMine(int row, int column, String mark);
+
+  /// Screen reader label for a Tic-Tac-Toe square holding the other person's mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}, {mark}, {name}\'s'**
+  String handshakeGameCellTheirs(int row, int column, String mark, String name);
+
+  /// Screen reader label for a Tic-Tac-Toe square with the user's move being sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}, {mark}, sending'**
+  String handshakeGameCellSending(int row, int column, String mark);
+
+  /// Screen reader label for a Connect Four column.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {column}, {free, plural, =0{full} =1{1 space free} other{{free} spaces free}}'**
+  String handshakeGameColumn(int column, int free);
+
+  /// Lists the discs in a Connect Four column, bottom first.
+  ///
+  /// In en, this message translates to:
+  /// **'From the bottom: {discs}'**
+  String handshakeGameColumnContents(String discs);
+
+  /// One of the user's discs in a Connect Four column description.
+  ///
+  /// In en, this message translates to:
+  /// **'yours'**
+  String get handshakeGameDiscYours;
+
+  /// One of the other person's discs in a Connect Four column description.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s'**
+  String handshakeGameDiscTheirs(String name);
+
+  /// The user's disc whose move is being sent, in a Connect Four column description.
+  ///
+  /// In en, this message translates to:
+  /// **'yours, sending'**
+  String get handshakeGameDiscSending;
+
+  /// Legend under the Connect Four board explaining the shape mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Your discs are solid. {name}\'s discs have a ring.'**
+  String handshakeGameC4Legend(String name);
+
+  /// Legend under the Tic-Tac-Toe board naming the user's mark.
+  ///
+  /// In en, this message translates to:
+  /// **'You play {mark}.'**
+  String handshakeGameTttLegend(String mark);
+
+  /// One-line summary left where an older game card was.
+  ///
+  /// In en, this message translates to:
+  /// **'You offered {game}'**
+  String handshakeGameSummaryYouOffered(String game);
+
+  /// One-line summary of the other person's game offer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} offered {game}'**
+  String handshakeGameSummaryTheyOffered(String name, String game);
+
+  /// One-line summary of the user's acceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'You accepted {game}'**
+  String handshakeGameSummaryYouAccepted(String game);
+
+  /// One-line summary of the other person's acceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted {game}'**
+  String handshakeGameSummaryTheyAccepted(String name, String game);
+
+  /// One-line summary of the user declining a game.
+  ///
+  /// In en, this message translates to:
+  /// **'You declined {game}'**
+  String handshakeGameSummaryYouDeclined(String game);
+
+  /// One-line summary of the other person declining a game.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} declined {game}'**
+  String handshakeGameSummaryTheyDeclined(String name, String game);
+
+  /// One-line summary of the user's Tic-Tac-Toe move.
+  ///
+  /// In en, this message translates to:
+  /// **'You played row {row}, column {column}'**
+  String handshakeGameSummaryYouPlayedCell(int row, int column);
+
+  /// One-line summary of the other person's Tic-Tac-Toe move.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} played row {row}, column {column}'**
+  String handshakeGameSummaryTheyPlayedCell(String name, int row, int column);
+
+  /// One-line summary of the user's Connect Four move.
+  ///
+  /// In en, this message translates to:
+  /// **'You played column {column}'**
+  String handshakeGameSummaryYouPlayedColumn(int column);
+
+  /// One-line summary of the other person's Connect Four move.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} played column {column}'**
+  String handshakeGameSummaryTheyPlayedColumn(String name, int column);
+
+  /// One-line summary of the user resigning.
+  ///
+  /// In en, this message translates to:
+  /// **'You resigned from {game}'**
+  String handshakeGameSummaryYouResigned(String game);
+
+  /// One-line summary of the other person resigning.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} resigned from {game}'**
+  String handshakeGameSummaryTheyResigned(String name, String game);
+
+  /// Title of a Handshake conversation when the person is no longer known on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get handshakeConversationTitleFallback;
+
+  /// Screen reader sender part of a received Handshake message.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String handshakeMessageFromName(String name);
+
+  /// Screen reader sender part of a Handshake message the user sent.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get handshakeMessageFromYou;
+
+  /// What a screen reader says for one Handshake message: sender, content, then time.
+  ///
+  /// In en, this message translates to:
+  /// **'{sender}, {content}, {time}'**
+  String handshakeMessageSemantics(String sender, String content, String time);
+
+  /// Screen reader label for the quoted message inside a Handshake reply.
+  ///
+  /// In en, this message translates to:
+  /// **'In reply to: {quote}'**
+  String handshakeReplyQuoteSemantics(String quote);
+
+  /// Screen reader hint on a reply quote that scrolls to the quoted message.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the original message'**
+  String get handshakeReplyQuoteJumpHint;
+
+  /// Screen reader text for the user's own reaction on a Handshake message.
+  ///
+  /// In en, this message translates to:
+  /// **'You reacted {emoji}'**
+  String handshakeReactionMine(String emoji);
+
+  /// Screen reader text for the other person's reaction on a Handshake message.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reacted {emoji}'**
+  String handshakeReactionTheirs(String name, String emoji);
+
+  /// Action on a Handshake message: reply to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get handshakeMessageActionReply;
+
+  /// Action on a Handshake message: open the reaction choices.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get handshakeMessageActionReact;
+
+  /// Action on a Handshake message: copy its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get handshakeMessageActionCopy;
+
+  /// Action on a Handshake message: delete it from this phone only.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for me'**
+  String get handshakeMessageActionDeleteForMe;
+
+  /// Confirmation after copying a Handshake message.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get handshakeMessageCopied;
+
+  /// Screen reader label of one reaction choice.
+  ///
+  /// In en, this message translates to:
+  /// **'React with {emoji}'**
+  String handshakeReactWith(String emoji);
+
+  /// Note under the reaction choices when the user has already reacted.
+  ///
+  /// In en, this message translates to:
+  /// **'To change your reaction, choose another one. Removing a reaction is not available yet.'**
+  String get handshakeReactionNoRemove;
+
+  /// Title of the confirm before deleting one Handshake message from this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message for you?'**
+  String get handshakeDeleteMessageTitle;
+
+  /// Body of the confirm before deleting one Handshake message from this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'It is removed from this phone only. {name} keeps their copy.'**
+  String handshakeDeleteMessageBody(String name);
+
+  /// Confirm button for deleting Handshake messages from this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get handshakeDeleteAction;
+
+  /// Conversation menu item that silences notifications from this person.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute notifications'**
+  String get handshakeMenuMute;
+
+  /// Conversation menu item that turns notifications from this person back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn notifications back on'**
+  String get handshakeMenuUnmute;
+
+  /// Confirmation after muting a Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications from {name} are muted.'**
+  String handshakeMutedSnack(String name);
+
+  /// Confirmation after unmuting a Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications from {name} are back on.'**
+  String handshakeUnmutedSnack(String name);
+
+  /// Conversation menu item that deletes the messages from this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete conversation'**
+  String get handshakeMenuDeleteConversation;
+
+  /// Title of the confirm before deleting a Handshake conversation from this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this conversation?'**
+  String get handshakeDeleteConversationTitle;
+
+  /// Body of the confirm before deleting a Handshake conversation from this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every message here is removed from this phone. {name} keeps their copy, and the conversation stays open.'**
+  String handshakeDeleteConversationBody(String name);
+
+  /// Conversation menu item that ends the conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'End conversation'**
+  String get handshakeMenuEndConversation;
+
+  /// Title of the confirm before ending a Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'End this conversation?'**
+  String get handshakeEndConversationTitle;
+
+  /// Body of the confirm before ending a Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'No more messages can be sent here. To talk again, one of you sends a new Handshake request. {name} is told when the radio message reaches them.'**
+  String handshakeEndConversationBody(String name);
+
+  /// Confirm button for ending a Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get handshakeEndConversationAction;
+
+  /// Closing row of a Handshake conversation that ended or expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation has ended.'**
+  String get handshakeConversationEnded;
+
+  /// Closing row of a Handshake conversation the user ended.
+  ///
+  /// In en, this message translates to:
+  /// **'You ended this conversation.'**
+  String get handshakeConversationEndedByYou;
+
+  /// Shown under the closing row when an ended Handshake conversation's messages are gone from this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Its messages are no longer on this phone.'**
+  String get handshakeConversationHistoryGone;
+
+  /// Text before the person's name in the empty Handshake conversation title. Keep the trailing space.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to '**
+  String get handshakeConversationEmptyTitlePrefix;
+
+  /// Text after the person's name in the empty Handshake conversation title.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get handshakeConversationEmptyTitleSuffix;
+
+  /// Tagline of the empty Handshake conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message below to start.'**
+  String get handshakeConversationEmptyTagline;
+
+  /// Placeholder of the Handshake message field.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get handshakeComposerHint;
+
+  /// Send button of the Handshake message field.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get handshakeComposerSend;
+
+  /// Label of the plus button that opens the Handshake tool tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a sketch, game, Morse or tune'**
+  String get handshakeToolsButton;
+
+  /// Label of the disabled plus button while the other person's app features are not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking what their app can receive'**
+  String get handshakeToolsChecking;
+
+  /// Composer line while replying to the other person's message.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String handshakeReplyingTo(String name);
+
+  /// Composer line while replying to the user's own message.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to your message'**
+  String get handshakeReplyingToYou;
+
+  /// Button that cancels replying in the Handshake composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reply'**
+  String get handshakeCancelReply;
+
+  /// Title of the Handshake tool tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the conversation'**
+  String get handshakeToolTrayTitle;
+
+  /// Tool tray tile that opens the sketch composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sketch'**
+  String get handshakeToolSketch;
+
+  /// Tool tray tile that opens the game offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get handshakeToolGame;
+
+  /// Tool tray tile that opens the Morse composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Morse'**
+  String get handshakeToolMorse;
+
+  /// Tool tray tile that opens the tune composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tune'**
+  String get handshakeToolTune;
+
+  /// One line in the tool tray naming the tools hidden because the other person's app cannot receive them.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s app cannot receive: {tools}.'**
+  String handshakeToolsUnavailable(String name, String tools);
+
+  /// Button in a Handshake tool that goes back to the tool tray.
+  ///
+  /// In en, this message translates to:
+  /// **'All tools'**
+  String get handshakeToolsBack;
+
+  /// Shown for a quoted Morse message or tune in a Handshake reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Morse message or tune'**
+  String get handshakeContentMorseOrTune;
+
+  /// Conversation list preview for a Morse message.
+  ///
+  /// In en, this message translates to:
+  /// **'Morse message'**
+  String get handshakeContentMorse;
+
+  /// Conversation list preview for a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get handshakeContentGame;
 }
 
 class _AppLocalizationsDelegate

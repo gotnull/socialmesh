@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// Calendar-day separator for the Meshtastic chat screen. Message bubbles
+// Calendar-day separator for chat screens. Message bubbles
 // show time-of-day only, so without a separator two messages from
 // different days read as minutes apart. The chat screen decides which
 // rows start a new day and wraps this widget into the same list slot as
@@ -11,9 +11,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/theme.dart';
-import '../../../utils/time_format.dart';
+import '../../utils/time_format.dart';
+import '../l10n/l10n_extension.dart';
+import '../theme.dart';
 
 /// Whether a date separator belongs above the row carrying [current],
 /// given the [previous] row's timestamp (`null` for the first loaded row,

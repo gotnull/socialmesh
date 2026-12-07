@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/logging.dart';
+import '../../../core/navigation.dart';
+import '../../../core/routing/notification_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/sip_providers.dart';
 import '../../../services/haptic_service.dart';
@@ -65,10 +67,10 @@ class HandshakeConversationTile extends ConsumerWidget {
           'HANDSHAKE_UI: opening conversation ${session.sessionTag}',
         );
         ref.read(hapticServiceProvider).trigger(HapticType.light);
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => SipDmScreen(sessionTag: session.sessionTag),
-          ),
+        pushRouteUnlessOnTop(
+          Navigator.of(context),
+          routeName: sipDmRouteName(session.sessionTag),
+          builder: (_) => SipDmScreen(sessionTag: session.sessionTag),
         );
       },
     );
@@ -89,21 +91,21 @@ class HandshakeConversationTile extends ConsumerWidget {
       case SipDmContentType.text:
         return entry.text;
       case SipDmContentType.ink:
-        return l10n.sipDmInkReplyPlaceholder;
+        return l10n.handshakeSketchContent;
       case SipDmContentType.signal:
         final payload = entry.payload;
         if (payload != null && payload.length > 1) {
           final kind = SipSignalKind.fromCode(payload[1]);
           if (kind == SipSignalKind.phrase) {
-            return l10n.sipDmConversationPreviewPhrase;
+            return l10n.handshakeToolTune;
           }
           if (kind == SipSignalKind.morse) {
-            return l10n.sipDmConversationPreviewMorse;
+            return l10n.handshakeContentMorse;
           }
         }
-        return l10n.sipDmSignalReplyPlaceholder;
+        return l10n.handshakeContentMorseOrTune;
       case SipDmContentType.play:
-        return l10n.sipDmConversationPreviewGame;
+        return l10n.handshakeContentGame;
     }
   }
 }

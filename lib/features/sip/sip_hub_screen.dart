@@ -61,7 +61,12 @@ import 'widgets/sip_hub_your_services_section.dart';
 /// Reached from the drawer and from Handshake notifications; the route
 /// usage in main.dart relies on this class name.
 class SipHubScreen extends ConsumerStatefulWidget {
-  const SipHubScreen({super.key});
+  const SipHubScreen({super.key, this.openedFromRequest = false});
+
+  /// Opened by tapping a request notification. The first-visit
+  /// introduction then waits for a later visit, so the request is answered
+  /// before it lapses.
+  final bool openedFromRequest;
 
   @override
   ConsumerState<SipHubScreen> createState() => _SipHubScreenState();
@@ -72,7 +77,7 @@ const Duration _kAutoScanInterval = Duration(seconds: 60);
 
 /// Overflow menu values. Look for people is the app bar action, so it is
 /// not repeated here.
-enum _HubMenu { autoScan, settings, diagnostics, harness, help }
+enum _HubMenu { autoScan, settings, howItWorks, diagnostics, harness, help }
 
 class _SipHubScreenState extends ConsumerState<SipHubScreen>
     with LifecycleSafeMixin<SipHubScreen> {
@@ -116,21 +121,19 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
     });
   }
 
-  // Shows the first-visit Handshake onboarding over the screen, once. The
-  // onboarding screen persists the "seen" flag itself before it pops.
+  // Shows the first-visit introduction once, never over a pending request.
+  // The introduction writes the seen flag itself on any exit.
   Future<void> _maybeShowHandshakeOnboarding() async {
     if (!mounted) return;
     final settings = await ref.read(settingsServiceProvider.future);
     if (!mounted) return;
-    if (settings.handshakeOnboardingSeen) return;
-    await Navigator.of(context).push<void>(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 450),
-        pageBuilder: (_, _, _) => const HandshakeOnboardingScreen(),
-        transitionsBuilder: (_, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
+    final offer = shouldOfferHandshakeOnboarding(
+      seen: settings.handshakeOnboardingSeen,
+      requestPending: ref.read(sipPendingHandshakeProvider).isNotEmpty,
+      openedFromRequest: widget.openedFromRequest,
     );
+    if (!offer) return;
+    await HandshakeOnboardingScreen.open(context, ref);
   }
 
   @override
@@ -259,6 +262,9 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
             builder: (_) => const HandshakeSettingsScreen(),
           ),
         );
+      case _HubMenu.howItWorks:
+        ref.read(hapticServiceProvider).trigger(HapticType.light);
+        unawaited(HandshakeOnboardingScreen.open(context, ref));
       case _HubMenu.diagnostics:
         ref.read(hapticServiceProvider).trigger(HapticType.light);
         HandshakeDiagnosticsSheet.show(context);
@@ -424,6 +430,11 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
                     _HubMenu.settings,
                     Icons.settings_outlined,
                     l10n.handshakeSettingsTitle,
+                  ),
+                  _menuItem(
+                    _HubMenu.howItWorks,
+                    Icons.info_outline,
+                    l10n.handshakeOnboardingReplayMenu,
                   ),
                   if (kDebugMode)
                     _menuItem(

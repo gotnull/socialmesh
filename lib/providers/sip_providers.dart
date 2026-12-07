@@ -112,18 +112,6 @@ class _SipDmEpoch extends Notifier<int> {
   void bump() => state++;
 }
 
-/// Bumped whenever a typing indicator is received for any DM session.
-final sipDmTypingEpochProvider = NotifierProvider<_SipDmTypingEpoch, int>(
-  _SipDmTypingEpoch.new,
-);
-
-class _SipDmTypingEpoch extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void bump() => state++;
-}
-
 /// Bumped whenever handshake state changes so peer tile chips rebuild.
 final sipHandshakeEpochProvider = NotifierProvider<_SipHandshakeEpoch, int>(
   _SipHandshakeEpoch.new,
@@ -599,13 +587,6 @@ final sipDmManagerProvider = Provider<SipDmManager?>((ref) {
   manager.onStateChanged = () {
     Future.microtask(() {
       ref.read(sipDmEpochProvider.notifier).bump();
-    });
-  };
-
-  // Bump typing epoch so UI shows/hides typing indicator.
-  manager.onTypingReceived = (_) {
-    Future.microtask(() {
-      ref.read(sipDmTypingEpochProvider.notifier).bump();
     });
   };
 

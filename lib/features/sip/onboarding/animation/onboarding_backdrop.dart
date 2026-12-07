@@ -9,7 +9,8 @@
 // living mesh rather than a sequence of separate slides.
 //
 // Motion is intentionally slow and low-density. The single controller pauses
-// when the page is offscreen or when the OS requests reduced motion, and the
+// when the page is offscreen or when either platform reduced-motion signal
+// is on (the backdrop is then drawn still), and the
 // painter is wrapped in a RepaintBoundary so it never invalidates the page
 // content layered on top.
 
@@ -18,6 +19,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme.dart';
+import '../../../../core/utils/reduce_motion.dart';
 
 /// Ambient drifting-mesh backdrop. Place at the bottom of a Stack and layer
 /// page content above it. [accent] tints the lines and the central node so the
@@ -74,7 +76,7 @@ class _OnboardingBackdropState extends State<OnboardingBackdrop>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    _reduceMotion = shouldReduceMotion(context);
     _syncMotion();
   }
 

@@ -1457,11 +1457,14 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
           // (request) and declined-handshake state on the peer card
           // (declined). Skip the push when already on the hub so
           // back-tapping doesn't reveal a stack of duplicate hubs.
-          // Consent is still a manual tap - never auto-accepted.
+          // Consent is still a manual tap - never auto-accepted. A
+          // request tap keeps the first-visit introduction for later.
           if (!isTopRouteNamed(navigator, _kSipHubRouteName)) {
             navigator.push(
               MaterialPageRoute(
-                builder: (_) => const SipHubScreen(),
+                builder: (_) => SipHubScreen(
+                  openedFromRequest: nav.type == 'sip_handshake_request',
+                ),
                 settings: const RouteSettings(name: _kSipHubRouteName),
               ),
             );

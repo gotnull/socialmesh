@@ -23,7 +23,6 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/logging.dart';
 import '../services/protocol/sip/peer_rate_limiter.dart';
@@ -434,85 +433,3 @@ final blockedPeerNodeIdsProvider = Provider<List<int>>((ref) {
   final sorted = blocked.toList()..sort();
   return sorted;
 });
-
-// ---------------------------------------------------------------------------
-// First-contact banner dismissals (UI-only, persistent)
-// ---------------------------------------------------------------------------
-
-/// SharedPreferences key for the persisted set of peer node IDs whose
-/// first-contact banner the user has dismissed.
-const String _kFirstContactBannerDismissedPrefsKey =
-    'sip_dm_first_contact_banner_dismissed_v1';
-
-/// Local-only UI state: which peers' first-contact banners the user
-/// has explicitly dismissed.
-///
-/// IMPORTANT: This is purely a UI affordance - dismissing the banner
-/// does NOT mutate any protocol state, does NOT call
-/// `markFirstHandshake`, does NOT downgrade any safety state. It only
-/// hides the banner for that specific peer next time the DM screen
-/// opens.
-///
-/// Persisted to SharedPreferences as a JSON-style list of stringified
-/// node IDs (decimal). Loaded eagerly so the sync `isDismissed`
-/// getter is safe to call from `build()`.
-class FirstContactBannerDismissals extends AsyncNotifier<Set<int>> {
-  @override
-  Future<Set<int>> build() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw =
-        prefs.getStringList(_kFirstContactBannerDismissedPrefsKey) ??
-        const <String>[];
-    final out = <int>{};
-    for (final s in raw) {
-      final n = int.tryParse(s);
-      if (n != null) out.add(n);
-    }
-    return out;
-  }
-
-  /// Sync hot-path query. Returns false until the prefs load
-  /// completes - the banner stays visible during the brief async gap,
-  /// which is the safer default.
-  bool isDismissed(int peerNodeId) {
-    final s = state.value;
-    if (s == null) return false;
-    return s.contains(peerNodeId);
-  }
-
-  /// Persist a dismissal. Idempotent - re-tapping after dismiss is a
-  /// no-op. Local-only; never enters any wire frame.
-  Future<void> dismiss(int peerNodeId) async {
-    final current = state.value ?? <int>{};
-    if (current.contains(peerNodeId)) return;
-    final next = {...current, peerNodeId};
-    state = AsyncData(next);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      _kFirstContactBannerDismissedPrefsKey,
-      next.map((id) => id.toString()).toList(),
-    );
-    AppLogging.sip(
-      'PEER_SAFETY: first-contact banner dismissed for '
-      'peer=0x${peerNodeId.toRadixString(16)}',
-    );
-  }
-
-  /// Clear a dismissal. Used by tests; not exposed in UI.
-  Future<void> reset(int peerNodeId) async {
-    final current = state.value ?? <int>{};
-    if (!current.contains(peerNodeId)) return;
-    final next = {...current}..remove(peerNodeId);
-    state = AsyncData(next);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      _kFirstContactBannerDismissedPrefsKey,
-      next.map((id) => id.toString()).toList(),
-    );
-  }
-}
-
-final firstContactBannerDismissalsProvider =
-    AsyncNotifierProvider<FirstContactBannerDismissals, Set<int>>(
-      FirstContactBannerDismissals.new,
-    );

@@ -1,0 +1,525 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+
+// The Handshake conversation screen: a title that names the person and
+// nothing it cannot know, bubbles read as "sender, content, time", no
+// typing or delivery claims, "Not sent" with the draft kept, the four
+// menu actions, a readable ended state, the tool tray, and layout at the
+// largest text size on a 375pt phone.
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/providers/accessibility_providers.dart';
+import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
+import 'package:socialmesh/features/sip/conversation/handshake_conversation_actions.dart';
+import 'package:socialmesh/features/sip/providers/handshake_people_providers.dart';
+import 'package:socialmesh/features/sip/sip_dm_screen.dart';
+import 'package:socialmesh/features/sip/widgets/handshake_send_feedback.dart';
+import 'package:socialmesh/l10n/app_localizations.dart';
+import 'package:socialmesh/l10n/app_localizations_en.dart';
+import 'package:socialmesh/providers/app_providers.dart';
+import 'package:socialmesh/providers/peer_safety_providers.dart';
+import 'package:socialmesh/providers/sip_providers.dart';
+import 'package:socialmesh/services/protocol/sip/sip_discovery.dart';
+import 'package:socialmesh/services/protocol/sip/sip_dm.dart';
+import 'package:socialmesh/services/protocol/sip/sip_messages_dm.dart';
+import 'package:socialmesh/services/protocol/sip/sip_rate_limiter.dart';
+import 'package:socialmesh/services/protocol/sip/sip_types.dart';
+
+import '../widgets/handshake_test_harness.dart';
+
+const int _peer = 0x29A9;
+const int _tag = 0x51;
+
+final _l10n = AppLocalizationsEn();
+
+class _FakeDiscovery extends SipDiscovery {
+  _FakeDiscovery(this.peers)
+    : super(rateLimiter: SipRateLimiter(), localNodeId: 1);
+
+  final Map<int, SipPeerCapability> peers;
+
+  @override
+  SipPeerCapability? getPeer(int nodeId) => peers[nodeId];
+}
+
+class _MyNodeStub extends MyNodeNumNotifier {
+  @override
+  int? build() => 1;
+}
+
+/// Records conversation actions instead of reaching the router.
+class _RecordingActions extends HandshakeConversationActions {
+  _RecordingActions(super.ref);
+
+  final List<String> calls = [];
+  HandshakeNotSentReason? nextRefusal;
+  Completer<void>? hold;
+
+  @override
+  Future<HandshakeNotSentReason?> sendText({
+    required int sessionTag,
+    required String text,
+  }) async {
+    calls.add('send:$text');
+    await hold?.future;
+    return nextRefusal;
+  }
+
+  @override
+  void endConversation(int sessionTag) {
+    calls.add('end');
+    super.endConversation(sessionTag);
+  }
+
+  @override
+  int deleteConversationForMe(int sessionTag) {
+    calls.add('deleteAll');
+    return super.deleteConversationForMe(sessionTag);
+  }
+}
+
+class _Probe {
+  _RecordingActions? actions;
+}
+
+SipDmManager _manager({List<SipDmHistoryEntry> history = const []}) {
+  final dm = SipDmManager(rateLimiter: SipRateLimiter());
+  dm.createSession(sessionTag: _tag, peerNodeId: _peer);
+  dm.getSession(_tag)!.messages.addAll(history);
+  return dm;
+}
+
+SipDmHistoryEntry _text(
+  String text, {
+  bool outbound = false,
+  int? atMs,
+  String? replyTo,
+  int? localReaction,
+  int? peerReaction,
+}) {
+  return SipDmHistoryEntry(
+    text: replyTo == null ? text : '> $replyTo\n$text',
+    timestampMs: atMs ?? DateTime.now().millisecondsSinceEpoch,
+    direction: outbound ? SipDmDirection.outbound : SipDmDirection.inbound,
+    replyToText: replyTo,
+    localReaction: localReaction,
+    peerReaction: peerReaction,
+  );
+}
+
+Future<_Probe> _pump(
+  WidgetTester tester, {
+  required SipDmManager dm,
+  int features = SipFeatureBits.sip1,
+  bool connected = true,
+  TextScaler textScaler = TextScaler.noScaling,
+}) async {
+  usePhoneSurface(tester);
+  tester.view.physicalSize = const Size(375, 812);
+  final probe = _Probe();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sipDmManagerProvider.overrideWithValue(dm),
+        sipDiscoveryProvider.overrideWith(
+          (_) => _FakeDiscovery({
+            _peer: testPeer(nodeId: _peer, features: features),
+          }),
+        ),
+        isLinkConnectedProvider.overrideWith((_) => connected),
+        useSystemTextScaleProvider.overrideWith((_) => false),
+        handshakeDisplayNameProvider(_peer).overrideWith((_) => 'Sam'),
+        nodeDexEntryProvider(_peer).overrideWith((_) => null),
+        nodeDexEntryProvider(1).overrideWith((_) => null),
+        peerSafetyManagerProvider.overrideWith(PeerSafetyStub.new),
+        nodesProvider.overrideWith(NodesStub.new),
+        myNodeNumProvider.overrideWith(_MyNodeStub.new),
+        handshakeConversationActionsProvider.overrideWith(
+          (ref) => probe.actions = _RecordingActions(ref),
+        ),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: child!,
+        ),
+        home: const SipDmScreen(sessionTag: _tag),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)))
+      .read(handshakeConversationActionsProvider);
+  return probe;
+}
+
+const int _allTools =
+    SipFeatureBits.sip1 |
+    SipFeatureBits.dmInkV1 |
+    SipFeatureBits.dmPlayV1 |
+    SipFeatureBits.dmSignalV1;
+
+void main() {
+  group('title', () {
+    testWidgets('names the person and opens their profile; no node id, '
+        'expiry or connection words', (tester) async {
+      await _pump(tester, dm: _manager(history: [_text('hello')]));
+      final title = tester.getSemantics(find.bySemanticsLabel('Sam').first);
+      expect(title.hint, _l10n.handshakeOpenProfileHint);
+      expect(find.textContaining('!'), findsNothing);
+      expect(find.textContaining('Chat ends'), findsNothing);
+      expect(find.textContaining('Expires'), findsNothing);
+      expect(find.textContaining('ncrypt'), findsNothing);
+      expect(find.textContaining('First contact'), findsNothing);
+    });
+  });
+
+  group('bubbles', () {
+    testWidgets('each bubble reads sender, content and time, with actions', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        dm: _manager(
+          history: [_text('hello from Sam'), _text('hi Sam', outbound: true)],
+        ),
+      );
+      final inbound = find.bySemanticsLabel(
+        RegExp(r'^From Sam, hello from Sam, '),
+      );
+      final outbound = find.bySemanticsLabel(RegExp(r'^You, hi Sam, '));
+      expect(inbound, findsOneWidget);
+      expect(outbound, findsOneWidget);
+      final data = tester.getSemantics(inbound).getSemanticsData();
+      final actions = data.customSemanticsActionIds!
+          .map((id) => CustomSemanticsAction.getAction(id)!.label)
+          .toSet();
+      expect(
+        actions,
+        containsAll([
+          _l10n.handshakeMessageActionReply,
+          _l10n.handshakeMessageActionReact,
+          _l10n.handshakeMessageActionCopy,
+          _l10n.handshakeMessageActionDeleteForMe,
+        ]),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('no delivery or encryption state is shown', (tester) async {
+      await _pump(tester, dm: _manager(history: [_text('hi', outbound: true)]));
+      for (final word in ['Sent', 'Delivered', 'Sending', 'ncrypt']) {
+        expect(find.textContaining(word), findsNothing, reason: word);
+      }
+    });
+
+    testWidgets('a day separator names the day', (tester) async {
+      await _pump(tester, dm: _manager(history: [_text('hello')]));
+      expect(find.text(_l10n.timelineToday), findsOneWidget);
+    });
+  });
+
+  group('sending', () {
+    testWidgets('a refusal reads "Not sent", keeps the draft and retries', (
+      tester,
+    ) async {
+      final probe = await _pump(tester, dm: _manager());
+      probe.actions!.nextRefusal = HandshakeNotSentReason.airtime;
+      await tester.enterText(find.byType(TextField), 'hello');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      expect(find.text(_l10n.handshakeNotSentAirtime), findsOneWidget);
+      expect(find.text('hello'), findsOneWidget);
+      probe.actions!.nextRefusal = null;
+      await tester.tap(find.text(_l10n.handshakeTryAgain));
+      await tester.pump();
+      expect(probe.actions!.calls, ['send:hello', 'send:hello']);
+      expect(find.text(_l10n.handshakeNotSentAirtime), findsNothing);
+    });
+
+    testWidgets('a second tap while sending sends nothing more', (
+      tester,
+    ) async {
+      final probe = await _pump(tester, dm: _manager());
+      final hold = Completer<void>();
+      probe.actions!.hold = hold;
+      await tester.enterText(find.byType(TextField), 'once');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      hold.complete();
+      await tester.pump();
+      expect(probe.actions!.calls, ['send:once']);
+    });
+
+    testWidgets('a reply quote counts towards the size limit', (tester) async {
+      await _pump(tester, dm: _manager(history: [_text('a message to quote')]));
+      final before = tester
+          .widget<TextField>(find.byType(TextField))
+          .maxLength!;
+      expect(before, SipDmConstants.maxDmTextBytes);
+      final bubble = find.text('a message to quote');
+      await tester.drag(bubble, const Offset(80, 0));
+      await tester.pump();
+      final after = tester.widget<TextField>(find.byType(TextField)).maxLength!;
+      expect(after, lessThan(before));
+      expect(find.text(_l10n.handshakeReplyingTo('Sam')), findsOneWidget);
+    });
+
+    test('the screen sends no typing frames and shows no typing state', () {
+      final src = File('lib/features/sip/sip_dm_screen.dart')
+          .readAsStringSync();
+      expect(src.contains('buildTypingIndicator'), isFalse);
+      expect(src.contains('isPeerTyping'), isFalse);
+      expect(src.contains('protocolServiceProvider'), isFalse);
+    });
+  });
+
+  group('menu', () {
+    testWidgets('offers mute, delete, end and block only', (tester) async {
+      await _pump(tester, dm: _manager(history: [_text('hello')]));
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.handshakeMenuMute), findsOneWidget);
+      expect(find.text(_l10n.handshakeMenuDeleteConversation), findsOneWidget);
+      expect(find.text(_l10n.handshakeMenuEndConversation), findsOneWidget);
+      expect(find.text(_l10n.handshakeBlockPerson('Sam')), findsOneWidget);
+      expect(find.textContaining('Reset'), findsNothing);
+      expect(find.textContaining('both'), findsNothing);
+    });
+
+    testWidgets('delete clears this phone and keeps the conversation open', (
+      tester,
+    ) async {
+      final dm = _manager(history: [_text('hello')]);
+      final probe = await _pump(tester, dm: dm);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.handshakeMenuDeleteConversation));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(_l10n.handshakeDeleteConversationBody('Sam')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(_l10n.handshakeDeleteAction));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(probe.actions!.calls, ['deleteAll']);
+      expect(dm.getSession(_tag)?.status, SipDmSessionStatus.active);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+
+    testWidgets('end confirms, keeps the messages and offers a new '
+        'Handshake', (tester) async {
+      final probe = await _pump(
+        tester,
+        dm: _manager(history: [_text('still readable')]),
+      );
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.handshakeMenuEndConversation));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(_l10n.handshakeEndConversationBody('Sam')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(_l10n.handshakeEndConversationAction));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(probe.actions!.calls, contains('end'));
+      expect(find.text('still readable'), findsOneWidget);
+      expect(find.text(_l10n.handshakeConversationEndedByYou), findsOneWidget);
+      expect(find.text(_l10n.handshakeStartNew), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+    });
+  });
+
+  group('ended conversation', () {
+    testWidgets('closed by the other side: readable with a closing row', (
+      tester,
+    ) async {
+      final dm = _manager(history: [_text('last words')]);
+      dm.getSession(_tag)!.status = SipDmSessionStatus.closed;
+      await _pump(tester, dm: dm);
+      expect(find.text('last words'), findsOneWidget);
+      expect(find.text(_l10n.handshakeConversationEnded), findsOneWidget);
+      expect(find.text(_l10n.handshakeStartNew), findsOneWidget);
+    });
+
+    testWidgets('gone from this phone: says so instead of an empty screen', (
+      tester,
+    ) async {
+      await _pump(tester, dm: SipDmManager(rateLimiter: SipRateLimiter()));
+      expect(find.text(_l10n.handshakeConversationEnded), findsOneWidget);
+      expect(find.text(_l10n.handshakeConversationHistoryGone), findsOneWidget);
+      expect(find.text(_l10n.handshakeStartNew), findsOneWidget);
+    });
+  });
+
+  group('tool tray', () {
+    testWidgets('the labelled + opens Sketch, Game, Morse and Tune', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        dm: _manager(history: [_text('hi')]),
+        features: _allTools,
+      );
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeToolsButton));
+      await tester.pumpAndSettle();
+      for (final label in [
+        _l10n.handshakeToolSketch,
+        _l10n.handshakeToolGame,
+        _l10n.handshakeToolMorse,
+        _l10n.handshakeToolTune,
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      }
+      expect(find.textContaining('cannot receive'), findsNothing);
+    });
+
+    testWidgets('tools their app lacks are left out and named once', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        dm: _manager(history: [_text('hi')]),
+        features: SipFeatureBits.sip1 | SipFeatureBits.dmPlayV1,
+      );
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeToolsButton));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(_l10n.handshakeToolSketch), findsNothing);
+      expect(
+        find.text(
+          _l10n.handshakeToolsUnavailable('Sam', 'Sketch, Morse, Tune'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no tools at all hides the +', (tester) async {
+      await _pump(tester, dm: _manager());
+      expect(find.bySemanticsLabel(_l10n.handshakeToolsButton), findsNothing);
+    });
+  });
+
+  group('keyboard', () {
+    testWidgets('the list scrolls while the message field has focus', (
+      tester,
+    ) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _pump(
+        tester,
+        dm: _manager(
+          history: [
+            for (var i = 0; i < 40; i++) _text('message $i', atMs: now + i),
+          ],
+        ),
+      );
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.pump();
+      final list = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(list).position;
+      final before = position.pixels;
+      final atEnd = before >= position.maxScrollExtent;
+      await tester.drag(list, Offset(0, atEnd ? 300 : -300));
+      await tester.pump();
+      expect(position.maxScrollExtent, greaterThan(0));
+      expect(position.pixels, isNot(before));
+    });
+  });
+
+  group('largest text size on a 375pt phone', () {
+    Future<void> expectClean(WidgetTester tester) async {
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+    }
+
+    testWidgets('conversation with a reply, reactions and the tools', (
+      tester,
+    ) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _pump(
+        tester,
+        dm: _manager(
+          history: [
+            _text('hello there', atMs: now - 1000, peerReaction: 0),
+            _text(
+              'replying to that with a longer message',
+              outbound: true,
+              atMs: now,
+              replyTo: 'hello there',
+              localReaction: 1,
+            ),
+          ],
+        ),
+        features: _allTools,
+        textScaler: largestTextScaler,
+      );
+      await expectClean(tester);
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeToolsButton));
+      await tester.pumpAndSettle();
+      await expectClean(tester);
+    });
+
+    testWidgets('message actions sheet', (tester) async {
+      await _pump(
+        tester,
+        dm: _manager(history: [_text('hold me')]),
+        textScaler: largestTextScaler,
+      );
+      await tester.longPress(find.text('hold me'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(_l10n.handshakeMessageActionDeleteForMe),
+        findsOneWidget,
+      );
+      await expectClean(tester);
+    });
+
+    testWidgets('empty conversation', (tester) async {
+      await _pump(tester, dm: _manager(), textScaler: largestTextScaler);
+      await expectClean(tester);
+    });
+
+    testWidgets('ended conversation', (tester) async {
+      await _pump(
+        tester,
+        dm: SipDmManager(rateLimiter: SipRateLimiter()),
+        textScaler: largestTextScaler,
+      );
+      await expectClean(tester);
+    });
+
+    testWidgets('a refusal notice', (tester) async {
+      final probe = await _pump(
+        tester,
+        dm: _manager(),
+        textScaler: largestTextScaler,
+      );
+      probe.actions!.nextRefusal = HandshakeNotSentReason.notConnected;
+      await tester.enterText(find.byType(TextField), 'hi');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      expect(find.text(_l10n.handshakeNotSentNotConnected), findsOneWidget);
+      await expectClean(tester);
+    });
+  });
+}

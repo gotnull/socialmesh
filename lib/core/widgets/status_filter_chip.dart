@@ -55,67 +55,75 @@ class StatusFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final chipColor = color ?? AppTheme.primaryBlue;
 
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppTheme.spacing12,
-          vertical: AppTheme.spacing8,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? chipColor.withValues(alpha: 0.15) : context.card,
-          borderRadius: BorderRadius.circular(AppTheme.radius20),
-          border: Border.all(
-            color: isSelected
-                ? chipColor
-                : context.isDarkMode
-                ? Colors.white.withValues(alpha: 0.08)
-                : context.border,
+    // The selected state is exposed to assistive technology as well as
+    // drawn, so a choice is never carried by colour alone.
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.spacing12,
+            vertical: AppTheme.spacing8,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null)
-              Icon(
-                icon,
-                size: 14,
-                color: isSelected ? chipColor : context.textSecondary,
-              )
-            else
-              Container(
-                width: AppTheme.spacing8,
-                height: AppTheme.spacing8,
-                decoration: BoxDecoration(
-                  color: chipColor,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            const SizedBox(width: AppTheme.spacing6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected ? chipColor : context.textSecondary,
-              ),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? chipColor.withValues(alpha: 0.15)
+                : context.card,
+            borderRadius: BorderRadius.circular(AppTheme.radius20),
+            border: Border.all(
+              color: isSelected
+                  ? chipColor
+                  : context.isDarkMode
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : context.border,
             ),
-            if (count != null) ...[
-              const SizedBox(width: AppTheme.spacing5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null)
+                Icon(
+                  icon,
+                  size: 14,
+                  color: isSelected ? chipColor : context.textSecondary,
+                )
+              else
+                Container(
+                  width: AppTheme.spacing8,
+                  height: AppTheme.spacing8,
+                  decoration: BoxDecoration(
+                    color: chipColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              const SizedBox(width: AppTheme.spacing6),
               Text(
-                context.formatCount(count!),
+                label,
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected ? chipColor : context.textSecondary,
                 ),
               ),
+              if (count != null) ...[
+                const SizedBox(width: AppTheme.spacing5),
+                Text(
+                  context.formatCount(count!),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: isSelected ? chipColor : context.textSecondary,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

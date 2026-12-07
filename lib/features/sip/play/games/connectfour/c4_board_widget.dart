@@ -5,14 +5,19 @@
 ///
 /// Pure renderer - every column tap dispatches up to a supplied
 /// `onColumnTap(column)` callback. The widget itself never sends a
-/// frame or mutates engine state; the parent [_C4BoardSection] is
-/// responsible for the optimistic-pending overlay, the interaction
-/// lock, and the router dispatch.
+/// frame or mutates engine state; the parent board section owns the
+/// pending overlay, the interaction lock and the send.
+///
+/// Each column is one full-height labelled button ("Column 4, 2 spaces
+/// free"), disabled when full or not the user's turn. The other
+/// player's discs carry a ring as well as a different colour, so the
+/// two sides never differ by colour alone. Every animation is skipped
+/// when motion is reduced.
 ///
 /// Ship-grade visual choices:
-///   - Custom-painted disc circles → consistent radius and pixel-
+///   - Custom-painted disc circles -> consistent radius and pixel-
 ///     perfect rendering at every device scale.
-///   - Column press feedback: 0.96 → 1.0 scale with 120 ms easeOut
+///   - Column press feedback: 0.96 -> 1.0 scale with 120 ms easeOut
 ///     when a legal column is tapped.
 ///   - Drop animation: 250 ms easeOutCubic from the top of the
 ///     column down to the landing row, mimicking gravity.
@@ -26,8 +31,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../../core/l10n/l10n_extension.dart';
 import '../../../../../core/logging.dart';
 import '../../../../../core/theme.dart';
+import '../../../../../core/utils/reduce_motion.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../services/protocol/sip/play/games/connectfour/c4_payload.dart';
 import '../../../../../services/protocol/sip/play/games/connectfour/c4_rules.dart';
 
@@ -58,7 +66,7 @@ abstract final class _Tuning {
 }
 
 class C4BoardWidget extends StatefulWidget {
-  /// Current 6×7 state derived from the entry log.
+  /// Current 6x7 state derived from the entry log.
   final C4Board board;
 
   /// Local user's disc colour. Null until the offer is accepted (the
@@ -66,8 +74,11 @@ class C4BoardWidget extends StatefulWidget {
   /// `null`-safe).
   final C4Disc? localDisc;
 
+  /// The other player's name, used in each column's spoken label.
+  final String peerName;
+
   /// True when local taps should produce a move. False during the
-  /// peer's turn, after a terminal state, when the peer is blocked,
+  /// other player's turn, after a terminal state, when the peer is blocked,
   /// or when an optimistic move is in flight (interaction lock).
   final bool enabled;
 
@@ -89,6 +100,7 @@ class C4BoardWidget extends StatefulWidget {
     super.key,
     required this.board,
     required this.localDisc,
+    required this.peerName,
     required this.enabled,
     required this.onColumnTap,
     this.pendingMove,
@@ -108,8 +120,19 @@ class _C4BoardWidgetState extends State<C4BoardWidget>
   @override
   void initState() {
     super.initState();
-    _pulse = AnimationController(vsync: this, duration: _Tuning.pendingPulse)
-      ..repeat(reverse: true);
+    _pulse = AnimationController(vsync: this, duration: _Tuning.pendingPulse);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReduceMotion(context)) {
+      _pulse
+        ..stop()
+        ..value = 1.0;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
   }
 
   @override
@@ -138,14 +161,7 @@ class _C4BoardWidgetState extends State<C4BoardWidget>
         decoration: BoxDecoration(
           color: context.background,
           borderRadius: BorderRadius.circular(AppTheme.radius12),
-          border: Border.all(color: context.border.withValues(alpha: 0.5)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: context.textTertiary),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppTheme.spacing4),
@@ -160,6 +176,7 @@ class _C4BoardWidgetState extends State<C4BoardWidget>
                     column: col,
                     board: widget.board,
                     localDisc: widget.localDisc,
+                    peerName: widget.peerName,
                     enabled: widget.enabled,
                     isPending: widget.pendingMove?.column == col,
                     pendingDisc: widget.pendingMove?.column == col
@@ -182,6 +199,7 @@ class _Column extends StatefulWidget {
   final int column;
   final C4Board board;
   final C4Disc? localDisc;
+  final String peerName;
   final bool enabled;
   final bool isPending;
   final C4Disc? pendingDisc;
@@ -194,6 +212,7 @@ class _Column extends StatefulWidget {
     required this.column,
     required this.board,
     required this.localDisc,
+    required this.peerName,
     required this.enabled,
     required this.isPending,
     required this.pendingDisc,
@@ -207,10 +226,10 @@ class _Column extends StatefulWidget {
 }
 
 class _ColumnState extends State<_Column> with TickerProviderStateMixin {
-  /// Press scale 1.0 → 0.96 → 1.0 on a legal column tap.
+  /// Press scale 1.0 -> 0.96 -> 1.0 on a legal column tap.
   late final AnimationController _press;
 
-  /// Drop animation 0 → 1 the first time a disc resolves into a new
+  /// Drop animation 0 -> 1 the first time a disc resolves into a new
   /// row in this column. The animation is keyed off `_lastSettledRow`
   /// - when the column gains a disc at a new row, we re-trigger.
   late final AnimationController _drop;
@@ -237,7 +256,7 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
     final newTop = _topFilledRow(widget.board, widget.column);
     if (newTop != _lastSettledTopRow) {
       _lastSettledTopRow = newTop;
-      if (newTop != null) {
+      if (newTop != null && !shouldReduceMotion(context)) {
         _drop.forward(from: 0.0);
       } else {
         _drop.value = 1.0;
@@ -253,6 +272,7 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
   }
 
   Future<void> _animateTap() async {
+    if (shouldReduceMotion(context)) return;
     await _press.animateTo(1.0, curve: Curves.easeOut);
     if (!mounted) return;
     await _press.animateBack(0.0, curve: Curves.easeOut);
@@ -262,6 +282,40 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
       widget.enabled &&
       !widget.isPending &&
       widget.board.isLegalMove(widget.column);
+
+  void _handleTap() {
+    AppLogging.sipPlay('C4_COLUMN_TAP_FIRED col=${widget.column}');
+    HapticFeedback.lightImpact();
+    _animateTap();
+    widget.onTap();
+  }
+
+  /// Spoken label: the column (1-based), how many spaces are free, then
+  /// the discs from the bottom up and whose each is.
+  String _semanticsLabel(AppLocalizations l10n, int? pendingLandingRow) {
+    final board = widget.board;
+    var free = 0;
+    final discs = <String>[];
+    for (var row = C4Board.rows - 1; row >= 0; row -= 1) {
+      final disc = board.cellAt(row, widget.column);
+      if (disc == null) {
+        if (row == pendingLandingRow) {
+          discs.add(l10n.handshakeGameDiscSending);
+        } else {
+          free += 1;
+        }
+        continue;
+      }
+      discs.add(
+        disc == widget.localDisc
+            ? l10n.handshakeGameDiscYours
+            : l10n.handshakeGameDiscTheirs(widget.peerName),
+      );
+    }
+    final column = l10n.handshakeGameColumn(widget.column + 1, free);
+    if (discs.isEmpty) return column;
+    return '$column. ${l10n.handshakeGameColumnContents(discs.join(', '))}';
+  }
 
   /// Top-filled row index in [column], or null for empty column.
   /// Used to detect "a new disc just landed at a higher row" so we
@@ -278,41 +332,27 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
     final pendingLandingRow = widget.isPending
         ? widget.board.landingRowFor(widget.column)
         : null;
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spacing2),
-      child: Listener(
-        // Raw pointer-down observer - fires regardless of _canTap.
-        // Lets us prove a tap physically reached the column even when
-        // the gesture detector below has its callbacks nulled out.
-        // Behaviour-neutral: Listener does not consume the event.
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (event) {
-          AppLogging.sipPlay(
-            'C4_COLUMN_POINTER_DOWN col=${widget.column} '
-            'isPending=${widget.isPending} '
-            'enabled=${widget.enabled} '
-            'columnFull=${!widget.board.isLegalMove(widget.column)} '
-            'canTap=$_canTap',
-          );
-        },
+    final canTap = _canTap;
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: canTap,
+      label: _semanticsLabel(context.l10n, pendingLandingRow),
+      onTap: canTap ? _handleTap : null,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spacing2),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: _canTap ? (_) => _press.forward() : null,
-          onTapCancel: _canTap ? () => _press.reverse() : null,
-          onTap: _canTap
-              ? () {
-                  AppLogging.sipPlay(
-                    'C4_COLUMN_TAP_FIRED col=${widget.column}',
-                  );
-                  HapticFeedback.lightImpact();
-                  _animateTap();
-                  widget.onTap();
-                }
+          onTapDown: canTap && !shouldReduceMotion(context)
+              ? (_) => _press.forward()
               : null,
+          onTapCancel: canTap ? () => _press.reverse() : null,
+          onTap: canTap ? _handleTap : null,
           child: AnimatedBuilder(
             animation: _press,
             builder: (context, child) {
-              // Map 0..1 → 1.0..0.96 for the press dip.
+              // Map 0..1 -> 1.0..0.96 for the press dip.
               final scale = 1.0 - (_press.value * 0.04);
               return Transform.scale(scale: scale, child: child);
             },
@@ -340,6 +380,7 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
                       // the cellBg "shaft" + any disc drawn below.
                       boardFace: context.background,
                       gridLine: context.border.withValues(alpha: 0.5),
+                      ringColour: context.background,
                     ),
                   ),
                 );
@@ -389,6 +430,9 @@ class _C4ColumnPainter extends CustomPainter {
   final Color boardFace;
   final Color gridLine;
 
+  /// Colour of the ring on the other player's discs.
+  final Color ringColour;
+
   _C4ColumnPainter({
     required this.column,
     required this.board,
@@ -403,6 +447,7 @@ class _C4ColumnPainter extends CustomPainter {
     required this.cellBg,
     required this.boardFace,
     required this.gridLine,
+    required this.ringColour,
   });
 
   @override
@@ -471,6 +516,7 @@ class _C4ColumnPainter extends CustomPainter {
         holeRadius,
         _discColour(disc),
         opacity: 1.0,
+        ringed: !_isLocal(disc),
       );
     }
 
@@ -548,8 +594,9 @@ class _C4ColumnPainter extends CustomPainter {
     double radius,
     Color baseColour, {
     required double opacity,
+    bool ringed = false,
   }) {
-    // Light-source assumption: upper-left, ~30° off-axis. Gives a
+    // Light-source assumption: upper-left, about 30 degrees off-axis. Gives a
     // ball-like read without specular highlights (which would push
     // into OOT territory).
     final highlight = Color.lerp(
@@ -570,14 +617,29 @@ class _C4ColumnPainter extends CustomPainter {
       stops: const [0.0, 0.55, 1.0],
     ).createShader(Rect.fromCircle(center: centre, radius: radius));
     canvas.drawCircle(centre, radius, Paint()..shader = shader);
+    if (ringed) {
+      // Shape mark for the other player's discs: a ring cut into the
+      // face in the shaft colour, so ownership never rests on colour.
+      canvas.drawCircle(
+        centre,
+        radius * _ringRadiusFraction,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = radius * _ringWidthFraction
+          ..color = ringColour.withValues(alpha: opacity),
+      );
+    }
   }
+
+  /// Ring radius and stroke as fractions of the disc radius.
+  static const double _ringRadiusFraction = 0.55;
+  static const double _ringWidthFraction = 0.2;
+
+  bool _isLocal(C4Disc disc) => localDisc != null && disc == localDisc;
 
   /// Theme the disc colour by local-vs-peer, NOT by the wire-side
   /// red/yellow naming. Mirrors how TTT picks the X/O colours.
-  Color _discColour(C4Disc disc) {
-    final isLocal = localDisc != null && disc == localDisc;
-    return isLocal ? accent : mutedDisc;
-  }
+  Color _discColour(C4Disc disc) => _isLocal(disc) ? accent : mutedDisc;
 
   @override
   bool shouldRepaint(covariant _C4ColumnPainter old) {
@@ -593,6 +655,7 @@ class _C4ColumnPainter extends CustomPainter {
         old.mutedDisc != mutedDisc ||
         old.cellBg != cellBg ||
         old.boardFace != boardFace ||
-        old.gridLine != gridLine;
+        old.gridLine != gridLine ||
+        old.ringColour != ringColour;
   }
 }
