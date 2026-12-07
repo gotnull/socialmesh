@@ -154,31 +154,28 @@ void main() {
     });
   });
 
-  test(
-    'requests from many claimed node numbers produce no transmission',
-    () async {
-      await withProtocol((protocol, transport) async {
-        for (var node = 0x100; node < 0x110; node++) {
-          await protocol.handleIncomingPacket(
-            _identityPacket(
-              from: node,
-              identity: SmIdentity(
-                sigilHash: SmIdentity.computeSigilHash(node),
-                isRequest: true,
-              ),
+  test('requests from many nodes produce no transmission', () async {
+    await withProtocol((protocol, transport) async {
+      for (var node = 0x100; node < 0x110; node++) {
+        await protocol.handleIncomingPacket(
+          _identityPacket(
+            from: node,
+            identity: SmIdentity(
+              sigilHash: SmIdentity.computeSigilHash(node),
+              isRequest: true,
             ),
-          );
-        }
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+          ),
+        );
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
 
-        final replies = transport.sent
-            .map(pb.ToRadio.fromBuffer)
-            .where((r) => r.hasPacket() && r.packet.to >= 0x100)
-            .where((r) => r.packet.to < 0x110);
-        expect(replies, isEmpty);
-      });
-    },
-  );
+      final replies = transport.sent
+          .map(pb.ToRadio.fromBuffer)
+          .where((r) => r.hasPacket() && r.packet.to >= 0x100)
+          .where((r) => r.packet.to < 0x110);
+      expect(replies, isEmpty);
+    });
+  });
 
   test(
     'an inbound SM_IDENTITY response still reaches the update callback',
