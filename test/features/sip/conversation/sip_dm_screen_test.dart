@@ -445,6 +445,24 @@ void main() {
     });
   });
 
+  testWidgets('conversation and open tool tray meet the iOS and Android '
+      'tap target minimums on a 375pt phone', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      dm: _manager(history: [_text('hello there')]),
+      features: _allTools,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await tester.tap(find.bySemanticsLabel(_l10n.handshakeToolsButton));
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    semantics.dispose();
+  });
+
   group('largest text size on a 375pt phone', () {
     Future<void> expectClean(WidgetTester tester) async {
       await tester.pump(const Duration(milliseconds: 300));

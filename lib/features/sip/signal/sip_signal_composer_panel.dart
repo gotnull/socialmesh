@@ -235,6 +235,7 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
         const SizedBox(height: AppTheme.spacing12),
         _SectionLabel(text: l10n.handshakeTuneOctaveLabel),
         ChipSelector<SipTuneOctave>(
+          fullHeightTargets: true,
           value: draft.tuneOctave,
           alignment: WrapAlignment.start,
           options: [
@@ -264,6 +265,7 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
         const SizedBox(height: AppTheme.spacing12),
         _SectionLabel(text: l10n.sipSignalToneInstrument),
         ChipSelector<SipSignalInstrument>(
+          fullHeightTargets: true,
           value: draft.tuneInstrument,
           alignment: WrapAlignment.start,
           options: [
@@ -395,6 +397,7 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ChipSelector<SipMorseInput>(
+          fullHeightTargets: true,
           value: draft.morseInput,
           alignment: WrapAlignment.start,
           options: [

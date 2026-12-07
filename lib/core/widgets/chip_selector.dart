@@ -58,6 +58,7 @@ class ChipSelector<T> extends StatelessWidget {
     this.alignment = WrapAlignment.center,
     this.scrollable = false,
     this.fadeColor,
+    this.fullHeightTargets = false,
   });
 
   /// Currently selected value. Pass `null` if your `T` is nullable and
@@ -95,6 +96,12 @@ class ChipSelector<T> extends StatelessWidget {
   /// `context.background` when the chips sit directly on the scaffold.
   final Color? fadeColor;
 
+  /// When true, every chip's tappable area is at least
+  /// [kMinInteractiveDimension] tall while the chips keep their drawn
+  /// size, and wrapped rows drop their extra spacing because the taller
+  /// targets already separate them.
+  final bool fullHeightTargets;
+
   @override
   Widget build(BuildContext context) {
     final canTap = enabled && onChanged != null;
@@ -105,6 +112,7 @@ class ChipSelector<T> extends StatelessWidget {
           icon: option.icon,
           color: option.color,
           isSelected: option.value == value,
+          fullHeightTarget: fullHeightTargets,
           onTap: canTap ? () => onChanged!(option.value) : () {},
         ),
     ];
@@ -145,7 +153,7 @@ class ChipSelector<T> extends StatelessWidget {
         child: Wrap(
           alignment: alignment,
           spacing: AppTheme.spacing8,
-          runSpacing: AppTheme.spacing8,
+          runSpacing: fullHeightTargets ? 0 : AppTheme.spacing8,
           children: chips,
         ),
       ),

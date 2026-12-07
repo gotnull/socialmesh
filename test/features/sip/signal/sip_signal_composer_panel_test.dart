@@ -73,6 +73,32 @@ void main() {
     });
   });
 
+  group('tap targets on a 375pt phone', () {
+    for (final kind in SipSignalComposerKind.values) {
+      testWidgets('${kind.name} meets the iOS and Android minimums', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpPanel(tester, kind);
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('typed Morse meets the iOS and Android minimums', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPanel(tester, SipSignalComposerKind.morse);
+      await tester.tap(find.text('Type'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      semantics.dispose();
+    });
+  });
+
   group('Morse keys', () {
     testWidgets('dot and dash read once each, by name', (tester) async {
       final semantics = tester.ensureSemantics();
