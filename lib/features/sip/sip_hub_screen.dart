@@ -285,13 +285,14 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
     IconData icon,
     String label, {
     bool enabled = true,
+    String? semanticsLabel,
   }) {
     return PopupMenuItem<_HubMenu>(
       value: value,
       enabled: enabled,
       child: ListTile(
         leading: Icon(icon),
-        title: Text(label),
+        title: Text(label, semanticsLabel: semanticsLabel),
         contentPadding: EdgeInsets.zero,
       ),
     );
@@ -419,10 +420,15 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
               AppBarOverflowMenu<_HubMenu>(
                 onSelected: _onMenu,
                 itemBuilder: (context) => [
+                  // A short label so it stays on one line; the screen
+                  // reader hears the full sentence.
                   _menuItem(
                     _HubMenu.autoScan,
                     autoScanEnabled ? Icons.sync : Icons.sync_disabled,
                     autoScanEnabled
+                        ? l10n.handshakeMenuAutoLookOn
+                        : l10n.handshakeMenuAutoLookOff,
+                    semanticsLabel: autoScanEnabled
                         ? l10n.handshakeMenuAutoScanOn
                         : l10n.handshakeMenuAutoScanOff,
                   ),

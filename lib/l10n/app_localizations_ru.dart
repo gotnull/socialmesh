@@ -41914,4 +41914,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get handshakeContentGame => 'Игра';
+
+  @override
+  String get handshakeMenuAutoLookOn => 'Автопоиск: вкл.';
+
+  @override
+  String get handshakeMenuAutoLookOff => 'Автопоиск: выкл.';
 }

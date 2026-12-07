@@ -40227,7 +40227,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Procurar pessoas automaticamente: desativado';
 
   @override
-  String get handshakeSettingsTitle => 'Configurações do Handshake';
+  String get handshakeSettingsTitle => 'Ajustes do Handshake';
 
   @override
   String get handshakeDiagnosticsTitle => 'Diagnóstico';
@@ -40690,7 +40690,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get handshakeOnboardingDone => 'Concluir';
 
   @override
-  String get handshakeOnboardingReplayMenu => 'Como o Handshake funciona';
+  String get handshakeOnboardingReplayMenu => 'Handshake explicado';
 
   @override
   String get handshakeGameChoose => 'Escolha um jogo';
@@ -41082,4 +41082,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get handshakeContentGame => 'Jogo';
+
+  @override
+  String get handshakeMenuAutoLookOn => 'Busca auto: sim';
+
+  @override
+  String get handshakeMenuAutoLookOff => 'Busca auto: não';
 }

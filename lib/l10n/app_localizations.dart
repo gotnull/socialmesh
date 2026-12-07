@@ -67779,13 +67779,13 @@ abstract class AppLocalizations {
   /// **'Opens their profile'**
   String get handshakeOpenProfileHint;
 
-  /// Handshake overflow menu item showing that auto-scan is on; tapping turns it off.
+  /// Screen reader label of the Handshake overflow menu item when auto-scan is on; tapping turns it off. The visible label is handshakeMenuAutoLookOn.
   ///
   /// In en, this message translates to:
   /// **'Look for people automatically: on'**
   String get handshakeMenuAutoScanOn;
 
-  /// Handshake overflow menu item showing that auto-scan is off; tapping turns it on.
+  /// Screen reader label of the Handshake overflow menu item when auto-scan is off; tapping turns it on. The visible label is handshakeMenuAutoLookOff.
   ///
   /// In en, this message translates to:
   /// **'Look for people automatically: off'**
@@ -69038,6 +69038,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Game'**
   String get handshakeContentGame;
+
+  /// Short Handshake overflow menu label showing that looking for people automatically is on; tapping turns it off. Must fit on one line in a narrow menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto look: on'**
+  String get handshakeMenuAutoLookOn;
+
+  /// Short Handshake overflow menu label showing that looking for people automatically is off; tapping turns it on. Must fit on one line in a narrow menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto look: off'**
+  String get handshakeMenuAutoLookOff;
 }
 
 class _AppLocalizationsDelegate

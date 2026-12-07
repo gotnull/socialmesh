@@ -41995,4 +41995,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get handshakeContentGame => 'Juego';
+
+  @override
+  String get handshakeMenuAutoLookOn => 'Búsqueda auto: sí';
+
+  @override
+  String get handshakeMenuAutoLookOff => 'Búsqueda auto: no';
 }

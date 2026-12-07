@@ -12106,7 +12106,7 @@
   "handshakeOnboardingNotNow": "Nicht jetzt",
   "handshakeOnboardingContinue": "Weiter",
   "handshakeOnboardingDone": "Fertig",
-  "handshakeOnboardingReplayMenu": "So funktioniert Handshake",
+  "handshakeOnboardingReplayMenu": "Handshake erklärt",
   "handshakeGameChoose": "Wählen Sie ein Spiel",
   "handshakeGameTicTacToeAbout": "Drei in einer Reihe auf einem Feld von drei mal drei.",
   "handshakeGameConnectFourAbout": "Wirf Scheiben in Spalten. Vier in einer Reihe gewinnen.",
@@ -12200,5 +12200,7 @@
   "handshakeToolsBack": "Alle Werkzeuge",
   "handshakeContentMorseOrTune": "Morsenachricht oder Melodie",
   "handshakeContentMorse": "Morsenachricht",
-  "handshakeContentGame": "Spiel"
+  "handshakeContentGame": "Spiel",
+  "handshakeMenuAutoLookOn": "Auto-Suche: ein",
+  "handshakeMenuAutoLookOff": "Auto-Suche: aus"
 }

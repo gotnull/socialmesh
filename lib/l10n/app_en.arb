@@ -52063,11 +52063,11 @@
   },
   "handshakeMenuAutoScanOn": "Look for people automatically: on",
   "@handshakeMenuAutoScanOn": {
-    "description": "Handshake overflow menu item showing that auto-scan is on; tapping turns it off."
+    "description": "Screen reader label of the Handshake overflow menu item when auto-scan is on; tapping turns it off. The visible label is handshakeMenuAutoLookOn."
   },
   "handshakeMenuAutoScanOff": "Look for people automatically: off",
   "@handshakeMenuAutoScanOff": {
-    "description": "Handshake overflow menu item showing that auto-scan is off; tapping turns it on."
+    "description": "Screen reader label of the Handshake overflow menu item when auto-scan is off; tapping turns it on. The visible label is handshakeMenuAutoLookOff."
   },
   "handshakeSettingsTitle": "Handshake settings",
   "@handshakeSettingsTitle": {
@@ -53344,5 +53344,13 @@
   "handshakeContentGame": "Game",
   "@handshakeContentGame": {
     "description": "Conversation list preview for a game."
+  },
+  "handshakeMenuAutoLookOn": "Auto look: on",
+  "@handshakeMenuAutoLookOn": {
+    "description": "Short Handshake overflow menu label showing that looking for people automatically is on; tapping turns it off. Must fit on one line in a narrow menu."
+  },
+  "handshakeMenuAutoLookOff": "Auto look: off",
+  "@handshakeMenuAutoLookOff": {
+    "description": "Short Handshake overflow menu label showing that looking for people automatically is off; tapping turns it on. Must fit on one line in a narrow menu."
   }
 }

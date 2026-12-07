@@ -41379,4 +41379,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handshakeContentGame => 'Game';
+
+  @override
+  String get handshakeMenuAutoLookOn => 'Auto look: on';
+
+  @override
+  String get handshakeMenuAutoLookOff => 'Auto look: off';
 }

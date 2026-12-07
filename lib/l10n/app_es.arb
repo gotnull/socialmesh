@@ -12200,5 +12200,7 @@
   "handshakeToolsBack": "Todas las herramientas",
   "handshakeContentMorseOrTune": "Mensaje Morse o melodía",
   "handshakeContentMorse": "Mensaje Morse",
-  "handshakeContentGame": "Juego"
+  "handshakeContentGame": "Juego",
+  "handshakeMenuAutoLookOn": "Búsqueda auto: sí",
+  "handshakeMenuAutoLookOff": "Búsqueda auto: no"
 }

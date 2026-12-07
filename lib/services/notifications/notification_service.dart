@@ -219,6 +219,66 @@ class NotificationService {
     return muted(peer);
   }
 
+  /// Whether the system allows this app's notifications now: authorised or
+  /// provisional on iOS, enabled (POST_NOTIFICATIONS on Android 13 and
+  /// later) on Android. False when the platform has neither or the read
+  /// fails.
+  Future<bool> areNotificationsAllowed() async {
+    try {
+      final ios = _notifications
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      if (ios != null) {
+        final options = await ios.checkPermissions();
+        return options?.isEnabled ?? false;
+      }
+      final android = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        return await android.areNotificationsEnabled() ?? false;
+      }
+      return false;
+    } catch (e) {
+      AppLogging.notifications('Notification permission read failed: $e');
+      return false;
+    }
+  }
+
+  /// Shows the system notification prompt where the platform still offers
+  /// it, and returns whether notifications are allowed afterwards. When the
+  /// person already answered, the system shows nothing and the current
+  /// answer comes back.
+  Future<bool> requestNotificationsAllowed() async {
+    try {
+      final ios = _notifications
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      if (ios != null) {
+        return await ios.requestPermissions(
+              alert: true,
+              badge: true,
+              sound: true,
+            ) ??
+            false;
+      }
+      final android = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        return await android.requestNotificationsPermission() ?? false;
+      }
+      return false;
+    } catch (e) {
+      AppLogging.notifications('Notification permission request failed: $e');
+      return false;
+    }
+  }
+
   bool _shouldSuppressForDedupe(String eventName, int peerNodeId) {
     final key = '$eventName:$peerNodeId';
     final nowMs = DateTime.now().millisecondsSinceEpoch;

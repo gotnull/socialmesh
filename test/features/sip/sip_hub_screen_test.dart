@@ -4,14 +4,18 @@
 // The Handshake screen: connected only through the link provider, lists
 // readable without a radio, one empty state, Requests with time left and
 // an actionable count, blocked people kept out of every active list, and
-// every section laid out at the largest text size on a 375pt phone.
+// every section laid out at the largest text size on a 375pt phone, and
+// an overflow menu whose auto-look label stays on one line in every
+// locale while the screen reader hears the full sentence.
 
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
 import 'package:socialmesh/features/sip/onboarding/handshake_onboarding_permission.dart';
 import 'package:socialmesh/features/sip/providers/handshake_people_providers.dart';
@@ -84,6 +88,8 @@ Future<_RecordingProtocol> _pump(
   TextScaler textScaler = TextScaler.noScaling,
   SettingsService? settings,
   bool openedFromRequest = false,
+  ThemeData? theme,
+  Locale? locale,
 }) async {
   usePhoneSurface(tester, width: width);
   final protocol = _RecordingProtocol();
@@ -140,6 +146,8 @@ Future<_RecordingProtocol> _pump(
         ],
       ],
       child: MaterialApp(
+        theme: theme,
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -397,6 +405,83 @@ void main() {
       await tester.tap(find.text('How Handshake works'));
       await _frames(tester);
       expect(find.text('Step 1 of 2'), findsOneWidget);
+    });
+  });
+
+  group('overflow menu', () {
+    // The real monospace font, so line breaks match the phone.
+    setUpAll(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final loader = FontLoader(AppTheme.brandedFontFamily)
+        ..addFont(rootBundle.load('assets/fonts/JetBrainsMono-Regular.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/JetBrainsMono-Medium.ttf'));
+      await loader.load();
+    });
+
+    int lineCount(WidgetTester tester, String text) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(text), matching: find.byType(RichText)),
+      );
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: text.length),
+      );
+      return boxes.map((box) => box.top.round()).toSet().length;
+    }
+
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await _frames(tester);
+    }
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('every label fits one line on a 375pt phone '
+          '(${locale.languageCode})', (tester) async {
+        await _pump(
+          tester,
+          width: 375,
+          locale: locale,
+          theme: AppTheme.darkTheme(AccentColors.magenta),
+        );
+        await openMenu(tester);
+        final l10n = lookupAppLocalizations(locale);
+        for (final label in [
+          l10n.handshakeMenuAutoLookOff,
+          l10n.handshakeSettingsTitle,
+          l10n.handshakeOnboardingReplayMenu,
+          l10n.sipHubHelp,
+        ]) {
+          expect(lineCount(tester, label), 1, reason: label);
+        }
+      });
+    }
+
+    testWidgets('the screen reader hears the full sentence', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        width: 375,
+        theme: AppTheme.darkTheme(AccentColors.magenta),
+      );
+      await openMenu(tester);
+      expect(
+        find.bySemanticsLabel('Look for people automatically: off'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('at the largest text size on a 375pt phone the label wraps '
+        'whole and nothing overflows', (tester) async {
+      await _pump(
+        tester,
+        width: 375,
+        textScaler: largestTextScaler,
+        theme: AppTheme.darkTheme(AccentColors.magenta),
+      );
+      await openMenu(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Auto look: off'), findsOneWidget);
+      expect(lineCount(tester, 'Auto look: off'), greaterThan(1));
     });
   });
 }

@@ -12106,7 +12106,7 @@
   "handshakeOnboardingNotNow": "Pas maintenant",
   "handshakeOnboardingContinue": "Continuer",
   "handshakeOnboardingDone": "Terminé",
-  "handshakeOnboardingReplayMenu": "Fonctionnement de Handshake",
+  "handshakeOnboardingReplayMenu": "Handshake expliqué",
   "handshakeGameChoose": "Choisissez un jeu",
   "handshakeGameTicTacToeAbout": "Trois alignés sur une grille de trois sur trois.",
   "handshakeGameConnectFourAbout": "Lâchez des jetons dans les colonnes. Quatre alignés gagnent.",
@@ -12200,5 +12200,7 @@
   "handshakeToolsBack": "Tous les outils",
   "handshakeContentMorseOrTune": "Message Morse ou air",
   "handshakeContentMorse": "Message Morse",
-  "handshakeContentGame": "Jeu"
+  "handshakeContentGame": "Jeu",
+  "handshakeMenuAutoLookOn": "Recherche auto : oui",
+  "handshakeMenuAutoLookOff": "Recherche auto : non"
 }

@@ -12200,5 +12200,7 @@
   "handshakeToolsBack": "Усі інструменти",
   "handshakeContentMorseOrTune": "Повідомлення Морзе або мелодія",
   "handshakeContentMorse": "Повідомлення Морзе",
-  "handshakeContentGame": "Гра"
+  "handshakeContentGame": "Гра",
+  "handshakeMenuAutoLookOn": "Автопошук: увімк.",
+  "handshakeMenuAutoLookOff": "Автопошук: вимк."
 }

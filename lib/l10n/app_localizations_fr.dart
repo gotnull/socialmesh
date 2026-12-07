@@ -41696,7 +41696,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get handshakeOnboardingDone => 'Terminé';
 
   @override
-  String get handshakeOnboardingReplayMenu => 'Fonctionnement de Handshake';
+  String get handshakeOnboardingReplayMenu => 'Handshake expliqué';
 
   @override
   String get handshakeGameChoose => 'Choisissez un jeu';
@@ -42090,4 +42090,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get handshakeContentGame => 'Jeu';
+
+  @override
+  String get handshakeMenuAutoLookOn => 'Recherche auto : oui';
+
+  @override
+  String get handshakeMenuAutoLookOff => 'Recherche auto : non';
 }

@@ -2,11 +2,14 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
 // The tool tray behind the composer's "+": labelled tiles for Sketch,
-// Game, Morse and Tune. A tool the other person's app cannot receive is
-// left out and named in one line, so nothing offered can fail for that
-// reason. Every tool needs its own explicit Send; nothing is sent by
-// choosing a tile. Drafts outlive the tray: the sketch draft is held by
-// the conversation, Morse and tune drafts by their provider.
+// Game, Morse and Tune in a compact sheet as tall as its content. A tool
+// the other person's app cannot receive is left out and named in one
+// line, so nothing offered can fail for that reason. Choosing a tile
+// closes the tray and opens that tool in its own taller sheet, whose back
+// arrow returns to the tray. Every tool needs its own explicit Send;
+// nothing is sent by choosing a tile. Drafts outlive both sheets: the
+// sketch draft is held by the conversation, Morse and tune drafts by
+// their provider.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,71 +77,57 @@ class HandshakeToolTrayConfig {
   final VoidCallback onJumpToGame;
 }
 
-/// Opens the tool tray.
+// Caps the tray at the largest text sizes, where it scrolls instead of
+// overflowing.
+const double _trayMaxHeightFraction = 0.9;
+
+/// Opens the tool tray. Resolves when the tray, or the tool chosen from
+/// it, is closed.
 Future<void> showHandshakeToolTray(
   BuildContext context,
   HandshakeToolTrayConfig config,
-) {
-  return AppBottomSheet.showScrollable<void>(
-    context: context,
-    initialChildSize: 0.75,
-    minChildSize: 0.5,
-    maxChildSize: 0.95,
-    builder: (controller) =>
-        HandshakeToolTray(config: config, scrollController: controller),
-  );
+) async {
+  while (true) {
+    final tool = await AppBottomSheet.show<HandshakeTool>(
+      context: context,
+      maxHeightFraction: _trayMaxHeightFraction,
+      child: SingleChildScrollView(child: HandshakeToolTray(config: config)),
+    );
+    if (tool == null || !context.mounted) return;
+    final backToTray = await AppBottomSheet.showScrollable<bool>(
+      context: context,
+      initialChildSize: 0.75,
+      minChildSize: 0.5,
+      maxChildSize: 0.95,
+      builder: (_) => HandshakeToolSheet(config: config, tool: tool),
+    );
+    if (backToTray != true || !context.mounted) return;
+  }
 }
 
-/// The tray: tiles first, then the chosen tool with a way back.
-class HandshakeToolTray extends ConsumerStatefulWidget {
-  const HandshakeToolTray({
-    super.key,
-    required this.config,
-    required this.scrollController,
-  });
+/// The tray: one tile per tool the other person's app can receive.
+/// Choosing a tile closes the tray with that tool.
+class HandshakeToolTray extends ConsumerWidget {
+  const HandshakeToolTray({super.key, required this.config});
 
   final HandshakeToolTrayConfig config;
-  final ScrollController scrollController;
 
   @override
-  ConsumerState<HandshakeToolTray> createState() => _HandshakeToolTrayState();
-}
-
-class _HandshakeToolTrayState extends ConsumerState<HandshakeToolTray> {
-  HandshakeTool? _tool;
-
-  void _open(HandshakeTool? tool) {
-    ref.read(hapticServiceProvider).trigger(HapticType.selection);
-    setState(() => _tool = tool);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tool = _tool;
-    if (tool == null) return _tiles(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _ToolHeader(
-          title: handshakeToolLabel(context.l10n, tool),
-          onBack: () => _open(null),
-        ),
-        Expanded(child: _toolBody(tool)),
-      ],
-    );
-  }
-
-  Widget _tiles(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
-    final config = widget.config;
     final missing = HandshakeTool.values
         .where((t) => !config.available.contains(t))
         .map((t) => handshakeToolLabel(l10n, t))
         .toList();
-    return ListView(
-      controller: widget.scrollController,
-      padding: const EdgeInsets.all(AppTheme.spacing16),
+    void choose(HandshakeTool tool) {
+      ref.read(hapticServiceProvider).trigger(HapticType.selection);
+      Navigator.of(context).pop(tool);
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           header: true,
@@ -151,7 +140,7 @@ class _HandshakeToolTrayState extends ConsumerState<HandshakeToolTray> {
         for (final tool in config.available)
           Padding(
             padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-            child: _ToolTile(tool: tool, onTap: () => _open(tool)),
+            child: _ToolTile(tool: tool, onTap: () => choose(tool)),
           ),
         if (missing.isNotEmpty) ...[
           const SizedBox(height: AppTheme.spacing4),
@@ -163,9 +152,38 @@ class _HandshakeToolTrayState extends ConsumerState<HandshakeToolTray> {
       ],
     );
   }
+}
 
-  Widget _toolBody(HandshakeTool tool) {
-    final config = widget.config;
+/// One tool in its own sheet. The back arrow closes it with true, which
+/// returns to the tray.
+class HandshakeToolSheet extends ConsumerWidget {
+  const HandshakeToolSheet({
+    super.key,
+    required this.config,
+    required this.tool,
+  });
+
+  final HandshakeToolTrayConfig config;
+  final HandshakeTool tool;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ToolHeader(
+          title: handshakeToolLabel(context.l10n, tool),
+          onBack: () {
+            ref.read(hapticServiceProvider).trigger(HapticType.selection);
+            Navigator.of(context).pop(true);
+          },
+        ),
+        Expanded(child: _toolBody(context)),
+      ],
+    );
+  }
+
+  Widget _toolBody(BuildContext context) {
     return switch (tool) {
       HandshakeTool.sketch => SipInkComposer(
         sessionTag: config.sessionTag,

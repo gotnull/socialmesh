@@ -39604,5 +39604,13 @@
   "handshakeContentGame": "Gioco",
   "@handshakeContentGame": {
     "description": "Conversation list preview for a game."
+  },
+  "handshakeMenuAutoLookOn": "Ricerca auto: sì",
+  "@handshakeMenuAutoLookOn": {
+    "description": "Short Handshake overflow menu label showing that looking for people automatically is on; tapping turns it off. Must fit on one line in a narrow menu."
+  },
+  "handshakeMenuAutoLookOff": "Ricerca auto: no",
+  "@handshakeMenuAutoLookOff": {
+    "description": "Short Handshake overflow menu label showing that looking for people automatically is off; tapping turns it on. Must fit on one line in a narrow menu."
   }
 }

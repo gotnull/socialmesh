@@ -56,28 +56,6 @@ class PermissionHelper {
     }
   }
 
-  /// Request notification permission
-  Future<bool> requestNotificationPermission() async {
-    try {
-      final status = await Permission.notification.request();
-      return status.isGranted;
-    } catch (e) {
-      AppLogging.permissions('Error requesting notification permission: $e');
-      return false;
-    }
-  }
-
-  /// Check if notification permission is granted
-  Future<bool> hasNotificationPermission() async {
-    try {
-      final status = await Permission.notification.status;
-      return status.isGranted;
-    } catch (e) {
-      AppLogging.permissions('Error checking notification permission: $e');
-      return false;
-    }
-  }
-
   /// Request foreground location permission
   Future<bool> requestLocationPermission() async {
     try {

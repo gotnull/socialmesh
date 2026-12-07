@@ -13,6 +13,7 @@
 // Handshake overflow menu opens it again.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -157,17 +158,37 @@ class _HandshakeOnboardingScreenState
               child: Column(
                 children: [
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(AppTheme.spacing24),
-                      // A new key per step gives each step fresh semantics,
-                      // so its live-region heading is announced on arrival.
-                      child: KeyedSubtree(
-                        key: ValueKey<_Step>(step),
-                        child: switch (step) {
-                          _Step.brand => const _BrandStep(),
-                          _Step.howItWorks => const _HowItWorksStep(),
-                          _Step.notifications => const _NotificationsStep(),
-                        },
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        padding: const EdgeInsets.all(AppTheme.spacing24),
+                        // The brand step sits in the middle of the screen
+                        // when it fits and scrolls when it does not; the
+                        // other steps read from the top.
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: math.max(
+                              0,
+                              constraints.maxHeight - AppTheme.spacing24 * 2,
+                            ),
+                          ),
+                          child: Align(
+                            alignment: step == _Step.brand
+                                ? Alignment.center
+                                : Alignment.topCenter,
+                            // A new key per step gives each step fresh
+                            // semantics, so its live-region heading is
+                            // announced on arrival.
+                            child: KeyedSubtree(
+                              key: ValueKey<_Step>(step),
+                              child: switch (step) {
+                                _Step.brand => const _BrandStep(),
+                                _Step.howItWorks => const _HowItWorksStep(),
+                                _Step.notifications =>
+                                  const _NotificationsStep(),
+                              },
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -216,10 +237,13 @@ class _HandshakeOnboardingScreenState
 /// Step heading: a header for screen readers and a live region, so moving
 /// to a step announces it.
 class _StepHeading extends StatelessWidget {
-  const _StepHeading({required this.text, this.textAlign});
+  const _StepHeading({required this.text, this.textAlign, this.style});
 
   final String text;
   final TextAlign? textAlign;
+
+  // Theme style of the heading; the theme's small headline when null.
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -229,8 +253,10 @@ class _StepHeading extends StatelessWidget {
       child: Text(
         text,
         textAlign: textAlign,
-        style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(color: context.textPrimary, fontWeight: FontWeight.w700),
+        style: (style ?? Theme.of(context).textTheme.headlineSmall)?.copyWith(
+          color: context.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -245,12 +271,14 @@ class _BrandStep extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final exclusive = l10n.handshakeOnboardingBrandExclusive;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: AppTheme.spacing32),
+        // The product name leads the screen, larger than the tagline.
         _StepHeading(
           text: l10n.handshakeOnboardingBrandName,
           textAlign: TextAlign.center,
+          style: textTheme.displaySmall,
         ),
         const SizedBox(height: AppTheme.spacing8),
         Text(

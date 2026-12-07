@@ -38533,7 +38533,7 @@
   "handshakeOpenProfileHint": "Abre o perfil",
   "handshakeMenuAutoScanOn": "Procurar pessoas automaticamente: ativado",
   "handshakeMenuAutoScanOff": "Procurar pessoas automaticamente: desativado",
-  "handshakeSettingsTitle": "Configurações do Handshake",
+  "handshakeSettingsTitle": "Ajustes do Handshake",
   "handshakeDiagnosticsTitle": "Diagnóstico",
   "handshakeDiagnosticsEmpty": "Ainda nada contado",
   "handshakeNotConnectedTitlePrefix": "Conecte um rádio para usar o ",
@@ -38931,7 +38931,7 @@
   "@handshakeOnboardingDone": {
     "description": "Closes the Handshake introduction on its last step."
   },
-  "handshakeOnboardingReplayMenu": "Como o Handshake funciona",
+  "handshakeOnboardingReplayMenu": "Handshake explicado",
   "@handshakeOnboardingReplayMenu": {
     "description": "Handshake screen overflow menu item that shows the introduction again."
   },
@@ -39604,5 +39604,13 @@
   "handshakeContentGame": "Jogo",
   "@handshakeContentGame": {
     "description": "Conversation list preview for a game."
+  },
+  "handshakeMenuAutoLookOn": "Busca auto: sim",
+  "@handshakeMenuAutoLookOn": {
+    "description": "Short Handshake overflow menu label showing that looking for people automatically is on; tapping turns it off. Must fit on one line in a narrow menu."
+  },
+  "handshakeMenuAutoLookOff": "Busca auto: não",
+  "@handshakeMenuAutoLookOff": {
+    "description": "Short Handshake overflow menu label showing that looking for people automatically is off; tapping turns it on. Must fit on one line in a narrow menu."
   }
 }

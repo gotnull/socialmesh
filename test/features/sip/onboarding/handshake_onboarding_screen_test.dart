@@ -2,16 +2,21 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
 // The Handshake introduction: two or three steps, notifications only when
-// not yet allowed, the seen flag written on any exit including system
-// back, no encryption wording in any locale, and every step laid out at
-// the largest text size on a 375pt phone.
+// not yet allowed (read from the system setting on iOS and Android), the
+// seen flag written on any exit including system back, the product name
+// leading a centred brand step, no encryption wording in any locale, and
+// every step laid out at the largest text size on a 375pt phone.
 
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/features/sip/onboarding/handshake_onboarding_permission.dart';
 import 'package:socialmesh/features/sip/onboarding/handshake_onboarding_screen.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
@@ -23,21 +28,25 @@ import '../widgets/handshake_test_harness.dart';
 import 'onboarding_test_support.dart';
 
 /// A host screen with a button that opens the introduction the way the
-/// Handshake screen does.
+/// Handshake screen does. Without [permission] the real permission read
+/// runs against the platform plugin.
 Future<void> pumpHost(
   WidgetTester tester, {
   required SettingsService settings,
-  required FakeNotificationPermission permission,
+  FakeNotificationPermission? permission,
   TextScaler textScaler = TextScaler.noScaling,
+  ThemeData? theme,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         settingsServiceProvider.overrideWith((_) async => settings),
-        handshakeNotificationPermissionProvider.overrideWithValue(permission),
+        if (permission != null)
+          handshakeNotificationPermissionProvider.overrideWithValue(permission),
         useSystemTextScaleProvider.overrideWith((_) => false),
       ],
       child: MaterialApp(
+        theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -203,6 +212,127 @@ void main() {
         containsSemantics(isHeader: true, isLiveRegion: true),
       );
       handle.dispose();
+    });
+  });
+
+  group('notification state from the system', () {
+    const pluginChannel = MethodChannel(
+      'dexterous.com/flutter/local_notifications',
+    );
+
+    void systemSays({required TargetPlatform platform, required bool on}) {
+      debugDefaultTargetPlatformOverride = platform;
+      FlutterLocalNotificationsPlatform.instance =
+          platform == TargetPlatform.iOS
+          ? IOSFlutterLocalNotificationsPlugin()
+          : AndroidFlutterLocalNotificationsPlugin();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pluginChannel, (call) async {
+            return switch (call.method) {
+              'checkPermissions' => {'isEnabled': on},
+              'areNotificationsEnabled' => on,
+              _ => null,
+            };
+          });
+      addTearDown(() {
+        debugDefaultTargetPlatformOverride = null;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(pluginChannel, null);
+      });
+    }
+
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      testWidgets('${platform.name}: allowed, so two steps, also on replay', (
+        tester,
+      ) async {
+        usePhoneSurface(tester);
+        systemSays(platform: platform, on: true);
+        final settings = await freshSettings();
+        await settings.setHandshakeOnboardingSeen(true);
+        await pumpHost(tester, settings: settings);
+        expect(find.text('Step 1 of 2'), findsOneWidget);
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+        expect(find.text('Step 2 of 2'), findsOneWidget);
+        expect(find.text('Done'), findsOneWidget);
+        // Restore before the next frame so the theme reads the host
+        // platform again.
+        debugDefaultTargetPlatformOverride = null;
+      });
+
+      testWidgets('${platform.name}: not allowed, so three steps', (
+        tester,
+      ) async {
+        usePhoneSurface(tester);
+        systemSays(platform: platform, on: false);
+        final settings = await freshSettings();
+        await pumpHost(tester, settings: settings);
+        expect(find.text('Step 1 of 3'), findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  });
+
+  group('brand step', () {
+    testWidgets('the product name is the largest text on the step', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      final settings = await freshSettings();
+      await pumpHost(
+        tester,
+        settings: settings,
+        permission: FakeNotificationPermission(granted: true),
+        theme: AppTheme.darkTheme(AccentColors.magenta),
+      );
+      double sizeOf(String text) => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!
+          .fontSize!;
+      final name = sizeOf('Handshake');
+      for (final other in [
+        'EXCLUSIVE TO SOCIALMESH',
+        'Beyond the channel.',
+        'Chat. Sketch. Play. Send Morse and tunes.',
+        'No internet required. Compatible SocialMesh peers and radio '
+            'settings required.',
+      ]) {
+        expect(name, greaterThan(sizeOf(other)), reason: other);
+      }
+    });
+
+    testWidgets('the content block sits in the middle of the space', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      tester.view.physicalSize = const Size(375, 812);
+      final settings = await freshSettings();
+      await pumpHost(
+        tester,
+        settings: settings,
+        permission: FakeNotificationPermission(granted: true),
+        theme: AppTheme.darkTheme(AccentColors.magenta),
+      );
+      final top = tester.getTopLeft(find.text('Handshake')).dy;
+      final bottom = tester
+          .getBottomLeft(
+            find.text(
+              'No internet required. Compatible SocialMesh peers and radio '
+              'settings required.',
+            ),
+          )
+          .dy;
+      final viewport = tester.getRect(find.byType(SingleChildScrollView));
+      final above = top - viewport.top;
+      final below = viewport.bottom - bottom;
+      expect(above, greaterThan(AppTheme.spacing24));
+      expect((above - below).abs(), lessThan(1));
     });
   });
 
