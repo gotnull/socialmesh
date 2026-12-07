@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Position settings for a radio without GPS say when your phone supplies its location, and how often that location is broadcast.
+- With Provide phone location on, your phone's position goes to your connected radio, and the radio's Position settings, Smart Broadcast included, decide how often it is broadcast. Settings has a new Location update interval for how often the phone updates the radio, from 10 seconds to 15 minutes.
+- Position settings for a radio without GPS say when your phone supplies its location.
 
 ## [1.90.0] - 2026-12-04
 

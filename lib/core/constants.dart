@@ -365,16 +365,17 @@ class AppFeatureFlags {
   /// radio instead of being broadcast by the app. When on, the radio adopts
   /// the phone position as its own and its Position config (Smart Broadcast
   /// distance and interval) decides what goes over the air. Manual shares
-  /// still broadcast. Default: false. Set `PHONE_POSITION_TO_RADIO_ENABLED=true`
-  /// in `.env` to enable. Never remotely overridable (communications flag).
+  /// still broadcast. Default: true. Set `PHONE_POSITION_TO_RADIO_ENABLED=false`
+  /// in `.env` to go back to the app broadcasting phone positions itself.
+  /// Never remotely overridable (communications flag).
   static bool get isPhonePositionToRadioEnabled {
     try {
       final raw = dotenv.env['PHONE_POSITION_TO_RADIO_ENABLED']
           ?.toLowerCase()
           .trim();
-      return raw == 'true' || raw == '1';
+      return raw != 'false' && raw != '0';
     } catch (_) {
-      return false;
+      return true;
     }
   }
 
