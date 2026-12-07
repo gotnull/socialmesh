@@ -379,12 +379,13 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     ];
   }
 
-  /// A discovery row holding only the placeholder seen on the first
-  /// frame lacks the handshake bit; until the real feature bits arrive
-  /// the tools are "checking", never "hidden".
+  /// Their tools are known only from their own capability frame. A row
+  /// filled from a handshake request or a first-frame placeholder holds
+  /// only the bits that frame carried, so until the advertised features
+  /// arrive the tools are "checking", never "hidden".
   bool _peerFeaturesKnown(int peerNodeId) {
     final peer = ref.read(sipDiscoveryProvider)?.getPeer(peerNodeId);
-    if (peer == null) return false;
+    if (peer == null || !peer.advertised) return false;
     return (peer.features & SipFeatureBits.sip1) == SipFeatureBits.sip1;
   }
 

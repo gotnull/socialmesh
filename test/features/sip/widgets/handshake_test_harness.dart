@@ -30,6 +30,7 @@ SipPeerCapability testPeer({
   int nodeId = 0x1A2B,
   int features = 0,
   int? lastSeenMs,
+  bool advertised = true,
 }) {
   return SipPeerCapability(
     nodeId: nodeId,
@@ -40,6 +41,7 @@ SipPeerCapability testPeer({
     rxWindowS: 5,
     capsHash: 0,
     lastSeenMs: lastSeenMs ?? DateTime.now().millisecondsSinceEpoch,
+    advertised: advertised,
   );
 }
 

@@ -45,6 +45,13 @@ class SipPeerCapability {
   /// Capability hash for change detection.
   final int capsHash;
 
+  /// Whether [features] came from the peer's own capability frame
+  /// (CAP_BEACON, CAP_RESP or ROLLCALL_RESP). False for a row inserted
+  /// from a handshake request or a passive placeholder: those carry only
+  /// the bits the frame happened to hold, so [features] is a lower bound
+  /// and a missing bit does not mean the peer lacks the feature.
+  final bool advertised;
+
   /// When this entry was last updated (ms since epoch).
   int lastSeenMs;
 
@@ -57,6 +64,7 @@ class SipPeerCapability {
     required this.rxWindowS,
     required this.capsHash,
     required this.lastSeenMs,
+    this.advertised = true,
   });
 
   /// Whether this peer supports SIP-1 (identity/handshake).
@@ -703,6 +711,7 @@ class SipDiscovery {
         mtuHint: 0,
         rxWindowS: 0,
         capsHash: 0,
+        advertised: false,
       );
     }
 
@@ -721,14 +730,17 @@ class SipDiscovery {
     required int mtuHint,
     required int rxWindowS,
     required int capsHash,
+    bool advertised = true,
   }) {
     final nowMs = _nowMs();
     final existing = _cache[nodeId];
 
     if (existing != null) {
-      // Update if caps changed or stale.
+      // Update if caps changed, or when the peer's own capability frame
+      // replaces a placeholder (whose hash means nothing).
       existing.lastSeenMs = nowMs;
-      if (existing.capsHash != capsHash) {
+      if (existing.capsHash != capsHash ||
+          (advertised && !existing.advertised)) {
         _cache[nodeId] = SipPeerCapability(
           nodeId: nodeId,
           features: features,
@@ -738,6 +750,7 @@ class SipDiscovery {
           rxWindowS: rxWindowS,
           capsHash: capsHash,
           lastSeenMs: nowMs,
+          advertised: advertised,
         );
         AppLogging.sip(
           'SIP_DISCOVERY: peer 0x${nodeId.toRadixString(16)} caps updated, '
@@ -762,6 +775,7 @@ class SipDiscovery {
       rxWindowS: rxWindowS,
       capsHash: capsHash,
       lastSeenMs: nowMs,
+      advertised: advertised,
     );
 
     AppLogging.sip(
@@ -824,6 +838,7 @@ class SipDiscovery {
         // through `_upsertPeer`.
         capsHash: existing.capsHash,
         lastSeenMs: nowMs,
+        advertised: existing.advertised,
       );
       AppLogging.sip(
         'SIP_DISCOVERY: peer 0x${nodeId.toRadixString(16)} caps merged '
@@ -849,6 +864,9 @@ class SipDiscovery {
       rxWindowS: 0,
       capsHash: 0,
       lastSeenMs: nowMs,
+      // A handshake request carries only the bits it asks for, not the
+      // peer's full feature set.
+      advertised: false,
     );
     AppLogging.sip(
       'SIP_DISCOVERY: peer 0x${nodeId.toRadixString(16)} inserted from '

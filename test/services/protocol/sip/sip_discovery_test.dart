@@ -543,6 +543,59 @@ void main() {
         },
       );
 
+      test('a row from a handshake request is not advertised: its bits '
+          'are a lower bound', () {
+        discovery.recordPeerFeaturesObserved(0xCAFE, SipFeatureBits.allV01);
+        final row = discovery.getPeer(0xCAFE)!;
+        expect(row.advertised, isFalse);
+        expect(row.supportsDmPlayV1, isFalse);
+
+        discovery.handleRollcallReq(0xD00D);
+        expect(discovery.getPeer(0xD00D)!.advertised, isFalse);
+      });
+
+      test("the peer's own capability frame replaces a handshake row, even "
+          'when the hashes match', () {
+        discovery.recordPeerFeaturesObserved(0xCAFE, SipFeatureBits.allV01);
+        const full =
+            SipFeatureBits.allV01 |
+            SipFeatureBits.dmInkV1 |
+            SipFeatureBits.dmPlayV1 |
+            SipFeatureBits.dmSignalV1;
+        final payload = SipCapMessages.encodeRollcallResp(
+          SipRollcallResp(
+            capabilities: SipCapBeacon(
+              features: full,
+              deviceClass: 1,
+              maxProtoMinor: 1,
+              mtuHint: 215,
+              rxWindowS: 10,
+            ),
+            // The placeholder's hash is 0 too.
+            capsHash: 0,
+          ),
+        );
+        discovery.handleRollcallResp(
+          SipFrame(
+            versionMajor: 0,
+            versionMinor: 1,
+            msgType: SipMessageType.rollcallResp,
+            flags: SipFlags.isResponse,
+            headerLen: SipConstants.sipWrapperMin,
+            sessionId: 0,
+            nonce: 4242,
+            timestampS: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+            payloadLen: payload.length,
+            payload: payload,
+          ),
+          0xCAFE,
+        );
+        final row = discovery.getPeer(0xCAFE)!;
+        expect(row.advertised, isTrue);
+        expect(row.features, full);
+        expect(row.supportsDmPlayV1, isTrue);
+      });
+
       test('preserves capsHash so a future real CAP_BEACON can replace', () {
         // Insert a placeholder via passive discovery (capsHash = 0).
         discovery.handleRollcallReq(0xDEAD);

@@ -9,6 +9,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -119,6 +120,7 @@ Future<_Probe> _pump(
   WidgetTester tester, {
   required SipDmManager dm,
   int features = SipFeatureBits.sip1,
+  bool advertised = true,
   bool connected = true,
   TextScaler textScaler = TextScaler.noScaling,
 }) async {
@@ -131,7 +133,11 @@ Future<_Probe> _pump(
         sipDmManagerProvider.overrideWithValue(dm),
         sipDiscoveryProvider.overrideWith(
           (_) => _FakeDiscovery({
-            _peer: testPeer(nodeId: _peer, features: features),
+            _peer: testPeer(
+              nodeId: _peer,
+              features: features,
+              advertised: advertised,
+            ),
           }),
         ),
         isLinkConnectedProvider.overrideWith((_) => connected),
@@ -415,6 +421,25 @@ void main() {
     testWidgets('no tools at all hides the +', (tester) async {
       await _pump(tester, dm: _manager());
       expect(find.bySemanticsLabel(_l10n.handshakeToolsButton), findsNothing);
+    });
+
+    testWidgets('known only from their Handshake request: the + waits for '
+        'their features and is never hidden', (tester) async {
+      // A request carries only the bits it asks for, not the person's
+      // tools, so a row filled from it says nothing about the tools.
+      await _pump(
+        tester,
+        dm: _manager(),
+        features: SipFeatureBits.allV01,
+        advertised: false,
+      );
+      expect(find.bySemanticsLabel(_l10n.handshakeToolsButton), findsNothing);
+      final waiting = find.bySemanticsLabel(_l10n.handshakeToolsChecking);
+      expect(waiting, findsOneWidget);
+      expect(
+        tester.getSemantics(waiting).flagsCollection.isEnabled,
+        Tristate.isFalse,
+      );
     });
   });
 
