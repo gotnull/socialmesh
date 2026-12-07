@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// The game card in a conversation: one card per game at its newest
-// entry, one-line summaries at the older ones, honest captions, local
+// The game card in a conversation: one card per game at its offer,
+// updated in place with nothing above the board moving, the latest move
+// marked, new entries announced to screen readers, honest captions, local
 // Withdraw and Dismiss, inline "Not sent" refusals with Try again, and
 // layouts that hold at the largest text size on a 375pt phone.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/sip/play/handshake_game_actions.dart';
 import 'package:socialmesh/features/sip/play/sip_play_bubble.dart';
+import 'package:socialmesh/providers/sip_providers.dart';
 import 'package:socialmesh/services/audio/sip_play_sound_service.dart';
 import 'package:socialmesh/services/protocol/sip/play/games/tictactoe/ttt_rules.dart';
 import 'package:socialmesh/services/protocol/sip/play/sip_play_constants.dart';
@@ -19,13 +23,13 @@ import 'package:socialmesh/services/protocol/sip/sip_dm.dart';
 import '../widgets/handshake_test_harness.dart';
 import 'game_test_fixtures.dart';
 
-/// Every entry of the conversation, rendered as the timeline would.
+/// The entries the conversation lays out, rendered as the timeline would.
 Widget _timeline(SipDmManager dm, {VoidCallback? onDismiss}) {
   final history = dm.getHistory(gameSessionTag)!;
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final entry in List.of(history))
+      for (final entry in handshakeTimelineEntries(history))
         SipPlayBubble(
           sessionTag: gameSessionTag,
           peerNodeId: gamePeerId,
@@ -57,25 +61,109 @@ List<SipDmHistoryEntry> _tttYourTurn() => [
 ];
 
 void main() {
-  group('card moves to the newest entry', () {
-    testWidgets('older entries leave one-line summaries in words', (
-      tester,
-    ) async {
+  Future<void> receive(
+    WidgetTester tester,
+    SipDmManager dm,
+    List<int> m, {
+    required int seq,
+    required bool outbound,
+  }) async {
+    addEntries(dm, [
+      playEntry(
+        action: SipPlayAction.move,
+        seq: seq,
+        outbound: outbound,
+        gamePayload: m,
+      ),
+    ]);
+    ProviderScope.containerOf(tester.element(find.byType(SipPlayBubble)))
+        .read(sipDmEpochProvider.notifier)
+        .bump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  group('one card per game, updated in place', () {
+    testWidgets('the game shows once, at its offer, with no move-by-move '
+        'rows and the latest move marked', (tester) async {
       final dm = gameManager();
       addEntries(dm, _tttYourTurn());
       await pumpGame(tester, _timeline(dm), dm: dm);
 
-      expect(find.text('You offered Tic-Tac-Toe'), findsOneWidget);
-      expect(find.text('Sam accepted Tic-Tac-Toe'), findsOneWidget);
-      expect(find.text('You played row 2, column 2'), findsOneWidget);
-      // The newest entry carries the card, not a summary.
-      expect(find.text('Sam played row 1, column 1'), findsNothing);
+      expect(find.byType(SipPlayBubble), findsOneWidget);
+      expect(find.text('You offered Tic-Tac-Toe'), findsNothing);
+      expect(find.text('Sam accepted Tic-Tac-Toe'), findsNothing);
+      expect(find.text('You played row 2, column 2'), findsNothing);
       expect(find.text('Your turn'), findsOneWidget);
       expect(find.text('You play X.'), findsOneWidget);
       expect(
-        find.bySemanticsLabel("Row 1, column 1, O, Sam's"),
+        find.bySemanticsLabel("Row 1, column 1, O, Sam's, last move"),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a move updates the board in place: the title, the action '
+        'and every cell stay where they are', (tester) async {
+      final dm = gameManager();
+      addEntries(dm, _tttYourTurn());
+      await pumpGame(tester, _timeline(dm), dm: dm);
+      final title = find.text('Tic-Tac-Toe');
+      final firstCell = find.byKey(const ValueKey<String>('ttt_cell_0'));
+      final lastCell = find.byKey(const ValueKey<String>('ttt_cell_8'));
+      final titleAt = tester.getTopLeft(title);
+      final firstAt = tester.getTopLeft(firstCell);
+      final lastAt = tester.getTopLeft(lastCell);
+      final boardState = tester.state(firstCell);
+
+      await receive(tester, dm, [8], seq: 4, outbound: true);
+      expect(find.text("Waiting for Sam's move"), findsOneWidget);
+      expect(tester.getTopLeft(title), titleAt);
+      expect(tester.getTopLeft(firstCell), firstAt);
+      expect(tester.getTopLeft(lastCell), lastAt);
+      expect(
+        identical(tester.state(firstCell), boardState),
+        isTrue,
+        reason: 'the board is updated, never rebuilt from scratch',
+      );
+      expect(
+        find.bySemanticsLabel('Row 3, column 3, X, yours, last move'),
+        findsOneWidget,
+      );
+
+      await receive(tester, dm, [0x12], seq: 5, outbound: false);
+      expect(find.text('Your turn'), findsOneWidget);
+      expect(tester.getTopLeft(title), titleAt);
+      expect(tester.getTopLeft(firstCell), firstAt);
+      expect(tester.getTopLeft(lastCell), lastAt);
+    });
+
+    testWidgets("the other player's move is announced; opening is quiet and "
+        'your own move is not announced', (tester) async {
+      final announced = <String>[];
+      tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(SystemChannels.accessibility, (
+            message,
+          ) async {
+            final data = (message! as Map)['data'] as Map;
+            if (data['message'] case final String text) announced.add(text);
+            return null;
+          });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<Object?>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
+      final dm = gameManager();
+      addEntries(dm, _tttYourTurn());
+      await pumpGame(tester, _timeline(dm), dm: dm);
+      expect(announced, isEmpty);
+
+      await receive(tester, dm, [8], seq: 4, outbound: true);
+      expect(announced, isEmpty);
+
+      await receive(tester, dm, [0x12], seq: 5, outbound: false);
+      expect(announced, ['Sam played row 1, column 3']);
     });
 
     testWidgets('after your move the caption waits, it never says received', (
@@ -102,8 +190,17 @@ void main() {
     ) async {
       final dm = gameManager();
       addEntries(dm, _tttYourTurn().sublist(1));
-      await pumpGame(tester, _timeline(dm), dm: dm);
-      expect(find.byType(HandshakeGameSummaryRow), findsNothing);
+      expect(handshakeTimelineEntries(dm.getHistory(gameSessionTag)!), isEmpty);
+      await pumpGame(
+        tester,
+        SipPlayBubble(
+          sessionTag: gameSessionTag,
+          peerNodeId: gamePeerId,
+          entryPayload: dm.getHistory(gameSessionTag)!.last.payload!,
+          entryTimestampMs: dm.getHistory(gameSessionTag)!.last.timestampMs,
+        ),
+        dm: dm,
+      );
       expect(find.text('Your turn'), findsNothing);
     });
   });

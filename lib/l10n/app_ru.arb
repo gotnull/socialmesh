@@ -12130,6 +12130,7 @@
   "handshakeGameCellMine": "Ряд {row}, столбец {column}, {mark}, ваш",
   "handshakeGameCellTheirs": "Ряд {row}, столбец {column}, {mark}, ход: {name}",
   "handshakeGameCellSending": "Ряд {row}, столбец {column}, {mark}, отправка",
+  "handshakeGameLastMove": "{cell}, последний ход",
   "handshakeGameColumn": "Столбец {column}, {free, plural, =0{заполнен} one{{free} место свободно} few{{free} места свободно} many{{free} мест свободно} other{{free} места свободно}}",
   "handshakeGameColumnContents": "Снизу вверх: {discs}",
   "handshakeGameDiscYours": "ваша",

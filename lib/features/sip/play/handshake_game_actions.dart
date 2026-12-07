@@ -258,15 +258,38 @@ SipPlayEntry? decodeHandshakePlayEntry(SipDmHistoryEntry entry) {
   );
 }
 
+/// The history entries the conversation lays out. A game appears once,
+/// at its offer, and every later entry of that game updates the same card
+/// in place, so a move never adds a row or moves the board. Entries that
+/// are not games are kept, as are game entries that cannot be decoded
+/// (they show the fallback). A game whose offer is gone from this phone
+/// leaves nothing.
+List<SipDmHistoryEntry> handshakeTimelineEntries(
+  List<SipDmHistoryEntry> history,
+) {
+  final offered = <int>{};
+  return [
+    for (final entry in history)
+      if (decodeHandshakePlayEntry(entry) case final decoded?)
+        if (decoded.envelope.action == SipPlayAction.offer &&
+            offered.add(decoded.envelope.instanceId))
+          entry
+        else
+          ...const <SipDmHistoryEntry>[]
+      else
+        entry,
+  ];
+}
+
 final handshakeGameActionsProvider = Provider<HandshakeGameActions>(
   HandshakeGameActions.new,
 );
 
 /// Plays the game start and decline sounds once per transition.
 ///
-/// A game's card moves to its newest entry, so the widget showing it is
-/// rebuilt from scratch on every move and cannot compare its own previous
-/// state. The tracker remembers the last status seen per game instead.
+/// A game's card is rebuilt whenever the conversation is reopened or the
+/// list recycles it, so it cannot compare its own previous state. The
+/// tracker remembers the last status seen per game instead.
 /// The first sighting of a game only records it, so reopening a
 /// conversation never replays old sounds.
 class HandshakeGameCueTracker {

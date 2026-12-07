@@ -12130,6 +12130,7 @@
   "handshakeGameCellMine": "Ligne {row}, colonne {column}, {mark}, à vous",
   "handshakeGameCellTheirs": "Ligne {row}, colonne {column}, {mark} de {name}",
   "handshakeGameCellSending": "Ligne {row}, colonne {column}, {mark}, envoi",
+  "handshakeGameLastMove": "{cell}, dernier coup",
   "handshakeGameColumn": "Colonne {column}, {free, plural, =0{pleine} =1{1 place libre} other{{free} places libres}}",
   "handshakeGameColumnContents": "Depuis le bas : {discs}",
   "handshakeGameDiscYours": "à vous",

@@ -40818,6 +40818,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String handshakeGameLastMove(String cell) {
+    return '$cell, ultima mossa';
+  }
+
+  @override
   String handshakeGameCellSending(int row, int column, String mark) {
     return 'Riga $row, colonna $column, $mark, invio';
   }

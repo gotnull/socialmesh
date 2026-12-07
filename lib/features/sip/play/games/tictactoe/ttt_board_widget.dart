@@ -64,6 +64,10 @@ class TttBoardWidget extends StatefulWidget {
   /// cell renders a ghost mark and every cell is locked.
   final TttMove? pendingMove;
 
+  /// Cell index of the latest move, marked on the board and in its
+  /// spoken label. Null before the first move.
+  final int? lastMoveCell;
+
   /// Called with cell index 0..8 when the local user taps an empty,
   /// legal cell. Caller is responsible for sending the move and
   /// tracking the pending overlay.
@@ -77,6 +81,7 @@ class TttBoardWidget extends StatefulWidget {
     required this.enabled,
     required this.onCellTap,
     this.pendingMove,
+    this.lastMoveCell,
   });
 
   @override
@@ -157,6 +162,7 @@ class _TttBoardWidgetState extends State<TttBoardWidget>
                                 ? widget.pendingMove!.mark
                                 : null,
                             localMark: widget.localMark,
+                            isLastMove: widget.lastMoveCell == row * 3 + col,
                             peerName: widget.peerName,
                             enabled: widget.enabled,
                             accent: accent,
@@ -186,6 +192,7 @@ class _Cell extends StatefulWidget {
   final bool isPending;
   final TttMark? pendingMark;
   final TttMark? localMark;
+  final bool isLastMove;
   final String peerName;
   final bool enabled;
   final Color accent;
@@ -199,6 +206,7 @@ class _Cell extends StatefulWidget {
     required this.isPending,
     required this.pendingMark,
     required this.localMark,
+    required this.isLastMove,
     required this.peerName,
     required this.enabled,
     required this.accent,
@@ -286,10 +294,10 @@ class _CellState extends State<_Cell> with TickerProviderStateMixin {
     final mark = widget.mark;
     if (mark == null) return l10n.handshakeGameCellEmpty(row, column);
     final symbol = tttMarkSymbol(mark);
-    if (mark == widget.localMark) {
-      return l10n.handshakeGameCellMine(row, column, symbol);
-    }
-    return l10n.handshakeGameCellTheirs(row, column, symbol, widget.peerName);
+    final cell = mark == widget.localMark
+        ? l10n.handshakeGameCellMine(row, column, symbol)
+        : l10n.handshakeGameCellTheirs(row, column, symbol, widget.peerName);
+    return widget.isLastMove ? l10n.handshakeGameLastMove(cell) : cell;
   }
 
   void _handleTap() {
@@ -336,6 +344,8 @@ class _CellState extends State<_Cell> with TickerProviderStateMixin {
             },
             child: _CellSurface(
               isInteractive: canTap,
+              isLastMove: widget.isLastMove && mark != null,
+              accent: widget.accent,
               child: AnimatedBuilder(
                 animation: Listenable.merge([_drawIn, widget.pulse]),
                 builder: (context, _) {
@@ -378,18 +388,30 @@ class _CellState extends State<_Cell> with TickerProviderStateMixin {
 class _CellSurface extends StatelessWidget {
   final Widget child;
   final bool isInteractive;
-  const _CellSurface({required this.child, required this.isInteractive});
+
+  /// Marks the latest move with an accent edge and tint. The edge keeps
+  /// its width, so marking a cell never changes the board's layout.
+  final bool isLastMove;
+  final Color accent;
+  const _CellSurface({
+    required this.child,
+    required this.isInteractive,
+    required this.isLastMove,
+    required this.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: context.card,
+        color: isLastMove
+            ? Color.alphaBlend(accent.withValues(alpha: 0.12), context.card)
+            : context.card,
         borderRadius: BorderRadius.circular(AppTheme.radius8),
         // The cell edge is the only thing that marks the grid, so it
         // uses the tertiary text colour, which keeps 3:1 or more against
         // the board.
-        border: Border.all(color: context.textTertiary),
+        border: Border.all(color: isLastMove ? accent : context.textTertiary),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),

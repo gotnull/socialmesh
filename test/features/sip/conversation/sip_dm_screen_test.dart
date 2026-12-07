@@ -25,12 +25,14 @@ import 'package:socialmesh/l10n/app_localizations_en.dart';
 import 'package:socialmesh/providers/app_providers.dart';
 import 'package:socialmesh/providers/peer_safety_providers.dart';
 import 'package:socialmesh/providers/sip_providers.dart';
+import 'package:socialmesh/services/protocol/sip/play/sip_play_constants.dart';
 import 'package:socialmesh/services/protocol/sip/sip_discovery.dart';
 import 'package:socialmesh/services/protocol/sip/sip_dm.dart';
 import 'package:socialmesh/services/protocol/sip/sip_messages_dm.dart';
 import 'package:socialmesh/services/protocol/sip/sip_rate_limiter.dart';
 import 'package:socialmesh/services/protocol/sip/sip_types.dart';
 
+import '../play/game_test_fixtures.dart';
 import '../widgets/handshake_test_harness.dart';
 
 const int _peer = 0x29A9;
@@ -461,6 +463,129 @@ void main() {
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     semantics.dispose();
+  });
+
+  group('viewport stability', () {
+    List<SipDmHistoryEntry> chatThenGame(int now) => [
+      for (var i = 0; i < 40; i++)
+        _text('message $i', outbound: i.isOdd, atMs: now - 90000 + i * 1000),
+      playEntry(
+        action: SipPlayAction.offer,
+        seq: 0,
+        outbound: true,
+        timestampMs: now - 30000,
+      ),
+      playEntry(
+        action: SipPlayAction.accept,
+        seq: 1,
+        outbound: false,
+        timestampMs: now - 29000,
+      ),
+      playEntry(
+        action: SipPlayAction.move,
+        seq: 2,
+        outbound: true,
+        gamePayload: [4],
+        timestampMs: now - 28000,
+      ),
+    ];
+
+    Future<void> arrive(
+      WidgetTester tester,
+      SipDmManager dm,
+      SipDmHistoryEntry entry,
+    ) async {
+      dm.getSession(_tag)!.messages.add(entry);
+      ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)))
+          .read(sipDmEpochProvider.notifier)
+          .bump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Finder list() => find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(Scrollable),
+    );
+
+    ScrollPosition position(WidgetTester tester) =>
+        tester.state<ScrollableState>(list()).position;
+
+    testWidgets('a game move at the newest message updates the board in '
+        'place: no scroll, no movement', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dm = _manager(history: chatThenGame(now));
+      await _pump(tester, dm: dm);
+      await tester.pump(const Duration(milliseconds: 400));
+      final cell = find.byKey(const ValueKey<String>('ttt_cell_0'));
+      expect(cell, findsOneWidget);
+      final pixels = position(tester).pixels;
+      expect(pixels, greaterThan(0));
+      final cellAt = tester.getTopLeft(cell);
+
+      await arrive(
+        tester,
+        dm,
+        playEntry(
+          action: SipPlayAction.move,
+          seq: 3,
+          outbound: false,
+          gamePayload: [0x10],
+          timestampMs: now,
+        ),
+      );
+      expect(find.text('Your turn'), findsOneWidget);
+      expect(position(tester).pixels, pixels);
+      expect(tester.getTopLeft(cell), cellAt);
+
+      await arrive(
+        tester,
+        dm,
+        playEntry(
+          action: SipPlayAction.move,
+          seq: 4,
+          outbound: true,
+          gamePayload: [8],
+          timestampMs: now + 1000,
+        ),
+      );
+      expect(find.text("Waiting for Sam's move"), findsOneWidget);
+      expect(position(tester).pixels, pixels);
+      expect(tester.getTopLeft(cell), cellAt);
+    });
+
+    testWidgets('reading earlier messages: a new message or a move never '
+        'moves the reader', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dm = _manager(history: chatThenGame(now));
+      await _pump(tester, dm: dm);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.drag(list(), const Offset(0, 400));
+      await tester.pump(const Duration(milliseconds: 500));
+      final reading = find.text('message 34');
+      expect(reading, findsOneWidget);
+      final pixels = position(tester).pixels;
+      expect(pixels, lessThan(position(tester).maxScrollExtent - 200));
+      final readingAt = tester.getTopLeft(reading);
+
+      await arrive(tester, dm, _text('a new message', atMs: now));
+      expect(position(tester).pixels, pixels);
+      expect(tester.getTopLeft(reading), readingAt);
+
+      await arrive(
+        tester,
+        dm,
+        playEntry(
+          action: SipPlayAction.move,
+          seq: 3,
+          outbound: false,
+          gamePayload: [0x10],
+          timestampMs: now + 1000,
+        ),
+      );
+      expect(position(tester).pixels, pixels);
+      expect(tester.getTopLeft(reading), readingAt);
+    });
   });
 
   group('largest text size on a 375pt phone', () {

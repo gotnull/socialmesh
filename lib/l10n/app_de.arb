@@ -12130,6 +12130,7 @@
   "handshakeGameCellMine": "Zeile {row}, Spalte {column}, {mark}, Ihres",
   "handshakeGameCellTheirs": "Zeile {row}, Spalte {column}, {mark} von {name}",
   "handshakeGameCellSending": "Zeile {row}, Spalte {column}, {mark}, wird gesendet",
+  "handshakeGameLastMove": "{cell}, letzter Zug",
   "handshakeGameColumn": "Spalte {column}, {free, plural, =0{voll} =1{1 Platz frei} other{{free} Plätze frei}}",
   "handshakeGameColumnContents": "Von unten: {discs}",
   "handshakeGameDiscYours": "Ihre",

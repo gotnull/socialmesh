@@ -52857,6 +52857,16 @@
       }
     }
   },
+  "handshakeGameLastMove": "{cell}, last move",
+  "@handshakeGameLastMove": {
+    "description": "Screen reader label for the board cell or column holding the latest move: the cell or column description, then that it was the latest move.",
+    "placeholders": {
+      "cell": {
+        "type": "String",
+        "example": "Row 1, column 3, O, yours"
+      }
+    }
+  },
   "handshakeGameCellSending": "Row {row}, column {column}, {mark}, sending",
   "@handshakeGameCellSending": {
     "description": "Screen reader label for a Tic-Tac-Toe square with the user's move being sent.",

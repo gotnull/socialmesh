@@ -39117,6 +39117,7 @@
       }
     }
   },
+  "handshakeGameLastMove": "{cell}, ultima mossa",
   "handshakeGameCellSending": "Riga {row}, colonna {column}, {mark}, invio",
   "@handshakeGameCellSending": {
     "description": "Screen reader label for a Tic-Tac-Toe square with the user's move being sent.",

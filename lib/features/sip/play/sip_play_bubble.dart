@@ -3,11 +3,13 @@
 
 // Timeline item for one game entry.
 //
-// A game is one card that sits at its newest entry: when a move, an
-// answer or a resignation arrives, the card moves to the bottom with the
-// conversation, and every older entry of the same game leaves a one-line
-// summary in words ("Sam played column 4"). The card's state is derived
-// from the whole entry log by `sipPlayInstanceStateProvider`.
+// A game is one card that stays at its offer. Answers, moves and
+// resignations update that card in place: the conversation lays out only
+// the offer entry (`handshakeTimelineEntries`), so a move adds no row and
+// nothing above the board changes size. The latest move is marked on the
+// board, and each new entry from the other player is announced to screen
+// readers without taking any space. The card's state is derived from the
+// whole entry log by `sipPlayInstanceStateProvider`.
 //
 // Honest states only: a move the user made reads "Your move: sending"
 // while the router has it and then "Waiting for Sam's move". Nothing
@@ -18,6 +20,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
@@ -90,8 +93,8 @@ class SipPlayBubble extends ConsumerWidget {
       entryTimestampMs: entryTimestampMs,
     );
     // A game whose offer is gone from this phone (withdrawn, dismissed or
-    // deleted) leaves nothing behind.
-    if (!placement.offerPresent || placement.self == null) {
+    // deleted) leaves nothing behind, and only the offer carries the card.
+    if (!placement.offerPresent || !placement.isAnchor) {
       return const SizedBox.shrink();
     }
 
@@ -101,28 +104,22 @@ class SipPlayBubble extends ConsumerWidget {
         'gameType=0x${header.gameTypeCode.toRadixString(16)} '
         'instance=0x${header.instanceId.toRadixString(16)}',
       );
-      return placement.isNewest
-          ? const _UnsupportedFallback()
-          : const SizedBox.shrink();
+      return const _UnsupportedFallback();
     }
 
     final peerName = ref.watch(handshakeDisplayNameProvider(peerNodeId));
-    if (!placement.isNewest) {
-      final decoded = decodeHandshakePlayEntry(placement.self!);
-      final summary = decoded == null
-          ? null
-          : handshakeGameEntrySummary(
-              context.l10n,
-              envelope: decoded.envelope,
-              outbound: decoded.direction == SipPlayEntryDirection.outbound,
-              peerName: peerName,
-            );
-      if (summary == null) return const SizedBox.shrink();
-      return HandshakeGameSummaryRow(
-        text: summary,
-        gameTypeCode: header.gameTypeCode,
-      );
-    }
+    final newest = placement.newest == null
+        ? null
+        : decodeHandshakePlayEntry(placement.newest!);
+    final announcement =
+        newest == null || newest.direction != SipPlayEntryDirection.inbound
+        ? null
+        : handshakeGameEntrySummary(
+            context.l10n,
+            envelope: newest.envelope,
+            outbound: false,
+            peerName: peerName,
+          );
 
     final stateKey = (sessionTag: sessionTag, instanceId: header.instanceId);
     final state = ref.watch(sipPlayInstanceStateProvider(stateKey));
@@ -153,38 +150,49 @@ class SipPlayBubble extends ConsumerWidget {
       'lastAppliedSeq=${state.lastAppliedSeq} peerBlocked=$peerBlocked',
     );
 
-    return _CardFrame(
-      timestampMs: entryTimestampMs,
-      child: _GameCardBody(
-        state: state,
-        sessionTag: sessionTag,
-        peerName: peerName,
-        peerBlocked: peerBlocked,
-        offerOutbound: placement.offerOutbound,
-        onDismiss: onDismiss,
+    return _GameAnnouncer(
+      newest: placement.newest,
+      message: announcement,
+      child: _CardFrame(
+        timestampMs: entryTimestampMs,
+        child: _GameCardBody(
+          state: state,
+          sessionTag: sessionTag,
+          peerName: peerName,
+          peerBlocked: peerBlocked,
+          offerOutbound: placement.offerOutbound,
+          lastMovePayload: placement.newestMovePayload,
+          onDismiss: onDismiss,
+        ),
       ),
     );
   }
 }
 
 /// Where one entry sits within its game: whether the game's offer is
-/// still on this phone, which entry is the game's newest (the one that
-/// shows the card), and the entry itself.
+/// still on this phone, the offer entry (the one that shows the card),
+/// the game's newest entry and newest move, and the entry itself.
 @immutable
 class HandshakeGamePlacement {
   const HandshakeGamePlacement._({
     required this.offerPresent,
     required this.offerOutbound,
     required this.self,
+    required this.anchor,
     required this.newest,
+    required this.newestMovePayload,
   });
 
   final bool offerPresent;
   final bool offerOutbound;
   final SipDmHistoryEntry? self;
+  final SipDmHistoryEntry? anchor;
   final SipDmHistoryEntry? newest;
 
-  bool get isNewest => self != null && identical(self, newest);
+  /// Game payload of the newest move, which the board marks.
+  final Uint8List? newestMovePayload;
+
+  bool get isAnchor => self != null && identical(self, anchor);
 
   static HandshakeGamePlacement locate({
     required List<SipDmHistoryEntry> history,
@@ -195,7 +203,9 @@ class HandshakeGamePlacement {
     var offerPresent = false;
     var offerOutbound = false;
     SipDmHistoryEntry? self;
+    SipDmHistoryEntry? anchor;
     SipDmHistoryEntry? newest;
+    Uint8List? newestMovePayload;
     for (final entry in history) {
       final decoded = decodeHandshakePlayEntry(entry);
       if (decoded == null || decoded.envelope.instanceId != instanceId) {
@@ -204,6 +214,10 @@ class HandshakeGamePlacement {
       if (decoded.envelope.action == SipPlayAction.offer && !offerPresent) {
         offerPresent = true;
         offerOutbound = decoded.direction == SipPlayEntryDirection.outbound;
+        anchor = entry;
+      }
+      if (decoded.envelope.action == SipPlayAction.move) {
+        newestMovePayload = decoded.envelope.gamePayload;
       }
       newest = entry;
       if (self == null &&
@@ -216,7 +230,9 @@ class HandshakeGamePlacement {
       offerPresent: offerPresent,
       offerOutbound: offerOutbound,
       self: self,
+      anchor: anchor,
       newest: newest,
+      newestMovePayload: newestMovePayload,
     );
   }
 }
@@ -238,40 +254,45 @@ bool handshakeGameOfferIsOutbound(
   return false;
 }
 
-/// The one line an older game entry leaves in the conversation.
-class HandshakeGameSummaryRow extends StatelessWidget {
-  const HandshakeGameSummaryRow({
-    super.key,
-    required this.text,
-    required this.gameTypeCode,
+/// Announces each new entry from the other player (an answer, a move, a
+/// resignation) to screen readers. The announcement takes no space, so
+/// the conversation never moves for it. Nothing is announced when the
+/// card first appears, so reopening a conversation stays quiet.
+class _GameAnnouncer extends StatefulWidget {
+  const _GameAnnouncer({
+    required this.newest,
+    required this.message,
+    required this.child,
   });
 
-  final String text;
-  final int gameTypeCode;
+  /// The game's newest entry; a change means something new arrived.
+  final SipDmHistoryEntry? newest;
+
+  /// What to say when [newest] is from the other player, else null.
+  final String? message;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing4),
-      child: MergeSemantics(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(handshakeGameIcon(gameTypeCode), color: context.textSecondary),
-            const SizedBox(width: AppTheme.spacing8),
-            Expanded(
-              child: Text(
-                text,
-                style: context.bodySecondaryStyle?.copyWith(
-                  color: context.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+  State<_GameAnnouncer> createState() => _GameAnnouncerState();
+}
+
+class _GameAnnouncerState extends State<_GameAnnouncer> {
+  @override
+  void didUpdateWidget(covariant _GameAnnouncer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final message = widget.message;
+    if (message == null || identical(oldWidget.newest, widget.newest)) {
+      return;
+    }
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      message,
+      Directionality.of(context),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _CardFrame extends StatelessWidget {
@@ -317,6 +338,7 @@ class _GameCardBody extends StatelessWidget {
     required this.peerName,
     required this.peerBlocked,
     required this.offerOutbound,
+    required this.lastMovePayload,
     required this.onDismiss,
   });
 
@@ -325,6 +347,7 @@ class _GameCardBody extends StatelessWidget {
   final String peerName;
   final bool peerBlocked;
   final bool offerOutbound;
+  final Uint8List? lastMovePayload;
   final VoidCallback? onDismiss;
 
   @override
@@ -354,6 +377,7 @@ class _GameCardBody extends StatelessWidget {
         sessionTag: sessionTag,
         peerName: peerName,
         peerBlocked: peerBlocked,
+        lastMovePayload: lastMovePayload,
         onDismiss: onDismiss,
       ),
       C4InstanceState s => _BoardSection<C4InstanceState, C4Move>(
@@ -363,6 +387,7 @@ class _GameCardBody extends StatelessWidget {
         sessionTag: sessionTag,
         peerName: peerName,
         peerBlocked: peerBlocked,
+        lastMovePayload: lastMovePayload,
         onDismiss: onDismiss,
       ),
       UnsupportedInstanceState _ => const _UnsupportedFallback(),
@@ -627,6 +652,7 @@ class _BoardSection<S extends SipPlayInstanceState, M extends Object>
     required this.sessionTag,
     required this.peerName,
     required this.peerBlocked,
+    required this.lastMovePayload,
     required this.onDismiss,
   });
 
@@ -635,6 +661,9 @@ class _BoardSection<S extends SipPlayInstanceState, M extends Object>
   final int sessionTag;
   final String peerName;
   final bool peerBlocked;
+
+  /// Game payload of the newest move, marked on the board.
+  final Uint8List? lastMovePayload;
   final VoidCallback? onDismiss;
 
   @override
@@ -700,6 +729,10 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
       peerName: widget.peerName,
     );
     final legend = adapter.legend(l10n, state, widget.peerName);
+    final lastMovePayload = widget.lastMovePayload;
+    final lastMove = lastMovePayload == null
+        ? null
+        : adapter.targetOf(lastMovePayload);
 
     Widget? action;
     if (active && !widget.peerBlocked) {
@@ -718,6 +751,19 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
       );
     }
 
+    final banner = PlayStatusBanner(
+      caption: caption,
+      isLocalTurn: active && state.isLocalTurn && _pendingMove == null,
+      outcome: playOutcomeStyle(
+        context,
+        status: state.status,
+        localWon: localWon,
+      ),
+    );
+
+    // Everything that changes with a move (whose turn it is, sending,
+    // the result) sits below the board, so the title, the action and the
+    // board itself never move while a game is played.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -726,25 +772,20 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
           title: handshakeGameName(l10n, state.gameTypeCode),
           action: action,
         ),
-        const SizedBox(height: AppTheme.spacing4),
-        PlayStatusBanner(
-          caption: caption,
-          isLocalTurn: active && state.isLocalTurn && _pendingMove == null,
-          outcome: playOutcomeStyle(
-            context,
-            status: state.status,
-            localWon: localWon,
-          ),
-        ),
-        if (!declined) ...[
-          const SizedBox(height: AppTheme.spacing8),
+        const SizedBox(height: AppTheme.spacing8),
+        if (declined)
+          banner
+        else ...[
           adapter.board(
             state: state,
             peerName: widget.peerName,
             enabled: boardEnabled,
             pending: _pendingMove,
+            lastMove: lastMove,
             onTarget: _onTarget,
           ),
+          const SizedBox(height: AppTheme.spacing8),
+          banner,
           if (legend != null) ...[
             const SizedBox(height: AppTheme.spacing4),
             Text(
@@ -808,7 +849,7 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
               );
     if (!mounted) return;
     if (result.isAccepted) {
-      // The local entry is appended and the card moves to it; the
+      // The local entry is appended and the card updates in place; the
       // pending move clears when the state advances.
       return;
     }

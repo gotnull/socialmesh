@@ -68607,6 +68607,12 @@ abstract class AppLocalizations {
   /// **'Row {row}, column {column}, {mark}, {name}\'s'**
   String handshakeGameCellTheirs(int row, int column, String mark, String name);
 
+  /// Screen reader label for the board cell or column holding the latest move: the cell or column description, then that it was the latest move.
+  ///
+  /// In en, this message translates to:
+  /// **'{cell}, last move'**
+  String handshakeGameLastMove(String cell);
+
   /// Screen reader label for a Tic-Tac-Toe square with the user's move being sent.
   ///
   /// In en, this message translates to:

@@ -41630,6 +41630,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String handshakeGameLastMove(String cell) {
+    return '$cell, останній хід';
+  }
+
+  @override
   String handshakeGameCellSending(int row, int column, String mark) {
     return 'Рядок $row, стовпець $column, $mark, надсилання';
   }

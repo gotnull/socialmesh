@@ -41624,6 +41624,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String handshakeGameLastMove(String cell) {
+    return '$cell, последний ход';
+  }
+
+  @override
   String handshakeGameCellSending(int row, int column, String mark) {
     return 'Ряд $row, столбец $column, $mark, отправка';
   }

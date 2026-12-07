@@ -41800,6 +41800,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String handshakeGameLastMove(String cell) {
+    return '$cell, dernier coup';
+  }
+
+  @override
   String handshakeGameCellSending(int row, int column, String mark) {
     return 'Ligne $row, colonne $column, $mark, envoi';
   }

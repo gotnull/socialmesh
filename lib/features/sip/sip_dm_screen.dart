@@ -49,6 +49,7 @@ import 'conversation/handshake_message_item.dart';
 import 'conversation/handshake_message_menu.dart';
 import 'conversation/handshake_reply_quote.dart';
 import 'conversation/handshake_tool_tray.dart';
+import 'play/handshake_game_actions.dart';
 import 'providers/handshake_people_providers.dart';
 import 'widgets/handshake_block_action.dart';
 import 'widgets/handshake_peer_profile_sheet.dart';
@@ -98,7 +99,7 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
   /// History length at the first build. Only messages after it are
   /// announced, so opening the screen does not read out old messages.
   int? _initialLength;
-  int? _lastHistoryLength;
+  int? _lastTimelineLength;
 
   SipDmHistoryEntry? _highlighted;
   Timer? _highlightClearTimer;
@@ -323,9 +324,10 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
   }
 
   void _jumpToGame() {
-    for (var i = _history.length - 1; i >= 0; i--) {
-      if (_history[i].contentType == SipDmContentType.play) {
-        _jumpAndHighlight(_history[i]);
+    final timeline = handshakeTimelineEntries(_history);
+    for (var i = timeline.length - 1; i >= 0; i--) {
+      if (timeline[i].contentType == SipDmContentType.play) {
+        _jumpAndHighlight(timeline[i]);
         return;
       }
     }
@@ -353,10 +355,11 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     }
     // Not built yet: scroll near it by position in the list, then align.
     if (!_scrollController.hasClients) return;
-    final index = _history.indexOf(target);
+    final timeline = handshakeTimelineEntries(_history);
+    final index = timeline.indexOf(target);
     if (index < 0) return;
     final maxOffset = _scrollController.position.maxScrollExtent;
-    final approx = (maxOffset * index / math.max(_history.length - 1, 1)).clamp(
+    final approx = (maxOffset * index / math.max(timeline.length - 1, 1)).clamp(
       0.0,
       maxOffset,
     );
@@ -604,16 +607,19 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
         session.status != SipDmSessionStatus.active;
     final peerNodeId = _peerNodeId;
     final history = _history;
+    // What the list lays out: a game's later entries update its card in
+    // place and add no row, so only a new row can move the reader.
+    final timeline = handshakeTimelineEntries(history);
 
-    _initialLength ??= history.length;
-    final lastLength = _lastHistoryLength;
+    _initialLength ??= timeline.length;
+    final lastLength = _lastTimelineLength;
     if (lastLength != null &&
-        history.length > lastLength &&
-        history.last.direction == SipDmDirection.inbound &&
+        timeline.length > lastLength &&
+        timeline.last.direction == SipDmDirection.inbound &&
         !_showJumpToLatest) {
       _scrollToBottom();
     }
-    _lastHistoryLength = history.length;
+    _lastTimelineLength = timeline.length;
     if (history.isNotEmpty && !ended) {
       final newestMs = history.last.timestampMs;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -647,10 +653,10 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
               : _buildComposer(context, peerNodeId, peerName),
           body: Stack(
             children: [
-              if (history.isEmpty && !ended)
+              if (timeline.isEmpty && !ended)
                 HandshakeConversationEmptyState(peerName: peerName)
               else
-                _buildTimeline(context, history, peerName, ended),
+                _buildTimeline(context, timeline, peerName, ended),
               Positioned(
                 left: 0,
                 right: 0,

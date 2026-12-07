@@ -3,8 +3,8 @@
 
 // Everything that differs between games, behind one small adapter per
 // game, so the game card has a single board section for every game. The
-// helpers below name games and describe entries in words for the
-// one-line summaries a game leaves behind as its card moves down.
+// helpers below name games and describe entries in words for the screen
+// reader announcement of each new entry.
 
 import 'dart:typed_data';
 
@@ -120,6 +120,10 @@ abstract class HandshakeGameAdapter<
   /// Codec bytes for [move], or null when it cannot be encoded.
   Uint8List? encode(M move);
 
+  /// The cell or column a move's [gamePayload] played, or null when it
+  /// cannot be decoded. Marks the latest move on the board.
+  int? targetOf(Uint8List gamePayload);
+
   /// Short line naming the local player's side, or null before the game
   /// has started.
   String? legend(AppLocalizations l10n, S state, String peerName);
@@ -129,6 +133,7 @@ abstract class HandshakeGameAdapter<
     required String peerName,
     required bool enabled,
     required M? pending,
+    required int? lastMove,
     required ValueChanged<int> onTarget,
   });
 }
@@ -157,6 +162,10 @@ class TttGameAdapter extends HandshakeGameAdapter<TttInstanceState, TttMove> {
   Uint8List? encode(TttMove move) => TttCodec.encodeMove(move);
 
   @override
+  int? targetOf(Uint8List gamePayload) =>
+      TttCodec.decodeMove(gamePayload)?.cell;
+
+  @override
   String? legend(
     AppLocalizations l10n,
     TttInstanceState state,
@@ -174,6 +183,7 @@ class TttGameAdapter extends HandshakeGameAdapter<TttInstanceState, TttMove> {
     required String peerName,
     required bool enabled,
     required TttMove? pending,
+    required int? lastMove,
     required ValueChanged<int> onTarget,
   }) {
     return TttBoardWidget(
@@ -182,6 +192,7 @@ class TttGameAdapter extends HandshakeGameAdapter<TttInstanceState, TttMove> {
       peerName: peerName,
       enabled: enabled,
       pendingMove: pending,
+      lastMoveCell: lastMove,
       onCellTap: onTarget,
     );
   }
@@ -211,6 +222,10 @@ class C4GameAdapter extends HandshakeGameAdapter<C4InstanceState, C4Move> {
   Uint8List? encode(C4Move move) => C4Codec.encodeMove(move);
 
   @override
+  int? targetOf(Uint8List gamePayload) =>
+      C4Codec.decodeMove(gamePayload)?.column;
+
+  @override
   String? legend(
     AppLocalizations l10n,
     C4InstanceState state,
@@ -227,6 +242,7 @@ class C4GameAdapter extends HandshakeGameAdapter<C4InstanceState, C4Move> {
     required String peerName,
     required bool enabled,
     required C4Move? pending,
+    required int? lastMove,
     required ValueChanged<int> onTarget,
   }) {
     return C4BoardWidget(
@@ -235,6 +251,7 @@ class C4GameAdapter extends HandshakeGameAdapter<C4InstanceState, C4Move> {
       peerName: peerName,
       enabled: enabled,
       pendingMove: pending,
+      lastMoveColumn: lastMove,
       onColumnTap: onTarget,
     );
   }

@@ -12130,6 +12130,7 @@
   "handshakeGameCellMine": "Рядок {row}, стовпець {column}, {mark}, ваш",
   "handshakeGameCellTheirs": "Рядок {row}, стовпець {column}, {mark}, хід: {name}",
   "handshakeGameCellSending": "Рядок {row}, стовпець {column}, {mark}, надсилання",
+  "handshakeGameLastMove": "{cell}, останній хід",
   "handshakeGameColumn": "Стовпець {column}, {free, plural, =0{заповнений} one{{free} місце вільне} few{{free} місця вільні} many{{free} місць вільно} other{{free} місця вільні}}",
   "handshakeGameColumnContents": "Знизу вгору: {discs}",
   "handshakeGameDiscYours": "ваша",

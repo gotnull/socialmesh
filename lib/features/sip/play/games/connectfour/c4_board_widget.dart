@@ -90,6 +90,10 @@ class C4BoardWidget extends StatefulWidget {
   /// authoritative state.
   final C4Move? pendingMove;
 
+  /// Column of the latest move. Its top disc is ringed on the board and
+  /// named in the column's spoken label. Null before the first move.
+  final int? lastMoveColumn;
+
   /// Called with column index 0..6 when the local user taps a
   /// non-full, legal column. Caller is responsible for sending the
   /// move envelope through the router and tracking the pending
@@ -104,6 +108,7 @@ class C4BoardWidget extends StatefulWidget {
     required this.enabled,
     required this.onColumnTap,
     this.pendingMove,
+    this.lastMoveColumn,
   });
 
   @override
@@ -179,6 +184,7 @@ class _C4BoardWidgetState extends State<C4BoardWidget>
                     peerName: widget.peerName,
                     enabled: widget.enabled,
                     isPending: widget.pendingMove?.column == col,
+                    isLastMove: widget.lastMoveColumn == col,
                     pendingDisc: widget.pendingMove?.column == col
                         ? widget.pendingMove!.disc
                         : null,
@@ -202,6 +208,7 @@ class _Column extends StatefulWidget {
   final String peerName;
   final bool enabled;
   final bool isPending;
+  final bool isLastMove;
   final C4Disc? pendingDisc;
   final Color accent;
   final Animation<double> pulse;
@@ -215,6 +222,7 @@ class _Column extends StatefulWidget {
     required this.peerName,
     required this.enabled,
     required this.isPending,
+    required this.isLastMove,
     required this.pendingDisc,
     required this.accent,
     required this.pulse,
@@ -314,7 +322,11 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
     }
     final column = l10n.handshakeGameColumn(widget.column + 1, free);
     if (discs.isEmpty) return column;
-    return '$column. ${l10n.handshakeGameColumnContents(discs.join(', '))}';
+    final described =
+        '$column. ${l10n.handshakeGameColumnContents(discs.join(', '))}';
+    return widget.isLastMove
+        ? l10n.handshakeGameLastMove(described)
+        : described;
   }
 
   /// Top-filled row index in [column], or null for empty column.
@@ -370,6 +382,7 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
                       pulseValue: widget.pulse.value,
                       dropProgress: Curves.easeOutCubic.transform(_drop.value),
                       topSettledRow: _lastSettledTopRow,
+                      lastMove: widget.isLastMove,
                       accent: widget.accent,
                       mutedDisc: Theme.of(context).textTheme.bodyMedium!.color!
                           .withValues(alpha: 0.85),
@@ -433,6 +446,11 @@ class _C4ColumnPainter extends CustomPainter {
   /// Colour of the ring on the other player's discs.
   final Color ringColour;
 
+  /// Whether this column holds the latest move. Its top hole gets an
+  /// accent outline, painted over the board face, so marking a move
+  /// never changes the board's layout.
+  final bool lastMove;
+
   _C4ColumnPainter({
     required this.column,
     required this.board,
@@ -448,6 +466,7 @@ class _C4ColumnPainter extends CustomPainter {
     required this.boardFace,
     required this.gridLine,
     required this.ringColour,
+    required this.lastMove,
   });
 
   @override
@@ -572,6 +591,20 @@ class _C4ColumnPainter extends CustomPainter {
     final boardFacePaint = Paint()..color = boardFace;
     canvas.drawPath(boardFacePath, boardFacePaint);
 
+    // Latest move: an accent outline around the top disc's hole, drawn
+    // once the disc has settled so it never rides along with the drop.
+    final markedRow = topSettledRow;
+    if (lastMove && markedRow != null && dropProgress >= 1.0) {
+      canvas.drawCircle(
+        Offset(cellWidth / 2, rowCentreY(markedRow)),
+        holeRadius,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = holeRadius * _lastMoveStrokeFraction
+          ..color = accent,
+      );
+    }
+
     // 6. Subtle grid divider on the LEFT edge of the column (skipped
     //    on column 0 so the leftmost edge isn't double-bordered).
     //    Painted on top of the board face so adjacent columns read
@@ -635,6 +668,9 @@ class _C4ColumnPainter extends CustomPainter {
   static const double _ringRadiusFraction = 0.55;
   static const double _ringWidthFraction = 0.2;
 
+  /// Latest-move outline stroke as a fraction of the hole radius.
+  static const double _lastMoveStrokeFraction = 0.16;
+
   bool _isLocal(C4Disc disc) => localDisc != null && disc == localDisc;
 
   /// Theme the disc colour by local-vs-peer, NOT by the wire-side
@@ -656,6 +692,7 @@ class _C4ColumnPainter extends CustomPainter {
         old.cellBg != cellBg ||
         old.boardFace != boardFace ||
         old.gridLine != gridLine ||
-        old.ringColour != ringColour;
+        old.ringColour != ringColour ||
+        old.lastMove != lastMove;
   }
 }
