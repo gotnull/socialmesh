@@ -25004,10 +25004,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Идентификаторы покупок, статус подписки';
 
   @override
-  String get privacySettingsSigilCategories =>
-      'Хешированные идентификаторы узлов для генерации изображений';
-
-  @override
   String get appearanceTitle => 'Внешний вид и доступность';
 
   @override
@@ -30100,9 +30096,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacySettingsRevenueCatTitle => 'RevenueCat';
-
-  @override
-  String get privacySettingsSigilTitle => 'Sigil API (SocialMesh)';
 
   @override
   String get profileDeleteConfirmLabel => 'Удалить';

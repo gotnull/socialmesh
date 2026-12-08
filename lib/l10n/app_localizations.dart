@@ -41308,12 +41308,6 @@ abstract class AppLocalizations {
   /// **'Purchase identifiers, subscription status'**
   String get privacySettingsRevenueCatCategories;
 
-  /// UI text: privacy settings sigil categories
-  ///
-  /// In en, this message translates to:
-  /// **'Hashed node identifiers for artwork generation'**
-  String get privacySettingsSigilCategories;
-
   /// Title for the appearance settings screen
   ///
   /// In en, this message translates to:
@@ -50083,12 +50077,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RevenueCat'**
   String get privacySettingsRevenueCatTitle;
-
-  /// Screen or section title
-  ///
-  /// In en, this message translates to:
-  /// **'Sigil API (SocialMesh)'**
-  String get privacySettingsSigilTitle;
 
   /// Label in user profile
   ///

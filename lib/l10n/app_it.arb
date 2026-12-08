@@ -19475,12 +19475,6 @@
   "@privacySettingsRevenueCatTitle": {
     "description": "Screen or section title"
   },
-  "@privacySettingsSigilCategories": {
-    "description": "UI text: privacy settings sigil categories"
-  },
-  "@privacySettingsSigilTitle": {
-    "description": "Screen or section title"
-  },
   "@privacySettingsThirdPartyServices": {
     "description": "UI text: privacy settings third party services"
   },
@@ -34418,8 +34412,6 @@
   "privacySettingsPrivacyPolicy": "Informativa sulla privacy",
   "privacySettingsRevenueCatCategories": "Identificativi di acquisto, stato dell'abbonamento",
   "privacySettingsRevenueCatTitle": "RevenueCat",
-  "privacySettingsSigilCategories": "Identificativi di nodo con hash per la generazione di artwork",
-  "privacySettingsSigilTitle": "Sigil API (SocialMesh)",
   "privacySettingsThirdPartyServices": "SERVIZI DI TERZE PARTI",
   "privacySettingsTitle": "Privacy",
   "privacySettingsUsageAnalytics": "Analisi utilizzo",

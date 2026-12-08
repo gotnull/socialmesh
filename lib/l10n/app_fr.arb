@@ -7559,8 +7559,6 @@
   "privacySettingsPrivacyPolicy": "Politique de confidentialité",
   "privacySettingsRevenueCatCategories": "Identifiants d'achat, statut d'abonnement",
   "privacySettingsRevenueCatTitle": "RevenueCat",
-  "privacySettingsSigilCategories": "Identifiants de nœud hachés pour la génération de visuels",
-  "privacySettingsSigilTitle": "API Sigil (SocialMesh)",
   "privacySettingsThirdPartyServices": "SERVICES TIERS",
   "privacySettingsTitle": "Confidentialité",
   "privacySettingsUsageAnalytics": "Analyses d'utilisation",

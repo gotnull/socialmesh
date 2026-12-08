@@ -25072,10 +25072,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Identificadores de compra, estado de suscripción';
 
   @override
-  String get privacySettingsSigilCategories =>
-      'Identificadores de nodo con hash para generación de arte';
-
-  @override
   String get appearanceTitle => 'Apariencia y accesibilidad';
 
   @override
@@ -30202,9 +30198,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacySettingsRevenueCatTitle => 'RevenueCat';
-
-  @override
-  String get privacySettingsSigilTitle => 'Sigil API (SocialMesh)';
 
   @override
   String get profileDeleteConfirmLabel => 'Eliminar';

@@ -32329,10 +32329,6 @@
   "@privacySettingsRevenueCatCategories": {
     "description": "UI text: privacy settings revenue cat categories"
   },
-  "privacySettingsSigilCategories": "Hashed node identifiers for artwork generation",
-  "@privacySettingsSigilCategories": {
-    "description": "UI text: privacy settings sigil categories"
-  },
   "appearanceTitle": "Appearance & Accessibility",
   "@appearanceTitle": {
     "description": "Title for the appearance settings screen"
@@ -38772,10 +38768,6 @@
   },
   "privacySettingsRevenueCatTitle": "RevenueCat",
   "@privacySettingsRevenueCatTitle": {
-    "description": "Screen or section title"
-  },
-  "privacySettingsSigilTitle": "Sigil API (SocialMesh)",
-  "@privacySettingsSigilTitle": {
     "description": "Screen or section title"
   },
   "profileDeleteConfirmLabel": "Delete",

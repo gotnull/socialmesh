@@ -7559,8 +7559,6 @@
   "privacySettingsPrivacyPolicy": "Datenschutzrichtlinie",
   "privacySettingsRevenueCatCategories": "Kauf-Identifikatoren, Abonnementstatus",
   "privacySettingsRevenueCatTitle": "RevenueCat",
-  "privacySettingsSigilCategories": "Gehashte Knotenidentifikatoren für die Artwork-Generierung",
-  "privacySettingsSigilTitle": "Sigil API (SocialMesh)",
   "privacySettingsThirdPartyServices": "DRITTANBIETERDIENSTE",
   "privacySettingsTitle": "Datenschutz",
   "privacySettingsUsageAnalytics": "Nutzungsanalysen",

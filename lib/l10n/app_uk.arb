@@ -7559,8 +7559,6 @@
   "privacySettingsPrivacyPolicy": "Політика конфіденційності",
   "privacySettingsRevenueCatCategories": "Ідентифікатори покупок, статус підписки",
   "privacySettingsRevenueCatTitle": "RevenueCat",
-  "privacySettingsSigilCategories": "Хешовані ідентифікатори вузлів для генерації зображень",
-  "privacySettingsSigilTitle": "Sigil API (SocialMesh)",
   "privacySettingsThirdPartyServices": "СТОРОННІ СЕРВІСИ",
   "privacySettingsTitle": "Конфіденційність",
   "privacySettingsUsageAnalytics": "Аналітика використання",

@@ -25037,10 +25037,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kauf-Identifikatoren, Abonnementstatus';
 
   @override
-  String get privacySettingsSigilCategories =>
-      'Gehashte Knotenidentifikatoren für die Artwork-Generierung';
-
-  @override
   String get appearanceTitle => 'Erscheinungsbild & Barrierefreiheit';
 
   @override
@@ -30141,9 +30137,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacySettingsRevenueCatTitle => 'RevenueCat';
-
-  @override
-  String get privacySettingsSigilTitle => 'Sigil API (SocialMesh)';
 
   @override
   String get profileDeleteConfirmLabel => 'Löschen';

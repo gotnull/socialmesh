@@ -186,11 +186,6 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen>
                 title: context.l10n.privacySettingsRevenueCatTitle,
                 subtitle: context.l10n.privacySettingsRevenueCatCategories,
               ),
-              SettingsTile(
-                icon: Icons.cloud_outlined,
-                title: context.l10n.privacySettingsSigilTitle,
-                subtitle: context.l10n.privacySettingsSigilCategories,
-              ),
               const SizedBox(height: AppTheme.spacing32),
             ]),
           ),
