@@ -43,6 +43,7 @@ import '../../services/protocol/sip/sip_types.dart';
 import '../../utils/snackbar.dart';
 import 'conversation/handshake_composer.dart';
 import 'conversation/handshake_conversation_actions.dart';
+import 'conversation/handshake_arrival_transition.dart';
 import 'conversation/handshake_conversation_anchor.dart';
 import 'conversation/handshake_conversation_empty_state.dart';
 import 'conversation/handshake_conversation_header.dart';
@@ -103,6 +104,13 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
 
   /// Keeps a scrolled-up reader's message in place (K-C26).
   final HandshakeConversationAnchor _anchor = HandshakeConversationAnchor();
+
+  /// Timeline entries already shown, and those that arrived since the
+  /// last build. Only an entry that arrives while the screen is open, and
+  /// is built in that frame, animates in; one first built later by
+  /// scrolling does not.
+  Set<SipDmHistoryEntry>? _shown;
+  final Set<SipDmHistoryEntry> _arriving = Set.identity();
 
   SipDmHistoryEntry? _highlighted;
   Timer? _highlightClearTimer;
@@ -606,6 +614,7 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     // list lays it out at the composer when the reader is at the newest
     // message, and the anchor keeps a scrolled-up reader where they are.
     _initialLength ??= timeline.length;
+    _noteArrivals(timeline);
     if (history.isNotEmpty && !ended) {
       final newestMs = history.last.timestampMs;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -658,6 +667,23 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
         ),
       ),
     );
+  }
+
+  void _noteArrivals(List<SipDmHistoryEntry> timeline) {
+    final shown = _shown;
+    if (shown == null) {
+      _shown = Set.identity()..addAll(timeline);
+      return;
+    }
+    var arrived = false;
+    for (final entry in timeline) {
+      if (shown.add(entry)) {
+        _arriving.add(entry);
+        arrived = true;
+      }
+    }
+    if (!arrived) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _arriving.clear());
   }
 
   Widget _buildTimeline(
@@ -747,15 +773,19 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
                 // changes which element an entry is.
                 return KeyedSubtree(
                   key: ObjectKey(entry),
-                  child: showsMessageDateSeparator(previous, current)
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            MessageDateSeparator(timestamp: current),
-                            item,
-                          ],
-                        )
-                      : item,
+                  child: HandshakeArrivalTransition(
+                    animate: _arriving.contains(entry),
+                    outbound: entry.direction == SipDmDirection.outbound,
+                    child: showsMessageDateSeparator(previous, current)
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              MessageDateSeparator(timestamp: current),
+                              item,
+                            ],
+                          )
+                        : item,
+                  ),
                 );
               },
             ),

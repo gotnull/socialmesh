@@ -639,6 +639,40 @@ void main() {
       }
     });
 
+    testWidgets('a new message at the newest end grows in: older messages '
+        'slide up over several frames and never jump or move back', (
+      tester,
+    ) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dm = _manager(history: chatThenGame(now));
+      await _pump(tester, dm: dm);
+      final title = find.text('Tic-Tac-Toe');
+      final start = tester.getTopLeft(title).dy;
+      dm.getSession(_tag)!.messages.add(_text('a new message', atMs: now));
+      ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)))
+          .read(sipDmEpochProvider.notifier)
+          .bump();
+      final ys = <double>[start];
+      for (var frame = 0; frame < 25; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        ys.add(tester.getTopLeft(title).dy);
+      }
+      final travel = start - ys.last;
+      expect(travel, greaterThan(20), reason: 'the card moves up for it');
+      var largestStep = 0.0;
+      for (var i = 1; i < ys.length; i++) {
+        final step = ys[i - 1] - ys[i];
+        expect(step, greaterThanOrEqualTo(0), reason: 'never moves back');
+        if (step > largestStep) largestStep = step;
+      }
+      expect(
+        largestStep,
+        lessThan(travel / 2),
+        reason: 'spread over frames, not one step',
+      );
+      expect(position(tester).pixels, position(tester).minScrollExtent);
+    });
+
     testWidgets('at the newest message, a new message from them lands at the '
         'composer with no scroll', (tester) async {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -649,6 +683,8 @@ void main() {
           .read(sipDmEpochProvider.notifier)
           .bump();
       await tester.pump();
+      // It grows in from zero height, then sits against the composer.
+      await tester.pump(const Duration(milliseconds: 300));
       final p = position(tester);
       expect(p.pixels, p.minScrollExtent);
       expect(find.text('a new message'), findsOneWidget);
