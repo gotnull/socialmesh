@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+
+// Cross-feature access to erasing NodeDex data.
+//
+// Settings and account screens need to clear NodeDex without importing the
+// NodeDex feature module; `lib/providers/` is the sanctioned shared root.
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../features/nodedex/providers/nodedex_providers.dart';
+import '../services/sync/nodedex_cloud_data_service.dart';
+
+/// Deletes the signed-in user's NodeDex copy from Cloud Sync.
+final nodeDexCloudDataServiceProvider = Provider<NodeDexCloudDataService>(
+  (ref) => NodeDexCloudDataService(),
+);
+
+/// Clears every NodeDex entry stored on this device.
+final clearLocalNodeDexProvider = Provider<Future<void> Function()>((ref) {
+  return () => ref.read(nodeDexProvider.notifier).clearAll();
+});

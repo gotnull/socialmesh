@@ -18358,7 +18358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsClearAllDataMessage =>
-      'This will delete ALL app data: messages, nodes, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.';
+      'This will delete ALL app data: messages, nodes, NodeDex and its Cloud Sync copy, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.';
 
   @override
   String get settingsClearAllDataSuccess => 'All data cleared successfully';
@@ -41173,4 +41173,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get positionConfigPhoneFeedAppNote =>
       'Your phone supplies this radio\'s location, and SocialMesh broadcasts it at most every 5 minutes after you move 150 m. The settings below do not change that.';
+
+  @override
+  String get accountSubDeleteNodeDexCloud => 'Delete NodeDex cloud copy';
+
+  @override
+  String get accountSubDeleteNodeDexCloudSubtitle =>
+      'Removes NodeDex data stored in Cloud Sync. NodeDex on this device stays.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmTitle =>
+      'Delete NodeDex cloud copy?';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmMessage =>
+      'This permanently deletes the NodeDex data stored in Cloud Sync for your account. It cannot be undone. NodeDex on this device is not affected.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudDone => 'NodeDex cloud copy deleted';
+
+  @override
+  String get accountSubDeleteNodeDexCloudNothing =>
+      'No NodeDex data in Cloud Sync';
+
+  @override
+  String get accountSubDeleteNodeDexCloudFailed =>
+      'Could not delete the NodeDex cloud copy. Check your connection and try again.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudRequiresInternet =>
+      'Deleting cloud data requires an internet connection.';
+
+  @override
+  String get settingsClearAllDataCloudFailed =>
+      'Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.';
 }

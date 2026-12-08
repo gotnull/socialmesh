@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Account has a Delete NodeDex cloud copy action that removes NodeDex data stored in Cloud Sync, with or without a subscription.
+
 ### Changed
+
+- Clear All Data also clears NodeDex on this device and deletes its Cloud Sync copy.
 
 - SocialMesh no longer declares the microphone permission on Android. No released feature records audio.
 - With Provide phone location on, your phone's position goes to your connected radio, and the radio's Position settings, Smart Broadcast included, decide how often it is broadcast. Settings has a new Location update interval for how often the phone updates the radio, from 10 seconds to 15 minutes.

@@ -8548,7 +8548,7 @@
   "settingsAgeGroupTitle": "Altersgruppe",
   "settingsClearAllDataFailed": "Einige Daten konnten nicht gelöscht werden: {error}",
   "settingsClearAllDataLabel": "Alles löschen",
-  "settingsClearAllDataMessage": "Dadurch werden ALLE App-Daten gelöscht: Nachrichten, Knoten, Kanäle, Einstellungen, Schlüssel, Signale, Lesezeichen, Automationen, Widgets und gespeicherte Einstellungen. Diese Aktion kann nicht rückgängig gemacht werden.",
+  "settingsClearAllDataMessage": "Dadurch werden ALLE App-Daten gelöscht: Nachrichten, Knoten, NodeDex samt seiner Cloud-Sync-Kopie, Kanäle, Einstellungen, Schlüssel, Signale, Lesezeichen, Automationen, Widgets und gespeicherte Einstellungen. Diese Aktion kann nicht rückgängig gemacht werden.",
   "settingsClearAllDataSuccess": "Alle Daten erfolgreich gelöscht",
   "settingsClearAllDataTitle": "Alle Daten löschen",
   "settingsClearMessagesLabel": "Löschen",
@@ -12177,5 +12177,14 @@
   "settingsProvideLocationIntervalSeconds": "{seconds} Sekunden",
   "settingsProvideLocationIntervalMinutes": "{minutes, plural, =1{1 Minute} other{{minutes} Minuten}}",
   "positionConfigPhoneFeedRadioNote": "Dein Telefon liefert den Standort dieses Funkgeräts alle {interval}. Die Einstellungen unten bestimmen, wie oft das Funkgerät ihn sendet. Aktuelle Firmware wartet mindestens 5 Minuten zwischen Sendungen, wenn deine Position auf einem Standardkanal geteilt wird.",
-  "positionConfigPhoneFeedAppNote": "Dein Telefon liefert den Standort dieses Funkgeräts, und SocialMesh sendet ihn höchstens alle 5 Minuten, nachdem du dich 150 m bewegt hast. Die Einstellungen unten ändern daran nichts."
+  "positionConfigPhoneFeedAppNote": "Dein Telefon liefert den Standort dieses Funkgeräts, und SocialMesh sendet ihn höchstens alle 5 Minuten, nachdem du dich 150 m bewegt hast. Die Einstellungen unten ändern daran nichts.",
+  "accountSubDeleteNodeDexCloud": "NodeDex-Cloud-Kopie löschen",
+  "accountSubDeleteNodeDexCloudSubtitle": "Entfernt die in Cloud-Sync gespeicherten NodeDex-Daten. Der NodeDex auf diesem Gerät bleibt erhalten.",
+  "accountSubDeleteNodeDexCloudConfirmTitle": "NodeDex-Cloud-Kopie löschen?",
+  "accountSubDeleteNodeDexCloudConfirmMessage": "Dadurch werden die in Cloud-Sync für Ihr Konto gespeicherten NodeDex-Daten dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden. Der NodeDex auf diesem Gerät ist nicht betroffen.",
+  "accountSubDeleteNodeDexCloudDone": "NodeDex-Cloud-Kopie gelöscht",
+  "accountSubDeleteNodeDexCloudNothing": "Keine NodeDex-Daten in Cloud-Sync",
+  "accountSubDeleteNodeDexCloudFailed": "Die NodeDex-Cloud-Kopie konnte nicht gelöscht werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "accountSubDeleteNodeDexCloudRequiresInternet": "Zum Löschen von Cloud-Daten ist eine Internetverbindung erforderlich.",
+  "settingsClearAllDataCloudFailed": "Die Daten auf diesem Gerät wurden gelöscht, aber die NodeDex-Cloud-Kopie konnte nicht gelöscht werden. Versuchen Sie es erneut unter Einstellungen, Konto."
 }

@@ -8548,7 +8548,7 @@
   "settingsAgeGroupTitle": "Вікова група",
   "settingsClearAllDataFailed": "Не вдалося очистити деякі дані: {error}",
   "settingsClearAllDataLabel": "Очистити все",
-  "settingsClearAllDataMessage": "Це видалить УСІ дані програми: повідомлення, вузли, канали, налаштування, ключі, сигнали, закладки, автоматизації, віджети та збережені параметри. Цю дію неможливо скасувати.",
+  "settingsClearAllDataMessage": "Це видалить УСІ дані програми: повідомлення, вузли, NodeDex і його копію в Cloud Sync, канали, налаштування, ключі, сигнали, закладки, автоматизації, віджети та збережені параметри. Цю дію неможливо скасувати.",
   "settingsClearAllDataSuccess": "Усі дані успішно очищено",
   "settingsClearAllDataTitle": "Очистити всі дані",
   "settingsClearMessagesLabel": "Очистити",
@@ -12177,5 +12177,14 @@
   "settingsProvideLocationIntervalSeconds": "{seconds} секунд",
   "settingsProvideLocationIntervalMinutes": "{minutes, plural, =1{1 хвилина} few{{minutes} хвилини} many{{minutes} хвилин} other{{minutes} хвилини}}",
   "positionConfigPhoneFeedRadioNote": "Телефон передає місцезнаходження цього радіо кожні {interval}. Налаштування нижче визначають, як часто радіо його транслює. Нові прошивки витримують щонайменше 5 хвилин між трансляціями, якщо позиція передається стандартним каналом.",
-  "positionConfigPhoneFeedAppNote": "Телефон передає місцезнаходження цього радіо, а SocialMesh транслює його не частіше ніж раз на 5 хвилин після переміщення на 150 м. Налаштування нижче на це не впливають."
+  "positionConfigPhoneFeedAppNote": "Телефон передає місцезнаходження цього радіо, а SocialMesh транслює його не частіше ніж раз на 5 хвилин після переміщення на 150 м. Налаштування нижче на це не впливають.",
+  "accountSubDeleteNodeDexCloud": "Видалити хмарну копію NodeDex",
+  "accountSubDeleteNodeDexCloudSubtitle": "Видаляє дані NodeDex, збережені в Cloud Sync. NodeDex на цьому пристрої залишається.",
+  "accountSubDeleteNodeDexCloudConfirmTitle": "Видалити хмарну копію NodeDex?",
+  "accountSubDeleteNodeDexCloudConfirmMessage": "Дані NodeDex, збережені в Cloud Sync для вашого облікового запису, буде видалено назавжди. Цю дію неможливо скасувати. NodeDex на цьому пристрої не зміниться.",
+  "accountSubDeleteNodeDexCloudDone": "Хмарну копію NodeDex видалено",
+  "accountSubDeleteNodeDexCloudNothing": "У Cloud Sync немає даних NodeDex",
+  "accountSubDeleteNodeDexCloudFailed": "Не вдалося видалити хмарну копію NodeDex. Перевірте з'єднання та спробуйте ще раз.",
+  "accountSubDeleteNodeDexCloudRequiresInternet": "Для видалення хмарних даних потрібне підключення до інтернету.",
+  "settingsClearAllDataCloudFailed": "Дані на цьому пристрої видалено, але хмарну копію NodeDex видалити не вдалося. Спробуйте ще раз у розділі Налаштування, Обліковий запис."
 }

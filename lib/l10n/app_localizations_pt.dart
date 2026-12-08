@@ -18040,7 +18040,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsClearAllDataMessage =>
-      'Isso excluirá TODOS os dados do app: mensagens, nós, canais, configurações, chaves, sinais, favoritos, automações, widgets e preferências salvas. Esta ação não pode ser desfeita.';
+      'Isso excluirá TODOS os dados do app: mensagens, nós, NodeDex e sua cópia no Cloud Sync, canais, configurações, chaves, sinais, favoritos, automações, widgets e preferências salvas. Esta ação não pode ser desfeita.';
 
   @override
   String get settingsClearAllDataSuccess =>
@@ -40869,4 +40869,40 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get positionConfigPhoneFeedAppNote =>
       'O telefone fornece a localização deste rádio, e o SocialMesh transmite-a no máximo a cada 5 minutos depois de se deslocar 150 m. As definições abaixo não alteram isso.';
+
+  @override
+  String get accountSubDeleteNodeDexCloud =>
+      'Excluir a cópia do NodeDex na nuvem';
+
+  @override
+  String get accountSubDeleteNodeDexCloudSubtitle =>
+      'Remove os dados do NodeDex armazenados no Cloud Sync. O NodeDex deste dispositivo continua.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmTitle =>
+      'Excluir a cópia do NodeDex na nuvem?';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmMessage =>
+      'Isso exclui permanentemente os dados do NodeDex armazenados no Cloud Sync para sua conta. Não pode ser desfeito. O NodeDex deste dispositivo não é afetado.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudDone =>
+      'Cópia do NodeDex na nuvem excluída';
+
+  @override
+  String get accountSubDeleteNodeDexCloudNothing =>
+      'Nenhum dado do NodeDex no Cloud Sync';
+
+  @override
+  String get accountSubDeleteNodeDexCloudFailed =>
+      'Não foi possível excluir a cópia do NodeDex na nuvem. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudRequiresInternet =>
+      'Excluir dados da nuvem requer conexão com a internet.';
+
+  @override
+  String get settingsClearAllDataCloudFailed =>
+      'Os dados deste dispositivo foram apagados, mas não foi possível excluir a cópia do NodeDex na nuvem. Tente novamente em Configurações, Conta.';
 }

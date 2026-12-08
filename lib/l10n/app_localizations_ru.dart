@@ -18561,7 +18561,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsClearAllDataMessage =>
-      'Будут удалены ВСЕ данные приложения: сообщения, узлы, каналы, настройки, ключи, сигналы, закладки, автоматизации, виджеты и сохранённые параметры. Это действие нельзя отменить.';
+      'Будут удалены ВСЕ данные приложения: сообщения, узлы, NodeDex и его копия в Cloud Sync, каналы, настройки, ключи, сигналы, закладки, автоматизации, виджеты и сохранённые параметры. Это действие нельзя отменить.';
 
   @override
   String get settingsClearAllDataSuccess => 'Все данные успешно очищены';
@@ -41675,4 +41675,39 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get positionConfigPhoneFeedAppNote =>
       'Телефон передаёт местоположение этого радио, а SocialMesh транслирует его не чаще раза в 5 минут после перемещения на 150 м. Настройки ниже на это не влияют.';
+
+  @override
+  String get accountSubDeleteNodeDexCloud => 'Удалить облачную копию NodeDex';
+
+  @override
+  String get accountSubDeleteNodeDexCloudSubtitle =>
+      'Удаляет данные NodeDex, хранящиеся в Cloud Sync. NodeDex на этом устройстве остаётся.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmTitle =>
+      'Удалить облачную копию NodeDex?';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmMessage =>
+      'Данные NodeDex, хранящиеся в Cloud Sync для вашего аккаунта, будут удалены навсегда. Это нельзя отменить. NodeDex на этом устройстве не затрагивается.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudDone =>
+      'Облачная копия NodeDex удалена';
+
+  @override
+  String get accountSubDeleteNodeDexCloudNothing =>
+      'В Cloud Sync нет данных NodeDex';
+
+  @override
+  String get accountSubDeleteNodeDexCloudFailed =>
+      'Не удалось удалить облачную копию NodeDex. Проверьте подключение и повторите попытку.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudRequiresInternet =>
+      'Для удаления облачных данных нужно подключение к интернету.';
+
+  @override
+  String get settingsClearAllDataCloudFailed =>
+      'Данные на этом устройстве удалены, но облачную копию NodeDex удалить не удалось. Повторите попытку в разделе Настройки, Аккаунт.';
 }

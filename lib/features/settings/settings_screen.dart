@@ -28,6 +28,7 @@ import '../../models/subscription_models.dart';
 import '../../services/storage/storage_service.dart';
 import '../../services/nodes/stale_node_cleanup.dart';
 import '../../services/haptic_service.dart';
+import '../../services/sync/nodedex_cloud_data_service.dart';
 import '../../services/location/location_service.dart';
 import 'background_connection_screen.dart';
 import '../../core/theme.dart';
@@ -45,6 +46,7 @@ import '../../core/widgets/remote_admin_selector_sheet.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../core/widgets/verified_badge.dart';
 import '../../providers/help_providers.dart';
+import '../../providers/nodedex_data_providers.dart';
 import '../../services/telemetry/telemetry_export_service.dart';
 import '../../utils/snackbar.dart';
 import '../../generated/meshtastic/config.pbenum.dart' as config_pbenum;
@@ -4361,6 +4363,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final channelsNotifier = ref.read(channelsProvider.notifier);
     final automationsNotifier = ref.read(automationsProvider.notifier);
     final automations = ref.read(automationsProvider).value ?? [];
+    final clearLocalNodeDex = ref.read(clearLocalNodeDexProvider);
+    final nodeDexCloud = ref.read(nodeDexCloudDataServiceProvider);
     final confirmed = await AppBottomSheet.showConfirm(
       context: context,
       title: context.l10n.settingsClearAllDataTitle,
@@ -4371,6 +4375,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
 
     if (confirmed == true && context.mounted) {
       try {
+        // NodeDex on this device, then its Cloud Sync copy. Signed out means
+        // there is no cloud copy to reach, which is not a failure.
+        await clearLocalNodeDex();
+        final nodeDexCloudResult = await nodeDexCloud.deleteAll();
+        final nodeDexCloudFailed =
+            nodeDexCloudResult.status == NodeDexCloudDeleteStatus.failed;
+
         // Secure storage (channel keys, device info)
         await secureStorage.clearAll();
 
@@ -4398,10 +4409,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
         await prefs.clear();
 
         if (context.mounted) {
-          showSuccessSnackBar(
-            context,
-            context.l10n.settingsClearAllDataSuccess,
-          );
+          if (nodeDexCloudFailed) {
+            showErrorSnackBar(
+              context,
+              context.l10n.settingsClearAllDataCloudFailed,
+            );
+          } else {
+            showSuccessSnackBar(
+              context,
+              context.l10n.settingsClearAllDataSuccess,
+            );
+          }
         }
       } catch (e) {
         AppLogging.app('Error clearing data: $e');

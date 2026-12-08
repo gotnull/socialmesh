@@ -24127,7 +24127,7 @@
   "@settingsClearAllDataLabel": {
     "description": "Confirm label for the clear all data sheet."
   },
-  "settingsClearAllDataMessage": "This will delete ALL app data: messages, nodes, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.",
+  "settingsClearAllDataMessage": "This will delete ALL app data: messages, nodes, NodeDex and its Cloud Sync copy, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.",
   "@settingsClearAllDataMessage": {
     "description": "Body of the clear all data confirmation sheet."
   },
@@ -52900,5 +52900,41 @@
   "positionConfigPhoneFeedAppNote": "Your phone supplies this radio's location, and SocialMesh broadcasts it at most every 5 minutes after you move 150 m. The settings below do not change that.",
   "@positionConfigPhoneFeedAppNote": {
     "description": "Position config note shown when the phone supplies location to a radio without GPS and the app broadcasts it itself."
+  },
+  "accountSubDeleteNodeDexCloud": "Delete NodeDex cloud copy",
+  "@accountSubDeleteNodeDexCloud": {
+    "description": "Account screen tile that deletes the user's NodeDex data stored in Cloud Sync"
+  },
+  "accountSubDeleteNodeDexCloudSubtitle": "Removes NodeDex data stored in Cloud Sync. NodeDex on this device stays.",
+  "@accountSubDeleteNodeDexCloudSubtitle": {
+    "description": "Subtitle of the delete NodeDex cloud copy tile"
+  },
+  "accountSubDeleteNodeDexCloudConfirmTitle": "Delete NodeDex cloud copy?",
+  "@accountSubDeleteNodeDexCloudConfirmTitle": {
+    "description": "Title of the confirm sheet for deleting the NodeDex cloud copy"
+  },
+  "accountSubDeleteNodeDexCloudConfirmMessage": "This permanently deletes the NodeDex data stored in Cloud Sync for your account. It cannot be undone. NodeDex on this device is not affected.",
+  "@accountSubDeleteNodeDexCloudConfirmMessage": {
+    "description": "Body of the confirm sheet for deleting the NodeDex cloud copy"
+  },
+  "accountSubDeleteNodeDexCloudDone": "NodeDex cloud copy deleted",
+  "@accountSubDeleteNodeDexCloudDone": {
+    "description": "Snackbar after the NodeDex cloud copy was deleted"
+  },
+  "accountSubDeleteNodeDexCloudNothing": "No NodeDex data in Cloud Sync",
+  "@accountSubDeleteNodeDexCloudNothing": {
+    "description": "Snackbar when there was no NodeDex data in Cloud Sync to delete"
+  },
+  "accountSubDeleteNodeDexCloudFailed": "Could not delete the NodeDex cloud copy. Check your connection and try again.",
+  "@accountSubDeleteNodeDexCloudFailed": {
+    "description": "Error snackbar when the NodeDex cloud copy could not be deleted"
+  },
+  "accountSubDeleteNodeDexCloudRequiresInternet": "Deleting cloud data requires an internet connection.",
+  "@accountSubDeleteNodeDexCloudRequiresInternet": {
+    "description": "Error snackbar when deleting cloud data while offline"
+  },
+  "settingsClearAllDataCloudFailed": "Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.",
+  "@settingsClearAllDataCloudFailed": {
+    "description": "Error snackbar after Clear All Data when local data was cleared but the NodeDex cloud copy could not be deleted"
   }
 }

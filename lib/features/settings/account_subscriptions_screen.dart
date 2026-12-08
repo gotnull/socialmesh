@@ -25,9 +25,12 @@ import '../../models/user_profile.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/cloud_sync_entitlement_providers.dart';
 import '../../providers/connectivity_providers.dart';
+import '../../providers/nodedex_data_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/subscription_providers.dart';
+import '../../services/haptic_service.dart';
 import '../../services/subscription/cloud_sync_entitlement_service.dart';
+import '../../services/sync/nodedex_cloud_data_service.dart';
 import '../../utils/snackbar.dart';
 import '../auth/mfa_management_screen.dart';
 import '../auth/mfa_verification_dialog.dart';
@@ -52,6 +55,7 @@ class _AccountSubscriptionsScreenState
   bool _isSigningIn = false;
   bool _isPurchasing = false;
   bool _isRestoringPurchases = false;
+  bool _isDeletingNodeDexCloud = false;
 
   @override
   Widget build(BuildContext context) {
@@ -926,6 +930,7 @@ class _AccountSubscriptionsScreenState
   // ═══════════════════════════════════════════════════════════════════════════
 
   Widget _buildManageCard() {
+    final isSignedIn = ref.watch(isSignedInProvider);
     return Container(
       decoration: BoxDecoration(
         color: context.card,
@@ -1010,6 +1015,17 @@ class _AccountSubscriptionsScreenState
               },
               isFirst: true,
             ),
+            if (isSignedIn) ...[
+              Divider(height: 1, color: context.border),
+              _ManageListTile(
+                icon: Icons.delete_outline,
+                title: context.l10n.accountSubDeleteNodeDexCloud,
+                subtitle: context.l10n.accountSubDeleteNodeDexCloudSubtitle,
+                enabled: !_isDeletingNodeDexCloud,
+                loading: _isDeletingNodeDexCloud,
+                onTap: _deleteNodeDexCloudCopy,
+              ),
+            ],
             Divider(height: 1, color: context.border),
             _ManageListTile(
               icon: Icons.description_outlined,
@@ -1027,6 +1043,48 @@ class _AccountSubscriptionsScreenState
         ),
       ),
     );
+  }
+
+  /// Delete the NodeDex copy in Cloud Sync. Works without a subscription:
+  /// removing uploaded data never requires paying.
+  Future<void> _deleteNodeDexCloudCopy() async {
+    if (_isDeletingNodeDexCloud) return;
+    ref.read(hapticServiceProvider).trigger(HapticType.selection);
+    final l10n = context.l10n;
+    if (!ref.read(isOnlineProvider)) {
+      showErrorSnackBar(
+        context,
+        l10n.accountSubDeleteNodeDexCloudRequiresInternet,
+      );
+      return;
+    }
+    final service = ref.read(nodeDexCloudDataServiceProvider);
+
+    final confirmed = await AppBottomSheet.showConfirm(
+      context: context,
+      title: l10n.accountSubDeleteNodeDexCloudConfirmTitle,
+      message: l10n.accountSubDeleteNodeDexCloudConfirmMessage,
+      confirmLabel: l10n.commonDelete,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+
+    safeSetState(() => _isDeletingNodeDexCloud = true);
+    final result = await service.deleteAll();
+    if (!mounted) return;
+    safeSetState(() => _isDeletingNodeDexCloud = false);
+
+    switch (result.status) {
+      case NodeDexCloudDeleteStatus.deleted:
+        if (result.deletedCount == 0) {
+          showInfoSnackBar(context, l10n.accountSubDeleteNodeDexCloudNothing);
+        } else {
+          showSuccessSnackBar(context, l10n.accountSubDeleteNodeDexCloudDone);
+        }
+      case NodeDexCloudDeleteStatus.signedOut:
+      case NodeDexCloudDeleteStatus.failed:
+        showErrorSnackBar(context, l10n.accountSubDeleteNodeDexCloudFailed);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -2961,6 +3019,7 @@ class _ManageListTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(icon, color: context.textSecondary, size: 24),
                 SizedBox(width: AppTheme.spacing16),

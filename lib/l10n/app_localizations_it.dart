@@ -18056,7 +18056,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsClearAllDataMessage =>
-      'Verranno eliminati TUTTI i dati dell\'app: messaggi, nodi, canali, impostazioni, chiavi, segnali, segnalibri, automazioni, widget e preferenze salvate. Questa azione non può essere annullata.';
+      'Verranno eliminati TUTTI i dati dell\'app: messaggi, nodi, NodeDex e la sua copia in Cloud Sync, canali, impostazioni, chiavi, segnali, segnalibri, automazioni, widget e preferenze salvate. Questa azione non può essere annullata.';
 
   @override
   String get settingsClearAllDataSuccess =>
@@ -40895,4 +40895,40 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get positionConfigPhoneFeedAppNote =>
       'Il telefono fornisce la posizione di questa radio e SocialMesh la trasmette al massimo ogni 5 minuti dopo uno spostamento di 150 m. Le impostazioni qui sotto non lo cambiano.';
+
+  @override
+  String get accountSubDeleteNodeDexCloud =>
+      'Elimina la copia cloud di NodeDex';
+
+  @override
+  String get accountSubDeleteNodeDexCloudSubtitle =>
+      'Rimuove i dati NodeDex salvati in Cloud Sync. Il NodeDex su questo dispositivo resta.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmTitle =>
+      'Eliminare la copia cloud di NodeDex?';
+
+  @override
+  String get accountSubDeleteNodeDexCloudConfirmMessage =>
+      'Questa operazione elimina definitivamente i dati NodeDex salvati in Cloud Sync per il tuo account. Non può essere annullata. Il NodeDex su questo dispositivo non viene toccato.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudDone =>
+      'Copia cloud di NodeDex eliminata';
+
+  @override
+  String get accountSubDeleteNodeDexCloudNothing =>
+      'Nessun dato NodeDex in Cloud Sync';
+
+  @override
+  String get accountSubDeleteNodeDexCloudFailed =>
+      'Impossibile eliminare la copia cloud di NodeDex. Controlla la connessione e riprova.';
+
+  @override
+  String get accountSubDeleteNodeDexCloudRequiresInternet =>
+      'Per eliminare i dati cloud è necessaria una connessione a internet.';
+
+  @override
+  String get settingsClearAllDataCloudFailed =>
+      'I dati su questo dispositivo sono stati cancellati, ma non è stato possibile eliminare la copia cloud di NodeDex. Riprova da Impostazioni, Account.';
 }

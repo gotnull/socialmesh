@@ -8548,7 +8548,7 @@
   "settingsAgeGroupTitle": "Groupe d'âge",
   "settingsClearAllDataFailed": "Échec de la suppression de certaines données : {error}",
   "settingsClearAllDataLabel": "Tout effacer",
-  "settingsClearAllDataMessage": "Cette action supprimera TOUTES les données de l'application : messages, nœuds, canaux, paramètres, clés, signaux, favoris, automatisations, widgets et préférences enregistrées. Cette action est irréversible.",
+  "settingsClearAllDataMessage": "Cette action supprimera TOUTES les données de l'application : messages, nœuds, NodeDex et sa copie dans la synchronisation cloud, canaux, paramètres, clés, signaux, favoris, automatisations, widgets et préférences enregistrées. Cette action est irréversible.",
   "settingsClearAllDataSuccess": "Toutes les données ont été effacées avec succès",
   "settingsClearAllDataTitle": "Effacer toutes les données",
   "settingsClearMessagesLabel": "Effacer",
@@ -12177,5 +12177,14 @@
   "settingsProvideLocationIntervalSeconds": "{seconds} secondes",
   "settingsProvideLocationIntervalMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
   "positionConfigPhoneFeedRadioNote": "Ton téléphone fournit la position de cette radio toutes les {interval}. Les réglages ci-dessous décident de la fréquence à laquelle la radio la diffuse. Les firmwares récents attendent au moins 5 minutes entre deux diffusions lorsque ta position est partagée sur un canal par défaut.",
-  "positionConfigPhoneFeedAppNote": "Ton téléphone fournit la position de cette radio, et SocialMesh la diffuse au plus toutes les 5 minutes après un déplacement de 150 m. Les réglages ci-dessous n'y changent rien."
+  "positionConfigPhoneFeedAppNote": "Ton téléphone fournit la position de cette radio, et SocialMesh la diffuse au plus toutes les 5 minutes après un déplacement de 150 m. Les réglages ci-dessous n'y changent rien.",
+  "accountSubDeleteNodeDexCloud": "Supprimer la copie cloud de NodeDex",
+  "accountSubDeleteNodeDexCloudSubtitle": "Supprime les données NodeDex stockées par la synchronisation cloud. Le NodeDex de cet appareil est conservé.",
+  "accountSubDeleteNodeDexCloudConfirmTitle": "Supprimer la copie cloud de NodeDex ?",
+  "accountSubDeleteNodeDexCloudConfirmMessage": "Cette action supprime définitivement les données NodeDex stockées par la synchronisation cloud pour votre compte. Elle est irréversible. Le NodeDex de cet appareil n'est pas concerné.",
+  "accountSubDeleteNodeDexCloudDone": "Copie cloud de NodeDex supprimée",
+  "accountSubDeleteNodeDexCloudNothing": "Aucune donnée NodeDex dans la synchronisation cloud",
+  "accountSubDeleteNodeDexCloudFailed": "Impossible de supprimer la copie cloud de NodeDex. Vérifiez votre connexion et réessayez.",
+  "accountSubDeleteNodeDexCloudRequiresInternet": "La suppression des données cloud nécessite une connexion internet.",
+  "settingsClearAllDataCloudFailed": "Les données de cet appareil ont été effacées, mais la copie cloud de NodeDex n'a pas pu être supprimée. Réessayez depuis Paramètres, Compte."
 }
