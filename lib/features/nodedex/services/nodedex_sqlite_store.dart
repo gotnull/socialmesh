@@ -188,7 +188,8 @@ class NodeDexSqliteStore {
     }
   }
 
-  /// Clear all NodeDex entries (hard delete everything).
+  /// Hard delete every NodeDex table in this database: entries and their
+  /// history, the presence log, groups and sync bookkeeping.
   Future<void> clearAll() async {
     _cache = {};
     _pendingSaves.clear();
@@ -203,6 +204,10 @@ class NodeDexSqliteStore {
         await txn.delete(NodeDexTables.encounters);
         await txn.delete(NodeDexTables.identityChanges);
         await txn.delete(NodeDexTables.entries);
+        await txn.delete(NodeDexTables.presenceTransitions);
+        await txn.delete(NodeDexTables.nodeGroups);
+        await txn.delete(NodeDexTables.groups);
+        await txn.delete(NodeDexTables.syncState);
       });
       AppLogging.storage('NodeDexSqliteStore: Cleared all entries');
     } catch (e) {
@@ -213,6 +218,72 @@ class NodeDexSqliteStore {
   /// Auto-prune to keep at most [maxEntries] rows, deleting oldest by
   /// updated_at_ms. Call on app launch to bound storage growth.
   static const int maxEntries = 10000;
+
+  // Retention for observation history about other people's radios (owner
+  // decision, 8th Dec 2026). Each node keeps its newest sighting position at
+  // full precision for the map; older positions are rounded to about 110 m,
+  // which the traits and map do not need finer than, and dropped after 90
+  // days. The sighting itself (time, signal, distance) is kept.
+  static const Duration presenceRetention = Duration(days: 30);
+  static const Duration sightingPositionRetention = Duration(days: 90);
+  static const Duration regionRetention = Duration(days: 365);
+  static const int olderPositionDecimals = 3;
+
+  /// Apply the retention limits above. Call on app launch, before entries
+  /// are loaded: saves rewrite child rows from the in-memory entries, so the
+  /// limits must reach the database before anything is cached.
+  Future<void> applyRetentionLimits({DateTime? now}) async {
+    final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    final enc = NodeDexTables.encounters;
+    final lat = NodeDexTables.colEncLat;
+    final lon = NodeDexTables.colEncLon;
+    final ts = NodeDexTables.colEncTsMs;
+    final node = NodeDexTables.colNodeNum;
+    final id = NodeDexTables.colEncId;
+    try {
+      late int presence, dropped, rounded, regions, observedFrom;
+      await _db.transaction((txn) async {
+        presence = await txn.delete(
+          NodeDexTables.presenceTransitions,
+          where: '${NodeDexTables.colPtTsMs} < ?',
+          whereArgs: [nowMs - presenceRetention.inMilliseconds],
+        );
+        dropped = await txn.rawUpdate(
+          'UPDATE $enc SET $lat = NULL, $lon = NULL ' // lint-allow: hardcoded-string
+          'WHERE $ts < ? AND ($lat IS NOT NULL OR $lon IS NOT NULL)', // lint-allow: hardcoded-string
+          [nowMs - sightingPositionRetention.inMilliseconds],
+        );
+        rounded = await txn.rawUpdate(
+          'UPDATE $enc SET $lat = ROUND($lat, ?), $lon = ROUND($lon, ?) ' // lint-allow: hardcoded-string
+          'WHERE $lat IS NOT NULL AND $lon IS NOT NULL ' // lint-allow: hardcoded-string
+          'AND ($lat != ROUND($lat, ?) OR $lon != ROUND($lon, ?)) ' // lint-allow: hardcoded-string
+          'AND $id NOT IN (SELECT e.$id FROM $enc e WHERE e.$ts = (' // lint-allow: hardcoded-string
+          'SELECT MAX(n.$ts) FROM $enc n WHERE n.$node = e.$node ' // lint-allow: hardcoded-string
+          'AND n.$lat IS NOT NULL AND n.$lon IS NOT NULL))', // lint-allow: hardcoded-string
+          List.filled(4, olderPositionDecimals),
+        );
+        final regionCutoff = nowMs - regionRetention.inMilliseconds;
+        regions = await txn.delete(
+          NodeDexTables.seenRegions,
+          where: '${NodeDexTables.colRegionLastSeenMs} < ?',
+          whereArgs: [regionCutoff],
+        );
+        observedFrom = await txn.delete(
+          NodeDexTables.observedFromRegions,
+          where: '${NodeDexTables.colRegionLastSeenMs} < ?',
+          whereArgs: [regionCutoff],
+        );
+      });
+      _cache = null;
+      AppLogging.storage(
+        'NodeDexSqliteStore: Retention removed $presence presence rows, '
+        'dropped $dropped and rounded $rounded sighting positions, '
+        'expired ${regions + observedFrom} regions',
+      );
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Retention error: $e');
+    }
+  }
 
   Future<int> pruneExcessEntries() async {
     try {

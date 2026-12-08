@@ -627,6 +627,42 @@ class RadioScope {
     return true;
   }
 
+  /// Deletes the database [fileName], with its journal, WAL and shared
+  /// memory files, from every stored radio profile except the one in use,
+  /// and from the pre-scoping location under the documents directory. The
+  /// database in use stays open; its owner clears it. Returns the number of
+  /// files deleted.
+  Future<int> deleteFromOtherScopes(String fileName) =>
+      _serialised(() => _deleteFromOtherScopes(fileName));
+
+  Future<int> _deleteFromOtherScopes(String fileName) async {
+    final currentDir = (await _directoryFor(_current, create: false)).path;
+    final dirs = <String>[
+      (_rootOverride ?? await getApplicationDocumentsDirectory()).path,
+    ];
+    final root = await _scopeRoot(create: false);
+    if (await root.exists()) {
+      await for (final entity in root.list(followLinks: false)) {
+        if (entity is Directory) dirs.add(entity.path);
+      }
+    }
+    var deleted = 0;
+    for (final dir in dirs) {
+      if (p.equals(dir, currentDir)) continue;
+      for (final suffix in const ['', '-journal', '-wal', '-shm']) {
+        final file = File(p.join(dir, '$fileName$suffix'));
+        if (await file.exists()) {
+          await file.delete();
+          deleted++;
+        }
+      }
+    }
+    AppLogging.storage(
+      'RADIO SCOPE: deleted $deleted $fileName files outside the active scope',
+    );
+    return deleted;
+  }
+
   // ---------------------------------------------------------------------------
   // Shared datasets
   // ---------------------------------------------------------------------------

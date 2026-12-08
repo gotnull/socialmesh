@@ -752,4 +752,33 @@ void main() {
       },
     );
   });
+
+  test('deleteFromOtherScopes removes a database from every other '
+      'profile and the pre-scoping location, never the active one', () async {
+    RadioScope.instance.debugSetRoot(root, currentKey: 'a');
+    Future<File> touch(String rel) async =>
+        File(p.join(root.path, rel)).create(recursive: true);
+    final keep = [
+      await touch('radios/a/nodedex.db'),
+      await touch('radios/a/nodedex.db-wal'),
+      await touch('radios/b/messages.db'),
+    ];
+    final gone = [
+      await touch('nodedex.db'),
+      await touch('radios/b/nodedex.db'),
+      await touch('radios/b/nodedex.db-shm'),
+    ];
+
+    final deleted = await RadioScope.instance.deleteFromOtherScopes(
+      'nodedex.db',
+    );
+
+    expect(deleted, 3);
+    for (final f in keep) {
+      expect(f.existsSync(), isTrue, reason: f.path);
+    }
+    for (final f in gone) {
+      expect(f.existsSync(), isFalse, reason: f.path);
+    }
+  });
 }

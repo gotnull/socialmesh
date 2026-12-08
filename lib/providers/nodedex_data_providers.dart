@@ -8,7 +8,10 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/radio_scope.dart';
+import '../features/nodedex/providers/node_groups_provider.dart';
 import '../features/nodedex/providers/nodedex_providers.dart';
+import '../features/nodedex/services/nodedex_database.dart';
 import '../services/sync/nodedex_cloud_data_service.dart';
 
 /// Deletes the signed-in user's NodeDex copy from Cloud Sync.
@@ -16,7 +19,13 @@ final nodeDexCloudDataServiceProvider = Provider<NodeDexCloudDataService>(
   (ref) => NodeDexCloudDataService(),
 );
 
-/// Clears every NodeDex entry stored on this device.
+/// Clears all NodeDex data on this device: the open database for the radio
+/// in use, every other radio profile's NodeDex database, and the groups held
+/// in memory.
 final clearLocalNodeDexProvider = Provider<Future<void> Function()>((ref) {
-  return () => ref.read(nodeDexProvider.notifier).clearAll();
+  return () async {
+    await ref.read(nodeDexProvider.notifier).clearAll();
+    await RadioScope.instance.deleteFromOtherScopes(NodeDexDatabase.fileName);
+    ref.invalidate(nodeGroupsProvider);
+  };
 });

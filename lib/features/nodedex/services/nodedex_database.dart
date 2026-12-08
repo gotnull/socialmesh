@@ -204,7 +204,7 @@ abstract final class NodeDexTables {
 /// Handles opening, creating, upgrading, and corruption recovery.
 /// Follows the same resilient pattern used by MeshPacketDedupeStore.
 class NodeDexDatabase {
-  static const String _dbFileName = 'nodedex.db';
+  static const String fileName = 'nodedex.db';
 
   final String? _dbPathOverride;
   final int _schemaVersion;
@@ -921,8 +921,7 @@ class NodeDexDatabase {
     _initFailed = false;
   }
 
-  Future<String> _defaultPath() =>
-      RadioScope.instance.databasePath(_dbFileName);
+  Future<String> _defaultPath() => RadioScope.instance.databasePath(fileName);
 
   List<String> _tableNames() => [
     NodeDexTables.entries,

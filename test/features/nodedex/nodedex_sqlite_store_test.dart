@@ -5,8 +5,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/nodedex/models/import_preview.dart';
+import 'package:socialmesh/features/nodedex/models/node_group.dart';
 import 'package:socialmesh/features/nodedex/models/nodedex_entry.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_database.dart';
+import 'package:socialmesh/features/nodedex/services/nodedex_groups_store.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_sqlite_store.dart';
 import 'package:socialmesh/features/nodedex/services/sigil_generator.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -943,6 +945,167 @@ void main() {
         }),
         throwsA(isA<DatabaseException>()),
       );
+    });
+  });
+
+  // ===========================================================================
+  // Clear all and retention limits
+  // ===========================================================================
+
+  Future<int> rowCount(String table) async {
+    final rows = await database.database.rawQuery(
+      'SELECT COUNT(*) AS n FROM $table',
+    );
+    return rows.first['n'] as int;
+  }
+
+  group('clearAll', () {
+    test('empties every NodeDex table', () async {
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 1,
+          encounters: [
+            EncounterRecord(
+              timestamp: DateTime(2024, 1, 1),
+              latitude: -33.86,
+              longitude: 151.2,
+            ),
+          ],
+          seenRegions: [
+            SeenRegion(
+              regionId: 'g-34_151',
+              label: '34S 151E',
+              firstSeen: DateTime(2024, 1, 1),
+              lastSeen: DateTime(2024, 1, 1),
+              encounterCount: 1,
+            ),
+          ],
+        ),
+      );
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'active',
+        toState: 'stale',
+        timestamp: DateTime(2024, 1, 1),
+      );
+      final groups = NodeGroupsStore(database);
+      await groups.upsertGroup(
+        const NodeGroup(
+          id: 'g1',
+          name: 'Roof',
+          colorValue: 0,
+          iconKey: 'star',
+          createdAtMs: 1,
+          updatedAtMs: 1,
+        ),
+      );
+      await groups.setNodeGroups(1, {'g1'}, nowMs: 1);
+      await store.setSyncState('watermark', '1');
+
+      await store.clearAll();
+
+      for (final table in [
+        NodeDexTables.entries,
+        NodeDexTables.encounters,
+        NodeDexTables.seenRegions,
+        NodeDexTables.observedFromRegions,
+        NodeDexTables.coSeenEdges,
+        NodeDexTables.identityChanges,
+        NodeDexTables.presenceTransitions,
+        NodeDexTables.groups,
+        NodeDexTables.nodeGroups,
+        NodeDexTables.syncState,
+        NodeDexTables.syncOutbox,
+      ]) {
+        expect(await rowCount(table), 0, reason: table);
+      }
+    });
+  });
+
+  group('applyRetentionLimits', () {
+    final now = DateTime(2026, 12, 8, 12);
+
+    test('removes presence rows older than 30 days only', () async {
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'active',
+        toState: 'stale',
+        timestamp: now.subtract(const Duration(days: 31)),
+      );
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'stale',
+        toState: 'active',
+        timestamp: now.subtract(const Duration(days: 29)),
+      );
+
+      await store.applyRetentionLimits(now: now);
+
+      expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+    });
+
+    test('keeps the newest position exact, rounds older ones and drops '
+        'positions older than 90 days', () async {
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 7,
+          encounters: [
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 120)),
+              latitude: -33.123456,
+              longitude: 151.654321,
+              snr: 5,
+            ),
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 10)),
+              latitude: -33.123456,
+              longitude: 151.654321,
+            ),
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 1)),
+              latitude: -33.987654,
+              longitude: 151.111111,
+            ),
+          ],
+        ),
+      );
+
+      await store.applyRetentionLimits(now: now);
+
+      final loaded = (await store.getEntry(7))!.encounters
+        ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      expect(loaded, hasLength(3));
+      expect(loaded[0].latitude, isNull);
+      expect(loaded[0].longitude, isNull);
+      expect(loaded[0].snr, 5, reason: 'the sighting itself is kept');
+      expect(loaded[1].latitude, -33.123);
+      expect(loaded[1].longitude, 151.654);
+      expect(loaded[2].latitude, -33.987654);
+      expect(loaded[2].longitude, 151.111111);
+    });
+
+    test('expires regions last seen more than 12 months ago', () async {
+      SeenRegion region(String id, DateTime lastSeen) => SeenRegion(
+        regionId: id,
+        label: id,
+        firstSeen: lastSeen,
+        lastSeen: lastSeen,
+        encounterCount: 1,
+      );
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 9,
+          seenRegions: [
+            region('old', now.subtract(const Duration(days: 400))),
+            region('recent', now.subtract(const Duration(days: 30))),
+          ],
+        ),
+      );
+
+      await store.applyRetentionLimits(now: now);
+
+      final regions = (await store.getEntry(9))!.seenRegions;
+      expect(regions.map((r) => r.regionId), ['recent']);
     });
   });
 }

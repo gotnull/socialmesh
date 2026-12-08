@@ -137,6 +137,11 @@ final nodeDexStoreProvider = FutureProvider<NodeDexSqliteStore>((ref) async {
   await store.init();
   // Auto-prune excess entries (>10,000) on startup
   await store.pruneExcessEntries();
+  await store.applyRetentionLimits();
+  // Upload rows left queued from builds that still uploaded are never sent.
+  if (!AppFeatureFlags.isNodeDexCloudUploadEnabled) {
+    await store.purgeQueuedUploads();
+  }
 
   ref.onDispose(() {
     store.flush();
