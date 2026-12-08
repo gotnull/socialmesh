@@ -1549,7 +1549,7 @@
   "dashboardTraceroute": "Traceroute",
   "dataExportAirQuality": "Calidad del aire",
   "dataExportAirQualitySubtitle": "Lecturas de PM2.5, PM10 y CO2",
-  "dataExportAllDataCleared": "Todos los datos eliminados",
+  "dataExportAllDataCleared": "Se borró todo lo de esta pantalla",
   "dataExportAllMessages": "Todos los mensajes",
   "dataExportAllMessagesSubtitle": "Exportar todos los mensajes de canal y directos",
   "dataExportAutomationRules": "Reglas de automatización",

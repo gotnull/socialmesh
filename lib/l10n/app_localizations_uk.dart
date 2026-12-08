@@ -27687,7 +27687,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get dataExportAllDataCleared => 'Усі дані очищено';
+  String get dataExportAllDataCleared => 'Усе на цьому екрані очищено';
 
   @override
   String get dataExportClearAllIntro =>

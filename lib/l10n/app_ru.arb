@@ -1565,7 +1565,7 @@
   "dashboardTraceroute": "Трассировка",
   "dataExportAirQuality": "Качество воздуха",
   "dataExportAirQualitySubtitle": "Показания PM2.5, PM10, CO2",
-  "dataExportAllDataCleared": "Все данные очищены",
+  "dataExportAllDataCleared": "Всё на этом экране очищено",
   "dataExportAllMessages": "Все сообщения",
   "dataExportAllMessagesSubtitle": "Экспорт всех сообщений каналов и личных переписок",
   "dataExportAutomationRules": "Правила автоматизации",

@@ -1549,7 +1549,7 @@
   "dashboardTraceroute": "Трасування",
   "dataExportAirQuality": "Якість повітря",
   "dataExportAirQualitySubtitle": "Показання PM2.5, PM10, CO2",
-  "dataExportAllDataCleared": "Усі дані очищено",
+  "dataExportAllDataCleared": "Усе на цьому екрані очищено",
   "dataExportAllMessages": "Усі повідомлення",
   "dataExportAllMessagesSubtitle": "Експортувати всі повідомлення каналів і особисті",
   "dataExportAutomationRules": "Правила автоматизації",

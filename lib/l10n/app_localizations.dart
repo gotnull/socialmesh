@@ -46021,7 +46021,7 @@ abstract class AppLocalizations {
   /// UI text: data export all data cleared
   ///
   /// In en, this message translates to:
-  /// **'All data cleared'**
+  /// **'Everything on this screen was cleared'**
   String get dataExportAllDataCleared;
 
   /// Introduction of the Data Export clear-all confirmation

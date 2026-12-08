@@ -27831,7 +27831,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dataExportAllDataCleared => 'Toutes les données effacées';
+  String get dataExportAllDataCleared => 'Tout a été effacé sur cet écran';
 
   @override
   String get dataExportClearAllIntro =>

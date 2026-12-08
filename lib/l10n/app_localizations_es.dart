@@ -27772,7 +27772,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get dataExportAllDataCleared => 'Todos los datos eliminados';
+  String get dataExportAllDataCleared => 'Se borró todo lo de esta pantalla';
 
   @override
   String get dataExportClearAllIntro =>

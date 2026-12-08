@@ -27334,7 +27334,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dataExportAllDataCleared => 'All data cleared';
+  String get dataExportAllDataCleared =>
+      'Everything on this screen was cleared';
 
   @override
   String get dataExportClearAllIntro =>

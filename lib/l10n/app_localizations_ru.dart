@@ -27680,7 +27680,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get dataExportAllDataCleared => 'Все данные очищены';
+  String get dataExportAllDataCleared => 'Всё на этом экране очищено';
 
   @override
   String get dataExportClearAllIntro =>

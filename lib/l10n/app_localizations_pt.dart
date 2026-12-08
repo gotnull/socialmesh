@@ -26960,7 +26960,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get dataExportAllDataCleared => 'Todos os dados limpos';
+  String get dataExportAllDataCleared => 'Tudo nesta tela foi apagado';
 
   @override
   String get dataExportClearAllIntro =>

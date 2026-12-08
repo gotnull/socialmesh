@@ -26971,7 +26971,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dataExportAllDataCleared => 'Tutti i dati cancellati';
+  String get dataExportAllDataCleared =>
+      'Tutto in questa schermata è stato cancellato';
 
   @override
   String get dataExportClearAllIntro =>

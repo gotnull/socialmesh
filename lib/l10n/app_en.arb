@@ -35668,7 +35668,7 @@
     },
     "description": "Error message Parameters: {error} = error/status message."
   },
-  "dataExportAllDataCleared": "All data cleared",
+  "dataExportAllDataCleared": "Everything on this screen was cleared",
   "@dataExportAllDataCleared": {
     "description": "UI text: data export all data cleared"
   },
