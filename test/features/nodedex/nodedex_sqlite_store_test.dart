@@ -960,7 +960,7 @@ void main() {
   }
 
   group('clearAll', () {
-    test('empties every NodeDex table', () async {
+    test('empties every NodeDex table and keeps the pull watermark', () async {
       await store.saveEntryImmediate(
         makeEntry(
           nodeNum: 1,
@@ -1014,11 +1014,11 @@ void main() {
         NodeDexTables.presenceTransitions,
         NodeDexTables.groups,
         NodeDexTables.nodeGroups,
-        NodeDexTables.syncState,
         NodeDexTables.syncOutbox,
       ]) {
         expect(await rowCount(table), 0, reason: table);
       }
+      expect(await store.getSyncState('watermark'), '1');
     });
   });
 

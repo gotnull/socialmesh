@@ -207,7 +207,8 @@ class NodeDexSqliteStore {
         await txn.delete(NodeDexTables.presenceTransitions);
         await txn.delete(NodeDexTables.nodeGroups);
         await txn.delete(NodeDexTables.groups);
-        await txn.delete(NodeDexTables.syncState);
+        // syncState is kept: the pull watermark stops cloud copies written
+        // before this clear from being pulled back into the empty store.
       });
       AppLogging.storage('NodeDexSqliteStore: Cleared all entries');
     } catch (e) {
