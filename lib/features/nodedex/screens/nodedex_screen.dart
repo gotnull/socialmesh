@@ -125,13 +125,24 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen>
     var confirmed = false;
     if (choice == NodeDexHistoryLimitsChoice.apply) {
       confirmed =
-          await AppBottomSheet.showConfirm(
+          await AppBottomSheet.showDeletionConfirm(
             context: context,
             title: l10n.nodedexHistoryConfirmTitle,
-            message: l10n.nodedexHistoryConfirmMessage,
+            intro: l10n.nodedexHistoryConfirmMessage,
+            deletesTitle: l10n.settingsDeletionDeletesHeading,
+            deletes: [
+              l10n.nodedexHistoryConfirmDeletesPresence,
+              l10n.nodedexHistoryConfirmDeletesPositions,
+              l10n.nodedexHistoryConfirmDeletesRounding,
+              l10n.nodedexHistoryConfirmDeletesAreas,
+            ],
+            keepsTitle: l10n.settingsDeletionKeepsHeading,
+            keeps: [
+              l10n.nodedexHistoryConfirmKeepsNodes,
+              l10n.nodedexHistoryConfirmKeepsEncounters,
+            ],
             confirmLabel: l10n.nodedexHistoryLimitsApply,
             cancelLabel: l10n.commonCancel,
-            isDestructive: true,
           ) ==
           true;
     }

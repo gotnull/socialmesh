@@ -1137,6 +1137,12 @@ class _CloudBackupSectionState extends ConsumerState<_CloudBackupSection>
       // the full fresh-install flow: onboarding → terms → scanner → main.
       AppLogging.auth('deleteAccount - Re-initializing app state');
       appInitNotifier.initialize();
+    } on AccountDeletionIncompleteException catch (e) {
+      AppLogging.auth('deleteAccount - incomplete on server: $e');
+      if (context.mounted) {
+        Navigator.pop(context); // dismiss progress dialog
+        showErrorSnackBar(context, context.l10n.profileDeletionIncomplete);
+      }
     } on FirebaseAuthException catch (e) {
       if (context.mounted) {
         Navigator.pop(context); // dismiss progress dialog

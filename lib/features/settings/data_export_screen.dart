@@ -414,12 +414,25 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen>
 
   Future<void> _confirmClearAll() async {
     final l10n = context.l10n;
-    final confirmed = await AppBottomSheet.showConfirm(
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
       context: context,
       title: l10n.dataExportClearAllConfirmTitle,
-      message: l10n.dataExportClearAllConfirmMsg,
+      intro: l10n.dataExportClearAllIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [
+        l10n.dataExportClearAllItemMessages,
+        l10n.dataExportClearAllItemTelemetry,
+        l10n.dataExportClearAllItemPositions,
+        l10n.dataExportClearAllItemRoutes,
+        l10n.dataExportClearAllItemAutomations,
+      ],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [
+        l10n.dataExportClearAllKeepsOther,
+        l10n.settingsClearAppDataKeepsAccount,
+      ],
       confirmLabel: l10n.dataExportClearAllConfirmBtn,
-      isDestructive: true,
+      cancelLabel: l10n.commonCancel,
     );
     if (confirmed == true && mounted) {
       await _handleClearAll();

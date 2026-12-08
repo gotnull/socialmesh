@@ -24,8 +24,31 @@ class AppLocalizationsIt extends AppLocalizations {
       'Conservate 12 mesi dall\'ultima volta';
 
   @override
+  String get nodedexHistoryConfirmDeletesAreas => 'Zone non viste da 12 mesi';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPositions =>
+      'Posizioni più vecchie di 90 giorni';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPresence =>
+      'Cronologia di presenza più vecchia di 30 giorni';
+
+  @override
+  String get nodedexHistoryConfirmDeletesRounding =>
+      'Posizioni esatte più vecchie, arrotondate a circa 110 m';
+
+  @override
+  String get nodedexHistoryConfirmKeepsEncounters =>
+      'Orari degli incontri, letture del segnale e cronologia entro i limiti';
+
+  @override
+  String get nodedexHistoryConfirmKeepsNodes =>
+      'I tuoi nodi, etichette, note e gruppi';
+
+  @override
   String get nodedexHistoryConfirmMessage =>
-      'La cronologia di presenza, le posizioni e le zone registrate prima di questo aggiornamento che superano questi limiti verranno eliminate o arrotondate in modo permanente. Non si può annullare.';
+      'Riguarda la cronologia registrata prima di questo aggiornamento. Non si può annullare.';
 
   @override
   String get nodedexHistoryConfirmTitle =>
@@ -16693,6 +16716,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Eliminazione fallita. Riprova o contatta l\'assistenza.';
 
   @override
+  String get profileDeletionIncomplete =>
+      'Il tuo account non è stato eliminato perché non è stato possibile rimuovere alcuni dei tuoi dati sui nostri server. Una parte potrebbe essere già stata eliminata. Il tuo account e i dati su questo telefono sono invariati. Riprova.';
+
+  @override
   String get profileDetailsSection => 'Dettagli';
 
   @override
@@ -18079,18 +18106,57 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get settingsClearAllDataLabel => 'Cancella tutto';
-
-  @override
-  String get settingsClearAllDataMessage =>
-      'Verranno eliminati TUTTI i dati dell\'app: messaggi, nodi, NodeDex e la sua copia in Cloud Sync, canali, impostazioni, chiavi, segnali, segnalibri, automazioni, widget e preferenze salvate. Questa azione non può essere annullata.';
+  String get settingsClearAllDataLabel => 'Cancella dati';
 
   @override
   String get settingsClearAllDataSuccess =>
-      'Tutti i dati cancellati con successo';
+      'Dati dell\'app cancellati da questo telefono e copia cloud di NodeDex eliminata.';
 
   @override
-  String get settingsClearAllDataTitle => 'Cancella tutti i dati';
+  String get settingsClearAllDataTitle => 'Cancella dati dell\'app';
+
+  @override
+  String get settingsClearAppDataDeleteKeysOption =>
+      'Elimina anche chiavi e credenziali';
+
+  @override
+  String get settingsClearAppDataDeletesAutomations => 'Automazioni';
+
+  @override
+  String get settingsClearAppDataDeletesMessages =>
+      'Messaggi, nodi e canali della radio in uso';
+
+  @override
+  String get settingsClearAppDataDeletesNodeDex =>
+      'NodeDex di tutte le radio e la sua copia su Cloud Sync';
+
+  @override
+  String get settingsClearAppDataDeletesSettings =>
+      'Impostazioni e preferenze dell\'app. La configurazione iniziale riparte alla prossima apertura dell\'app.';
+
+  @override
+  String get settingsClearAppDataDoneSignedOut =>
+      'Dati dell\'app cancellati da questo telefono. Non hai effettuato l\'accesso, quindi nel cloud non è cambiato nulla.';
+
+  @override
+  String get settingsClearAppDataIntro =>
+      'Cancella questi dati da questo telefono. Sulla tua radio non cambia nulla.';
+
+  @override
+  String get settingsClearAppDataKeepsAccount =>
+      'Il tuo account, il tuo abbonamento e le impostazioni della tua radio';
+
+  @override
+  String get settingsClearAppDataKeepsCloudSettings =>
+      'Le impostazioni salvate nel tuo account. Tornano alla prossima apertura dell\'app se hai effettuato l\'accesso.';
+
+  @override
+  String get settingsClearAppDataKeepsKeys =>
+      'Chiavi e credenziali, a meno che tu non scelga di eliminarle qui sotto';
+
+  @override
+  String get settingsClearAppDataKeepsOther =>
+      'Tutto il resto su questo telefono, compresi messaggi e nodi di altre radio, telemetria, percorsi, waypoint, TAK, trasferimenti di file, dati MeshCore, incidenti, attività e widget';
 
   @override
   String get settingsClearMessagesLabel => 'Cancella';
@@ -18104,6 +18170,38 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsClearMessagesTitle => 'Cancella messaggi';
+
+  @override
+  String get settingsDeleteKeysApiKeys => 'Chiavi API di traduzione e IFTTT';
+
+  @override
+  String get settingsDeleteKeysConfirm => 'Elimina chiavi';
+
+  @override
+  String get settingsDeleteKeysDmBackups =>
+      'Backup della chiave privata dei messaggi diretti di ogni radio';
+
+  @override
+  String get settingsDeleteKeysIdentity => 'Chiavi di identità SocialMesh';
+
+  @override
+  String get settingsDeleteKeysIntro =>
+      'Sono memorizzati solo su questo telefono e non si possono recuperare una volta eliminati. Dovrai inserire di nuovo chiavi API e credenziali.';
+
+  @override
+  String get settingsDeleteKeysMqtt => 'Credenziali del server MQTT';
+
+  @override
+  String get settingsDeleteKeysTak => 'Certificati TAK';
+
+  @override
+  String get settingsDeleteKeysTitle => 'Eliminare chiavi e credenziali?';
+
+  @override
+  String get settingsDeletionDeletesHeading => 'Eliminato';
+
+  @override
+  String get settingsDeletionKeepsHeading => 'Conservato';
 
   @override
   String get settingsDeviceInfoConnection => 'Connessione';
@@ -18276,18 +18374,38 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'amministrazione remota richiede che il nodo di destinazione abbia la tua chiave pubblica nella lista delle chiavi Admin.';
 
   @override
+  String get settingsResetLocalDataDeletes =>
+      'Messaggi ed elenco dei nodi della radio in uso';
+
+  @override
+  String get settingsResetLocalDataFailed =>
+      'Non è stato possibile reimpostare del tutto messaggi e nodi. Riprova.';
+
+  @override
+  String get settingsResetLocalDataFootnote =>
+      'Nodi e canali si ricaricano dalla tua radio alla prossima connessione.';
+
+  @override
+  String get settingsResetLocalDataIntro =>
+      'Usalo quando i nodi mostrano uno stato errato o i messaggi sembrano sbagliati.';
+
+  @override
+  String get settingsResetLocalDataKeepsOther =>
+      'NodeDex, automazioni, chiavi e tutto ciò che riguarda altre radio';
+
+  @override
+  String get settingsResetLocalDataKeepsSettings =>
+      'Impostazioni, tema e preferenze';
+
+  @override
   String get settingsResetLocalDataLabel => 'Ripristina';
 
   @override
-  String get settingsResetLocalDataMessage =>
-      'Verranno cancellati tutti i messaggi e i dati dei nodi, forzando una nuova sincronizzazione dal dispositivo alla prossima connessione.\n\nLe impostazioni, il tema e le preferenze verranno mantenuti.\n\nUsa questa opzione se i nodi mostrano uno stato errato o i messaggi appaiono incorretti.';
-
-  @override
   String get settingsResetLocalDataSuccess =>
-      'Dati locali ripristinati. Riconnetti per sincronizzare i dati aggiornati.';
+      'Messaggi e nodi reimpostati. Riconnettiti per ricaricare i nodi dalla tua radio.';
 
   @override
-  String get settingsResetLocalDataTitle => 'Ripristina dati locali';
+  String get settingsResetLocalDataTitle => 'Reimposta messaggi e nodi';
 
   @override
   String get settingsSearchAutoAcceptTransfersSubtitle =>
@@ -18328,7 +18446,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSearchClearAllDataSubtitle =>
-      'Elimina messaggi, impostazioni e chiavi';
+      'Messaggi, NodeDex, automazioni e impostazioni';
 
   @override
   String get settingsSearchClearAllMessagesSubtitle =>
@@ -18444,10 +18562,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSearchResetLocalDataSubtitle =>
-      'Cancella tutti i dati locali dell\'app';
+      'Per la radio in uso. I nodi si ricaricano dalla tua radio.';
 
   @override
-  String get settingsSearchResetLocalDataTitle => 'Ripristina dati locali';
+  String get settingsSearchResetLocalDataTitle => 'Reimposta messaggi e nodi';
 
   @override
   String get settingsSearchRingtonePackSubtitle =>
@@ -18633,10 +18751,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsTileClearAllDataSubtitle =>
-      'Elimina messaggi, impostazioni e chiavi';
+      'Messaggi, NodeDex, automazioni e impostazioni';
 
   @override
-  String get settingsTileClearAllDataTitle => 'Cancella tutti i dati';
+  String get settingsTileClearAllDataTitle => 'Cancella dati dell\'app';
 
   @override
   String get settingsTileClearMessageHistorySubtitle =>
@@ -18942,10 +19060,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsTileResetLocalDataSubtitle =>
-      'Cancella messaggi e nodi, mantieni impostazioni';
+      'Per la radio in uso. I nodi si ricaricano dalla tua radio.';
 
   @override
-  String get settingsTileResetLocalDataTitle => 'Ripristina dati locali';
+  String get settingsTileResetLocalDataTitle => 'Reimposta messaggi e nodi';
 
   @override
   String get settingsTileRoutesSubtitle => 'Registra e gestisci percorsi GPS';
@@ -26794,11 +26912,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Backup completo di tutti i dati dell\'app';
 
   @override
-  String get dataExportClearAll => 'Cancella tutti i dati';
+  String get dataExportClearAll => 'Cancella tutto in questa schermata';
 
   @override
   String get dataExportClearAllSubtitle =>
-      'Elimina tutti i dati di telemetria, percorsi e log';
+      'Messaggi, telemetria, posizioni, percorsi, traceroute e automazioni';
 
   @override
   String get dataExportInfoText =>
@@ -26833,11 +26951,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Elimina';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Cancellare tutti i dati?';
-
-  @override
-  String get dataExportClearAllConfirmMsg =>
-      'Questo eliminerà permanentemente TUTTI i dati inclusi telemetria, percorsi e log di automazione. Questa azione non può essere annullata.';
+  String get dataExportClearAllConfirmTitle =>
+      'Cancellare tutto in questa schermata?';
 
   @override
   String get dataExportClearAllConfirmBtn => 'Elimina tutto';
@@ -26857,6 +26972,31 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataExportAllDataCleared => 'Tutti i dati cancellati';
+
+  @override
+  String get dataExportClearAllIntro =>
+      'Elimina questi dati da questo telefono. Messaggi, telemetria, posizioni, percorsi e traceroute vengono cancellati per la radio in uso.';
+
+  @override
+  String get dataExportClearAllItemAutomations =>
+      'Regole di automazione e il loro registro di esecuzione';
+
+  @override
+  String get dataExportClearAllItemMessages => 'Messaggi';
+
+  @override
+  String get dataExportClearAllItemPositions => 'Registri delle posizioni';
+
+  @override
+  String get dataExportClearAllItemRoutes => 'Percorsi e traceroute';
+
+  @override
+  String get dataExportClearAllItemTelemetry =>
+      'Telemetria del dispositivo, ambientale, della qualità dell\'aria e dell\'alimentazione';
+
+  @override
+  String get dataExportClearAllKeepsOther =>
+      'NodeDex, nodi, canali, impostazioni, chiavi e tutto ciò che riguarda altre radio';
 
   @override
   String get dataExportClearAllMessages => 'tutti i messaggi';

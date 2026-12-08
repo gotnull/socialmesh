@@ -24,8 +24,32 @@ class AppLocalizationsUk extends AppLocalizations {
       'Зберігаються 12 місяців від останнього виявлення';
 
   @override
+  String get nodedexHistoryConfirmDeletesAreas =>
+      'Області, не помічені 12 місяців';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPositions =>
+      'Позиції, старші за 90 днів';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPresence =>
+      'Історія присутності, старша за 30 днів';
+
+  @override
+  String get nodedexHistoryConfirmDeletesRounding =>
+      'Точні старіші позиції округлюються приблизно до 110 м';
+
+  @override
+  String get nodedexHistoryConfirmKeepsEncounters =>
+      'Час зустрічей, показники сигналу та історія в межах обмежень';
+
+  @override
+  String get nodedexHistoryConfirmKeepsNodes =>
+      'Твої вузли, мітки, нотатки та групи';
+
+  @override
   String get nodedexHistoryConfirmMessage =>
-      'Історію присутності, позиції та області, записані до цього оновлення, що виходять за ці обмеження, буде назавжди видалено або округлено. Скасувати це неможливо.';
+      'Це стосується історії, записаної до цього оновлення. Скасувати неможливо.';
 
   @override
   String get nodedexHistoryConfirmTitle =>
@@ -17209,6 +17233,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Видалення не вдалося. Спробуйте ще раз або зверніться до служби підтримки.';
 
   @override
+  String get profileDeletionIncomplete =>
+      'Твій обліковий запис не видалено, бо не вдалося видалити частину твоїх даних на наших серверах. Частину з них, можливо, вже видалено. Обліковий запис і дані на цьому телефоні не змінилися. Спробуй ще раз.';
+
+  @override
   String get profileDetailsSection => 'Деталі';
 
   @override
@@ -18605,17 +18633,57 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get settingsClearAllDataLabel => 'Очистити все';
+  String get settingsClearAllDataLabel => 'Очистити';
 
   @override
-  String get settingsClearAllDataMessage =>
-      'Це видалить УСІ дані програми: повідомлення, вузли, NodeDex і його копію в Cloud Sync, канали, налаштування, ключі, сигнали, закладки, автоматизації, віджети та збережені параметри. Цю дію неможливо скасувати.';
+  String get settingsClearAllDataSuccess =>
+      'Дані застосунку видалено з цього телефона, хмарну копію NodeDex видалено.';
 
   @override
-  String get settingsClearAllDataSuccess => 'Усі дані успішно очищено';
+  String get settingsClearAllDataTitle => 'Очистити дані застосунку';
 
   @override
-  String get settingsClearAllDataTitle => 'Очистити всі дані';
+  String get settingsClearAppDataDeleteKeysOption =>
+      'Також видалити ключі та облікові дані';
+
+  @override
+  String get settingsClearAppDataDeletesAutomations => 'Автоматизації';
+
+  @override
+  String get settingsClearAppDataDeletesMessages =>
+      'Повідомлення, вузли та канали поточної радіостанції';
+
+  @override
+  String get settingsClearAppDataDeletesNodeDex =>
+      'NodeDex усіх радіостанцій і його копія в Cloud Sync';
+
+  @override
+  String get settingsClearAppDataDeletesSettings =>
+      'Налаштування та параметри застосунку. Початкове налаштування запуститься знову під час наступного відкриття застосунку.';
+
+  @override
+  String get settingsClearAppDataDoneSignedOut =>
+      'Дані застосунку видалено з цього телефона. Ти не ввійшов, тож у хмарі нічого не змінилося.';
+
+  @override
+  String get settingsClearAppDataIntro =>
+      'Видаляє ці дані з цього телефона. На радіостанції нічого не змінюється.';
+
+  @override
+  String get settingsClearAppDataKeepsAccount =>
+      'Твій обліковий запис, підписка та налаштування радіостанції';
+
+  @override
+  String get settingsClearAppDataKeepsCloudSettings =>
+      'Налаштування, збережені в обліковому записі. Вони повернуться під час наступного відкриття застосунку, якщо ти ввійшов.';
+
+  @override
+  String get settingsClearAppDataKeepsKeys =>
+      'Ключі та облікові дані, якщо ти не вирішиш видалити їх нижче';
+
+  @override
+  String get settingsClearAppDataKeepsOther =>
+      'Усе інше на цьому телефоні, зокрема повідомлення та вузли інших радіостанцій, телеметрію, маршрути, точки маршруту, TAK, передавання файлів, дані MeshCore, інциденти, завдання та віджети';
 
   @override
   String get settingsClearMessagesLabel => 'Очистити';
@@ -18629,6 +18697,38 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsClearMessagesTitle => 'Очистити повідомлення';
+
+  @override
+  String get settingsDeleteKeysApiKeys => 'Ключі API перекладу та IFTTT';
+
+  @override
+  String get settingsDeleteKeysConfirm => 'Видалити ключі';
+
+  @override
+  String get settingsDeleteKeysDmBackups =>
+      'Резервні копії закритого ключа особистих повідомлень кожної радіостанції';
+
+  @override
+  String get settingsDeleteKeysIdentity => 'Ключі ідентифікації SocialMesh';
+
+  @override
+  String get settingsDeleteKeysIntro =>
+      'Вони зберігаються лише на цьому телефоні, і після видалення їх неможливо відновити. Ключі API та облікові дані доведеться ввести знову.';
+
+  @override
+  String get settingsDeleteKeysMqtt => 'Облікові дані сервера MQTT';
+
+  @override
+  String get settingsDeleteKeysTak => 'Сертифікати TAK';
+
+  @override
+  String get settingsDeleteKeysTitle => 'Видалити ключі та облікові дані?';
+
+  @override
+  String get settingsDeletionDeletesHeading => 'Видаляється';
+
+  @override
+  String get settingsDeletionKeepsHeading => 'Зберігається';
 
   @override
   String get settingsDeviceInfoConnection => 'З\'єднання';
@@ -18806,18 +18906,38 @@ class AppLocalizationsUk extends AppLocalizations {
       'Для віддаленого адміністрування цільовий вузол повинен мати ваш публічний ключ у списку ключів адміністратора.';
 
   @override
+  String get settingsResetLocalDataDeletes =>
+      'Повідомлення та список вузлів поточної радіостанції';
+
+  @override
+  String get settingsResetLocalDataFailed =>
+      'Не вдалося повністю скинути повідомлення та вузли. Спробуй ще раз.';
+
+  @override
+  String get settingsResetLocalDataFootnote =>
+      'Вузли та канали завантажаться з радіостанції під час наступного підключення.';
+
+  @override
+  String get settingsResetLocalDataIntro =>
+      'Використовуй, коли вузли показують неправильний статус або повідомлення виглядають неправильно.';
+
+  @override
+  String get settingsResetLocalDataKeepsOther =>
+      'NodeDex, автоматизації, ключі та все для інших радіостанцій';
+
+  @override
+  String get settingsResetLocalDataKeepsSettings =>
+      'Налаштування, тема та параметри';
+
+  @override
   String get settingsResetLocalDataLabel => 'Скинути';
 
   @override
-  String get settingsResetLocalDataMessage =>
-      'Це очистить усі повідомлення та дані вузлів, що примусить виконати свіжу синхронізацію з вашого пристрою при наступному підключенні.\n\nВаші налаштування, тема та параметри будуть збережені.\n\nВикористовуйте це, якщо вузли відображають неправильний стан або повідомлення відображаються некоректно.';
-
-  @override
   String get settingsResetLocalDataSuccess =>
-      'Локальні дані скинуто. Підключіться знову для синхронізації свіжих даних.';
+      'Повідомлення та вузли скинуто. Перепідключися, щоб завантажити вузли з радіостанції.';
 
   @override
-  String get settingsResetLocalDataTitle => 'Скинути локальні дані';
+  String get settingsResetLocalDataTitle => 'Скинути повідомлення та вузли';
 
   @override
   String get settingsSearchAutoAcceptTransfersSubtitle =>
@@ -18857,7 +18977,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsSearchClearAllDataSubtitle =>
-      'Видалити повідомлення, налаштування та ключі';
+      'Повідомлення, NodeDex, автоматизації та налаштування';
 
   @override
   String get settingsSearchClearAllMessagesSubtitle =>
@@ -18975,10 +19095,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsSearchResetLocalDataSubtitle =>
-      'Очистити всі локальні дані програми';
+      'Для поточної радіостанції. Вузли завантажаться з неї знову.';
 
   @override
-  String get settingsSearchResetLocalDataTitle => 'Скинути локальні дані';
+  String get settingsSearchResetLocalDataTitle =>
+      'Скинути повідомлення та вузли';
 
   @override
   String get settingsSearchRingtonePackSubtitle => 'Власні звуки сповіщень';
@@ -19163,10 +19284,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsTileClearAllDataSubtitle =>
-      'Видалити повідомлення, налаштування та ключі';
+      'Повідомлення, NodeDex, автоматизації та налаштування';
 
   @override
-  String get settingsTileClearAllDataTitle => 'Очистити всі дані';
+  String get settingsTileClearAllDataTitle => 'Очистити дані застосунку';
 
   @override
   String get settingsTileClearMessageHistorySubtitle =>
@@ -19477,10 +19598,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsTileResetLocalDataSubtitle =>
-      'Очистити повідомлення та вузли, зберегти налаштування';
+      'Для поточної радіостанції. Вузли завантажаться з неї знову.';
 
   @override
-  String get settingsTileResetLocalDataTitle => 'Скинути локальні дані';
+  String get settingsTileResetLocalDataTitle => 'Скинути повідомлення та вузли';
 
   @override
   String get settingsTileRoutesSubtitle =>
@@ -27508,11 +27629,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Повна резервна копія всіх даних застосунку';
 
   @override
-  String get dataExportClearAll => 'Очистити всі дані';
+  String get dataExportClearAll => 'Очистити все на цьому екрані';
 
   @override
   String get dataExportClearAllSubtitle =>
-      'Видалити всі збережені телеметрію, маршрути та журнали';
+      'Повідомлення, телеметрія, позиції, маршрути, трасування та автоматизації';
 
   @override
   String get dataExportInfoText =>
@@ -27547,11 +27668,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Видалити';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Очистити всі дані?';
-
-  @override
-  String get dataExportClearAllConfirmMsg =>
-      'Це назавжди видалить УСІ збережені дані, включно з телеметрією, маршрутами та журналами автоматизації. Дію неможливо скасувати.';
+  String get dataExportClearAllConfirmTitle => 'Очистити все на цьому екрані?';
 
   @override
   String get dataExportClearAllConfirmBtn => 'Видалити все';
@@ -27571,6 +27688,31 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dataExportAllDataCleared => 'Усі дані очищено';
+
+  @override
+  String get dataExportClearAllIntro =>
+      'Видаляє ці записи з цього телефона. Повідомлення, телеметрію, позиції, маршрути та трасування видаляє для поточної радіостанції.';
+
+  @override
+  String get dataExportClearAllItemAutomations =>
+      'Правила автоматизації та журнал їх виконання';
+
+  @override
+  String get dataExportClearAllItemMessages => 'Повідомлення';
+
+  @override
+  String get dataExportClearAllItemPositions => 'Журнали позицій';
+
+  @override
+  String get dataExportClearAllItemRoutes => 'Маршрути та трасування';
+
+  @override
+  String get dataExportClearAllItemTelemetry =>
+      'Телеметрія пристрою, середовища, якості повітря та живлення';
+
+  @override
+  String get dataExportClearAllKeepsOther =>
+      'NodeDex, вузли, канали, налаштування, ключі та все для інших радіостанцій';
 
   @override
   String get dataExportClearAllMessages => 'всі повідомлення';

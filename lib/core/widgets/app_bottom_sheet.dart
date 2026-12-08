@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme.dart';
+import 'animations.dart';
 import 'auto_scroll_text.dart';
+import 'section_header.dart';
 
 /// Action item for bottom sheet action menus
 class BottomSheetAction<T> {
@@ -318,6 +320,164 @@ class AppBottomSheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Shows a structured, left-aligned confirmation for a deletion: what is
+  /// deleted and what is kept, each as its own list, with Cancel beside a
+  /// red confirm button. Resolves true only when the user confirms.
+  ///
+  /// Every string is supplied by the caller so it can be localised. When
+  /// [optionLabel] and [option] are given, an off-by-default switch for an
+  /// optional extra deletion sits above the buttons; the caller reads
+  /// [option] after the sheet resolves and must confirm that extra deletion
+  /// separately before acting on it.
+  static Future<bool?> showDeletionConfirm({
+    required BuildContext context,
+    required String title,
+    String? intro,
+    required String deletesTitle,
+    required List<String> deletes,
+    String? keepsTitle,
+    List<String> keeps = const [],
+    String? footnote,
+    String? optionLabel,
+    ValueNotifier<bool>? option,
+    required String confirmLabel,
+    required String cancelLabel,
+  }) {
+    return show<bool>(
+      context: context,
+      // Sheet-local context (see showConfirm above for the rationale).
+      child: Builder(
+        builder: (sheetContext) {
+          final textTheme = Theme.of(sheetContext).textTheme;
+          final body = textTheme.bodyMedium?.copyWith(
+            color: sheetContext.textSecondary,
+          );
+          Widget item(IconData icon, Color color, String text) => Padding(
+            padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 18, color: color),
+                const SizedBox(width: AppTheme.spacing12),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: sheetContext.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: sheetContext.textPrimary,
+                  ),
+                ),
+              ),
+              if (intro != null) ...[
+                const SizedBox(height: AppTheme.spacing8),
+                Text(intro, style: body),
+              ],
+              const SizedBox(height: AppTheme.spacing16),
+              SectionTitle(title: deletesTitle),
+              for (final text in deletes)
+                item(Icons.delete_outline, AppTheme.errorRed, text),
+              if (keepsTitle != null && keeps.isNotEmpty) ...[
+                const SizedBox(height: AppTheme.spacing8),
+                SectionTitle(title: keepsTitle),
+                for (final text in keeps)
+                  item(
+                    Icons.check_circle_outline,
+                    sheetContext.textSecondary,
+                    text,
+                  ),
+              ],
+              if (footnote != null) ...[
+                const SizedBox(height: AppTheme.spacing8),
+                Text(footnote, style: body),
+              ],
+              if (optionLabel != null && option != null) ...[
+                const SizedBox(height: AppTheme.spacing16),
+                ValueListenableBuilder<bool>(
+                  valueListenable: option,
+                  builder: (_, value, _) => MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            optionLabel,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: sheetContext.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppTheme.spacing12),
+                        ThemedSwitch(
+                          value: value,
+                          onChanged: (v) => option.value = v,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppTheme.spacing24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(sheetContext, false),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppTheme.spacing16,
+                        ),
+                        side: BorderSide(color: SemanticColors.divider),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radius12,
+                          ),
+                        ),
+                      ),
+                      child: Text(cancelLabel),
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spacing12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.pop(sheetContext, true),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppTheme.spacing16,
+                        ),
+                        backgroundColor: AppTheme.errorRed,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radius12,
+                          ),
+                        ),
+                      ),
+                      child: Text(confirmLabel, textAlign: TextAlign.center),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

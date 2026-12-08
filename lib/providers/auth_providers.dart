@@ -915,6 +915,15 @@ class AuthService {
       return;
     }
 
+    // Step 0: Re-authenticate before anything is deleted, so cancelling the
+    // sign-in prompt leaves the account and every piece of data untouched.
+    // Providers without an in-app re-authentication flow fall back to the
+    // requires-recent-login retry at the end.
+    final providers = user.providerData.map((info) => info.providerId);
+    if (providers.contains('google.com') || providers.contains('apple.com')) {
+      await reauthenticate();
+    }
+
     // Step 1: Server-side cascade via Cloud Function.
     // If this fails, we abort - do NOT delete Auth user with orphaned data.
     AppLogging.auth('deleteAccount - Calling deleteUserData CF...');
@@ -931,6 +940,9 @@ class AuthService {
         'rc=${data?['revenueCatDeleted']}, '
         'errors=${(data?['errors'] as List?)?.length ?? 0}',
       );
+      // Any server error stops here, before the phone is wiped or the
+      // account is deleted, so data never outlives the account unnoticed.
+      AccountDeletionIncompleteException.throwIfServerErrors(data);
     } on FirebaseFunctionsException catch (e) {
       AppLogging.auth(
         'deleteAccount - CF failed: code=${e.code}, message=${e.message}',
@@ -1469,3 +1481,21 @@ final enrolledMFAFactorsProvider = FutureProvider<List<MultiFactorInfo>>((
     rethrow;
   }
 });
+
+/// The server could not delete all of the account's data, so the account,
+/// the data on this phone and the sign-in were left in place.
+class AccountDeletionIncompleteException implements Exception {
+  const AccountDeletionIncompleteException(this.serverErrorCount);
+
+  final int serverErrorCount;
+
+  /// Throws when the `deleteUserData` result lists any server errors.
+  static void throwIfServerErrors(Map<String, dynamic>? result) {
+    final count = (result?['errors'] as List?)?.length ?? 0;
+    if (count > 0) throw AccountDeletionIncompleteException(count);
+  }
+
+  @override
+  String toString() =>
+      'AccountDeletionIncompleteException($serverErrorCount server errors)';
+}

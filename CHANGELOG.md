@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clear All Data also clears NodeDex on this device, for every radio you have used, including NodeDex groups and the presence history, and deletes its Cloud Sync copy.
 - NodeDex keeps less history about other radios: presence history for 30 days, each node's latest position exactly and older positions rounded to about 110 metres, all positions removed after 90 days, and visited areas for 12 months after a node was last seen there. History recorded before the update stays as it is unless you apply the limits to it from NodeDex, History limits.
 - NodeDex records a node's position only when your radio hears it live, never from the radio's stored node list.
+- Clear all data is now Clear app data, and its confirmation lists exactly what is deleted and what is kept. Keys and credentials are kept unless you choose to delete them, which asks for its own confirmation.
+- Reset local data is now Reset messages and nodes, and its confirmation lists what it deletes and keeps.
+- On the Data Export screen, Clear everything on this screen lists every kind of data it deletes.
+- Deleting your account asks you to sign in again before anything is deleted, and stops with a message if any of your data on our servers cannot be removed.
 - Sharing a Sigil Card sends only the card image made on your phone. Nothing is uploaded, and a nickname you gave the node is never sent to SocialMesh.
 - SocialMesh sends identity information over the radio only when you act, never in reply to a request from another node.
 - While file transfer is turned off, SocialMesh ignores incoming file offers and transfer packets.

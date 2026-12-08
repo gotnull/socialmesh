@@ -4232,37 +4232,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final messagesNotifier = ref.read(messagesProvider.notifier);
     final nodesNotifier = ref.read(nodesProvider.notifier);
     final channelsNotifier = ref.read(channelsProvider.notifier);
-    final confirmed = await AppBottomSheet.showConfirm(
+    final messageStorageFuture = ref.read(messageStorageProvider.future);
+    final nodeStorageFuture = ref.read(nodeStorageProvider.future);
+    final l10n = context.l10n;
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
       context: context,
-      title: context.l10n.settingsResetLocalDataTitle,
-      message: context.l10n.settingsResetLocalDataMessage,
-      confirmLabel: context.l10n.settingsResetLocalDataLabel,
-      isDestructive: true,
+      title: l10n.settingsResetLocalDataTitle,
+      intro: l10n.settingsResetLocalDataIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [l10n.settingsResetLocalDataDeletes],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [
+        l10n.settingsResetLocalDataKeepsSettings,
+        l10n.settingsResetLocalDataKeepsOther,
+      ],
+      footnote: l10n.settingsResetLocalDataFootnote,
+      confirmLabel: l10n.settingsResetLocalDataLabel,
+      cancelLabel: l10n.commonCancel,
     );
+    if (confirmed != true || !context.mounted) return;
 
-    if (confirmed == true && context.mounted) {
-      // Clear messages
+    try {
       messagesNotifier.clearMessages();
-
-      // Clear nodes
       nodesNotifier.clearNodes();
-
-      // Clear channels (will be re-synced from device)
+      // Channels are re-synced from the radio on the next connection.
       channelsNotifier.clearChannels();
-
-      // Clear message storage
-      final messageStorage = await ref.read(messageStorageProvider.future);
-      await messageStorage.clearMessages();
-
-      // Clear node storage
-      final nodeStorage = await ref.read(nodeStorageProvider.future);
-      await nodeStorage.clearNodes();
-
+      await (await messageStorageFuture).clearMessages();
+      await (await nodeStorageFuture).clearNodes();
       if (context.mounted) {
-        showSuccessSnackBar(
-          context,
-          context.l10n.settingsResetLocalDataSuccess,
-        );
+        showSuccessSnackBar(context, l10n.settingsResetLocalDataSuccess);
+      }
+    } catch (e) {
+      AppLogging.app('Error resetting messages and nodes: $e');
+      if (context.mounted) {
+        showErrorSnackBar(context, l10n.settingsResetLocalDataFailed);
       }
     }
   }
@@ -4357,7 +4360,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   Future<void> _confirmClearData(BuildContext context, WidgetRef ref) async {
     // Capture provider refs before await
     final secureStorage = ref.read(secureStorageProvider);
-    final settingsServiceAsync = ref.read(settingsServiceProvider);
+    final settingsServiceFuture = ref.read(settingsServiceProvider.future);
     final messagesNotifier = ref.read(messagesProvider.notifier);
     final nodesNotifier = ref.read(nodesProvider.notifier);
     final channelsNotifier = ref.read(channelsProvider.notifier);
@@ -4365,70 +4368,98 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final automations = ref.read(automationsProvider).value ?? [];
     final clearLocalNodeDex = ref.read(clearLocalNodeDexProvider);
     final nodeDexCloud = ref.read(nodeDexCloudDataServiceProvider);
-    final confirmed = await AppBottomSheet.showConfirm(
+    final l10n = context.l10n;
+    final deleteKeys = ValueNotifier<bool>(false);
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
       context: context,
-      title: context.l10n.settingsClearAllDataTitle,
-      message: context.l10n.settingsClearAllDataMessage,
-      confirmLabel: context.l10n.settingsClearAllDataLabel,
-      isDestructive: true,
+      title: l10n.settingsClearAllDataTitle,
+      intro: l10n.settingsClearAppDataIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [
+        l10n.settingsClearAppDataDeletesMessages,
+        l10n.settingsClearAppDataDeletesNodeDex,
+        l10n.settingsClearAppDataDeletesAutomations,
+        l10n.settingsClearAppDataDeletesSettings,
+      ],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [
+        l10n.settingsClearAppDataKeepsAccount,
+        l10n.settingsClearAppDataKeepsKeys,
+        l10n.settingsClearAppDataKeepsOther,
+        l10n.settingsClearAppDataKeepsCloudSettings,
+      ],
+      optionLabel: l10n.settingsClearAppDataDeleteKeysOption,
+      option: deleteKeys,
+      confirmLabel: l10n.settingsClearAllDataLabel,
+      cancelLabel: l10n.commonCancel,
     );
+    final alsoDeleteKeys = deleteKeys.value;
+    deleteKeys.dispose();
+    if (confirmed != true || !context.mounted) return;
 
-    if (confirmed == true && context.mounted) {
-      try {
-        // NodeDex on this device, then its Cloud Sync copy. Signed out means
-        // there is no cloud copy to reach, which is not a failure.
-        await clearLocalNodeDex();
-        final nodeDexCloudResult = await nodeDexCloud.deleteAll();
-        final nodeDexCloudFailed =
-            nodeDexCloudResult.status == NodeDexCloudDeleteStatus.failed;
+    // Keys and credentials need their own, explicit confirmation. Cancelling
+    // it cancels the whole clear, so nothing is deleted by accident.
+    if (alsoDeleteKeys) {
+      final keysConfirmed = await AppBottomSheet.showDeletionConfirm(
+        context: context,
+        title: l10n.settingsDeleteKeysTitle,
+        intro: l10n.settingsDeleteKeysIntro,
+        deletesTitle: l10n.settingsDeletionDeletesHeading,
+        deletes: [
+          l10n.settingsDeleteKeysDmBackups,
+          l10n.settingsDeleteKeysIdentity,
+          l10n.settingsDeleteKeysApiKeys,
+          l10n.settingsDeleteKeysTak,
+          l10n.settingsDeleteKeysMqtt,
+        ],
+        confirmLabel: l10n.settingsDeleteKeysConfirm,
+        cancelLabel: l10n.commonCancel,
+      );
+      if (keysConfirmed != true || !context.mounted) return;
+    }
 
-        // Secure storage (channel keys, device info)
+    try {
+      // NodeDex on this device, then its Cloud Sync copy. Signed out means
+      // there is no account to reach, which is reported as such.
+      await clearLocalNodeDex();
+      final nodeDexCloudResult = await nodeDexCloud.deleteAll();
+
+      if (alsoDeleteKeys) {
         await secureStorage.clearAll();
+      }
 
-        // Settings service
-        settingsServiceAsync.whenData((settingsService) {
-          settingsService.clearAll();
-        });
+      final settingsService = await settingsServiceFuture;
+      await settingsService.clearAll();
 
-        // Messages, nodes, channels
-        messagesNotifier.clearMessages();
-        nodesNotifier.clearNodes();
-        channelsNotifier.clearChannels();
+      // Messages, nodes, channels
+      messagesNotifier.clearMessages();
+      nodesNotifier.clearNodes();
+      channelsNotifier.clearChannels();
 
-        // Automations - delete all one by one
-        try {
-          for (final automation in automations) {
-            await automationsNotifier.deleteAutomation(automation.id);
-          }
-        } catch (e) {
-          AppLogging.app('Failed to clear automations: $e');
-        }
+      for (final automation in automations) {
+        await automationsNotifier.deleteAutomation(automation.id);
+      }
 
-        // SharedPreferences (all other cached data)
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.clear();
+      // SharedPreferences (all other cached data)
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
 
-        if (context.mounted) {
-          if (nodeDexCloudFailed) {
-            showErrorSnackBar(
-              context,
-              context.l10n.settingsClearAllDataCloudFailed,
-            );
-          } else {
-            showSuccessSnackBar(
-              context,
-              context.l10n.settingsClearAllDataSuccess,
-            );
-          }
-        }
-      } catch (e) {
-        AppLogging.app('Error clearing data: $e');
-        if (context.mounted) {
-          showErrorSnackBar(
-            context,
-            context.l10n.settingsClearAllDataFailed(e.toString()),
-          );
-        }
+      if (!context.mounted) return;
+      switch (nodeDexCloudResult.status) {
+        case NodeDexCloudDeleteStatus.failed:
+          showErrorSnackBar(context, l10n.settingsClearAllDataCloudFailed);
+        case NodeDexCloudDeleteStatus.signedOut:
+          showSuccessSnackBar(context, l10n.settingsClearAppDataDoneSignedOut);
+        case NodeDexCloudDeleteStatus.deleted:
+          showSuccessSnackBar(context, l10n.settingsClearAllDataSuccess);
+      }
+    } catch (e) {
+      AppLogging.app('Error clearing data: $e');
+      if (context.mounted) {
+        showErrorSnackBar(
+          context,
+          l10n.settingsClearAllDataFailed(e.toString()),
+        );
       }
     }
   }

@@ -23,8 +23,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodedexHistoryAreasValue => 'Kept for 12 months after last seen';
 
   @override
+  String get nodedexHistoryConfirmDeletesAreas =>
+      'Areas not seen for 12 months';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPositions =>
+      'Positions older than 90 days';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPresence =>
+      'Presence history older than 30 days';
+
+  @override
+  String get nodedexHistoryConfirmDeletesRounding =>
+      'Exact older positions, rounded to about 110 m';
+
+  @override
+  String get nodedexHistoryConfirmKeepsEncounters =>
+      'Encounter times, signal readings and history inside the limits';
+
+  @override
+  String get nodedexHistoryConfirmKeepsNodes =>
+      'Your nodes, tags, notes and groups';
+
+  @override
   String get nodedexHistoryConfirmMessage =>
-      'Presence history, positions and areas recorded before this update that fall outside these limits will be permanently deleted or rounded. This cannot be undone.';
+      'This applies to history recorded before this update. It cannot be undone.';
 
   @override
   String get nodedexHistoryConfirmTitle => 'Apply limits to existing history?';
@@ -16999,6 +17023,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Deletion failed. Please try again or contact support.';
 
   @override
+  String get profileDeletionIncomplete =>
+      'Your account was not deleted, because some of your data on our servers could not be removed. Part of it may already be gone. Your account and the data on this phone are unchanged. Try again.';
+
+  @override
   String get profileDetailsSection => 'Details';
 
   @override
@@ -18381,17 +18409,57 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsClearAllDataLabel => 'Clear All';
+  String get settingsClearAllDataLabel => 'Clear data';
 
   @override
-  String get settingsClearAllDataMessage =>
-      'This will delete ALL app data: messages, nodes, NodeDex and its Cloud Sync copy, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.';
+  String get settingsClearAllDataSuccess =>
+      'App data cleared from this phone, and the NodeDex cloud copy deleted.';
 
   @override
-  String get settingsClearAllDataSuccess => 'All data cleared successfully';
+  String get settingsClearAllDataTitle => 'Clear app data';
 
   @override
-  String get settingsClearAllDataTitle => 'Clear All Data';
+  String get settingsClearAppDataDeleteKeysOption =>
+      'Also delete keys and credentials';
+
+  @override
+  String get settingsClearAppDataDeletesAutomations => 'Automations';
+
+  @override
+  String get settingsClearAppDataDeletesMessages =>
+      'Messages, nodes and channels for the radio in use';
+
+  @override
+  String get settingsClearAppDataDeletesNodeDex =>
+      'NodeDex for every radio, and its Cloud Sync copy';
+
+  @override
+  String get settingsClearAppDataDeletesSettings =>
+      'App settings and preferences. Setup runs again the next time you open the app.';
+
+  @override
+  String get settingsClearAppDataDoneSignedOut =>
+      'App data cleared from this phone. You\'re signed out, so nothing in the cloud was changed.';
+
+  @override
+  String get settingsClearAppDataIntro =>
+      'Deletes this data from this phone. Nothing on your radio changes.';
+
+  @override
+  String get settingsClearAppDataKeepsAccount =>
+      'Your account, subscription and the settings on your radio';
+
+  @override
+  String get settingsClearAppDataKeepsCloudSettings =>
+      'Settings saved to your account. They return the next time you open the app while signed in.';
+
+  @override
+  String get settingsClearAppDataKeepsKeys =>
+      'Keys and credentials, unless you choose to delete them below';
+
+  @override
+  String get settingsClearAppDataKeepsOther =>
+      'Everything else on this phone, including messages and nodes of other radios, telemetry, routes, waypoints, TAK, file transfers, MeshCore data, incidents, tasks and widgets';
 
   @override
   String get settingsClearMessagesLabel => 'Clear';
@@ -18405,6 +18473,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsClearMessagesTitle => 'Clear Messages';
+
+  @override
+  String get settingsDeleteKeysApiKeys => 'Translation and IFTTT API keys';
+
+  @override
+  String get settingsDeleteKeysConfirm => 'Delete keys';
+
+  @override
+  String get settingsDeleteKeysDmBackups =>
+      'Backups of each radio\'s direct-message private key';
+
+  @override
+  String get settingsDeleteKeysIdentity => 'SocialMesh identity keys';
+
+  @override
+  String get settingsDeleteKeysIntro =>
+      'These are stored only on this phone and cannot be recovered once deleted. You\'ll need to enter API keys and credentials again.';
+
+  @override
+  String get settingsDeleteKeysMqtt => 'MQTT server credentials';
+
+  @override
+  String get settingsDeleteKeysTak => 'TAK certificates';
+
+  @override
+  String get settingsDeleteKeysTitle => 'Delete keys and credentials?';
+
+  @override
+  String get settingsDeletionDeletesHeading => 'Deleted';
+
+  @override
+  String get settingsDeletionKeepsHeading => 'Kept';
 
   @override
   String get settingsDeviceInfoConnection => 'Connection';
@@ -18580,18 +18680,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remote admin requires the target node to have your public key in its Admin Keys list.';
 
   @override
+  String get settingsResetLocalDataDeletes =>
+      'Messages and the node list for the radio in use';
+
+  @override
+  String get settingsResetLocalDataFailed =>
+      'Messages and nodes could not be fully reset. Try again.';
+
+  @override
+  String get settingsResetLocalDataFootnote =>
+      'Nodes and channels reload from your radio the next time it connects.';
+
+  @override
+  String get settingsResetLocalDataIntro =>
+      'Use this when nodes show the wrong status or messages look wrong.';
+
+  @override
+  String get settingsResetLocalDataKeepsOther =>
+      'NodeDex, automations, keys and everything for other radios';
+
+  @override
+  String get settingsResetLocalDataKeepsSettings =>
+      'Settings, theme and preferences';
+
+  @override
   String get settingsResetLocalDataLabel => 'Reset';
 
   @override
-  String get settingsResetLocalDataMessage =>
-      'This will clear all messages and node data, forcing a fresh sync from your device on next connection.\n\nYour settings, theme, and preferences will be kept.\n\nUse this if nodes show incorrect status or messages appear wrong.';
-
-  @override
   String get settingsResetLocalDataSuccess =>
-      'Local data reset. Reconnect to sync fresh data.';
+      'Messages and nodes reset. Reconnect to reload nodes from your radio.';
 
   @override
-  String get settingsResetLocalDataTitle => 'Reset Local Data';
+  String get settingsResetLocalDataTitle => 'Reset messages and nodes';
 
   @override
   String get settingsSearchAutoAcceptTransfersSubtitle =>
@@ -18631,7 +18751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSearchClearAllDataSubtitle =>
-      'Delete messages, settings, and keys';
+      'Messages, NodeDex, automations and settings';
 
   @override
   String get settingsSearchClearAllMessagesSubtitle =>
@@ -18747,10 +18867,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSearchRemoteAdminTitle => 'Remote Administration';
 
   @override
-  String get settingsSearchResetLocalDataSubtitle => 'Clear all local app data';
+  String get settingsSearchResetLocalDataSubtitle =>
+      'For the radio in use. Nodes reload from your radio.';
 
   @override
-  String get settingsSearchResetLocalDataTitle => 'Reset local data';
+  String get settingsSearchResetLocalDataTitle => 'Reset messages and nodes';
 
   @override
   String get settingsSearchRingtonePackSubtitle => 'Custom notification sounds';
@@ -18934,10 +19055,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTileClearAllDataSubtitle =>
-      'Delete messages, settings, and keys';
+      'Messages, NodeDex, automations and settings';
 
   @override
-  String get settingsTileClearAllDataTitle => 'Clear all data';
+  String get settingsTileClearAllDataTitle => 'Clear app data';
 
   @override
   String get settingsTileClearMessageHistorySubtitle =>
@@ -19241,10 +19362,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTileResetLocalDataSubtitle =>
-      'Clear messages and nodes, keep settings';
+      'For the radio in use. Nodes reload from your radio.';
 
   @override
-  String get settingsTileResetLocalDataTitle => 'Reset local data';
+  String get settingsTileResetLocalDataTitle => 'Reset messages and nodes';
 
   @override
   String get settingsTileRoutesSubtitle => 'Record and manage GPS routes';
@@ -27154,11 +27275,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataExportExportAllSubtitle => 'Complete backup of all app data';
 
   @override
-  String get dataExportClearAll => 'Clear All Data';
+  String get dataExportClearAll => 'Clear everything on this screen';
 
   @override
   String get dataExportClearAllSubtitle =>
-      'Delete all stored telemetry, routes, and logs';
+      'Messages, telemetry, positions, routes, traceroutes and automations';
 
   @override
   String get dataExportInfoText =>
@@ -27193,11 +27314,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Delete';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Clear All Data?';
-
-  @override
-  String get dataExportClearAllConfirmMsg =>
-      'This will permanently delete ALL stored data including telemetry, routes, and automation logs. This action cannot be undone.';
+  String get dataExportClearAllConfirmTitle =>
+      'Clear everything on this screen?';
 
   @override
   String get dataExportClearAllConfirmBtn => 'Delete All';
@@ -27217,6 +27335,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataExportAllDataCleared => 'All data cleared';
+
+  @override
+  String get dataExportClearAllIntro =>
+      'Deletes these records from this phone. Messages, telemetry, positions, routes and traceroutes are cleared for the radio in use.';
+
+  @override
+  String get dataExportClearAllItemAutomations =>
+      'Automation rules and their run log';
+
+  @override
+  String get dataExportClearAllItemMessages => 'Messages';
+
+  @override
+  String get dataExportClearAllItemPositions => 'Position logs';
+
+  @override
+  String get dataExportClearAllItemRoutes => 'Routes and traceroutes';
+
+  @override
+  String get dataExportClearAllItemTelemetry =>
+      'Device, environment, air quality and power telemetry';
+
+  @override
+  String get dataExportClearAllKeepsOther =>
+      'NodeDex, nodes, channels, settings, keys and everything for other radios';
 
   @override
   String get dataExportClearAllMessages => 'all messages';

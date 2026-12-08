@@ -25,8 +25,32 @@ class AppLocalizationsDe extends AppLocalizations {
       '12 Monate nach der letzten Sichtung gespeichert';
 
   @override
+  String get nodedexHistoryConfirmDeletesAreas =>
+      'Gebiete, die 12 Monate nicht gesehen wurden';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPositions =>
+      'Positionen älter als 90 Tage';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPresence =>
+      'Präsenzverlauf älter als 30 Tage';
+
+  @override
+  String get nodedexHistoryConfirmDeletesRounding =>
+      'Genaue ältere Positionen, auf etwa 110 m gerundet';
+
+  @override
+  String get nodedexHistoryConfirmKeepsEncounters =>
+      'Begegnungszeiten, Signalwerte und Verlauf innerhalb der Grenzen';
+
+  @override
+  String get nodedexHistoryConfirmKeepsNodes =>
+      'Ihre Knoten, Tags, Notizen und Gruppen';
+
+  @override
   String get nodedexHistoryConfirmMessage =>
-      'Präsenzverlauf, Positionen und Gebiete von vor diesem Update, die außerhalb dieser Grenzen liegen, werden dauerhaft gelöscht oder gerundet. Das lässt sich nicht rückgängig machen.';
+      'Das betrifft Verlauf, der vor diesem Update aufgezeichnet wurde. Es lässt sich nicht rückgängig machen.';
 
   @override
   String get nodedexHistoryConfirmTitle =>
@@ -17212,6 +17236,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Löschen fehlgeschlagen. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support.';
 
   @override
+  String get profileDeletionIncomplete =>
+      'Ihr Konto wurde nicht gelöscht, weil einige Ihrer Daten auf unseren Servern nicht entfernt werden konnten. Ein Teil davon ist möglicherweise bereits gelöscht. Ihr Konto und die Daten auf diesem Telefon sind unverändert. Versuchen Sie es erneut.';
+
+  @override
   String get profileDetailsSection => 'Details';
 
   @override
@@ -18609,17 +18637,57 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsClearAllDataLabel => 'Alles löschen';
+  String get settingsClearAllDataLabel => 'Daten löschen';
 
   @override
-  String get settingsClearAllDataMessage =>
-      'Dadurch werden ALLE App-Daten gelöscht: Nachrichten, Knoten, NodeDex samt seiner Cloud-Sync-Kopie, Kanäle, Einstellungen, Schlüssel, Signale, Lesezeichen, Automationen, Widgets und gespeicherte Einstellungen. Diese Aktion kann nicht rückgängig gemacht werden.';
+  String get settingsClearAllDataSuccess =>
+      'App-Daten auf diesem Telefon gelöscht und die NodeDex-Cloud-Kopie entfernt.';
 
   @override
-  String get settingsClearAllDataSuccess => 'Alle Daten erfolgreich gelöscht';
+  String get settingsClearAllDataTitle => 'App-Daten löschen';
 
   @override
-  String get settingsClearAllDataTitle => 'Alle Daten löschen';
+  String get settingsClearAppDataDeleteKeysOption =>
+      'Auch Schlüssel und Zugangsdaten löschen';
+
+  @override
+  String get settingsClearAppDataDeletesAutomations => 'Automationen';
+
+  @override
+  String get settingsClearAppDataDeletesMessages =>
+      'Nachrichten, Knoten und Kanäle des verwendeten Funkgeräts';
+
+  @override
+  String get settingsClearAppDataDeletesNodeDex =>
+      'NodeDex aller Funkgeräte und seine Cloud-Sync-Kopie';
+
+  @override
+  String get settingsClearAppDataDeletesSettings =>
+      'App-Einstellungen und Präferenzen. Die Einrichtung läuft beim nächsten Öffnen der App erneut.';
+
+  @override
+  String get settingsClearAppDataDoneSignedOut =>
+      'App-Daten auf diesem Telefon gelöscht. Sie sind abgemeldet, daher wurde in der Cloud nichts geändert.';
+
+  @override
+  String get settingsClearAppDataIntro =>
+      'Löscht diese Daten von diesem Telefon. Am Funkgerät ändert sich nichts.';
+
+  @override
+  String get settingsClearAppDataKeepsAccount =>
+      'Ihr Konto, Ihr Abo und die Einstellungen auf Ihrem Funkgerät';
+
+  @override
+  String get settingsClearAppDataKeepsCloudSettings =>
+      'In Ihrem Konto gespeicherte Einstellungen. Sie kehren beim nächsten Öffnen der App zurück, wenn Sie angemeldet sind.';
+
+  @override
+  String get settingsClearAppDataKeepsKeys =>
+      'Schlüssel und Zugangsdaten, sofern Sie sie nicht unten löschen';
+
+  @override
+  String get settingsClearAppDataKeepsOther =>
+      'Alles andere auf diesem Telefon, darunter Nachrichten und Knoten anderer Funkgeräte, Telemetrie, Routen, Wegpunkte, TAK, Dateiübertragungen, MeshCore-Daten, Vorfälle, Aufgaben und Widgets';
 
   @override
   String get settingsClearMessagesLabel => 'Löschen';
@@ -18633,6 +18701,39 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsClearMessagesTitle => 'Nachrichten löschen';
+
+  @override
+  String get settingsDeleteKeysApiKeys =>
+      'API-Schlüssel für Übersetzung und IFTTT';
+
+  @override
+  String get settingsDeleteKeysConfirm => 'Schlüssel löschen';
+
+  @override
+  String get settingsDeleteKeysDmBackups =>
+      'Sicherungen des privaten Schlüssels für Direktnachrichten jedes Funkgeräts';
+
+  @override
+  String get settingsDeleteKeysIdentity => 'SocialMesh-Identitätsschlüssel';
+
+  @override
+  String get settingsDeleteKeysIntro =>
+      'Diese sind nur auf diesem Telefon gespeichert und lassen sich nach dem Löschen nicht wiederherstellen. API-Schlüssel und Zugangsdaten müssen Sie erneut eingeben.';
+
+  @override
+  String get settingsDeleteKeysMqtt => 'Zugangsdaten für MQTT-Server';
+
+  @override
+  String get settingsDeleteKeysTak => 'TAK-Zertifikate';
+
+  @override
+  String get settingsDeleteKeysTitle => 'Schlüssel und Zugangsdaten löschen?';
+
+  @override
+  String get settingsDeletionDeletesHeading => 'Gelöscht';
+
+  @override
+  String get settingsDeletionKeepsHeading => 'Behalten';
 
   @override
   String get settingsDeviceInfoConnection => 'Verbindung';
@@ -18810,18 +18911,39 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Remoteverwaltung erfordert, dass der Zielknoten Ihren öffentlichen Schlüssel in seiner Admin-Schlüsselliste hat.';
 
   @override
+  String get settingsResetLocalDataDeletes =>
+      'Nachrichten und Knotenliste des verwendeten Funkgeräts';
+
+  @override
+  String get settingsResetLocalDataFailed =>
+      'Nachrichten und Knoten konnten nicht vollständig zurückgesetzt werden. Versuchen Sie es erneut.';
+
+  @override
+  String get settingsResetLocalDataFootnote =>
+      'Knoten und Kanäle werden beim nächsten Verbinden vom Funkgerät neu geladen.';
+
+  @override
+  String get settingsResetLocalDataIntro =>
+      'Verwenden Sie dies, wenn Knoten einen falschen Status zeigen oder Nachrichten falsch aussehen.';
+
+  @override
+  String get settingsResetLocalDataKeepsOther =>
+      'NodeDex, Automationen, Schlüssel und alles für andere Funkgeräte';
+
+  @override
+  String get settingsResetLocalDataKeepsSettings =>
+      'Einstellungen, Design und Präferenzen';
+
+  @override
   String get settingsResetLocalDataLabel => 'Zurücksetzen';
 
   @override
-  String get settingsResetLocalDataMessage =>
-      'Dadurch werden alle Nachrichten und Knotendaten gelöscht und bei der nächsten Verbindung eine neue Synchronisierung vom Gerät erzwungen.\n\nIhre Einstellungen, das Design und Ihre Präferenzen bleiben erhalten.\n\nVerwenden Sie dies, wenn Knoten einen falschen Status anzeigen oder Nachrichten fehlerhaft erscheinen.';
-
-  @override
   String get settingsResetLocalDataSuccess =>
-      'Lokale Daten zurückgesetzt. Verbinden Sie sich erneut, um aktuelle Daten zu synchronisieren.';
+      'Nachrichten und Knoten zurückgesetzt. Verbinden Sie sich neu, um Knoten vom Funkgerät zu laden.';
 
   @override
-  String get settingsResetLocalDataTitle => 'Lokale Daten zurücksetzen';
+  String get settingsResetLocalDataTitle =>
+      'Nachrichten und Knoten zurücksetzen';
 
   @override
   String get settingsSearchAutoAcceptTransfersSubtitle =>
@@ -18863,7 +18985,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSearchClearAllDataSubtitle =>
-      'Nachrichten, Einstellungen und Schlüssel löschen';
+      'Nachrichten, NodeDex, Automationen und Einstellungen';
 
   @override
   String get settingsSearchClearAllMessagesSubtitle =>
@@ -18981,10 +19103,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSearchResetLocalDataSubtitle =>
-      'Alle lokalen App-Daten löschen';
+      'Für das verwendete Funkgerät. Knoten werden vom Funkgerät neu geladen.';
 
   @override
-  String get settingsSearchResetLocalDataTitle => 'Lokale Daten zurücksetzen';
+  String get settingsSearchResetLocalDataTitle =>
+      'Nachrichten und Knoten zurücksetzen';
 
   @override
   String get settingsSearchRingtonePackSubtitle =>
@@ -19172,10 +19295,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsTileClearAllDataSubtitle =>
-      'Nachrichten, Einstellungen und Schlüssel löschen';
+      'Nachrichten, NodeDex, Automationen und Einstellungen';
 
   @override
-  String get settingsTileClearAllDataTitle => 'Alle Daten löschen';
+  String get settingsTileClearAllDataTitle => 'App-Daten löschen';
 
   @override
   String get settingsTileClearMessageHistorySubtitle =>
@@ -19488,10 +19611,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsTileResetLocalDataSubtitle =>
-      'Nachrichten und Knoten löschen, Einstellungen behalten';
+      'Für das verwendete Funkgerät. Knoten werden vom Funkgerät neu geladen.';
 
   @override
-  String get settingsTileResetLocalDataTitle => 'Lokale Daten zurücksetzen';
+  String get settingsTileResetLocalDataTitle =>
+      'Nachrichten und Knoten zurücksetzen';
 
   @override
   String get settingsTileRoutesSubtitle =>
@@ -27542,11 +27666,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vollständiges Backup aller App-Daten';
 
   @override
-  String get dataExportClearAll => 'Alle Daten löschen';
+  String get dataExportClearAll => 'Alles auf diesem Bildschirm löschen';
 
   @override
   String get dataExportClearAllSubtitle =>
-      'Alle gespeicherten Telemetriedaten, Routen und Protokolle löschen';
+      'Nachrichten, Telemetrie, Positionen, Routen, Traceroutes und Automationen';
 
   @override
   String get dataExportInfoText =>
@@ -27581,11 +27705,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Löschen';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Alle Daten löschen?';
-
-  @override
-  String get dataExportClearAllConfirmMsg =>
-      'Dadurch werden ALLE gespeicherten Daten dauerhaft gelöscht, einschließlich Telemetrie, Routen und Automatisierungsprotokolle. Dieser Vorgang kann nicht rückgängig gemacht werden.';
+  String get dataExportClearAllConfirmTitle =>
+      'Alles auf diesem Bildschirm löschen?';
 
   @override
   String get dataExportClearAllConfirmBtn => 'Alle löschen';
@@ -27605,6 +27726,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataExportAllDataCleared => 'Alle Daten gelöscht';
+
+  @override
+  String get dataExportClearAllIntro =>
+      'Löscht diese Einträge von diesem Telefon. Nachrichten, Telemetrie, Positionen, Routen und Traceroutes werden für das verwendete Funkgerät gelöscht.';
+
+  @override
+  String get dataExportClearAllItemAutomations =>
+      'Automationsregeln und ihr Ausführungsprotokoll';
+
+  @override
+  String get dataExportClearAllItemMessages => 'Nachrichten';
+
+  @override
+  String get dataExportClearAllItemPositions => 'Positionsprotokolle';
+
+  @override
+  String get dataExportClearAllItemRoutes => 'Routen und Traceroutes';
+
+  @override
+  String get dataExportClearAllItemTelemetry =>
+      'Geräte-, Umwelt-, Luftqualitäts- und Energietelemetrie';
+
+  @override
+  String get dataExportClearAllKeepsOther =>
+      'NodeDex, Knoten, Kanäle, Einstellungen, Schlüssel und alles für andere Funkgeräte';
 
   @override
   String get dataExportClearAllMessages => 'alle Nachrichten';

@@ -15,7 +15,31 @@
   "@nodedexHistoryAreasValue": {
     "description": "Row value: areas are kept for 12 months after a node was last seen there"
   },
-  "nodedexHistoryConfirmMessage": "Presence history, positions and areas recorded before this update that fall outside these limits will be permanently deleted or rounded. This cannot be undone.",
+  "nodedexHistoryConfirmDeletesAreas": "Areas not seen for 12 months",
+  "@nodedexHistoryConfirmDeletesAreas": {
+    "description": "Final confirm deletes: areas not seen for 12 months"
+  },
+  "nodedexHistoryConfirmDeletesPositions": "Positions older than 90 days",
+  "@nodedexHistoryConfirmDeletesPositions": {
+    "description": "Final confirm deletes: positions older than 90 days"
+  },
+  "nodedexHistoryConfirmDeletesPresence": "Presence history older than 30 days",
+  "@nodedexHistoryConfirmDeletesPresence": {
+    "description": "Final confirm deletes: old presence history"
+  },
+  "nodedexHistoryConfirmDeletesRounding": "Exact older positions, rounded to about 110 m",
+  "@nodedexHistoryConfirmDeletesRounding": {
+    "description": "Final confirm changes: older exact positions are rounded"
+  },
+  "nodedexHistoryConfirmKeepsEncounters": "Encounter times, signal readings and history inside the limits",
+  "@nodedexHistoryConfirmKeepsEncounters": {
+    "description": "Final confirm keeps: encounter times and signal readings"
+  },
+  "nodedexHistoryConfirmKeepsNodes": "Your nodes, tags, notes and groups",
+  "@nodedexHistoryConfirmKeepsNodes": {
+    "description": "Final confirm keeps: nodes, tags, notes, groups"
+  },
+  "nodedexHistoryConfirmMessage": "This applies to history recorded before this update. It cannot be undone.",
   "@nodedexHistoryConfirmMessage": {
     "description": "Final confirmation explaining the irreversible deletion"
   },
@@ -22273,6 +22297,10 @@
   "@profileDeletionFailed": {
     "description": "Error message in user profile"
   },
+  "profileDeletionIncomplete": "Your account was not deleted, because some of your data on our servers could not be removed. Part of it may already be gone. Your account and the data on this phone are unchanged. Try again.",
+  "@profileDeletionIncomplete": {
+    "description": "Account deletion stopped because some server data could not be deleted"
+  },
   "profileDetailsSection": "Details",
   "@profileDetailsSection": {
     "description": "Text displayed in user profile"
@@ -24151,21 +24179,61 @@
       }
     }
   },
-  "settingsClearAllDataLabel": "Clear All",
+  "settingsClearAllDataLabel": "Clear data",
   "@settingsClearAllDataLabel": {
     "description": "Confirm label for the clear all data sheet."
   },
-  "settingsClearAllDataMessage": "This will delete ALL app data: messages, nodes, NodeDex and its Cloud Sync copy, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.",
-  "@settingsClearAllDataMessage": {
-    "description": "Body of the clear all data confirmation sheet."
-  },
-  "settingsClearAllDataSuccess": "All data cleared successfully",
+  "settingsClearAllDataSuccess": "App data cleared from this phone, and the NodeDex cloud copy deleted.",
   "@settingsClearAllDataSuccess": {
     "description": "Success snackbar after clearing all app data."
   },
-  "settingsClearAllDataTitle": "Clear All Data",
+  "settingsClearAllDataTitle": "Clear app data",
   "@settingsClearAllDataTitle": {
     "description": "Title of the clear all data confirmation sheet."
+  },
+  "settingsClearAppDataDeleteKeysOption": "Also delete keys and credentials",
+  "@settingsClearAppDataDeleteKeysOption": {
+    "description": "Opt-in switch to also delete keys and credentials"
+  },
+  "settingsClearAppDataDeletesAutomations": "Automations",
+  "@settingsClearAppDataDeletesAutomations": {
+    "description": "Clear app data deletes: automations"
+  },
+  "settingsClearAppDataDeletesMessages": "Messages, nodes and channels for the radio in use",
+  "@settingsClearAppDataDeletesMessages": {
+    "description": "Clear app data deletes: messages, nodes and channels of the current radio"
+  },
+  "settingsClearAppDataDeletesNodeDex": "NodeDex for every radio, and its Cloud Sync copy",
+  "@settingsClearAppDataDeletesNodeDex": {
+    "description": "Clear app data deletes: NodeDex on every radio and its cloud copy"
+  },
+  "settingsClearAppDataDeletesSettings": "App settings and preferences. Setup runs again the next time you open the app.",
+  "@settingsClearAppDataDeletesSettings": {
+    "description": "Clear app data deletes: app settings; setup runs again"
+  },
+  "settingsClearAppDataDoneSignedOut": "App data cleared from this phone. You're signed out, so nothing in the cloud was changed.",
+  "@settingsClearAppDataDoneSignedOut": {
+    "description": "Result when cleared while signed out"
+  },
+  "settingsClearAppDataIntro": "Deletes this data from this phone. Nothing on your radio changes.",
+  "@settingsClearAppDataIntro": {
+    "description": "Introduction of the Clear app data confirmation"
+  },
+  "settingsClearAppDataKeepsAccount": "Your account, subscription and the settings on your radio",
+  "@settingsClearAppDataKeepsAccount": {
+    "description": "Clear app data keeps: account, subscription and radio settings"
+  },
+  "settingsClearAppDataKeepsCloudSettings": "Settings saved to your account. They return the next time you open the app while signed in.",
+  "@settingsClearAppDataKeepsCloudSettings": {
+    "description": "Clear app data keeps: settings saved to the account, which return"
+  },
+  "settingsClearAppDataKeepsKeys": "Keys and credentials, unless you choose to delete them below",
+  "@settingsClearAppDataKeepsKeys": {
+    "description": "Clear app data keeps: keys and credentials unless the option is chosen"
+  },
+  "settingsClearAppDataKeepsOther": "Everything else on this phone, including messages and nodes of other radios, telemetry, routes, waypoints, TAK, file transfers, MeshCore data, incidents, tasks and widgets",
+  "@settingsClearAppDataKeepsOther": {
+    "description": "Clear app data keeps: everything else on the phone"
   },
   "settingsClearMessagesLabel": "Clear",
   "@settingsClearMessagesLabel": {
@@ -24182,6 +24250,46 @@
   "settingsClearMessagesTitle": "Clear Messages",
   "@settingsClearMessagesTitle": {
     "description": "Title of the clear messages confirmation sheet."
+  },
+  "settingsDeleteKeysApiKeys": "Translation and IFTTT API keys",
+  "@settingsDeleteKeysApiKeys": {
+    "description": "Keys deleted: translation and IFTTT API keys"
+  },
+  "settingsDeleteKeysConfirm": "Delete keys",
+  "@settingsDeleteKeysConfirm": {
+    "description": "Button that confirms deleting keys"
+  },
+  "settingsDeleteKeysDmBackups": "Backups of each radio's direct-message private key",
+  "@settingsDeleteKeysDmBackups": {
+    "description": "Keys deleted: direct-message private key backups"
+  },
+  "settingsDeleteKeysIdentity": "SocialMesh identity keys",
+  "@settingsDeleteKeysIdentity": {
+    "description": "Keys deleted: SocialMesh identity keys"
+  },
+  "settingsDeleteKeysIntro": "These are stored only on this phone and cannot be recovered once deleted. You'll need to enter API keys and credentials again.",
+  "@settingsDeleteKeysIntro": {
+    "description": "Warning that deleted keys cannot be recovered"
+  },
+  "settingsDeleteKeysMqtt": "MQTT server credentials",
+  "@settingsDeleteKeysMqtt": {
+    "description": "Keys deleted: MQTT server credentials"
+  },
+  "settingsDeleteKeysTak": "TAK certificates",
+  "@settingsDeleteKeysTak": {
+    "description": "Keys deleted: TAK certificates"
+  },
+  "settingsDeleteKeysTitle": "Delete keys and credentials?",
+  "@settingsDeleteKeysTitle": {
+    "description": "Title of the separate confirmation for deleting keys"
+  },
+  "settingsDeletionDeletesHeading": "Deleted",
+  "@settingsDeletionDeletesHeading": {
+    "description": "Heading for the list of what a deletion removes"
+  },
+  "settingsDeletionKeepsHeading": "Kept",
+  "@settingsDeletionKeepsHeading": {
+    "description": "Heading for the list of what a deletion keeps"
   },
   "settingsDeviceInfoConnection": "Connection",
   "@settingsDeviceInfoConnection": {
@@ -24412,19 +24520,39 @@
   "@settingsRemoteAdminWarning": {
     "description": "Warning text in the remote admin section explaining the PKI requirement."
   },
+  "settingsResetLocalDataDeletes": "Messages and the node list for the radio in use",
+  "@settingsResetLocalDataDeletes": {
+    "description": "Reset deletes: messages and node list of the current radio"
+  },
+  "settingsResetLocalDataFailed": "Messages and nodes could not be fully reset. Try again.",
+  "@settingsResetLocalDataFailed": {
+    "description": "Error when resetting messages and nodes fails"
+  },
+  "settingsResetLocalDataFootnote": "Nodes and channels reload from your radio the next time it connects.",
+  "@settingsResetLocalDataFootnote": {
+    "description": "Explains that nodes and channels reload from the radio"
+  },
+  "settingsResetLocalDataIntro": "Use this when nodes show the wrong status or messages look wrong.",
+  "@settingsResetLocalDataIntro": {
+    "description": "When to reset messages and nodes"
+  },
+  "settingsResetLocalDataKeepsOther": "NodeDex, automations, keys and everything for other radios",
+  "@settingsResetLocalDataKeepsOther": {
+    "description": "Reset keeps: everything else"
+  },
+  "settingsResetLocalDataKeepsSettings": "Settings, theme and preferences",
+  "@settingsResetLocalDataKeepsSettings": {
+    "description": "Reset keeps: settings and preferences"
+  },
   "settingsResetLocalDataLabel": "Reset",
   "@settingsResetLocalDataLabel": {
     "description": "Confirm label for the reset local data sheet."
   },
-  "settingsResetLocalDataMessage": "This will clear all messages and node data, forcing a fresh sync from your device on next connection.\n\nYour settings, theme, and preferences will be kept.\n\nUse this if nodes show incorrect status or messages appear wrong.",
-  "@settingsResetLocalDataMessage": {
-    "description": "Body of the reset local data confirmation sheet."
-  },
-  "settingsResetLocalDataSuccess": "Local data reset. Reconnect to sync fresh data.",
+  "settingsResetLocalDataSuccess": "Messages and nodes reset. Reconnect to reload nodes from your radio.",
   "@settingsResetLocalDataSuccess": {
     "description": "Success snackbar after resetting local data."
   },
-  "settingsResetLocalDataTitle": "Reset Local Data",
+  "settingsResetLocalDataTitle": "Reset messages and nodes",
   "@settingsResetLocalDataTitle": {
     "description": "Title of the reset local data confirmation sheet."
   },
@@ -24468,7 +24596,7 @@
   "@settingsSearchChannelNotificationsTitle": {
     "description": "Title for the channel message notifications search item."
   },
-  "settingsSearchClearAllDataSubtitle": "Delete messages, settings, and keys",
+  "settingsSearchClearAllDataSubtitle": "Messages, NodeDex, automations and settings",
   "@settingsSearchClearAllDataSubtitle": {
     "description": "Subtitle for the clear all data search item."
   },
@@ -24600,11 +24728,11 @@
   "@settingsSearchRemoteAdminTitle": {
     "description": "Title for the remote administration search item."
   },
-  "settingsSearchResetLocalDataSubtitle": "Clear all local app data",
+  "settingsSearchResetLocalDataSubtitle": "For the radio in use. Nodes reload from your radio.",
   "@settingsSearchResetLocalDataSubtitle": {
     "description": "Subtitle for the reset local data search item."
   },
-  "settingsSearchResetLocalDataTitle": "Reset local data",
+  "settingsSearchResetLocalDataTitle": "Reset messages and nodes",
   "@settingsSearchResetLocalDataTitle": {
     "description": "Title for the reset local data search item."
   },
@@ -24829,11 +24957,11 @@
   "@settingsSearchMeshBeaconNotificationsSubtitle": {
     "description": "Subtitle for the Mesh Beacon notifications search item."
   },
-  "settingsTileClearAllDataSubtitle": "Delete messages, settings, and keys",
+  "settingsTileClearAllDataSubtitle": "Messages, NodeDex, automations and settings",
   "@settingsTileClearAllDataSubtitle": {
     "description": "Subtitle of the clear all data settings tile."
   },
-  "settingsTileClearAllDataTitle": "Clear all data",
+  "settingsTileClearAllDataTitle": "Clear app data",
   "@settingsTileClearAllDataTitle": {
     "description": "Title of the clear all data settings tile."
   },
@@ -25193,11 +25321,11 @@
     },
     "description": "Subtitle of the region/frequency settings tile while remote administration is active; tapping it opens Radio Configuration for that node. {nodeName} = remote node display name."
   },
-  "settingsTileResetLocalDataSubtitle": "Clear messages and nodes, keep settings",
+  "settingsTileResetLocalDataSubtitle": "For the radio in use. Nodes reload from your radio.",
   "@settingsTileResetLocalDataSubtitle": {
     "description": "Subtitle of the reset local data settings tile."
   },
-  "settingsTileResetLocalDataTitle": "Reset local data",
+  "settingsTileResetLocalDataTitle": "Reset messages and nodes",
   "@settingsTileResetLocalDataTitle": {
     "description": "Title of the reset local data settings tile."
   },
@@ -35456,11 +35584,11 @@
   "@dataExportExportAllSubtitle": {
     "description": "Subtitle or secondary text"
   },
-  "dataExportClearAll": "Clear All Data",
+  "dataExportClearAll": "Clear everything on this screen",
   "@dataExportClearAll": {
     "description": "UI text: data export clear all"
   },
-  "dataExportClearAllSubtitle": "Delete all stored telemetry, routes, and logs",
+  "dataExportClearAllSubtitle": "Messages, telemetry, positions, routes, traceroutes and automations",
   "@dataExportClearAllSubtitle": {
     "description": "Subtitle or secondary text"
   },
@@ -35510,13 +35638,9 @@
   "@dataExportClearConfirmBtn": {
     "description": "Confirmation dialog text"
   },
-  "dataExportClearAllConfirmTitle": "Clear All Data?",
+  "dataExportClearAllConfirmTitle": "Clear everything on this screen?",
   "@dataExportClearAllConfirmTitle": {
     "description": "Screen or section title"
-  },
-  "dataExportClearAllConfirmMsg": "This will permanently delete ALL stored data including telemetry, routes, and automation logs. This action cannot be undone.",
-  "@dataExportClearAllConfirmMsg": {
-    "description": "Confirmation dialog text"
   },
   "dataExportClearAllConfirmBtn": "Delete All",
   "@dataExportClearAllConfirmBtn": {
@@ -35547,6 +35671,34 @@
   "dataExportAllDataCleared": "All data cleared",
   "@dataExportAllDataCleared": {
     "description": "UI text: data export all data cleared"
+  },
+  "dataExportClearAllIntro": "Deletes these records from this phone. Messages, telemetry, positions, routes and traceroutes are cleared for the radio in use.",
+  "@dataExportClearAllIntro": {
+    "description": "Introduction of the Data Export clear-all confirmation"
+  },
+  "dataExportClearAllItemAutomations": "Automation rules and their run log",
+  "@dataExportClearAllItemAutomations": {
+    "description": "Clear-all deletes: automation rules and log"
+  },
+  "dataExportClearAllItemMessages": "Messages",
+  "@dataExportClearAllItemMessages": {
+    "description": "Clear-all deletes: messages"
+  },
+  "dataExportClearAllItemPositions": "Position logs",
+  "@dataExportClearAllItemPositions": {
+    "description": "Clear-all deletes: position logs"
+  },
+  "dataExportClearAllItemRoutes": "Routes and traceroutes",
+  "@dataExportClearAllItemRoutes": {
+    "description": "Clear-all deletes: routes and traceroutes"
+  },
+  "dataExportClearAllItemTelemetry": "Device, environment, air quality and power telemetry",
+  "@dataExportClearAllItemTelemetry": {
+    "description": "Clear-all deletes: telemetry"
+  },
+  "dataExportClearAllKeepsOther": "NodeDex, nodes, channels, settings, keys and everything for other radios",
+  "@dataExportClearAllKeepsOther": {
+    "description": "Clear-all keeps: everything else"
   },
   "dataExportClearAllMessages": "all messages",
   "@dataExportClearAllMessages": {

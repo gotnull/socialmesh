@@ -134,10 +134,46 @@ abstract class AppLocalizations {
   /// **'Kept for 12 months after last seen'**
   String get nodedexHistoryAreasValue;
 
+  /// Final confirm deletes: areas not seen for 12 months
+  ///
+  /// In en, this message translates to:
+  /// **'Areas not seen for 12 months'**
+  String get nodedexHistoryConfirmDeletesAreas;
+
+  /// Final confirm deletes: positions older than 90 days
+  ///
+  /// In en, this message translates to:
+  /// **'Positions older than 90 days'**
+  String get nodedexHistoryConfirmDeletesPositions;
+
+  /// Final confirm deletes: old presence history
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history older than 30 days'**
+  String get nodedexHistoryConfirmDeletesPresence;
+
+  /// Final confirm changes: older exact positions are rounded
+  ///
+  /// In en, this message translates to:
+  /// **'Exact older positions, rounded to about 110 m'**
+  String get nodedexHistoryConfirmDeletesRounding;
+
+  /// Final confirm keeps: encounter times and signal readings
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter times, signal readings and history inside the limits'**
+  String get nodedexHistoryConfirmKeepsEncounters;
+
+  /// Final confirm keeps: nodes, tags, notes, groups
+  ///
+  /// In en, this message translates to:
+  /// **'Your nodes, tags, notes and groups'**
+  String get nodedexHistoryConfirmKeepsNodes;
+
   /// Final confirmation explaining the irreversible deletion
   ///
   /// In en, this message translates to:
-  /// **'Presence history, positions and areas recorded before this update that fall outside these limits will be permanently deleted or rounded. This cannot be undone.'**
+  /// **'This applies to history recorded before this update. It cannot be undone.'**
   String get nodedexHistoryConfirmMessage;
 
   /// Final confirmation title before permanently applying the limits
@@ -27926,6 +27962,12 @@ abstract class AppLocalizations {
   /// **'Deletion failed. Please try again or contact support.'**
   String get profileDeletionFailed;
 
+  /// Account deletion stopped because some server data could not be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was not deleted, because some of your data on our servers could not be removed. Part of it may already be gone. Your account and the data on this phone are unchanged. Try again.'**
+  String get profileDeletionIncomplete;
+
   /// Text displayed in user profile
   ///
   /// In en, this message translates to:
@@ -30341,26 +30383,86 @@ abstract class AppLocalizations {
   /// Confirm label for the clear all data sheet.
   ///
   /// In en, this message translates to:
-  /// **'Clear All'**
+  /// **'Clear data'**
   String get settingsClearAllDataLabel;
-
-  /// Body of the clear all data confirmation sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'This will delete ALL app data: messages, nodes, NodeDex and its Cloud Sync copy, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.'**
-  String get settingsClearAllDataMessage;
 
   /// Success snackbar after clearing all app data.
   ///
   /// In en, this message translates to:
-  /// **'All data cleared successfully'**
+  /// **'App data cleared from this phone, and the NodeDex cloud copy deleted.'**
   String get settingsClearAllDataSuccess;
 
   /// Title of the clear all data confirmation sheet.
   ///
   /// In en, this message translates to:
-  /// **'Clear All Data'**
+  /// **'Clear app data'**
   String get settingsClearAllDataTitle;
+
+  /// Opt-in switch to also delete keys and credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete keys and credentials'**
+  String get settingsClearAppDataDeleteKeysOption;
+
+  /// Clear app data deletes: automations
+  ///
+  /// In en, this message translates to:
+  /// **'Automations'**
+  String get settingsClearAppDataDeletesAutomations;
+
+  /// Clear app data deletes: messages, nodes and channels of the current radio
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, nodes and channels for the radio in use'**
+  String get settingsClearAppDataDeletesMessages;
+
+  /// Clear app data deletes: NodeDex on every radio and its cloud copy
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex for every radio, and its Cloud Sync copy'**
+  String get settingsClearAppDataDeletesNodeDex;
+
+  /// Clear app data deletes: app settings; setup runs again
+  ///
+  /// In en, this message translates to:
+  /// **'App settings and preferences. Setup runs again the next time you open the app.'**
+  String get settingsClearAppDataDeletesSettings;
+
+  /// Result when cleared while signed out
+  ///
+  /// In en, this message translates to:
+  /// **'App data cleared from this phone. You\'re signed out, so nothing in the cloud was changed.'**
+  String get settingsClearAppDataDoneSignedOut;
+
+  /// Introduction of the Clear app data confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes this data from this phone. Nothing on your radio changes.'**
+  String get settingsClearAppDataIntro;
+
+  /// Clear app data keeps: account, subscription and radio settings
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, subscription and the settings on your radio'**
+  String get settingsClearAppDataKeepsAccount;
+
+  /// Clear app data keeps: settings saved to the account, which return
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved to your account. They return the next time you open the app while signed in.'**
+  String get settingsClearAppDataKeepsCloudSettings;
+
+  /// Clear app data keeps: keys and credentials unless the option is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Keys and credentials, unless you choose to delete them below'**
+  String get settingsClearAppDataKeepsKeys;
+
+  /// Clear app data keeps: everything else on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else on this phone, including messages and nodes of other radios, telemetry, routes, waypoints, TAK, file transfers, MeshCore data, incidents, tasks and widgets'**
+  String get settingsClearAppDataKeepsOther;
 
   /// Confirm label for the clear messages sheet.
   ///
@@ -30385,6 +30487,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear Messages'**
   String get settingsClearMessagesTitle;
+
+  /// Keys deleted: translation and IFTTT API keys
+  ///
+  /// In en, this message translates to:
+  /// **'Translation and IFTTT API keys'**
+  String get settingsDeleteKeysApiKeys;
+
+  /// Button that confirms deleting keys
+  ///
+  /// In en, this message translates to:
+  /// **'Delete keys'**
+  String get settingsDeleteKeysConfirm;
+
+  /// Keys deleted: direct-message private key backups
+  ///
+  /// In en, this message translates to:
+  /// **'Backups of each radio\'s direct-message private key'**
+  String get settingsDeleteKeysDmBackups;
+
+  /// Keys deleted: SocialMesh identity keys
+  ///
+  /// In en, this message translates to:
+  /// **'SocialMesh identity keys'**
+  String get settingsDeleteKeysIdentity;
+
+  /// Warning that deleted keys cannot be recovered
+  ///
+  /// In en, this message translates to:
+  /// **'These are stored only on this phone and cannot be recovered once deleted. You\'ll need to enter API keys and credentials again.'**
+  String get settingsDeleteKeysIntro;
+
+  /// Keys deleted: MQTT server credentials
+  ///
+  /// In en, this message translates to:
+  /// **'MQTT server credentials'**
+  String get settingsDeleteKeysMqtt;
+
+  /// Keys deleted: TAK certificates
+  ///
+  /// In en, this message translates to:
+  /// **'TAK certificates'**
+  String get settingsDeleteKeysTak;
+
+  /// Title of the separate confirmation for deleting keys
+  ///
+  /// In en, this message translates to:
+  /// **'Delete keys and credentials?'**
+  String get settingsDeleteKeysTitle;
+
+  /// Heading for the list of what a deletion removes
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get settingsDeletionDeletesHeading;
+
+  /// Heading for the list of what a deletion keeps
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get settingsDeletionKeepsHeading;
 
   /// Row label in the device information sheet.
   ///
@@ -30692,28 +30854,58 @@ abstract class AppLocalizations {
   /// **'Remote admin requires the target node to have your public key in its Admin Keys list.'**
   String get settingsRemoteAdminWarning;
 
+  /// Reset deletes: messages and node list of the current radio
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and the node list for the radio in use'**
+  String get settingsResetLocalDataDeletes;
+
+  /// Error when resetting messages and nodes fails
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and nodes could not be fully reset. Try again.'**
+  String get settingsResetLocalDataFailed;
+
+  /// Explains that nodes and channels reload from the radio
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes and channels reload from your radio the next time it connects.'**
+  String get settingsResetLocalDataFootnote;
+
+  /// When to reset messages and nodes
+  ///
+  /// In en, this message translates to:
+  /// **'Use this when nodes show the wrong status or messages look wrong.'**
+  String get settingsResetLocalDataIntro;
+
+  /// Reset keeps: everything else
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex, automations, keys and everything for other radios'**
+  String get settingsResetLocalDataKeepsOther;
+
+  /// Reset keeps: settings and preferences
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, theme and preferences'**
+  String get settingsResetLocalDataKeepsSettings;
+
   /// Confirm label for the reset local data sheet.
   ///
   /// In en, this message translates to:
   /// **'Reset'**
   String get settingsResetLocalDataLabel;
 
-  /// Body of the reset local data confirmation sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'This will clear all messages and node data, forcing a fresh sync from your device on next connection.\n\nYour settings, theme, and preferences will be kept.\n\nUse this if nodes show incorrect status or messages appear wrong.'**
-  String get settingsResetLocalDataMessage;
-
   /// Success snackbar after resetting local data.
   ///
   /// In en, this message translates to:
-  /// **'Local data reset. Reconnect to sync fresh data.'**
+  /// **'Messages and nodes reset. Reconnect to reload nodes from your radio.'**
   String get settingsResetLocalDataSuccess;
 
   /// Title of the reset local data confirmation sheet.
   ///
   /// In en, this message translates to:
-  /// **'Reset Local Data'**
+  /// **'Reset messages and nodes'**
   String get settingsResetLocalDataTitle;
 
   /// Subtitle for the auto-accept transfers search item.
@@ -30779,7 +30971,7 @@ abstract class AppLocalizations {
   /// Subtitle for the clear all data search item.
   ///
   /// In en, this message translates to:
-  /// **'Delete messages, settings, and keys'**
+  /// **'Messages, NodeDex, automations and settings'**
   String get settingsSearchClearAllDataSubtitle;
 
   /// Subtitle for the clear all messages search item.
@@ -30977,13 +31169,13 @@ abstract class AppLocalizations {
   /// Subtitle for the reset local data search item.
   ///
   /// In en, this message translates to:
-  /// **'Clear all local app data'**
+  /// **'For the radio in use. Nodes reload from your radio.'**
   String get settingsSearchResetLocalDataSubtitle;
 
   /// Title for the reset local data search item.
   ///
   /// In en, this message translates to:
-  /// **'Reset local data'**
+  /// **'Reset messages and nodes'**
   String get settingsSearchResetLocalDataTitle;
 
   /// Subtitle for the ringtone pack search item.
@@ -31313,13 +31505,13 @@ abstract class AppLocalizations {
   /// Subtitle of the clear all data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Delete messages, settings, and keys'**
+  /// **'Messages, NodeDex, automations and settings'**
   String get settingsTileClearAllDataSubtitle;
 
   /// Title of the clear all data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Clear all data'**
+  /// **'Clear app data'**
   String get settingsTileClearAllDataTitle;
 
   /// Subtitle of the clear message history settings tile.
@@ -31841,13 +32033,13 @@ abstract class AppLocalizations {
   /// Subtitle of the reset local data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Clear messages and nodes, keep settings'**
+  /// **'For the radio in use. Nodes reload from your radio.'**
   String get settingsTileResetLocalDataSubtitle;
 
   /// Title of the reset local data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Reset local data'**
+  /// **'Reset messages and nodes'**
   String get settingsTileResetLocalDataTitle;
 
   /// Subtitle of the routes tools tile.
@@ -45733,13 +45925,13 @@ abstract class AppLocalizations {
   /// UI text: data export clear all
   ///
   /// In en, this message translates to:
-  /// **'Clear All Data'**
+  /// **'Clear everything on this screen'**
   String get dataExportClearAll;
 
   /// Subtitle or secondary text
   ///
   /// In en, this message translates to:
-  /// **'Delete all stored telemetry, routes, and logs'**
+  /// **'Messages, telemetry, positions, routes, traceroutes and automations'**
   String get dataExportClearAllSubtitle;
 
   /// UI text: data export info text
@@ -45799,14 +45991,8 @@ abstract class AppLocalizations {
   /// Screen or section title
   ///
   /// In en, this message translates to:
-  /// **'Clear All Data?'**
+  /// **'Clear everything on this screen?'**
   String get dataExportClearAllConfirmTitle;
-
-  /// Confirmation dialog text
-  ///
-  /// In en, this message translates to:
-  /// **'This will permanently delete ALL stored data including telemetry, routes, and automation logs. This action cannot be undone.'**
-  String get dataExportClearAllConfirmMsg;
 
   /// Confirmation dialog text
   ///
@@ -45837,6 +46023,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All data cleared'**
   String get dataExportAllDataCleared;
+
+  /// Introduction of the Data Export clear-all confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes these records from this phone. Messages, telemetry, positions, routes and traceroutes are cleared for the radio in use.'**
+  String get dataExportClearAllIntro;
+
+  /// Clear-all deletes: automation rules and log
+  ///
+  /// In en, this message translates to:
+  /// **'Automation rules and their run log'**
+  String get dataExportClearAllItemAutomations;
+
+  /// Clear-all deletes: messages
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get dataExportClearAllItemMessages;
+
+  /// Clear-all deletes: position logs
+  ///
+  /// In en, this message translates to:
+  /// **'Position logs'**
+  String get dataExportClearAllItemPositions;
+
+  /// Clear-all deletes: routes and traceroutes
+  ///
+  /// In en, this message translates to:
+  /// **'Routes and traceroutes'**
+  String get dataExportClearAllItemRoutes;
+
+  /// Clear-all deletes: telemetry
+  ///
+  /// In en, this message translates to:
+  /// **'Device, environment, air quality and power telemetry'**
+  String get dataExportClearAllItemTelemetry;
+
+  /// Clear-all keeps: everything else
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex, nodes, channels, settings, keys and everything for other radios'**
+  String get dataExportClearAllKeepsOther;
 
   /// UI text: data export clear all messages
   ///
