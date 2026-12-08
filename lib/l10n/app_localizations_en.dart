@@ -13885,9 +13885,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodedexActivityTimelineTitle => 'Activity Timeline';
 
   @override
-  String get nodedexAddToAppleWallet => 'Add to Apple Wallet';
-
-  @override
   String get nodedexAdditionalTraits => 'Additional Traits';
 
   @override
@@ -16092,15 +16089,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexViewProfile => 'View profile';
-
-  @override
-  String get nodedexWalletCouldNotAdd => 'Could not add to Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotOpen => 'Could not open Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotPublish => 'Could not publish sigil card';
 
   @override
   String get nodesScreenConnectedDevice => 'Connected Device';

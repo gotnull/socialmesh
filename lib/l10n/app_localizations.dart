@@ -23023,12 +23023,6 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Add to Apple Wallet'**
-  String get nodedexAddToAppleWallet;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
   /// **'Additional Traits'**
   String get nodedexAdditionalTraits;
 
@@ -26305,24 +26299,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View profile'**
   String get nodedexViewProfile;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
-  /// **'Could not add to Apple Wallet'**
-  String get nodedexWalletCouldNotAdd;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open Apple Wallet'**
-  String get nodedexWalletCouldNotOpen;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
-  /// **'Could not publish sigil card'**
-  String get nodedexWalletCouldNotPublish;
 
   /// Label in long-press menu for the connected device.
   ///

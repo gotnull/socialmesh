@@ -14073,9 +14073,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nodedexActivityTimelineTitle => 'Aktivitätsverlauf';
 
   @override
-  String get nodedexAddToAppleWallet => 'Zu Apple Wallet hinzufügen';
-
-  @override
   String get nodedexAdditionalTraits => 'Weitere Merkmale';
 
   @override
@@ -16294,18 +16291,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nodedexViewProfile => 'Profil anzeigen';
-
-  @override
-  String get nodedexWalletCouldNotAdd =>
-      'Konnte nicht zur Apple Wallet hinzugefügt werden';
-
-  @override
-  String get nodedexWalletCouldNotOpen =>
-      'Apple Wallet konnte nicht geöffnet werden';
-
-  @override
-  String get nodedexWalletCouldNotPublish =>
-      'Sigil-Karte konnte nicht veröffentlicht werden';
 
   @override
   String get nodesScreenConnectedDevice => 'Verbundenes Gerät';

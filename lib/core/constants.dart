@@ -25,15 +25,6 @@ class AppUrls {
   static String get worldMeshApiUrl =>
       dotenv.env['WORLD_MESH_API_URL'] ?? 'https://api.socialmesh.app';
 
-  /// Sigil API URL - node identity card snapshots (NodeDex backend).
-  /// Default: api.socialmesh.app. Override via .env to Railway domain
-  /// until the API gateway is deployed.
-  static String get sigilApiUrl =>
-      dotenv.env['SIGIL_API_URL'] ?? 'https://api.socialmesh.app';
-
-  /// Sigil API key (authenticates POST requests)
-  static String get sigilApiKey => dotenv.env['SIGIL_API_KEY'] ?? '';
-
   /// Aether API URL - shared flight snapshots.
   /// Default: api.socialmesh.app. Override via .env to Railway domain
   /// until the API gateway is deployed.
@@ -518,19 +509,6 @@ class AppFeatureFlags {
   static bool get isSocialEnabled {
     try {
       final raw = dotenv.env['SOCIAL_ENABLED']?.toLowerCase().trim();
-      return raw == 'true' || raw == '1';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  /// Whether the Apple Wallet sigil card feature is enabled.
-  /// Set `APPLE_WALLET_ENABLED=true` in `.env` to enable.
-  /// Default: false - wallet button is hidden until the Sigil API
-  /// wallet endpoint is production-ready.
-  static bool get isAppleWalletEnabled {
-    try {
-      final raw = dotenv.env['APPLE_WALLET_ENABLED']?.toLowerCase().trim();
       return raw == 'true' || raw == '1';
     } catch (_) {
       return false;

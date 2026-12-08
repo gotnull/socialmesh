@@ -17,7 +17,6 @@
 // - Static SigilCard inside a RepaintBoundary for image capture
 //   (animations would produce inconsistent frames).
 
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -26,10 +25,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/l10n/l10n_extension.dart';
@@ -130,7 +127,6 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
     with LifecycleSafeMixin<_SigilCardSheetContent> {
   final GlobalKey _captureKey = GlobalKey();
   bool _isSharing = false;
-  bool _isAddingToWallet = false;
 
   @override
   Widget build(BuildContext context) {
@@ -262,50 +258,6 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
               ),
             ),
           ),
-
-        // --- Add to Apple Wallet button (iOS only, feature-flagged) ---
-        if (Platform.isIOS && AppFeatureFlags.isAppleWalletEnabled) ...[
-          const SizedBox(height: AppTheme.spacing10),
-          if (_isAddingToWallet)
-            const SizedBox(
-              height: 48,
-              child: Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-              ),
-            )
-          else
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _addToAppleWallet,
-                icon: const Icon(Icons.wallet, size: 18),
-                label: Text(
-                  context.l10n.nodedexAddToAppleWallet,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(
-                    color: context.textTertiary.withValues(alpha: 0.3),
-                  ),
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTheme.radius12),
-                  ),
-                  textStyle: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: AppTheme.fontFamily,
-                  ),
-                ),
-              ),
-            ),
-        ],
 
         // Bottom safe area padding so button text is never clipped
         SizedBox(height: MediaQuery.of(context).padding.bottom),
@@ -538,114 +490,6 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
       if (mounted) {
         setState(() => _isSharing = false);
       }
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Apple Wallet
-  // ---------------------------------------------------------------------------
-
-  Future<void> _addToAppleWallet() async {
-    if (_isAddingToWallet) return;
-
-    AppLogging.nodeDex(
-      'Add to Apple Wallet initiated for node ${widget.entry.nodeNum}',
-    );
-
-    setState(() => _isAddingToWallet = true);
-
-    try {
-      // A wallet pass needs a published card: publish only on this tap.
-      final sigilId = await _publishAndGetId();
-
-      if (!mounted) return;
-
-      if (sigilId == null) {
-        showErrorSnackBar(context, context.l10n.nodedexWalletCouldNotPublish);
-        return;
-      }
-
-      // Open the wallet pass URL in Safari - iOS will detect the
-      // .pkpass MIME type and present the "Add to Wallet" dialog.
-      final walletUrl = Uri.parse(
-        '${AppUrls.sigilApiUrl}/api/sigil/$sigilId/wallet',
-      );
-
-      AppLogging.nodeDex('Opening wallet pass URL: $walletUrl');
-
-      final launched = await launchUrl(
-        walletUrl,
-        mode: LaunchMode.externalApplication,
-      );
-
-      if (!launched && mounted) {
-        showErrorSnackBar(context, context.l10n.nodedexWalletCouldNotOpen);
-      }
-    } catch (e, stack) {
-      AppLogging.nodeDex(
-        'Add to Wallet failed for node ${widget.entry.nodeNum}: $e\n$stack',
-      );
-      if (!mounted) return;
-      showErrorSnackBar(context, context.l10n.nodedexWalletCouldNotAdd);
-    } finally {
-      if (mounted) {
-        setState(() => _isAddingToWallet = false);
-      }
-    }
-  }
-
-  /// Publish the sigil card and return just the ID (not the full URL).
-  Future<String?> _publishAndGetId() async {
-    final entry = widget.entry;
-    final payload = <String, dynamic>{
-      'nodeNum': entry.nodeNum,
-      'displayName': widget.publicName,
-      'hexId': widget.hexId,
-      'trait': widget.traitResult.primary.name,
-      'encounterCount': entry.encounterCount,
-      'messageCount': entry.messageCount,
-      'coSeenCount': entry.coSeenCount,
-      'ageDays': entry.age.inDays,
-    };
-
-    if (entry.maxDistanceSeen != null) {
-      payload['maxDistance'] = entry.maxDistanceSeen!.round();
-    }
-    if (entry.bestSnr != null) {
-      payload['bestSnr'] = entry.bestSnr;
-    }
-    if (widget.role != null && widget.role!.isNotEmpty) {
-      payload['role'] = widget.role;
-    }
-    if (widget.hardwareModel != null && widget.hardwareModel!.isNotEmpty) {
-      payload['hardwareModel'] = widget.hardwareModel;
-    }
-    if (widget.firmwareVersion != null && widget.firmwareVersion!.isNotEmpty) {
-      payload['firmwareVersion'] = widget.firmwareVersion;
-    }
-
-    try {
-      final uri = Uri.parse('${AppUrls.sigilApiUrl}/api/sigil');
-      final response = await http
-          .post(
-            uri,
-            headers: {
-              'Content-Type': 'application/json',
-              if (AppUrls.sigilApiKey.isNotEmpty)
-                'X-API-Key': AppUrls.sigilApiKey,
-            },
-            body: jsonEncode(payload),
-          )
-          .timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 201) {
-        final body = jsonDecode(response.body) as Map<String, dynamic>;
-        return body['id'] as String?;
-      }
-      return null;
-    } catch (e) {
-      AppLogging.nodeDex('Sigil API publish failed for wallet: $e');
-      return null;
     }
   }
 

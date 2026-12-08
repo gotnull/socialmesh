@@ -15780,9 +15780,6 @@
   "@nodedexActivityTimelineTitle": {
     "description": "Title for the node management screen"
   },
-  "@nodedexAddToAppleWallet": {
-    "description": "Text displayed in node management"
-  },
   "@nodedexAdditionalTraits": {
     "description": "Text displayed in node management"
   },
@@ -18070,15 +18067,6 @@
     "description": "Label in node management"
   },
   "@nodedexViewProfile": {
-    "description": "Text displayed in node management"
-  },
-  "@nodedexWalletCouldNotAdd": {
-    "description": "Text displayed in node management"
-  },
-  "@nodedexWalletCouldNotOpen": {
-    "description": "Text displayed in node management"
-  },
-  "@nodedexWalletCouldNotPublish": {
     "description": "Text displayed in node management"
   },
   "@nodesScreenConnectedDevice": {
@@ -32927,7 +32915,6 @@
   "nodedexActiveDaysOf14": "{count}/14 dias",
   "nodedexActiveNow": "ativo agora",
   "nodedexActivityTimelineTitle": "Linha do tempo de atividade",
-  "nodedexAddToAppleWallet": "Adicionar ao Apple Wallet",
   "nodedexAdditionalTraits": "Características adicionais",
   "nodedexAgeDiscoveredDaysAgo": "descoberto há {days}d",
   "nodedexAgeDiscoveredMonthsAgo": "descoberto há {months}m",
@@ -33545,9 +33532,6 @@
   "nodedexUnknownRegion": "Região desconhecida",
   "nodedexUptimeLabel": "Tempo ativo",
   "nodedexViewProfile": "Ver perfil",
-  "nodedexWalletCouldNotAdd": "Não foi possível adicionar ao Apple Wallet",
-  "nodedexWalletCouldNotOpen": "Não foi possível abrir o Apple Wallet",
-  "nodedexWalletCouldNotPublish": "Não foi possível publicar o cartão sigil",
   "nodesScreenConnectedDevice": "Dispositivo conectado",
   "roleFilterAll": "Todas as funções",
   "roleClient": "Cliente",

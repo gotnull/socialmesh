@@ -14079,9 +14079,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get nodedexActivityTimelineTitle => 'Хронологія активності';
 
   @override
-  String get nodedexAddToAppleWallet => 'Додати до Apple Wallet';
-
-  @override
   String get nodedexAdditionalTraits => 'Додаткові риси';
 
   @override
@@ -16295,16 +16292,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get nodedexViewProfile => 'Переглянути профіль';
-
-  @override
-  String get nodedexWalletCouldNotAdd => 'Не вдалося додати до Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotOpen => 'Не вдалося відкрити Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotPublish =>
-      'Не вдалося опублікувати картку Sigil';
 
   @override
   String get nodesScreenConnectedDevice => 'Підключений пристрій';

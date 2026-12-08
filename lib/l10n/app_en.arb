@@ -18198,10 +18198,6 @@
   "@nodedexActivityTimelineTitle": {
     "description": "Title for the node management screen"
   },
-  "nodedexAddToAppleWallet": "Add to Apple Wallet",
-  "@nodedexAddToAppleWallet": {
-    "description": "Text displayed in node management"
-  },
   "nodedexAdditionalTraits": "Additional Traits",
   "@nodedexAdditionalTraits": {
     "description": "Text displayed in node management"
@@ -21108,18 +21104,6 @@
   },
   "nodedexViewProfile": "View profile",
   "@nodedexViewProfile": {
-    "description": "Text displayed in node management"
-  },
-  "nodedexWalletCouldNotAdd": "Could not add to Apple Wallet",
-  "@nodedexWalletCouldNotAdd": {
-    "description": "Text displayed in node management"
-  },
-  "nodedexWalletCouldNotOpen": "Could not open Apple Wallet",
-  "@nodedexWalletCouldNotOpen": {
-    "description": "Text displayed in node management"
-  },
-  "nodedexWalletCouldNotPublish": "Could not publish sigil card",
-  "@nodedexWalletCouldNotPublish": {
     "description": "Text displayed in node management"
   },
   "nodesScreenConnectedDevice": "Connected Device",

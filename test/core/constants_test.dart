@@ -94,10 +94,6 @@ void main() {
       test('worldMeshApiUrl defaults to api subdomain', () {
         expect(AppUrls.worldMeshApiUrl, 'https://api.socialmesh.app');
       });
-
-      test('sigilApiUrl defaults to sigil subdomain', () {
-        expect(AppUrls.sigilApiUrl, 'https://api.socialmesh.app');
-      });
     });
 
     group('App identifiers', () {
