@@ -27,6 +27,7 @@ import 'dart:math' as math;
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/logging.dart';
@@ -41,6 +42,7 @@ import '../models/nodedex_entry.dart';
 import '../models/observation_source.dart';
 
 import '../services/nodedex_database.dart';
+import '../services/nodedex_history_limits.dart';
 import '../services/nodedex_sqlite_store.dart';
 import '../services/nodedex_sync_service.dart';
 import '../services/node_summary_engine.dart';
@@ -137,7 +139,8 @@ final nodeDexStoreProvider = FutureProvider<NodeDexSqliteStore>((ref) async {
   await store.init();
   // Auto-prune excess entries (>10,000) on startup
   await store.pruneExcessEntries();
-  await store.applyRetentionLimits();
+  final limits = NodeDexHistoryLimits(await SharedPreferences.getInstance());
+  await store.applyRetentionLimits(protectBefore: await limits.protectBefore());
   // Upload rows left queued from builds that still uploaded are never sent.
   if (!AppFeatureFlags.isNodeDexCloudUploadEnabled) {
     await store.purgeQueuedUploads();
@@ -601,8 +604,10 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
           distance: isOwnNode ? null : node.distance,
           snr: isOwnNode ? null : node.snr,
           rssi: isOwnNode ? null : node.rssi,
-          latitude: node.hasPosition ? node.latitude : null,
-          longitude: node.hasPosition ? node.longitude : null,
+          // A position from the radio's stored node list or MQTT may be hours
+          // or days old, so only a live sighting records one.
+          latitude: isLive && node.hasPosition ? node.latitude : null,
+          longitude: isLive && node.hasPosition ? node.longitude : null,
           observedOnPreset: currentPreset,
           frequencyOffset: currentFreqOffset,
           observationSource: observationSource,
@@ -1186,6 +1191,20 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
     state = newState;
     _lastKnownState = newState;
     _store?.saveEntry(updatedEntry);
+  }
+
+  /// Apply the retention limits to all history, including history recorded
+  /// before they took effect. Irreversible; called only after the user
+  /// confirms. Pending saves are flushed first and the state reloaded after,
+  /// so the in-memory entries never write the old history back. A node saved
+  /// in the moment between the two keeps its older positions until the
+  /// limits run again at the next launch.
+  Future<void> applyHistoryLimitsToAll() async {
+    final store = _store;
+    if (store == null) return;
+    await store.flush();
+    await store.applyRetentionLimits();
+    await _reloadFromStore();
   }
 
   // ---------------------------------------------------------------------------

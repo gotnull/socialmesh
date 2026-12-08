@@ -110,6 +110,72 @@ abstract class AppLocalizations {
     Locale('uk'),
   ];
 
+  /// Shown once the limits apply to all NodeDex history
+  ///
+  /// In en, this message translates to:
+  /// **'These limits now apply to all of your NodeDex history, including history recorded before this update.'**
+  String get nodedexHistoryAppliedNote;
+
+  /// Button: apply the limits to history recorded before the update
+  ///
+  /// In en, this message translates to:
+  /// **'Apply limits to existing history'**
+  String get nodedexHistoryApplyExisting;
+
+  /// Row label: areas where nodes were seen
+  ///
+  /// In en, this message translates to:
+  /// **'Visited areas'**
+  String get nodedexHistoryAreasLabel;
+
+  /// Row value: areas are kept for 12 months after a node was last seen there
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for 12 months after last seen'**
+  String get nodedexHistoryAreasValue;
+
+  /// Final confirmation explaining the irreversible deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history, positions and areas recorded before this update that fall outside these limits will be permanently deleted or rounded. This cannot be undone.'**
+  String get nodedexHistoryConfirmMessage;
+
+  /// Final confirmation title before permanently applying the limits
+  ///
+  /// In en, this message translates to:
+  /// **'Apply limits to existing history?'**
+  String get nodedexHistoryConfirmTitle;
+
+  /// Explains that history recorded before the update is unchanged unless the user applies the limits
+  ///
+  /// In en, this message translates to:
+  /// **'History recorded before this update is not affected unless you apply these limits to it.'**
+  String get nodedexHistoryExistingNote;
+
+  /// Introduction in the NodeDex history sheet
+  ///
+  /// In en, this message translates to:
+  /// **'These are the limits NodeDex now uses for history about other people\'s radios. They apply automatically to new history.'**
+  String get nodedexHistoryIntro;
+
+  /// Row label: each node's latest position
+  ///
+  /// In en, this message translates to:
+  /// **'Latest position'**
+  String get nodedexHistoryLatestLabel;
+
+  /// Row value: the latest position is exact and removed after 90 days
+  ///
+  /// In en, this message translates to:
+  /// **'Exact location, removed after 90 days'**
+  String get nodedexHistoryLatestValue;
+
+  /// Confirmation after the history limits were applied to all NodeDex history
+  ///
+  /// In en, this message translates to:
+  /// **'History limits applied to all NodeDex history.'**
+  String get nodedexHistoryLimitsApplied;
+
   /// External front-end low-noise amplifier setting
   ///
   /// In en, this message translates to:
@@ -51593,7 +51659,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_cloud_sync
   ///
   /// In en, this message translates to:
-  /// **'Your NodeDex is stored on this device and survives app restarts, but **not** deleting the app or changing phones. It is not backed up to Cloud Sync.'**
+  /// **'Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync, and deleting the app deletes it. On Android it does not move to a new phone; on iPhone it moves only with an encrypted or iCloud backup.'**
   String get helpNodedexCloudSyncBubble;
 
   /// Help bubble text for step nodedex_sigil
@@ -51647,13 +51713,13 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_regions
   ///
   /// In en, this message translates to:
-  /// **'**Region History** records every regulatory region where this node has been observed. Useful for tracking mobile nodes across different areas.'**
+  /// **'**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Useful for tracking mobile nodes. NodeDex\'s history limits decide how long areas are kept.'**
   String get helpNodedexRegionsBubble;
 
   /// Help bubble text for step nodedex_encounters
   ///
   /// In en, this message translates to:
-  /// **'**Recent Encounters** is a timeline of when this node appeared on your mesh. Each entry shows the timestamp, signal quality, and range if GPS was available.'**
+  /// **'**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance, and NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.'**
   String get helpNodedexEncountersBubble;
 
   /// Help bubble text for step nodedex_activity_timeline
@@ -52073,25 +52139,25 @@ abstract class AppLocalizations {
   /// Section help text for social_tag in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A personal label you assign to categorise this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.'**
+  /// **'A personal label you assign to categorise this node. Social tags are stored only on this device and never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.'**
   String get helpNodeDexSectionSocialTag;
 
   /// Section help text for note in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A free-text note for anything you want to remember about this node. Notes are private, stored locally, and included in NodeDex exports.'**
+  /// **'A free-text note for anything you want to remember about this node. Notes are private and stored only on this device.'**
   String get helpNodeDexSectionNote;
 
   /// Section help text for regions in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Every regulatory region where this node has been observed. Region data is recorded from the node\'s configuration packets and helps track mobile nodes across different geographic areas.'**
+  /// **'The areas, about 110 km across, where this node broadcast a position while your radio heard it live. It helps track mobile nodes across different areas. NodeDex\'s history limits decide how long areas are kept.'**
   String get helpNodeDexSectionRegions;
 
   /// Section help text for encounters in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A chronological timeline of when this node appeared on your mesh. Each encounter records the timestamp, signal quality (SNR/RSSI), and distance if GPS coordinates were available on both sides. The most recent 10 encounters are shown.'**
+  /// **'A timeline of when your radio heard this node. Each encounter records the time, signal quality (SNR/RSSI), the distance between the radios when both positions were known, and the position the node broadcast, if any. NodeDex keeps up to 50 encounters and shows the most recent 10. History limits decide how long positions are kept.'**
   String get helpNodeDexSectionEncounters;
 
   /// Section help text for activity_timeline in nodeDexSectionHelp
@@ -52193,7 +52259,7 @@ abstract class AppLocalizations {
   /// Section help text for album_cloud_sync in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, but not deleting the app or changing phones.'**
+  /// **'Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, and deleting the app deletes it.'**
   String get helpNodeDexSectionAlbumCloudSync;
 
   /// Section help text for status in takSectionHelp
@@ -65012,6 +65078,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Observed via'**
   String get nodedexObservationSourceLabel;
+
+  /// Confirm button that applies the history limits to existing NodeDex history
+  ///
+  /// In en, this message translates to:
+  /// **'Apply limits'**
+  String get nodedexHistoryLimitsApply;
+
+  /// Button that keeps existing NodeDex history unchanged
+  ///
+  /// In en, this message translates to:
+  /// **'Keep existing history'**
+  String get nodedexHistoryLimitsKeep;
+
+  /// NodeDex menu item that opens the history limits sheet
+  ///
+  /// In en, this message translates to:
+  /// **'History limits'**
+  String get nodedexHistoryLimitsMenu;
+
+  /// Title of the one-time sheet about NodeDex history limits
+  ///
+  /// In en, this message translates to:
+  /// **'Your NodeDex history'**
+  String get nodedexHistoryLimitsTitle;
+
+  /// Row label: older positions
+  ///
+  /// In en, this message translates to:
+  /// **'Older positions'**
+  String get nodedexHistoryOlderLabel;
+
+  /// Row value: older positions are approximate and removed after 90 days
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate (about 110 m), removed after 90 days'**
+  String get nodedexHistoryOlderValue;
+
+  /// Row label: presence history retention
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history'**
+  String get nodedexHistoryPresenceLabel;
+
+  /// Row value: presence history is kept for 30 days
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get nodedexHistoryPresenceValue;
 
   /// Row label in the Radio Compatibility card showing relay distance. Value uses nodedexHopsAwayValue.
   ///

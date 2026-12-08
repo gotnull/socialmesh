@@ -229,52 +229,78 @@ class NodeDexSqliteStore {
   static const Duration regionRetention = Duration(days: 365);
   static const int olderPositionDecimals = 3;
 
-  /// Apply the retention limits above. Call on app launch, before entries
-  /// are loaded: saves rewrite child rows from the in-memory entries, so the
-  /// limits must reach the database before anything is cached.
-  Future<void> applyRetentionLimits({DateTime? now}) async {
+  // Rows written before [protectBefore] are left exactly as they are: the
+  // user decides once whether history recorded before the limits existed is
+  // trimmed (owner decision, 8th Dec 2026: never silently delete or modify
+  // existing local history).
+  String get _enc => NodeDexTables.encounters;
+  String get _lat => NodeDexTables.colEncLat;
+  String get _lon => NodeDexTables.colEncLon;
+  String get _ts => NodeDexTables.colEncTsMs;
+
+  // Sightings whose position is not the newest one recorded for the node.
+  String get _notNewestPosition =>
+      '${NodeDexTables.colEncId} NOT IN (SELECT e.${NodeDexTables.colEncId} ' // lint-allow: hardcoded-string
+      'FROM $_enc e WHERE e.$_ts = (SELECT MAX(n.$_ts) FROM $_enc n ' // lint-allow: hardcoded-string
+      'WHERE n.${NodeDexTables.colNodeNum} = e.${NodeDexTables.colNodeNum} ' // lint-allow: hardcoded-string
+      'AND n.$_lat IS NOT NULL AND n.$_lon IS NOT NULL))'; // lint-allow: hardcoded-string
+
+  String get _unrounded =>
+      '($_lat != ROUND($_lat, $olderPositionDecimals) ' // lint-allow: hardcoded-string
+      'OR $_lon != ROUND($_lon, $olderPositionDecimals))'; // lint-allow: hardcoded-string
+
+  /// Apply the retention limits above to rows recorded at or after
+  /// [protectBefore], or to every row when it is null. Call on app launch,
+  /// before entries are loaded, and through [NodeDexNotifier] when the user
+  /// applies the limits to older history: saves rewrite child rows from the
+  /// in-memory entries, so the limits must reach the database before
+  /// anything is cached.
+  Future<void> applyRetentionLimits({
+    DateTime? now,
+    DateTime? protectBefore,
+  }) async {
     final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
-    final enc = NodeDexTables.encounters;
-    final lat = NodeDexTables.colEncLat;
-    final lon = NodeDexTables.colEncLon;
-    final ts = NodeDexTables.colEncTsMs;
-    final node = NodeDexTables.colNodeNum;
-    final id = NodeDexTables.colEncId;
+    final fromMs = protectBefore?.millisecondsSinceEpoch ?? 0;
     try {
       late int presence, dropped, rounded, regions, observedFrom;
       await _db.transaction((txn) async {
         presence = await txn.delete(
           NodeDexTables.presenceTransitions,
-          where: '${NodeDexTables.colPtTsMs} < ?',
-          whereArgs: [nowMs - presenceRetention.inMilliseconds],
+          where:
+              '${NodeDexTables.colPtTsMs} < ? AND ${NodeDexTables.colPtTsMs} >= ?',
+          whereArgs: [nowMs - presenceRetention.inMilliseconds, fromMs],
         );
         dropped = await txn.rawUpdate(
-          'UPDATE $enc SET $lat = NULL, $lon = NULL ' // lint-allow: hardcoded-string
-          'WHERE $ts < ? AND ($lat IS NOT NULL OR $lon IS NOT NULL)', // lint-allow: hardcoded-string
-          [nowMs - sightingPositionRetention.inMilliseconds],
+          'UPDATE $_enc SET $_lat = NULL, $_lon = NULL ' // lint-allow: hardcoded-string
+          'WHERE $_ts < ? AND $_ts >= ? ' // lint-allow: hardcoded-string
+          'AND ($_lat IS NOT NULL OR $_lon IS NOT NULL)', // lint-allow: hardcoded-string
+          [nowMs - sightingPositionRetention.inMilliseconds, fromMs],
         );
         rounded = await txn.rawUpdate(
-          'UPDATE $enc SET $lat = ROUND($lat, ?), $lon = ROUND($lon, ?) ' // lint-allow: hardcoded-string
-          'WHERE $lat IS NOT NULL AND $lon IS NOT NULL ' // lint-allow: hardcoded-string
-          'AND ($lat != ROUND($lat, ?) OR $lon != ROUND($lon, ?)) ' // lint-allow: hardcoded-string
-          'AND $id NOT IN (SELECT e.$id FROM $enc e WHERE e.$ts = (' // lint-allow: hardcoded-string
-          'SELECT MAX(n.$ts) FROM $enc n WHERE n.$node = e.$node ' // lint-allow: hardcoded-string
-          'AND n.$lat IS NOT NULL AND n.$lon IS NOT NULL))', // lint-allow: hardcoded-string
-          List.filled(4, olderPositionDecimals),
+          'UPDATE $_enc SET $_lat = ROUND($_lat, ?), $_lon = ROUND($_lon, ?) ' // lint-allow: hardcoded-string
+          'WHERE $_ts >= ? AND $_lat IS NOT NULL AND $_lon IS NOT NULL ' // lint-allow: hardcoded-string
+          'AND $_unrounded AND $_notNewestPosition', // lint-allow: hardcoded-string
+          [olderPositionDecimals, olderPositionDecimals, fromMs],
         );
         final regionCutoff = nowMs - regionRetention.inMilliseconds;
+        final regionWhere =
+            '${NodeDexTables.colRegionLastSeenMs} < ? AND ${NodeDexTables.colRegionLastSeenMs} >= ?';
         regions = await txn.delete(
           NodeDexTables.seenRegions,
-          where: '${NodeDexTables.colRegionLastSeenMs} < ?',
-          whereArgs: [regionCutoff],
+          where: regionWhere,
+          whereArgs: [regionCutoff, fromMs],
         );
         observedFrom = await txn.delete(
           NodeDexTables.observedFromRegions,
-          where: '${NodeDexTables.colRegionLastSeenMs} < ?',
-          whereArgs: [regionCutoff],
+          where: regionWhere,
+          whereArgs: [regionCutoff, fromMs],
         );
       });
+      // Reload the cache now rather than leaving it empty: a save arriving
+      // while it is empty would rebuild it with that one entry, and every
+      // reader would then see a NodeDex holding only that node.
       _cache = null;
+      await loadAll();
       AppLogging.storage(
         'NodeDexSqliteStore: Retention removed $presence presence rows, '
         'dropped $dropped and rounded $rounded sighting positions, '
@@ -282,6 +308,46 @@ class NodeDexSqliteStore {
       );
     } catch (e) {
       AppLogging.storage('NodeDexSqliteStore: Retention error: $e');
+    }
+  }
+
+  /// How many rows recorded before [before] the retention limits would
+  /// delete or round if the user applied them to that older history.
+  Future<int> countHistoryOutsideLimits({
+    required DateTime before,
+    DateTime? now,
+  }) async {
+    final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    final beforeMs = before.millisecondsSinceEpoch;
+    try {
+      Future<int> count(String sql, List<Object> args) async =>
+          (await _db.rawQuery(sql, args)).first.values.first as int? ?? 0;
+      final regionCutoff = nowMs - regionRetention.inMilliseconds;
+      final last = NodeDexTables.colRegionLastSeenMs;
+      return await count(
+            'SELECT COUNT(*) FROM ${NodeDexTables.presenceTransitions} ' // lint-allow: hardcoded-string
+            'WHERE ${NodeDexTables.colPtTsMs} < ? AND ${NodeDexTables.colPtTsMs} < ?', // lint-allow: hardcoded-string
+            [nowMs - presenceRetention.inMilliseconds, beforeMs],
+          ) +
+          await count(
+            'SELECT COUNT(*) FROM $_enc WHERE $_ts < ? ' // lint-allow: hardcoded-string
+            'AND $_lat IS NOT NULL AND $_lon IS NOT NULL ' // lint-allow: hardcoded-string
+            'AND ($_ts < ? OR ($_unrounded AND $_notNewestPosition))', // lint-allow: hardcoded-string
+            [beforeMs, nowMs - sightingPositionRetention.inMilliseconds],
+          ) +
+          await count(
+            'SELECT COUNT(*) FROM ${NodeDexTables.seenRegions} ' // lint-allow: hardcoded-string
+            'WHERE $last < ? AND $last < ?', // lint-allow: hardcoded-string
+            [regionCutoff, beforeMs],
+          ) +
+          await count(
+            'SELECT COUNT(*) FROM ${NodeDexTables.observedFromRegions} ' // lint-allow: hardcoded-string
+            'WHERE $last < ? AND $last < ?', // lint-allow: hardcoded-string
+            [regionCutoff, beforeMs],
+          );
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Retention count error: $e');
+      return 0;
     }
   }
 

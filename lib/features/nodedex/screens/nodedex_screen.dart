@@ -25,7 +25,9 @@ import '../../../core/logging.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/widgets/animated_empty_state.dart';
 import '../../../core/widgets/app_bar_overflow_menu.dart';
+import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
+import '../../../utils/snackbar.dart';
 import '../../pet/widgets/pet_mini_preview.dart';
 import '../../../providers/accessibility_providers.dart';
 import '../../../core/units/distance_format.dart';
@@ -49,9 +51,12 @@ import '../models/nodedex_entry.dart';
 import '../models/observed_radio_preset.dart';
 import '../models/sigil_evolution.dart';
 import '../providers/node_groups_provider.dart';
+import '../providers/nodedex_history_limits_provider.dart';
 import '../providers/nodedex_providers.dart';
 import '../widgets/group_filter.dart';
+import '../widgets/nodedex_history_limits_sheet.dart';
 import 'manage_node_groups_screen.dart';
+import '../services/nodedex_history_limits.dart';
 import '../services/trust_score.dart';
 
 import '../../settings/settings_screen.dart';
@@ -76,7 +81,8 @@ class NodeDexScreen extends ConsumerStatefulWidget {
   ConsumerState<NodeDexScreen> createState() => _NodeDexScreenState();
 }
 
-class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
+class _NodeDexScreenState extends ConsumerState<NodeDexScreen>
+    with LifecycleSafeMixin<NodeDexScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _activeGroupId = groupFilterAll;
 
@@ -84,6 +90,58 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
   void initState() {
     super.initState();
     _searchController.text = ref.read(nodeDexSearchProvider);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _offerHistoryLimitsOnce(),
+    );
+  }
+
+  /// Asks once, when there is older history the limits would change, whether
+  /// to apply them to it. Nothing recorded before the limits took effect is
+  /// deleted or rounded without this confirmation.
+  Future<void> _offerHistoryLimitsOnce() async {
+    final limits = ref.read(nodeDexHistoryLimitsProvider.notifier);
+    final decision = await ref.read(nodeDexHistoryLimitsProvider.future);
+    if (decision != NodeDexHistoryLimitsDecision.undecided) return;
+    if (await limits.pendingCount() == 0) return;
+    if (!mounted) return;
+    await _confirmHistoryLimits();
+  }
+
+  /// Shows the history limits. Until they cover all history, the user picks
+  /// between keeping older history and applying the limits to it; applying
+  /// needs a second, explicit confirmation because it cannot be undone. Any
+  /// answer other than that confirmation keeps older history as it is.
+  Future<void> _confirmHistoryLimits() async {
+    final limits = ref.read(nodeDexHistoryLimitsProvider.notifier);
+    final applied =
+        ref.read(nodeDexHistoryLimitsProvider).asData?.value ==
+        NodeDexHistoryLimitsDecision.applied;
+    final l10n = context.l10n;
+    final choice = await NodeDexHistoryLimitsSheet.show(
+      context,
+      applied: applied,
+    );
+    if (applied || !mounted) return;
+    var confirmed = false;
+    if (choice == NodeDexHistoryLimitsChoice.apply) {
+      confirmed =
+          await AppBottomSheet.showConfirm(
+            context: context,
+            title: l10n.nodedexHistoryConfirmTitle,
+            message: l10n.nodedexHistoryConfirmMessage,
+            confirmLabel: l10n.nodedexHistoryLimitsApply,
+            cancelLabel: l10n.commonCancel,
+            isDestructive: true,
+          ) ==
+          true;
+    }
+    if (confirmed) {
+      await limits.applyToAll();
+      if (!mounted) return;
+      showSuccessSnackBar(context, l10n.nodedexHistoryLimitsApplied);
+    } else {
+      await limits.keep();
+    }
   }
 
   @override
@@ -197,6 +255,8 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
                         .startTour(
                           isAlbumMode ? 'nodedex_album' : 'nodedex_overview',
                         );
+                  case 'historyLimits':
+                    _confirmHistoryLimits();
                   case 'settings':
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -211,6 +271,15 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
                   child: ListTile(
                     leading: const Icon(Icons.help_outline),
                     title: Text(context.l10n.nodedexMenuHelp),
+                    contentPadding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'historyLimits',
+                  child: ListTile(
+                    leading: const Icon(Icons.history_toggle_off),
+                    title: Text(context.l10n.nodedexHistoryLimitsMenu),
                     contentPadding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
                   ),

@@ -1,4 +1,48 @@
 {
+  "nodedexHistoryAppliedNote": "These limits now apply to all of your NodeDex history, including history recorded before this update.",
+  "@nodedexHistoryAppliedNote": {
+    "description": "Shown once the limits apply to all NodeDex history"
+  },
+  "nodedexHistoryApplyExisting": "Apply limits to existing history",
+  "@nodedexHistoryApplyExisting": {
+    "description": "Button: apply the limits to history recorded before the update"
+  },
+  "nodedexHistoryAreasLabel": "Visited areas",
+  "@nodedexHistoryAreasLabel": {
+    "description": "Row label: areas where nodes were seen"
+  },
+  "nodedexHistoryAreasValue": "Kept for 12 months after last seen",
+  "@nodedexHistoryAreasValue": {
+    "description": "Row value: areas are kept for 12 months after a node was last seen there"
+  },
+  "nodedexHistoryConfirmMessage": "Presence history, positions and areas recorded before this update that fall outside these limits will be permanently deleted or rounded. This cannot be undone.",
+  "@nodedexHistoryConfirmMessage": {
+    "description": "Final confirmation explaining the irreversible deletion"
+  },
+  "nodedexHistoryConfirmTitle": "Apply limits to existing history?",
+  "@nodedexHistoryConfirmTitle": {
+    "description": "Final confirmation title before permanently applying the limits"
+  },
+  "nodedexHistoryExistingNote": "History recorded before this update is not affected unless you apply these limits to it.",
+  "@nodedexHistoryExistingNote": {
+    "description": "Explains that history recorded before the update is unchanged unless the user applies the limits"
+  },
+  "nodedexHistoryIntro": "These are the limits NodeDex now uses for history about other people's radios. They apply automatically to new history.",
+  "@nodedexHistoryIntro": {
+    "description": "Introduction in the NodeDex history sheet"
+  },
+  "nodedexHistoryLatestLabel": "Latest position",
+  "@nodedexHistoryLatestLabel": {
+    "description": "Row label: each node's latest position"
+  },
+  "nodedexHistoryLatestValue": "Exact location, removed after 90 days",
+  "@nodedexHistoryLatestValue": {
+    "description": "Row value: the latest position is exact and removed after 90 days"
+  },
+  "nodedexHistoryLimitsApplied": "History limits applied to all NodeDex history.",
+  "@nodedexHistoryLimitsApplied": {
+    "description": "Confirmation after the history limits were applied to all NodeDex history"
+  },
   "radioConfigFemLna": "FEM LNA",
   "@radioConfigFemLna": {
     "description": "External front-end low-noise amplifier setting"
@@ -39794,7 +39838,7 @@
   "@helpNodedexAtmosphereBubble": {
     "description": "Help bubble text for step nodedex_atmosphere"
   },
-  "helpNodedexCloudSyncBubble": "Your NodeDex is stored on this device and survives app restarts, but **not** deleting the app or changing phones. It is not backed up to Cloud Sync.",
+  "helpNodedexCloudSyncBubble": "Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync, and deleting the app deletes it. On Android it does not move to a new phone; on iPhone it moves only with an encrypted or iCloud backup.",
   "@helpNodedexCloudSyncBubble": {
     "description": "Help bubble text for step nodedex_cloud_sync"
   },
@@ -39830,11 +39874,11 @@
   "@helpNodedexNoteBubble": {
     "description": "Help bubble text for step nodedex_note"
   },
-  "helpNodedexRegionsBubble": "**Region History** records every regulatory region where this node has been observed. Useful for tracking mobile nodes across different areas.",
+  "helpNodedexRegionsBubble": "**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Useful for tracking mobile nodes. NodeDex's history limits decide how long areas are kept.",
   "@helpNodedexRegionsBubble": {
     "description": "Help bubble text for step nodedex_regions"
   },
-  "helpNodedexEncountersBubble": "**Recent Encounters** is a timeline of when this node appeared on your mesh. Each entry shows the timestamp, signal quality, and range if GPS was available.",
+  "helpNodedexEncountersBubble": "**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance, and NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.",
   "@helpNodedexEncountersBubble": {
     "description": "Help bubble text for step nodedex_encounters"
   },
@@ -40114,19 +40158,19 @@
   "@helpNodeDexSectionSignal": {
     "description": "Section help text for signal in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionSocialTag": "A personal label you assign to categorise this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.",
+  "helpNodeDexSectionSocialTag": "A personal label you assign to categorise this node. Social tags are stored only on this device and never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.",
   "@helpNodeDexSectionSocialTag": {
     "description": "Section help text for social_tag in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionNote": "A free-text note for anything you want to remember about this node. Notes are private, stored locally, and included in NodeDex exports.",
+  "helpNodeDexSectionNote": "A free-text note for anything you want to remember about this node. Notes are private and stored only on this device.",
   "@helpNodeDexSectionNote": {
     "description": "Section help text for note in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionRegions": "Every regulatory region where this node has been observed. Region data is recorded from the node's configuration packets and helps track mobile nodes across different geographic areas.",
+  "helpNodeDexSectionRegions": "The areas, about 110 km across, where this node broadcast a position while your radio heard it live. It helps track mobile nodes across different areas. NodeDex's history limits decide how long areas are kept.",
   "@helpNodeDexSectionRegions": {
     "description": "Section help text for regions in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionEncounters": "A chronological timeline of when this node appeared on your mesh. Each encounter records the timestamp, signal quality (SNR/RSSI), and distance if GPS coordinates were available on both sides. The most recent 10 encounters are shown.",
+  "helpNodeDexSectionEncounters": "A timeline of when your radio heard this node. Each encounter records the time, signal quality (SNR/RSSI), the distance between the radios when both positions were known, and the position the node broadcast, if any. NodeDex keeps up to 50 encounters and shows the most recent 10. History limits decide how long positions are kept.",
   "@helpNodeDexSectionEncounters": {
     "description": "Section help text for encounters in nodeDexSectionHelp"
   },
@@ -40194,7 +40238,7 @@
   "@helpNodeDexSectionAlbumPatina": {
     "description": "Section help text for album_patina in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionAlbumCloudSync": "Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, but not deleting the app or changing phones.",
+  "helpNodeDexSectionAlbumCloudSync": "Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, and deleting the app deletes it.",
   "@helpNodeDexSectionAlbumCloudSync": {
     "description": "Section help text for album_cloud_sync in nodeDexSectionHelp"
   },
@@ -49932,6 +49976,38 @@
   "nodedexObservationSourceLabel": "Observed via",
   "@nodedexObservationSourceLabel": {
     "description": "Row label in the Radio Compatibility card. Value is the transport classification of the latest observation (Direct RF, MQTT bridge, Relayed RF, Synced from device, or Unknown)."
+  },
+  "nodedexHistoryLimitsApply": "Apply limits",
+  "@nodedexHistoryLimitsApply": {
+    "description": "Confirm button that applies the history limits to existing NodeDex history"
+  },
+  "nodedexHistoryLimitsKeep": "Keep existing history",
+  "@nodedexHistoryLimitsKeep": {
+    "description": "Button that keeps existing NodeDex history unchanged"
+  },
+  "nodedexHistoryLimitsMenu": "History limits",
+  "@nodedexHistoryLimitsMenu": {
+    "description": "NodeDex menu item that opens the history limits sheet"
+  },
+  "nodedexHistoryLimitsTitle": "Your NodeDex history",
+  "@nodedexHistoryLimitsTitle": {
+    "description": "Title of the one-time sheet about NodeDex history limits"
+  },
+  "nodedexHistoryOlderLabel": "Older positions",
+  "@nodedexHistoryOlderLabel": {
+    "description": "Row label: older positions"
+  },
+  "nodedexHistoryOlderValue": "Approximate (about 110 m), removed after 90 days",
+  "@nodedexHistoryOlderValue": {
+    "description": "Row value: older positions are approximate and removed after 90 days"
+  },
+  "nodedexHistoryPresenceLabel": "Presence history",
+  "@nodedexHistoryPresenceLabel": {
+    "description": "Row label: presence history retention"
+  },
+  "nodedexHistoryPresenceValue": "30 days",
+  "@nodedexHistoryPresenceValue": {
+    "description": "Row value: presence history is kept for 30 days"
   },
   "nodedexHopsAwayLabel": "Hops away",
   "@nodedexHopsAwayLabel": {

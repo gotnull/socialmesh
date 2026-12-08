@@ -1084,6 +1084,82 @@ void main() {
       expect(loaded[2].longitude, 151.111111);
     });
 
+    test(
+      'a save straight after the limits never leaves a partial cache',
+      () async {
+        for (var n = 1; n <= 5; n++) {
+          await store.saveEntryImmediate(makeEntry(nodeNum: n));
+        }
+        await store.loadAll();
+
+        await store.applyRetentionLimits(now: now);
+        store.saveEntry(makeEntry(nodeNum: 3, encounterCount: 9));
+        final all = await store.loadAllAsMap();
+
+        expect(all.keys, unorderedEquals([1, 2, 3, 4, 5]));
+        expect(all[3]!.encounterCount, 9);
+      },
+    );
+
+    test('leaves history recorded before protectBefore untouched', () async {
+      final limitsStart = now.subtract(const Duration(days: 5));
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'active',
+        toState: 'stale',
+        timestamp: now.subtract(const Duration(days: 60)),
+      );
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 8,
+          encounters: [
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 120)),
+              latitude: -33.123456,
+              longitude: 151.654321,
+            ),
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 1)),
+              latitude: -33.5,
+              longitude: 151.5,
+            ),
+          ],
+          seenRegions: [
+            SeenRegion(
+              regionId: 'old',
+              label: 'old',
+              firstSeen: now.subtract(const Duration(days: 400)),
+              lastSeen: now.subtract(const Duration(days: 400)),
+              encounterCount: 1,
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        await store.countHistoryOutsideLimits(before: limitsStart, now: now),
+        3,
+        reason: 'one presence row, one old position, one old region',
+      );
+
+      await store.applyRetentionLimits(now: now, protectBefore: limitsStart);
+
+      expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+      final entry = (await store.getEntry(8))!;
+      final oldest = entry.encounters.reduce(
+        (a, b) => a.timestamp.isBefore(b.timestamp) ? a : b,
+      );
+      expect(oldest.latitude, -33.123456);
+      expect(entry.seenRegions.map((r) => r.regionId), ['old']);
+
+      await store.applyRetentionLimits(now: now);
+
+      expect(
+        await store.countHistoryOutsideLimits(before: limitsStart, now: now),
+        0,
+      );
+    });
+
     test('expires regions last seen more than 12 months ago', () async {
       SeenRegion region(String id, DateTime lastSeen) => SeenRegion(
         regionId: id,

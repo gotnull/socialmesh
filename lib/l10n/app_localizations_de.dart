@@ -10,6 +10,48 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get nodedexHistoryAppliedNote =>
+      'Diese Grenzen gelten jetzt für Ihren gesamten NodeDex-Verlauf, auch für den vor diesem Update aufgezeichneten.';
+
+  @override
+  String get nodedexHistoryApplyExisting =>
+      'Grenzen auf bestehenden Verlauf anwenden';
+
+  @override
+  String get nodedexHistoryAreasLabel => 'Besuchte Gebiete';
+
+  @override
+  String get nodedexHistoryAreasValue =>
+      '12 Monate nach der letzten Sichtung gespeichert';
+
+  @override
+  String get nodedexHistoryConfirmMessage =>
+      'Präsenzverlauf, Positionen und Gebiete von vor diesem Update, die außerhalb dieser Grenzen liegen, werden dauerhaft gelöscht oder gerundet. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get nodedexHistoryConfirmTitle =>
+      'Grenzen auf bestehenden Verlauf anwenden?';
+
+  @override
+  String get nodedexHistoryExistingNote =>
+      'Vor diesem Update aufgezeichneter Verlauf ist nicht betroffen, sofern Sie diese Grenzen nicht darauf anwenden.';
+
+  @override
+  String get nodedexHistoryIntro =>
+      'Das sind die Grenzen, die NodeDex jetzt für den Verlauf über die Funkgeräte anderer Personen verwendet. Sie gelten automatisch für neuen Verlauf.';
+
+  @override
+  String get nodedexHistoryLatestLabel => 'Neueste Position';
+
+  @override
+  String get nodedexHistoryLatestValue =>
+      'Genauer Standort, nach 90 Tagen entfernt';
+
+  @override
+  String get nodedexHistoryLimitsApplied =>
+      'Verlaufsgrenzen auf den gesamten NodeDex-Verlauf angewendet.';
+
+  @override
   String get radioConfigFemLna => 'FEM LNA';
 
   @override
@@ -31097,7 +31139,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Ihr NodeDex wird auf diesem Gerät gespeichert und übersteht App-Neustarts, aber **nicht** das Löschen der App oder einen Telefonwechsel. Er wird nicht über Cloud-Sync gesichert.';
+      'Ihr NodeDex wird auf diesem Gerät gespeichert und übersteht App-Neustarts. Er ist nicht Teil von Cloud-Sync, und das Löschen der App löscht ihn. Unter Android wird er nicht auf ein neues Telefon übertragen; auf dem iPhone nur mit einem verschlüsselten oder iCloud-Backup.';
 
   @override
   String get helpNodedexSigilBubble =>
@@ -31133,11 +31175,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      'Die **Regionshistorie** zeichnet jede regulatorische Region auf, in der dieser Knoten beobachtet wurde. Nützlich zur Verfolgung mobiler Knoten in verschiedenen Gebieten.';
+      '**Gebietsverlauf** listet die Gebiete von etwa 110 km Breite auf, in denen dieser Knoten eine Position gesendet hat, während Ihr Funkgerät ihn live empfing. Nützlich, um mobile Knoten zu verfolgen. Die Verlaufsgrenzen des NodeDex bestimmen, wie lange Gebiete gespeichert werden.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Letzte Begegnungen** ist eine Zeitachse, wann dieser Knoten in Ihrem Mesh erschienen ist. Jeder Eintrag zeigt den Zeitstempel, die Signalqualität und die Reichweite, wenn GPS verfügbar war.';
+      '**Letzte Begegnungen** ist eine Zeitleiste, wann Ihr Funkgerät diesen Knoten empfangen hat. Jeder Eintrag zeigt Zeit, Signalqualität und Entfernung, und NodeDex speichert auch die vom Knoten gesendete Position, falls vorhanden. Die Verlaufsgrenzen bestimmen, wie lange Positionen gespeichert werden.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -31417,19 +31459,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionSocialTag =>
-      'Eine persönliche Bezeichnung, die Sie vergeben, um diesen Knoten zu kategorisieren. Soziale Tags werden lokal gespeichert und in NodeDex-Exporten eingeschlossen, aber nie über das Mesh übertragen. Verwenden Sie sie, um Freunde, Relays, Basisstationen oder jede Kategorie zu markieren, die Ihnen hilft, Ihr Netzwerk zu organisieren.';
+      'Eine persönliche Kennzeichnung, mit der Sie diesen Knoten einordnen. Soziale Tags werden nur auf diesem Gerät gespeichert und nie über das Mesh übertragen. Markieren Sie damit Freunde, Relais, Basisstationen oder jede Kategorie, die Ihnen beim Ordnen Ihres Netzes hilft.';
 
   @override
   String get helpNodeDexSectionNote =>
-      'Eine Freitextnotiz für alles, was Sie sich über diesen Knoten merken möchten. Notizen sind privat, werden lokal gespeichert und in NodeDex-Exporten enthalten.';
+      'Eine Freitextnotiz für alles, was Sie sich über diesen Knoten merken möchten. Notizen sind privat und werden nur auf diesem Gerät gespeichert.';
 
   @override
   String get helpNodeDexSectionRegions =>
-      'Alle regulatorischen Regionen, in denen dieser Knoten beobachtet wurde. Regionsdaten werden aus den Konfigurationspaketen des Knotens aufgezeichnet und helfen dabei, mobile Knoten über verschiedene geografische Gebiete zu verfolgen.';
+      'Die Gebiete von etwa 110 km Breite, in denen dieser Knoten eine Position gesendet hat, während Ihr Funkgerät ihn live empfing. Das hilft, mobile Knoten über verschiedene Gebiete zu verfolgen. Die Verlaufsgrenzen des NodeDex bestimmen, wie lange Gebiete gespeichert werden.';
 
   @override
   String get helpNodeDexSectionEncounters =>
-      'Eine chronologische Zeitachse, wann dieser Knoten in Ihrem Mesh erschienen ist. Jede Begegnung zeichnet den Zeitstempel, die Signalqualität (SNR/RSSI) und die Entfernung auf, wenn GPS-Koordinaten auf beiden Seiten verfügbar waren. Die neuesten 10 Begegnungen werden angezeigt.';
+      'Eine Zeitleiste, wann Ihr Funkgerät diesen Knoten empfangen hat. Jede Begegnung speichert die Zeit, die Signalqualität (SNR/RSSI), die Entfernung zwischen den Funkgeräten, wenn beide Positionen bekannt waren, und die vom Knoten gesendete Position, falls vorhanden. NodeDex speichert bis zu 50 Begegnungen und zeigt die letzten 10. Die Verlaufsgrenzen bestimmen, wie lange Positionen gespeichert werden.';
 
   @override
   String get helpNodeDexSectionActivityTimeline =>
@@ -31496,7 +31538,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumCloudSync =>
-      'Ihr NodeDex-Album liegt auf diesem Gerät und ist nicht Teil von Cloud-Sync. Es übersteht App-Neustarts, aber nicht das Löschen der App oder einen Telefonwechsel.';
+      'Ihr NodeDex-Album liegt auf diesem Gerät und ist nicht Teil von Cloud-Sync. Es übersteht App-Neustarts, und das Löschen der App löscht es.';
 
   @override
   String get helpTakSectionStatus =>
@@ -39195,6 +39237,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nodedexObservationSourceLabel => 'Beobachtet über';
+
+  @override
+  String get nodedexHistoryLimitsApply => 'Grenzen anwenden';
+
+  @override
+  String get nodedexHistoryLimitsKeep => 'Bestehenden Verlauf behalten';
+
+  @override
+  String get nodedexHistoryLimitsMenu => 'Verlaufsgrenzen';
+
+  @override
+  String get nodedexHistoryLimitsTitle => 'Ihr NodeDex-Verlauf';
+
+  @override
+  String get nodedexHistoryOlderLabel => 'Ältere Positionen';
+
+  @override
+  String get nodedexHistoryOlderValue =>
+      'Ungefähr (etwa 110 m), nach 90 Tagen entfernt';
+
+  @override
+  String get nodedexHistoryPresenceLabel => 'Präsenzverlauf';
+
+  @override
+  String get nodedexHistoryPresenceValue => '30 Tage';
 
   @override
   String get nodedexHopsAwayLabel => 'Hops entfernt';

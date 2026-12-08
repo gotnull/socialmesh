@@ -19,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Position settings for a radio without GPS say when your phone supplies its location.
 - NodeDex no longer uploads entries to Cloud Sync, and the Cloud Sync screens and help no longer list NodeDex. NodeDex data that was stored in Cloud Sync has been deleted; the NodeDex on your devices is unchanged.
 - Clear All Data also clears NodeDex on this device, for every radio you have used, including NodeDex groups and the presence history, and deletes its Cloud Sync copy.
-- NodeDex keeps less history about other radios: presence history for 30 days, each node's newest position exactly, older positions rounded to about 110 metres and removed after 90 days, and regions for 12 months after a node was last seen there.
+- NodeDex keeps less history about other radios: presence history for 30 days, each node's latest position exactly and older positions rounded to about 110 metres, all positions removed after 90 days, and visited areas for 12 months after a node was last seen there. History recorded before the update stays as it is unless you apply the limits to it from NodeDex, History limits.
+- NodeDex records a node's position only when your radio hears it live, never from the radio's stored node list.
 - Sharing a Sigil Card sends only the card image made on your phone. Nothing is uploaded, and a nickname you gave the node is never sent to SocialMesh.
 - SocialMesh sends identity information over the radio only when you act, never in reply to a request from another node.
 - While file transfer is turned off, SocialMesh ignores incoming file offers and transfer packets.

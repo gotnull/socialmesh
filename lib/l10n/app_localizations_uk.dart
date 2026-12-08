@@ -10,6 +10,47 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get nodedexHistoryAppliedNote =>
+      'Тепер ці обмеження діють для всієї твоєї історії NodeDex, зокрема записаної до цього оновлення.';
+
+  @override
+  String get nodedexHistoryApplyExisting => 'Застосувати до наявної історії';
+
+  @override
+  String get nodedexHistoryAreasLabel => 'Відвідані області';
+
+  @override
+  String get nodedexHistoryAreasValue =>
+      'Зберігаються 12 місяців від останнього виявлення';
+
+  @override
+  String get nodedexHistoryConfirmMessage =>
+      'Історію присутності, позиції та області, записані до цього оновлення, що виходять за ці обмеження, буде назавжди видалено або округлено. Скасувати це неможливо.';
+
+  @override
+  String get nodedexHistoryConfirmTitle =>
+      'Застосувати обмеження до наявної історії?';
+
+  @override
+  String get nodedexHistoryExistingNote =>
+      'Історія, записана до цього оновлення, не змінюється, якщо ти не застосуєш до неї ці обмеження.';
+
+  @override
+  String get nodedexHistoryIntro =>
+      'Це обмеження, які NodeDex тепер використовує для історії про радіостанції інших людей. Вони автоматично діють для нової історії.';
+
+  @override
+  String get nodedexHistoryLatestLabel => 'Остання позиція';
+
+  @override
+  String get nodedexHistoryLatestValue =>
+      'Точне розташування, видаляється через 90 днів';
+
+  @override
+  String get nodedexHistoryLimitsApplied =>
+      'Обмеження застосовано до всієї історії NodeDex.';
+
+  @override
   String get radioConfigFemLna => 'FEM LNA';
 
   @override
@@ -31058,7 +31099,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Ваш NodeDex зберігається на цьому пристрої й переживає перезапуск застосунку, але **не** його видалення чи зміну телефону. Він не входить до резервної копії Cloud Sync.';
+      'Твій NodeDex зберігається на цьому пристрої й переживає перезапуск застосунку. Він не входить до Cloud Sync, а видалення застосунку видаляє і його. На Android він не переноситься на новий телефон; на iPhone переноситься лише із зашифрованою або iCloud-копією.';
 
   @override
   String get helpNodedexSigilBubble =>
@@ -31094,11 +31135,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**Історія регіонів** записує кожен регуляторний регіон, де спостерігався цей вузол. Корисно для відстеження мобільних вузлів у різних зонах.';
+      '**Історія регіонів** показує області завширшки близько 110 км, де цей вузол передавав позицію, поки твоя радіостанція приймала його наживо. Корисно для відстеження мобільних вузлів. Скільки зберігаються області, визначають обмеження історії NodeDex.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Останні зустрічі** - це хронологія появи цього вузла у вашій мережі. Кожен запис показує мітку часу, якість сигналу та діапазон, якщо GPS був доступний.';
+      '**Нещодавні зустрічі**: хронологія того, коли твоя радіостанція приймала цей вузол. У кожному записі вказано час, якість сигналу та відстань, а NodeDex також зберігає передану вузлом позицію, якщо він її надсилав. Скільки зберігаються позиції, визначають обмеження історії.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -31378,19 +31419,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionSocialTag =>
-      'Персональна мітка, яку ви призначаєте для категоризації цього вузла. Соціальні теги зберігаються локально та включаються до експорту NodeDex, але ніколи не передаються через мережу. Використовуйте їх для позначення друзів, ретрансляторів, базових станцій або будь-якої категорії для організації вашої мережі.';
+      'Особиста мітка, яку ти призначаєш, щоб класифікувати цей вузол. Соціальні мітки зберігаються лише на цьому пристрої й ніколи не передаються мережею. Використовуй їх, щоб позначати друзів, ретранслятори, базові станції чи будь-яку категорію, що допомагає впорядкувати твою мережу.';
 
   @override
   String get helpNodeDexSectionNote =>
-      'Текстова нотатка для всього, що ви хочете запам\'ятати про цей вузол. Нотатки приватні, зберігаються локально та включаються до експорту NodeDex.';
+      'Текстова нотатка для всього, що ти хочеш запам\'ятати про цей вузол. Нотатки приватні й зберігаються лише на цьому пристрої.';
 
   @override
   String get helpNodeDexSectionRegions =>
-      'Кожен регуляторний регіон, де спостерігався цей вузол. Дані про регіон записуються з конфігураційних пакетів вузла та допомагають відстежувати мобільні вузли в різних географічних зонах.';
+      'Області завширшки близько 110 км, де цей вузол передавав позицію, поки твоя радіостанція приймала його наживо. Допомагає відстежувати мобільні вузли в різних областях. Скільки зберігаються області, визначають обмеження історії NodeDex.';
 
   @override
   String get helpNodeDexSectionEncounters =>
-      'Хронологічна шкала часу появи цього вузла у вашій мережі. Кожна зустріч реєструє мітку часу, якість сигналу (SNR/RSSI) та відстань, якщо координати GPS були доступні з обох сторін. Відображаються 10 останніх зустрічей.';
+      'Хронологія того, коли твоя радіостанція приймала цей вузол. Кожна зустріч фіксує час, якість сигналу (SNR/RSSI), відстань між радіостанціями, якщо були відомі обидві позиції, і позицію, передану вузлом, якщо вона була. NodeDex зберігає до 50 зустрічей і показує останні 10. Скільки зберігаються позиції, визначають обмеження історії.';
 
   @override
   String get helpNodeDexSectionActivityTimeline =>
@@ -31457,7 +31498,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumCloudSync =>
-      'Ваш альбом NodeDex зберігається на цьому пристрої й не входить до Cloud Sync. Він переживає перезапуск застосунку, але не його видалення чи зміну телефону.';
+      'Твій альбом NodeDex зберігається на цьому пристрої й не входить до Cloud Sync. Він переживає перезапуск застосунку, а видалення застосунку видаляє і його.';
 
   @override
   String get helpTakSectionStatus =>
@@ -39131,6 +39172,31 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get nodedexObservationSourceLabel => 'Спостерігається через';
+
+  @override
+  String get nodedexHistoryLimitsApply => 'Застосувати';
+
+  @override
+  String get nodedexHistoryLimitsKeep => 'Залишити наявну історію';
+
+  @override
+  String get nodedexHistoryLimitsMenu => 'Обмеження історії';
+
+  @override
+  String get nodedexHistoryLimitsTitle => 'Твоя історія NodeDex';
+
+  @override
+  String get nodedexHistoryOlderLabel => 'Старіші позиції';
+
+  @override
+  String get nodedexHistoryOlderValue =>
+      'Приблизні (близько 110 м), видаляються через 90 днів';
+
+  @override
+  String get nodedexHistoryPresenceLabel => 'Історія присутності';
+
+  @override
+  String get nodedexHistoryPresenceValue => '30 днів';
 
   @override
   String get nodedexHopsAwayLabel => 'Кроків до вузла';

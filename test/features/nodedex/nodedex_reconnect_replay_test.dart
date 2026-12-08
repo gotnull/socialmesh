@@ -123,6 +123,8 @@ MeshNode _makeNode(
   int? snr,
   int? rssi,
   double? distance,
+  double? latitude,
+  double? longitude,
 }) {
   return MeshNode(
     nodeNum: nodeNum,
@@ -131,6 +133,8 @@ MeshNode _makeNode(
     distance: distance,
     firstHeard: firstHeard,
     lastHeard: lastHeard,
+    latitude: latitude,
+    longitude: longitude,
   );
 }
 
@@ -376,6 +380,53 @@ void main() {
   // ===========================================================================
   // Live packets DO record encounters
   // ===========================================================================
+
+  group('first sighting position', () {
+    test('a node first seen in the radio\'s stored node list records no '
+        'position', () async {
+      final ctx = _createTestContainer(preInitStore: preInitStore);
+      addTearDown(ctx.container.dispose);
+      await _initProvider(ctx.container);
+
+      final now = clock.now();
+      ctx.nodesNotifier.setNodes({
+        6001: _makeNode(
+          6001,
+          lastHeard: now.subtract(const Duration(hours: 3)),
+          latitude: -33.86,
+          longitude: 151.2,
+        ),
+      });
+      await _pumpEventQueue();
+
+      final entry = ctx.container.read(nodeDexProvider)[6001];
+      expect(entry, isNotNull);
+      expect(entry!.encounters.single.latitude, isNull);
+      expect(entry.encounters.single.longitude, isNull);
+    });
+
+    test('a node first seen live records its position', () async {
+      final ctx = _createTestContainer(preInitStore: preInitStore);
+      addTearDown(ctx.container.dispose);
+      await _initProvider(ctx.container);
+
+      final now = clock.now();
+      ctx.nodesNotifier.setNodes({
+        6002: _makeNode(
+          6002,
+          lastHeard: now.subtract(const Duration(seconds: 5)),
+          latitude: -33.86,
+          longitude: 151.2,
+        ),
+      });
+      await _pumpEventQueue();
+
+      final entry = ctx.container.read(nodeDexProvider)[6002];
+      expect(entry, isNotNull);
+      expect(entry!.encounters.single.latitude, -33.86);
+      expect(entry.encounters.single.longitude, 151.2);
+    });
+  });
 
   group('reconnect replay - live packets still record encounters', () {
     test('live inbound packet (lastHeard within 2 min of now) records an encounter', () async {

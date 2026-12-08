@@ -10,6 +10,45 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get nodedexHistoryAppliedNote =>
+      'These limits now apply to all of your NodeDex history, including history recorded before this update.';
+
+  @override
+  String get nodedexHistoryApplyExisting => 'Apply limits to existing history';
+
+  @override
+  String get nodedexHistoryAreasLabel => 'Visited areas';
+
+  @override
+  String get nodedexHistoryAreasValue => 'Kept for 12 months after last seen';
+
+  @override
+  String get nodedexHistoryConfirmMessage =>
+      'Presence history, positions and areas recorded before this update that fall outside these limits will be permanently deleted or rounded. This cannot be undone.';
+
+  @override
+  String get nodedexHistoryConfirmTitle => 'Apply limits to existing history?';
+
+  @override
+  String get nodedexHistoryExistingNote =>
+      'History recorded before this update is not affected unless you apply these limits to it.';
+
+  @override
+  String get nodedexHistoryIntro =>
+      'These are the limits NodeDex now uses for history about other people\'s radios. They apply automatically to new history.';
+
+  @override
+  String get nodedexHistoryLatestLabel => 'Latest position';
+
+  @override
+  String get nodedexHistoryLatestValue =>
+      'Exact location, removed after 90 days';
+
+  @override
+  String get nodedexHistoryLimitsApplied =>
+      'History limits applied to all NodeDex history.';
+
+  @override
   String get radioConfigFemLna => 'FEM LNA';
 
   @override
@@ -30671,7 +30710,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Your NodeDex is stored on this device and survives app restarts, but **not** deleting the app or changing phones. It is not backed up to Cloud Sync.';
+      'Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync, and deleting the app deletes it. On Android it does not move to a new phone; on iPhone it moves only with an encrypted or iCloud backup.';
 
   @override
   String get helpNodedexSigilBubble =>
@@ -30707,11 +30746,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**Region History** records every regulatory region where this node has been observed. Useful for tracking mobile nodes across different areas.';
+      '**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Useful for tracking mobile nodes. NodeDex\'s history limits decide how long areas are kept.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Recent Encounters** is a timeline of when this node appeared on your mesh. Each entry shows the timestamp, signal quality, and range if GPS was available.';
+      '**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance, and NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -30991,19 +31030,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionSocialTag =>
-      'A personal label you assign to categorise this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.';
+      'A personal label you assign to categorise this node. Social tags are stored only on this device and never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.';
 
   @override
   String get helpNodeDexSectionNote =>
-      'A free-text note for anything you want to remember about this node. Notes are private, stored locally, and included in NodeDex exports.';
+      'A free-text note for anything you want to remember about this node. Notes are private and stored only on this device.';
 
   @override
   String get helpNodeDexSectionRegions =>
-      'Every regulatory region where this node has been observed. Region data is recorded from the node\'s configuration packets and helps track mobile nodes across different geographic areas.';
+      'The areas, about 110 km across, where this node broadcast a position while your radio heard it live. It helps track mobile nodes across different areas. NodeDex\'s history limits decide how long areas are kept.';
 
   @override
   String get helpNodeDexSectionEncounters =>
-      'A chronological timeline of when this node appeared on your mesh. Each encounter records the timestamp, signal quality (SNR/RSSI), and distance if GPS coordinates were available on both sides. The most recent 10 encounters are shown.';
+      'A timeline of when your radio heard this node. Each encounter records the time, signal quality (SNR/RSSI), the distance between the radios when both positions were known, and the position the node broadcast, if any. NodeDex keeps up to 50 encounters and shows the most recent 10. History limits decide how long positions are kept.';
 
   @override
   String get helpNodeDexSectionActivityTimeline =>
@@ -31070,7 +31109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumCloudSync =>
-      'Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, but not deleting the app or changing phones.';
+      'Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, and deleting the app deletes it.';
 
   @override
   String get helpTakSectionStatus =>
@@ -38669,6 +38708,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexObservationSourceLabel => 'Observed via';
+
+  @override
+  String get nodedexHistoryLimitsApply => 'Apply limits';
+
+  @override
+  String get nodedexHistoryLimitsKeep => 'Keep existing history';
+
+  @override
+  String get nodedexHistoryLimitsMenu => 'History limits';
+
+  @override
+  String get nodedexHistoryLimitsTitle => 'Your NodeDex history';
+
+  @override
+  String get nodedexHistoryOlderLabel => 'Older positions';
+
+  @override
+  String get nodedexHistoryOlderValue =>
+      'Approximate (about 110 m), removed after 90 days';
+
+  @override
+  String get nodedexHistoryPresenceLabel => 'Presence history';
+
+  @override
+  String get nodedexHistoryPresenceValue => '30 days';
 
   @override
   String get nodedexHopsAwayLabel => 'Hops away';
