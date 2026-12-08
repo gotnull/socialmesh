@@ -51,15 +51,11 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
 
-    # Enable microphone permission for permission_handler plugin.
-    # Without this macro the plugin returns denied without ever showing
-    # the native iOS permission dialog.
+    # permission_handler is built with no PERMISSION_* macro, so it
+    # references no protected iOS API and none of its checks can prompt.
+    # Every check through it reads denied on iOS; iOS permission flows
+    # must not rely on it.
     target.build_configurations.each do |config|
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
-        '$(inherited)',
-        'PERMISSION_MICROPHONE=1',
-      ]
-
       # Every pod builds for the Podfile platform. Flutter's podhelper
       # clears the deployment target on pods whose minimum is below
       # Flutter's, so they inherit 16.0, while pods at or above it keep

@@ -23,7 +23,7 @@
     <!-- Soft-declare every hardware feature implied by the permissions below.
          A radio companion connects over Bluetooth OR USB and runs fully offline,
          so none of these are hard requirements. Without the explicit
-         required="false", the legacy BLUETOOTH/ACCESS_FINE_LOCATION/RECORD_AUDIO
+         required="false", the legacy BLUETOOTH/ACCESS_FINE_LOCATION
          permissions get promoted to required hardware features, and store device
          filtering excludes installs whose reported feature profile does not
          advertise them. -->
@@ -50,9 +50,10 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false"
         tools:replace="android:required" />
 
-    <!-- Microphone permission for Codec2 voice message recording -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- The app records no audio. Strip RECORD_AUDIO if a plugin's manifest
+         adds it during the merge. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"
+        tools:node="remove" />
 
     <!-- Network permissions for WiFi-based nodes -->
     <uses-permission android:name="android.permission.INTERNET" />
