@@ -23063,55 +23063,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deepLinkFlightNotFound => 'Vol introuvable';
 
   @override
-  String get deepLinkImportChannel => 'Importer le canal';
-
-  @override
-  String deepLinkErrorLoadingChannel(String error) {
-    return 'Erreur lors du chargement du canal : $error';
-  }
-
-  @override
-  String get deepLinkChannelNotAvailable => 'Canal non disponible';
-
-  @override
-  String get deepLinkChannelNotAvailableDescription =>
-      'Vous n\'avez peut-être pas accès à ce canal,\nou le propriétaire doit le repartager.';
-
-  @override
-  String get deepLinkJoinChannel => 'Rejoindre le canal';
-
-  @override
-  String get deepLinkJoiningChannel => 'Connexion au canal...';
-
-  @override
-  String get deepLinkInviteExpired => 'Cette invitation a expiré';
-
-  @override
-  String get deepLinkInviteRevoked => 'Cette invitation a été révoquée';
-
-  @override
-  String get deepLinkInviteUsageLimitReached =>
-      'Cette invitation a atteint sa limite d\'utilisation';
-
-  @override
-  String get deepLinkInviteLinkInvalid => 'Lien d\'invitation invalide';
-
-  @override
-  String get deepLinkChannelNoLongerExists => 'Ce canal n\'existe plus';
-
-  @override
-  String get deepLinkInviteNotFound => 'Invitation introuvable';
-
-  @override
-  String get deepLinkPleaseSignIn => 'Veuillez vous connecter pour rejoindre';
-
-  @override
-  String get deepLinkFailedToJoinChannel => 'Échec de la connexion au canal';
-
-  @override
-  String get deepLinkAlreadyHaveChannel => 'Vous avez déjà ce canal';
-
-  @override
   String get qrSharePreparingLink => 'Préparation du lien de partage...';
 
   @override
@@ -31117,7 +31068,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpSettingsCloudBubble =>
-      'La **synchronisation cloud** est un abonnement premium qui synchronise votre **NodeDex**, vos **automatisations**, vos **widgets** et votre **profil** sur tous vos appareils. Elle sert également de **sauvegarde** - si vous supprimez l\'application ou changez de téléphone, la synchronisation cloud restaure tout. Sans elle, toutes les données ne se trouvent que sur cet appareil et sont perdues si l\'application est supprimée.';
+      'La **synchronisation cloud** est un abonnement premium qui synchronise vos **automatisations**, vos **widgets** et votre **profil** sur vos appareils, et les restaure après une réinstallation ou sur un nouveau téléphone. Tout le reste, y compris NodeDex, reste uniquement sur cet appareil.';
 
   @override
   String get helpProfileIntroBubble =>
@@ -31133,7 +31084,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpProfileCloudBubble =>
-      'La **synchronisation cloud** est une fonctionnalité premium qui sauvegarde votre profil, NodeDex, automatisations et widgets dans le cloud. Elle protège vos données - si vous supprimez l\'application ou obtenez un nouveau téléphone, tout **se restaure automatiquement** lorsque vous vous reconnectez. Sans elle, vos données n\'existent que sur cet appareil.';
+      'La **synchronisation cloud** est une fonctionnalité premium qui sauvegarde votre profil, vos automatisations et vos widgets, et les restaure lorsque vous vous connectez sur un nouveau téléphone ou après une réinstallation. Les autres données, y compris NodeDex, n\'existent que sur cet appareil.';
 
   @override
   String get helpTimelineIntroBubble =>
@@ -31301,11 +31252,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Votre NodeDex est stocké localement dans SQLite et survit aux redémarrages de l\'application - mais **pas** à sa suppression. Si vous désinstallez l\'application ou changez de téléphone, votre NodeDex local est perdu. Avec un abonnement à la **synchronisation cloud**, tout votre journal - sigils, rencontres, tags sociaux, notes et liens co-vus - est sauvegardé dans le cloud et **se restaure automatiquement** sur n\'importe quel appareil sur lequel vous vous connectez.';
-
-  @override
-  String get helpNodedexExportBubble =>
-      'Utilisez le **menu** pour **exporter** votre NodeDex en fichier JSON pour la sauvegarde, ou **importer** depuis un autre appareil. Votre journal de terrain vous suit partout - même sans synchronisation cloud !';
+      'Votre NodeDex est stocké sur cet appareil et survit aux redémarrages de l\'application, mais **pas** à sa suppression ni à un changement de téléphone. Il n\'est pas sauvegardé par la synchronisation cloud.';
 
   @override
   String get helpNodedexSigilBubble =>
@@ -31425,7 +31372,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpCloudSyncWhatSyncsBubble =>
-      'La synchronisation cloud sauvegarde votre **NodeDex** (sigils, rencontres, tags sociaux, notes, liens co-vus), vos **automatisations**, vos **widgets personnalisés** et votre **profil**. Réinstallez l\'application, changez de téléphone ou connectez-vous sur un deuxième appareil - toute votre identité mesh se restaure automatiquement.';
+      'La synchronisation cloud sauvegarde vos **automatisations**, vos **widgets personnalisés** et votre **profil**. Réinstallez l\'application, changez de téléphone ou connectez-vous sur un second appareil : ils sont restaurés automatiquement. NodeDex reste sur cet appareil.';
 
   @override
   String get helpCloudSyncOfflineFirstBubble =>
@@ -31433,7 +31380,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpCloudSyncConflictBubble =>
-      'Si vous modifiez le même noeud sur deux appareils, la synchronisation cloud utilise la résolution de conflits **dernier écrit gagne** avec des horodatages par champ. Les tags sociaux et les notes se résolvent indépendamment, vous ne perdez jamais les deux modifications.';
+      'Si vous modifiez la même automatisation ou le même widget sur deux appareils, la synchronisation cloud conserve la modification la plus récente (**dernière écriture gagnante**).';
 
   @override
   String get helpCloudSyncSubscriptionBubble =>
@@ -31441,7 +31388,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpCloudSyncWithoutBubble =>
-      'Sans synchronisation cloud, toutes vos données restent uniquement sur l\'appareil. Elles survivent aux redémarrages de l\'application, mais **pas** à sa suppression ni à une réinitialisation du téléphone. Vous pouvez **exporter** votre NodeDex en JSON pour une sauvegarde manuelle. La synchronisation cloud automatise cela et ajoute la restauration multi-appareils - mais l\'application fonctionne entièrement hors ligne sans elle.';
+      'Sans la synchronisation cloud, vos données restent uniquement sur cet appareil. Elles survivent aux redémarrages de l\'application, mais **pas** à sa suppression ni à une réinitialisation du téléphone. L\'application fonctionne entièrement hors ligne dans les deux cas.';
 
   @override
   String get helpAetherIntroBubble =>
@@ -31704,7 +31651,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumCloudSync =>
-      'Avec un abonnement à la synchronisation cloud, tout votre album NodeDex est sauvegardé dans le cloud et synchronisé sur tous les appareils - sigils, rencontres, tags sociaux, notes, liens co-vus et progression de la collection. Si vous supprimez l\'application ou obtenez un nouveau téléphone, tout se restaure lorsque vous vous reconnectez. Sans synchronisation cloud, votre collection n\'existe que sur cet appareil et est perdue si l\'application est supprimée. Vous pouvez toujours exporter/importer en JSON pour des sauvegardes manuelles.';
+      'Votre album NodeDex se trouve sur cet appareil et ne fait pas partie de la synchronisation cloud. Il survit aux redémarrages de l\'application, mais pas à sa suppression ni à un changement de téléphone.';
 
   @override
   String get helpTakSectionStatus =>

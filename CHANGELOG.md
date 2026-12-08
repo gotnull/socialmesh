@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Position settings for a radio without GPS say when your phone supplies its location.
 - SocialMesh sends identity information over the radio only when you act, never in reply to a request from another node.
 - While file transfer is turned off, SocialMesh ignores incoming file offers and transfer packets.
-- NodeDex no longer uploads entries to Cloud Sync, and the Cloud Sync screen no longer lists NodeDex. NodeDex data already in Cloud Sync can still be restored to your devices.
+- NodeDex no longer uploads entries to Cloud Sync, and the Cloud Sync screens and help no longer list NodeDex. NodeDex data already in Cloud Sync can still be restored to your devices.
 
 ## [1.90.0] - 2026-12-04
 

@@ -5217,28 +5217,8 @@
   "@debugScreenStreamingBanner": {
     "description": "Status banner explaining device log streaming"
   },
-  "@deepLinkAlreadyHaveChannel": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkChannelNoLongerExists": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkChannelNotAvailable": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkChannelNotAvailableDescription": {
-    "description": "Description text in deep link handling"
-  },
   "@deepLinkConnectToImportChannel": {
     "description": "Shown when a channel deep link requires a connected device."
-  },
-  "@deepLinkErrorLoadingChannel": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    },
-    "description": "Error message in deep link handling Parameters: {error} = error/status message."
   },
   "@deepLinkErrorLoadingFlight": {
     "placeholders": {
@@ -5248,13 +5228,7 @@
     },
     "description": "Error message in deep link handling Parameters: {error} = error/status message."
   },
-  "@deepLinkFailedToJoinChannel": {
-    "description": "Error message in deep link handling"
-  },
   "@deepLinkFlightNotFound": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkImportChannel": {
     "description": "Text displayed in deep link handling"
   },
   "@deepLinkInvalidAetherFlightLink": {
@@ -5284,35 +5258,11 @@
   "@deepLinkInvalidWidgetLink": {
     "description": "Shown when a widget deep link is malformed."
   },
-  "@deepLinkInviteExpired": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteLinkInvalid": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteNotFound": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteRevoked": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteUsageLimitReached": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkJoinChannel": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkJoiningChannel": {
-    "description": "Text displayed in deep link handling"
-  },
   "@deepLinkLoadingFlight": {
     "description": "Text displayed in deep link handling"
   },
   "@deepLinkNodeAddedSuccess": {
     "description": "Shown after a node deep link is processed successfully."
-  },
-  "@deepLinkPleaseSignIn": {
-    "description": "Text displayed in deep link handling"
   },
   "@deepLinkUnableToLoadNode": {
     "description": "Shown when a node deep link cannot resolve node data."
@@ -9551,9 +9501,6 @@
   },
   "@helpNodedexEncountersBubble": {
     "description": "Help bubble text for step nodedex_encounters"
-  },
-  "@helpNodedexExportBubble": {
-    "description": "Help bubble text for step nodedex_export"
   },
   "@helpNodedexFieldJournalBubble": {
     "description": "Help bubble text for step nodedex_field_journal"
@@ -28296,16 +28243,9 @@
   "debugScreenShareLog": "Condividi log",
   "debugScreenShareMeshcoreDiagnostics": "Condividi diagnostica MeshCore",
   "debugScreenStreamingBanner": "Streaming log debug firmware dal dispositivo connesso via BLE",
-  "deepLinkAlreadyHaveChannel": "Hai già questo canale",
-  "deepLinkChannelNoLongerExists": "Questo canale non esiste più",
-  "deepLinkChannelNotAvailable": "Canale non disponibile",
-  "deepLinkChannelNotAvailableDescription": "Potresti non avere accesso a questo canale,\noppure il proprietario deve ricondividerlo.",
   "deepLinkConnectToImportChannel": "Connetti un dispositivo per importare questo canale",
-  "deepLinkErrorLoadingChannel": "Errore caricamento canale: {error}",
   "deepLinkErrorLoadingFlight": "Errore caricamento volo: {error}",
-  "deepLinkFailedToJoinChannel": "Impossibile unirsi al canale",
   "deepLinkFlightNotFound": "Volo non trovato",
-  "deepLinkImportChannel": "Importa canale",
   "deepLinkInvalidAetherFlightLink": "Link volo Aether non valido",
   "deepLinkInvalidAutomationLink": "Link automazione non valido",
   "deepLinkInvalidChannelData": "Dati canale non validi",
@@ -28316,16 +28256,8 @@
   "deepLinkInvalidPostLink": "Link post non valido",
   "deepLinkInvalidProfileLink": "Link profilo non valido",
   "deepLinkInvalidWidgetLink": "Link widget non valido",
-  "deepLinkInviteExpired": "Questo invito è scaduto",
-  "deepLinkInviteLinkInvalid": "Link di invito non valido",
-  "deepLinkInviteNotFound": "Invito non trovato",
-  "deepLinkInviteRevoked": "Questo invito è stato revocato",
-  "deepLinkInviteUsageLimitReached": "Questo invito ha raggiunto il limite di utilizzo",
-  "deepLinkJoinChannel": "Unisciti al canale",
-  "deepLinkJoiningChannel": "Accesso al canale...",
   "deepLinkLoadingFlight": "Caricamento volo",
   "deepLinkNodeAddedSuccess": "Nodo aggiunto con successo",
-  "deepLinkPleaseSignIn": "Accedi per unirti",
   "deepLinkUnableToLoadNode": "Impossibile caricare i dati del nodo",
   "deepLinkUnableToOpenLink": "Impossibile aprire il link",
   "deliveryExpertToggle": "Mostra dettagli di consegna",
@@ -29557,14 +29489,14 @@
   "helpChannelsPrimaryBubble": "Il canale **Primario** è speciale. È sempre nello slot 0 e non può essere eliminato. La maggior parte del traffico mesh passa qui!",
   "helpChannelsSecondaryBubble": "I **canali secondari** sono per gruppi privati. Creane uno per la tua famiglia, il gruppo escursionisti o il team di emergenza!",
   "helpChannelsShareBubble": "Tocca un canale per vederne il **codice QR**. Gli amici possono scansionarlo per unirsi immediatamente con le impostazioni corrette!",
-  "helpCloudSyncConflictBubble": "Se modifichi lo stesso nodo su due dispositivi, Cloud Sync usa la risoluzione conflitti **last-write-wins** con timestamp per campo. Tag social e note vengono risolti indipendentemente così non perdi mai entrambe le modifiche.",
+  "helpCloudSyncConflictBubble": "Se modifichi la stessa automazione o lo stesso widget su due dispositivi, Cloud Sync mantiene la modifica più recente (**last-write-wins**).",
   "helpCloudSyncIntroBubble": "**Cloud Sync** è un abbonamento premium che mantiene i tuoi dati mesh sincronizzati su tutti i dispositivi - e serve come **backup**. Senza di esso, tutti i dati restano solo sul dispositivo e vengono persi permanentemente se elimini l'app o perdi il telefono.",
   "helpCloudSyncOfflineFirstBubble": "L'app è **offline-first**. Le modifiche vengono salvate localmente in SQLite immediatamente e messe in coda in una **outbox**. Quando sei online, l'outbox si svuota automaticamente nel cloud - nessuna sincronizzazione manuale necessaria.",
   "helpCloudSyncOverviewDescription": "Sincronizzazione premium multi-dispositivo per i tuoi dati mesh",
   "helpCloudSyncOverviewTitle": "Sincronizzazione cloud",
   "helpCloudSyncSubscriptionBubble": "Cloud Sync è disponibile come abbonamento **mensile** o **annuale**. Puoi abbonarti da **Impostazioni > Account e abbonamento**. Gli abbonamenti annullati continuano a funzionare fino alla fine del periodo di fatturazione.",
-  "helpCloudSyncWhatSyncsBubble": "Cloud Sync salva il tuo **NodeDex** (sigil, incontri, tag social, note, link co-seen), **automazioni**, **widget personalizzati** e **profilo**. Reinstalla l'app, cambia telefono o accedi su un secondo dispositivo - l'intera identità mesh viene ripristinata automaticamente.",
-  "helpCloudSyncWithoutBubble": "Senza Cloud Sync, tutti i tuoi dati restano solo sul dispositivo. Sopravvivono ai riavvii dell'app, ma **non** alla disinstallazione o reset del telefono. Puoi **esportare** il NodeDex come JSON per backup manuale. Cloud Sync automatizza questo e aggiunge il ripristino multi-dispositivo - ma l'app funziona completamente offline senza di esso.",
+  "helpCloudSyncWhatSyncsBubble": "Cloud Sync salva **automazioni**, **widget personalizzati** e **profilo**. Reinstalla l'app, cambia telefono o accedi da un secondo dispositivo e verranno ripristinati automaticamente. NodeDex resta su questo dispositivo.",
+  "helpCloudSyncWithoutBubble": "Senza Cloud Sync, i tuoi dati restano solo su questo dispositivo. Resistono ai riavvii dell'app, ma **non** all'eliminazione dell'app o al ripristino del telefono. L'app funziona completamente offline in entrambi i casi.",
   "helpConnectionBleBubble": "**BLUETOOTH** (BLE): Senza fili! Il tuo dispositivo appare come **Meshtastic_XXXX**. Tocca per connetterti. Funziona anche con il dispositivo in tasca!",
   "helpConnectionDisconnectBubble": "Ti disconnetti spesso? Cause comuni:\n- **Un'altra app** (es. app Meshtastic) è già connessa a questo nodo\n- Su **TCP/IP (dispositivi ESP)**, solo un client può connettersi alla volta\n- Prova a chiudere le altre app o disconnettere gli altri dispositivi",
   "helpConnectionIntroBubble": "Colleghiamo il tuo dispositivo Meshtastic! Ci sono due modi: **Bluetooth** o **USB**.",
@@ -29656,7 +29588,7 @@
   "helpMetricsSnrBubble": "**SNR** (Signal-to-Noise Ratio): Quanto è chiaro il segnale. Positivo = buono, negativo = rumoroso! **+10 dB** = ottimo, **-10 dB** = in difficoltà.",
   "helpNodeDexSectionActivityTimeline": "Un feed cronologico unificato di tutto ciò che è stato osservato su questo nodo: ",
   "helpNodeDexSectionAdditionalTraits": "Altri archetipi comportamentali che hanno ottenuto un punteggio per questo nodo, classificati per livello di confidenza. Un nodo raramente corrisponde perfettamente a un singolo archetipo: i tratti secondari rivelano sfumature, come un Anchor che agisce anche da Beacon, o un Drifter con tratti simili a un Sentinel.",
-  "helpNodeDexSectionAlbumCloudSync": "Con un abbonamento Cloud Sync, l'intero album NodeDex viene salvato ",
+  "helpNodeDexSectionAlbumCloudSync": "Il tuo album NodeDex si trova su questo dispositivo e non fa parte di Cloud Sync. Resiste ai riavvii dell'app, ma non all'eliminazione dell'app o al cambio di telefono.",
   "helpNodeDexSectionAlbumExplorerTitle": "Il tuo titolo Esploratore riflette il progresso complessivo della tua collezione. ",
   "helpNodeDexSectionAlbumGrouping": "Le carte possono essere raggruppate per Tratto (archetipo comportamentale), Rarità ",
   "helpNodeDexSectionAlbumHolographic": "Il riflesso olografico sulle carte è un indicatore visivo di rarità. ",
@@ -29688,7 +29620,7 @@
   "helpNodedexAlbumTitle": "Album del collezionista",
   "helpNodedexAtmosphereBubble": "Noti le sottili **particelle ambientali** dietro lo schermo? È l'**Atmosfera Elementale** - pioggia, braci, nebbia e luce stellare guidate dai tuoi dati mesh reali. Più nodi e attività significano più atmosfera!",
   "helpNodedexAutoSummaryBubble": "Il **Riepilogo automatico** calcola informazioni dalla cronologia degli incontri - distribuzione oraria, serie di osservazioni e pattern dei giorni più attivi. Tutto si aggiorna automaticamente con i nuovi incontri.",
-  "helpNodedexCloudSyncBubble": "Il tuo NodeDex è salvato localmente in SQLite e sopravvive ai riavvii dell'app - ma **non** alla disinstallazione. Se disinstalli l'app o cambi telefono, il NodeDex locale è perso. Con un abbonamento **Cloud Sync**, l'intero diario - sigil, incontri, tag social, note e link co-seen - viene salvato nel cloud e **ripristinato automaticamente** su qualsiasi dispositivo su cui accedi.",
+  "helpNodedexCloudSyncBubble": "Il tuo NodeDex è memorizzato su questo dispositivo e resiste ai riavvii dell'app, ma **non** all'eliminazione dell'app o al cambio di telefono. Non viene salvato con Cloud Sync.",
   "helpNodedexConstellationDescription": "Una visualizzazione a mappa stellare delle relazioni tra nodi co-visti",
   "helpNodedexConstellationTitle": "Vista costellazione",
   "helpNodedexCoseenBubble": "I **Link co-seen** mostrano nodi frequentemente osservati nella stessa sessione di questo. Tocca qualsiasi link per vedere la relazione completa - incontri condivisi, conteggio messaggi e forza della connessione.",
@@ -29697,7 +29629,6 @@
   "helpNodedexDeviceBubble": "Le **info dispositivo** mostrano la telemetria in tempo reale - livello batteria, modello hardware, versione firmware e uptime. Questi dati provengono direttamente dal nodo e si aggiornano in tempo reale.",
   "helpNodedexDiscoveryBubble": "Le **statistiche di scoperta** mostrano quando hai visto questo nodo per la prima e l'ultima volta, quanti incontri hai avuto e la distanza più ravvicinata registrata. Si aggiornano automaticamente.",
   "helpNodedexEncountersBubble": "Gli **incontri recenti** sono una timeline di quando questo nodo è apparso sulla tua mesh. Ogni voce mostra timestamp, qualità del segnale e distanza se il GPS era disponibile.",
-  "helpNodedexExportBubble": "Usa il **menu** per **esportare** il tuo NodeDex come file JSON per backup, o **importarne** uno da un altro dispositivo. Il tuo diario di campo viaggia con te - anche senza Cloud Sync!",
   "helpNodedexFieldJournalBubble": "Man mano che osservi più nodi, il tuo **diario di campo** si riempie - ogni nodo guadagna un **punteggio Patina** e un **overlay identità** basato su incontri reali. Più osservi, più ricchi i dettagli!",
   "helpNodedexFiltersBubble": "Usa i **chip filtro** per mostrare solo tratti specifici, nodi scoperti di recente o nodi che hai taggato. La **barra di ricerca** trova nodi per nome o ID esadecimale.",
   "helpNodedexIntroBubble": "Benvenuto nel **NodeDex** - il tuo diario di campo della mesh! Ogni nodo scoperto viene registrato qui con un **Sigil** unico e un **Tratto** di personalità.",
@@ -29741,7 +29672,7 @@
   "helpPresenceOverviewTitle": "Presenza dei nodi",
   "helpPresenceRecentBubble": "I nodi **visti di recente** (giallo) sono stati sentiti pochi minuti fa. Probabilmente ancora presenti.",
   "helpPrivacyLevelBubble": "Quanto deve essere segreto il tuo canale?\n\n**OPEN**: Chiunque può ascoltare.\n**SHARED**: Come una password che tutti conoscono.\n**PRIVATE**: Solo gli amici che inviti.\n**MAXIMUM**: Super segretissimo!",
-  "helpProfileCloudBubble": "**Cloud Sync** è una funzione premium che salva il tuo profilo, NodeDex, automazioni e widget nel cloud. Protegge i tuoi dati - se elimini l'app o cambi telefono, tutto viene **ripristinato automaticamente** quando accedi di nuovo. Senza di esso, i tuoi dati esistono solo su questo dispositivo.",
+  "helpProfileCloudBubble": "**Cloud Sync** è una funzione premium che salva il tuo profilo, le automazioni e i widget, e li ripristina quando accedi da un nuovo telefono o dopo una reinstallazione. Gli altri dati, NodeDex compreso, esistono solo su questo dispositivo.",
   "helpProfileCustomizeBubble": "Il tuo profilo è **opzionale e privato per impostazione predefinita**. Personalizzalo per distinguerti sulla mesh!",
   "helpProfileIntroBubble": "Questo è il **tuo profilo**! Personalizza la tua identità mesh con nome visualizzato, nominativo e avatar.",
   "helpProfileOverviewDescription": "Gestisci la tua identità mesh",
@@ -29795,7 +29726,7 @@
   "helpRoutingRouterRoleBubble": "I nodi **ROUTER** sono i supereroi della rete mesh - inoltra i messaggi per tutti! I nodi **CLIENT** inviano/ricevono solo i propri messaggi.",
   "helpRoutingStoreForwardBubble": "**Store & Forward** è fantastico! Se il destinatario non è stato sentito di recente, conservo il messaggio e lo consegno quando arriva un pacchetto.",
   "helpSettingsAppBubble": "Le **impostazioni app** controllano temi, notifiche, opzioni di privacy e il comportamento dell'app.",
-  "helpSettingsCloudBubble": "**Cloud Sync** è un abbonamento premium che sincronizza **NodeDex**, **automazioni**, **widget** e **profilo** su tutti i tuoi dispositivi. Serve anche come **backup** - se elimini l'app o cambi telefono, Cloud Sync ripristina tutto. Senza di esso, tutti i dati restano solo su questo dispositivo e vengono persi se l'app viene rimossa.",
+  "helpSettingsCloudBubble": "**Cloud Sync** è un abbonamento premium che sincronizza **automazioni**, **widget** e **profilo** tra i tuoi dispositivi e li ripristina dopo una reinstallazione o su un nuovo telefono. Tutto il resto, NodeDex compreso, resta solo su questo dispositivo.",
   "helpSettingsDeviceBubble": "Le **impostazioni dispositivo** ti permettono di configurare la tua radio Meshtastic - nome, regione, livelli di potenza e moduli!",
   "helpSettingsIntroBubble": "Benvenuto nelle **Impostazioni**! Qui puoi personalizzare tutto della tua app e del dispositivo connesso.",
   "helpSettingsOverviewDescription": "Configura la tua app e il dispositivo",

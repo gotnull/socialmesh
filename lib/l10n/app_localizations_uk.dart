@@ -22949,55 +22949,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get deepLinkFlightNotFound => 'Рейс не знайдено';
 
   @override
-  String get deepLinkImportChannel => 'Імпортувати канал';
-
-  @override
-  String deepLinkErrorLoadingChannel(String error) {
-    return 'Помилка завантаження каналу: $error';
-  }
-
-  @override
-  String get deepLinkChannelNotAvailable => 'Канал недоступний';
-
-  @override
-  String get deepLinkChannelNotAvailableDescription =>
-      'У вас може не бути доступу до цього каналу,\nабо власнику потрібно поділитися ним знову.';
-
-  @override
-  String get deepLinkJoinChannel => 'Приєднатися до каналу';
-
-  @override
-  String get deepLinkJoiningChannel => 'Приєднання до каналу...';
-
-  @override
-  String get deepLinkInviteExpired => 'Термін дії цього запрошення закінчився';
-
-  @override
-  String get deepLinkInviteRevoked => 'Це запрошення відкликано';
-
-  @override
-  String get deepLinkInviteUsageLimitReached =>
-      'Це запрошення досягло ліміту використання';
-
-  @override
-  String get deepLinkInviteLinkInvalid => 'Недійсне посилання-запрошення';
-
-  @override
-  String get deepLinkChannelNoLongerExists => 'Цей канал більше не існує';
-
-  @override
-  String get deepLinkInviteNotFound => 'Запрошення не знайдено';
-
-  @override
-  String get deepLinkPleaseSignIn => 'Будь ласка, увійдіть, щоб приєднатися';
-
-  @override
-  String get deepLinkFailedToJoinChannel => 'Не вдалося приєднатися до каналу';
-
-  @override
-  String get deepLinkAlreadyHaveChannel => 'Цей канал у вас вже є';
-
-  @override
   String get qrSharePreparingLink => 'Підготовка посилання для ділення...';
 
   @override
@@ -30943,7 +30894,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpSettingsCloudBubble =>
-      '**Cloud Sync** - преміум-підписка, яка синхронізує ваш **NodeDex**, **автоматизації**, **віджети** та **профіль** на всіх ваших пристроях. Вона також слугує **резервною копією** - якщо ви видалите застосунок або зміните телефон, Cloud Sync відновить все. Без неї всі дані зберігаються лише на цьому пристрої та втрачаються при видаленні застосунку.';
+      '**Cloud Sync** - преміум-підписка, яка синхронізує ваші **автоматизації**, **віджети** та **профіль** між пристроями й відновлює їх після перевстановлення або на новому телефоні. Усе інше, зокрема NodeDex, зберігається лише на цьому пристрої.';
 
   @override
   String get helpProfileIntroBubble =>
@@ -30959,7 +30910,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpProfileCloudBubble =>
-      '**Cloud Sync** - преміум-функція, що резервує ваш профіль, NodeDex, автоматизації та віджети до хмари. Вона захищає ваші дані - якщо ви видалите застосунок або придбаєте новий телефон, все **відновлюється автоматично** після повторного входу. Без неї ваші дані існують лише на цьому пристрої.';
+      '**Cloud Sync** - преміум-функція, яка створює резервні копії вашого профілю, автоматизацій і віджетів та відновлює їх, коли ви входите на новому телефоні або після перевстановлення. Інші дані, зокрема NodeDex, існують лише на цьому пристрої.';
 
   @override
   String get helpTimelineIntroBubble =>
@@ -31127,11 +31078,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Ваш NodeDex зберігається локально в SQLite та зберігається при перезапуску застосунку - але **не** при його видаленні. Якщо ви деінсталюєте застосунок або зміните телефон, ваш локальний NodeDex зникне. З підпискою **Cloud Sync** весь ваш журнал - символи, зустрічі, соціальні теги, нотатки та спільні посилання - резервується до хмари та **відновлюється автоматично** на будь-якому пристрої після входу.';
-
-  @override
-  String get helpNodedexExportBubble =>
-      'Використовуйте **меню** для **експорту** NodeDex як JSON-файлу для резервування або **імпорту** з іншого пристрою. Ваш польовий журнал завжди при вас - навіть без Cloud Sync!';
+      'Ваш NodeDex зберігається на цьому пристрої й переживає перезапуск застосунку, але **не** його видалення чи зміну телефону. Він не входить до резервної копії Cloud Sync.';
 
   @override
   String get helpNodedexSigilBubble =>
@@ -31251,7 +31198,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpCloudSyncWhatSyncsBubble =>
-      'Cloud Sync резервує ваш **NodeDex** (символи, зустрічі, соціальні теги, нотатки, спільні посилання), **автоматизації**, **власні віджети** та **профіль**. Перевстановіть застосунок, змініть телефон або увійдіть на другому пристрої - ваша ідентичність у мережі відновиться автоматично.';
+      'Cloud Sync створює резервні копії ваших **автоматизацій**, **власних віджетів** і **профілю**. Перевстановіть застосунок, змініть телефон або увійдіть на другому пристрої, і вони відновляться автоматично. NodeDex залишається на цьому пристрої.';
 
   @override
   String get helpCloudSyncOfflineFirstBubble =>
@@ -31259,7 +31206,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpCloudSyncConflictBubble =>
-      'Якщо ви редагуєте один вузол на двох пристроях, Cloud Sync використовує стратегію **останній запис виграє** з часовими мітками на рівні полів. Соціальні теги та нотатки вирішуються незалежно, тому ви ніколи не втратите обидва редагування.';
+      'Якщо ви редагуєте ту саму автоматизацію чи віджет на двох пристроях, Cloud Sync зберігає найновішу зміну (**останній запис виграє**).';
 
   @override
   String get helpCloudSyncSubscriptionBubble =>
@@ -31267,7 +31214,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpCloudSyncWithoutBubble =>
-      'Без Cloud Sync усі ваші дані зберігаються лише на пристрої. Вони зберігаються при перезапуску застосунку, але **не** при його видаленні або скиданні телефону. Ви можете **експортувати** NodeDex як JSON для ручного резервування. Cloud Sync автоматизує це і додає відновлення між пристроями - але застосунок повністю працює офлайн і без неї.';
+      'Без Cloud Sync ваші дані зберігаються лише на цьому пристрої. Вони переживають перезапуск застосунку, але **не** його видалення чи скидання телефону. Застосунок у будь-якому разі повністю працює офлайн.';
 
   @override
   String get helpAetherIntroBubble =>
@@ -31530,7 +31477,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumCloudSync =>
-      'З підпискою Cloud Sync весь альбом NodeDex резервується до хмари та синхронізується між пристроями - символи, зустрічі, соціальні теги, нотатки, спільні посилання та прогрес колекції. При видаленні застосунку або придбанні нового телефону все відновлюється після повторного входу. Без Cloud Sync ваша колекція існує лише на цьому пристрої та втрачається при видаленні застосунку. Ви все одно можете експортувати/імпортувати у форматі JSON для ручного резервування.';
+      'Ваш альбом NodeDex зберігається на цьому пристрої й не входить до Cloud Sync. Він переживає перезапуск застосунку, але не його видалення чи зміну телефону.';
 
   @override
   String get helpTakSectionStatus =>

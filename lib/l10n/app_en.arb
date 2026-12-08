@@ -29748,71 +29748,6 @@
   "@deepLinkFlightNotFound": {
     "description": "Text displayed in deep link handling"
   },
-  "deepLinkImportChannel": "Import Channel",
-  "@deepLinkImportChannel": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkErrorLoadingChannel": "Error loading channel: {error}",
-  "@deepLinkErrorLoadingChannel": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    },
-    "description": "Error message in deep link handling Parameters: {error} = error/status message."
-  },
-  "deepLinkChannelNotAvailable": "Channel not available",
-  "@deepLinkChannelNotAvailable": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkChannelNotAvailableDescription": "You may not have access to this channel,\nor the owner needs to re-share it.",
-  "@deepLinkChannelNotAvailableDescription": {
-    "description": "Description text in deep link handling"
-  },
-  "deepLinkJoinChannel": "Join Channel",
-  "@deepLinkJoinChannel": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkJoiningChannel": "Joining channel...",
-  "@deepLinkJoiningChannel": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkInviteExpired": "This invite has expired",
-  "@deepLinkInviteExpired": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkInviteRevoked": "This invite has been revoked",
-  "@deepLinkInviteRevoked": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkInviteUsageLimitReached": "This invite has reached its usage limit",
-  "@deepLinkInviteUsageLimitReached": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkInviteLinkInvalid": "Invalid invite link",
-  "@deepLinkInviteLinkInvalid": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkChannelNoLongerExists": "This channel no longer exists",
-  "@deepLinkChannelNoLongerExists": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkInviteNotFound": "Invite not found",
-  "@deepLinkInviteNotFound": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkPleaseSignIn": "Please sign in to join",
-  "@deepLinkPleaseSignIn": {
-    "description": "Text displayed in deep link handling"
-  },
-  "deepLinkFailedToJoinChannel": "Failed to join channel",
-  "@deepLinkFailedToJoinChannel": {
-    "description": "Error message in deep link handling"
-  },
-  "deepLinkAlreadyHaveChannel": "You already have this channel",
-  "@deepLinkAlreadyHaveChannel": {
-    "description": "Text displayed in deep link handling"
-  },
   "qrSharePreparingLink": "Preparing share link...",
   "@qrSharePreparingLink": {
     "description": "Text displayed in QR code scanner"
@@ -39699,7 +39634,7 @@
   "@helpSettingsAppBubble": {
     "description": "Help bubble text for step settings_app"
   },
-  "helpSettingsCloudBubble": "**Cloud Sync** is a premium subscription that syncs your **NodeDex**, **automations**, **widgets**, and **profile** across all your devices. It also serves as your **backup** - if you ever delete the app or switch phones, Cloud Sync restores everything. Without it, all data lives only on this device and is lost if the app is removed.",
+  "helpSettingsCloudBubble": "**Cloud Sync** is a premium subscription that syncs your **automations**, **widgets** and **profile** across your devices and restores them after a reinstall or on a new phone. Everything else, NodeDex included, lives only on this device.",
   "@helpSettingsCloudBubble": {
     "description": "Help bubble text for step settings_cloud"
   },
@@ -39715,7 +39650,7 @@
   "@helpProfileShareBubble": {
     "description": "Help bubble text for step profile_share"
   },
-  "helpProfileCloudBubble": "**Cloud Sync** is a premium feature that backs up your profile, NodeDex, automations, and widgets to the cloud. It protects your data - if you delete the app or get a new phone, everything **restores automatically** when you sign back in. Without it, your data exists only on this device.",
+  "helpProfileCloudBubble": "**Cloud Sync** is a premium feature that backs up your profile, automations and widgets, and restores them when you sign in on a new phone or after a reinstall. Other data, NodeDex included, exists only on this device.",
   "@helpProfileCloudBubble": {
     "description": "Help bubble text for step profile_cloud"
   },
@@ -39883,13 +39818,9 @@
   "@helpNodedexAtmosphereBubble": {
     "description": "Help bubble text for step nodedex_atmosphere"
   },
-  "helpNodedexCloudSyncBubble": "Your NodeDex is stored locally in SQLite and survives app restarts - but **not** app deletion. If you uninstall the app or switch phones, your local NodeDex is gone. With a **Cloud Sync** subscription, your entire journal - sigils, encounters, social tags, notes, and co-seen links - backs up to the cloud and **restores automatically** on any device you sign into.",
+  "helpNodedexCloudSyncBubble": "Your NodeDex is stored on this device and survives app restarts, but **not** deleting the app or changing phones. It is not backed up to Cloud Sync.",
   "@helpNodedexCloudSyncBubble": {
     "description": "Help bubble text for step nodedex_cloud_sync"
-  },
-  "helpNodedexExportBubble": "Use the **menu** to **export** your NodeDex as a JSON file for backup, or **import** one from another device. Your field journal travels with you - even without Cloud Sync!",
-  "@helpNodedexExportBubble": {
-    "description": "Help bubble text for step nodedex_export"
   },
   "helpNodedexSigilBubble": "This is the node's **Sigil** - a unique procedural glyph generated from its identity. No two nodes share the same sigil. It's like a visual fingerprint!",
   "@helpNodedexSigilBubble": {
@@ -40007,7 +39938,7 @@
   "@helpCloudSyncIntroBubble": {
     "description": "Help bubble text for step cloud_sync_intro"
   },
-  "helpCloudSyncWhatSyncsBubble": "Cloud Sync backs up your **NodeDex** (sigils, encounters, social tags, notes, co-seen links), **automations**, **custom widgets**, and **profile**. Reinstall the app, switch phones, or sign in on a second device - your entire mesh identity restores automatically.",
+  "helpCloudSyncWhatSyncsBubble": "Cloud Sync backs up your **automations**, **custom widgets** and **profile**. Reinstall the app, switch phones or sign in on a second device, and they restore automatically. NodeDex stays on this device.",
   "@helpCloudSyncWhatSyncsBubble": {
     "description": "Help bubble text for step cloud_sync_what_syncs"
   },
@@ -40015,7 +39946,7 @@
   "@helpCloudSyncOfflineFirstBubble": {
     "description": "Help bubble text for step cloud_sync_offline_first"
   },
-  "helpCloudSyncConflictBubble": "If you edit the same node on two devices, Cloud Sync uses **last-write-wins** conflict resolution with per-field timestamps. Social tags and notes resolve independently so you never lose both edits.",
+  "helpCloudSyncConflictBubble": "If you edit the same automation or widget on two devices, Cloud Sync keeps the most recent change (**last-write-wins**).",
   "@helpCloudSyncConflictBubble": {
     "description": "Help bubble text for step cloud_sync_conflict"
   },
@@ -40023,7 +39954,7 @@
   "@helpCloudSyncSubscriptionBubble": {
     "description": "Help bubble text for step cloud_sync_subscription"
   },
-  "helpCloudSyncWithoutBubble": "Without Cloud Sync, all your data stays on-device only. It survives app restarts, but **not** app deletion or a phone reset. You can **export** your NodeDex as JSON for manual backup. Cloud Sync automates this and adds cross-device restore - but the app works fully offline without it.",
+  "helpCloudSyncWithoutBubble": "Without Cloud Sync, your data stays on this device only. It survives app restarts, but **not** deleting the app or a phone reset. The app works fully offline either way.",
   "@helpCloudSyncWithoutBubble": {
     "description": "Help bubble text for step cloud_sync_without"
   },
@@ -40287,7 +40218,7 @@
   "@helpNodeDexSectionAlbumPatina": {
     "description": "Section help text for album_patina in nodeDexSectionHelp"
   },
-  "helpNodeDexSectionAlbumCloudSync": "With a Cloud Sync subscription, your entire NodeDex album backs up to the cloud and syncs across devices - sigils, encounters, social tags, notes, co-seen links, and collection progress. If you delete the app or get a new phone, everything restores when you sign back in. Without Cloud Sync, your collection exists only on this device and is lost if the app is removed. You can still export/import as JSON for manual backups.",
+  "helpNodeDexSectionAlbumCloudSync": "Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, but not deleting the app or changing phones.",
   "@helpNodeDexSectionAlbumCloudSync": {
     "description": "Section help text for album_cloud_sync in nodeDexSectionHelp"
   },

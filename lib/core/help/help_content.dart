@@ -957,7 +957,7 @@ class HelpContent {
       ),
       HelpStep(
         id: 'settings_cloud',
-        bubbleText: "**Cloud Sync** is a premium subscription that syncs your **NodeDex**, **automations**, **widgets**, and **profile** across all your devices. It also serves as your **backup** - if you ever delete the app or switch phones, Cloud Sync restores everything. Without it, all data lives only on this device and is lost if the app is removed.",
+        bubbleText: "**Cloud Sync** is a premium subscription that syncs your **automations**, **widgets** and **profile** across your devices and restores them after a reinstall or on a new phone. Everything else, NodeDex included, lives only on this device.",
         icoMood: MeshBrainMood.playful,
       ),
     ],
@@ -993,7 +993,7 @@ class HelpContent {
       ),
       HelpStep(
         id: 'profile_cloud',
-        bubbleText: "**Cloud Sync** is a premium feature that backs up your profile, NodeDex, automations, and widgets to the cloud. It protects your data - if you delete the app or get a new phone, everything **restores automatically** when you sign back in. Without it, your data exists only on this device.",
+        bubbleText: "**Cloud Sync** is a premium feature that backs up your profile, automations and widgets, and restores them when you sign in on a new phone or after a reinstall. Other data, NodeDex included, exists only on this device.",
         icoMood: MeshBrainMood.playful,
       ),
     ],
@@ -1331,12 +1331,7 @@ class HelpContent {
       ),
       HelpStep(
         id: 'nodedex_cloud_sync',
-        bubbleText: "Your NodeDex is stored locally in SQLite and survives app restarts - but **not** app deletion. If you uninstall the app or switch phones, your local NodeDex is gone. With a **Cloud Sync** subscription, your entire journal - sigils, encounters, social tags, notes, and co-seen links - backs up to the cloud and **restores automatically** on any device you sign into.",
-        icoMood: MeshBrainMood.approving,
-      ),
-      HelpStep(
-        id: 'nodedex_export',
-        bubbleText: "Use the **menu** to **export** your NodeDex as a JSON file for backup, or **import** one from another device. Your field journal travels with you - even without Cloud Sync!",
+        bubbleText: "Your NodeDex is stored on this device and survives app restarts, but **not** deleting the app or changing phones. It is not backed up to Cloud Sync.",
         icoMood: MeshBrainMood.approving,
       ),
     ],
@@ -1577,13 +1572,9 @@ class HelpContent {
         'and time since first discovery all contribute. Higher patina means '
         'richer visual detail on the card.',
     'album_cloud_sync':
-        'With a Cloud Sync subscription, your entire NodeDex album backs up '
-        'to the cloud and syncs across devices - sigils, encounters, social '
-        'tags, notes, co-seen links, and collection progress. If you delete '
-        'the app or get a new phone, everything restores when you sign back '
-        'in. Without Cloud Sync, your collection exists only on this device '
-        'and is lost if the app is removed. You can still export/import as '
-        'JSON for manual backups.',
+        'Your NodeDex album lives on this device and is not part of Cloud '
+        'Sync. It survives app restarts, but not deleting the app or '
+        'changing phones.',
   };
 
   // ============================================================================
@@ -1713,7 +1704,7 @@ class HelpContent {
       ),
       HelpStep(
         id: 'cloud_sync_what_syncs',
-        bubbleText: "Cloud Sync backs up your **NodeDex** (sigils, encounters, social tags, notes, co-seen links), **automations**, **custom widgets**, and **profile**. Reinstall the app, switch phones, or sign in on a second device - your entire mesh identity restores automatically.",
+        bubbleText: "Cloud Sync backs up your **automations**, **custom widgets** and **profile**. Reinstall the app, switch phones or sign in on a second device, and they restore automatically. NodeDex stays on this device.",
         icoMood: MeshBrainMood.curious,
       ),
       HelpStep(
@@ -1723,7 +1714,7 @@ class HelpContent {
       ),
       HelpStep(
         id: 'cloud_sync_conflict',
-        bubbleText: "If you edit the same node on two devices, Cloud Sync uses **last-write-wins** conflict resolution with per-field timestamps. Social tags and notes resolve independently so you never lose both edits.",
+        bubbleText: "If you edit the same automation or widget on two devices, Cloud Sync keeps the most recent change (**last-write-wins**).",
         icoMood: MeshBrainMood.speaking,
       ),
       HelpStep(
@@ -1733,7 +1724,7 @@ class HelpContent {
       ),
       HelpStep(
         id: 'cloud_sync_without',
-        bubbleText: "Without Cloud Sync, all your data stays on-device only. It survives app restarts, but **not** app deletion or a phone reset. You can **export** your NodeDex as JSON for manual backup. Cloud Sync automates this and adds cross-device restore - but the app works fully offline without it.",
+        bubbleText: "Without Cloud Sync, your data stays on this device only. It survives app restarts, but **not** deleting the app or a phone reset. The app works fully offline either way.",
         icoMood: MeshBrainMood.approving,
       ),
     ],
@@ -2532,7 +2523,6 @@ class HelpContent {
     'nodedex_album_mode' => l10n.helpNodedexAlbumModeBubble,
     'nodedex_atmosphere' => l10n.helpNodedexAtmosphereBubble,
     'nodedex_cloud_sync' => l10n.helpNodedexCloudSyncBubble,
-    'nodedex_export' => l10n.helpNodedexExportBubble,
     'nodedex_sigil' => l10n.helpNodedexSigilBubble,
     'nodedex_trait' => l10n.helpNodedexTraitBubble,
     'nodedex_auto_summary' => l10n.helpNodedexAutoSummaryBubble,
