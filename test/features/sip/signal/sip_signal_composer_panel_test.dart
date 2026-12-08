@@ -137,6 +137,11 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Letter')),
         containsSemantics(isButton: true, isEnabled: false),
       );
+      // A disabled key is its own node, the size of the key.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Letter')).rect.height,
+        lessThan(100),
+      );
       await tester.tap(find.bySemanticsLabel('Dot'));
       await tester.pump();
       expect(

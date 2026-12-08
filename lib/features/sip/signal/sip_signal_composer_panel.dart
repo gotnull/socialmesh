@@ -984,7 +984,10 @@ class _ComposerKey extends StatelessWidget {
     final borderColour = emphasised
         ? context.accentColor
         : context.textTertiary;
+    // Its own node when disabled too, so the label never merges into the
+    // panel around it.
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: semanticLabel,

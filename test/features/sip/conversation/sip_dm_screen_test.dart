@@ -440,6 +440,8 @@ void main() {
         tester.getSemantics(waiting).flagsCollection.isEnabled,
         Tristate.isFalse,
       );
+      // The waiting + is its own 48pt node, not a label over the screen.
+      expect(tester.getSemantics(waiting).rect.size, const Size(48, 48));
     });
   });
 

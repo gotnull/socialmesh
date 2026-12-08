@@ -225,7 +225,10 @@ class _ToolsButton extends StatelessWidget {
     final label = enabled
         ? l10n.handshakeToolsButton
         : l10n.handshakeToolsChecking;
+    // Its own node in both states: without a tap action a disabled button
+    // would otherwise merge its label into the screen around it.
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: label,
