@@ -717,7 +717,7 @@ void main() {
       expect(restored.lastKnownName, isNull);
     });
 
-    test('lastKnownName merges correctly during sync pull', () async {
+    test('lastKnownName is never taken from a sync pull', () async {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
@@ -739,8 +739,8 @@ void main() {
       expect(result, isNotNull);
       expect(
         result!.lastKnownName,
-        'RemoteRelay',
-        reason: 'Remote lastKnownName should merge in when remote has later lastSeen',
+        isNull,
+        reason: 'Broadcast names come only from this device\'s radio',
       );
     });
   });
@@ -750,10 +750,13 @@ void main() {
   // ===========================================================================
 
   group('sync pull child data', () {
-    test('encounters are preserved through sync pull', () async {
+    test('encounters are never taken from a sync pull', () async {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
+
+      await store.saveEntryImmediate(makeEntry(nodeNum: 750));
+      await clearOutbox();
 
       final remote = makeEntry(
         nodeNum: 750,
@@ -777,15 +780,16 @@ void main() {
 
       final result = await store.getEntry(750);
       expect(result, isNotNull);
-      expect(result!.encounters.length, 2);
-      expect(result.encounters.first.distanceMeters, 1200.0);
-      expect(result.encounters.last.snr, 15);
+      expect(result!.encounters, isEmpty);
     });
 
-    test('regions are preserved through sync pull', () async {
+    test('regions are never taken from a sync pull', () async {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
+
+      await store.saveEntryImmediate(makeEntry(nodeNum: 751));
+      await clearOutbox();
 
       final remote = makeEntry(
         nodeNum: 751,
@@ -804,12 +808,10 @@ void main() {
 
       final result = await store.getEntry(751);
       expect(result, isNotNull);
-      expect(result!.seenRegions.length, 1);
-      expect(result.seenRegions.first.regionId, 'g33_151');
-      expect(result.seenRegions.first.encounterCount, 5);
+      expect(result!.seenRegions, isEmpty);
     });
 
-    test('co-seen edges are preserved through sync pull', () async {
+    test('co-seen edges are never taken from a sync pull', () async {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
@@ -835,9 +837,7 @@ void main() {
 
       final result = await store.getEntry(752);
       expect(result, isNotNull);
-      expect(result!.coSeenNodes.containsKey(800), isTrue);
-      expect(result.coSeenNodes[800]!.count, 7);
-      expect(result.coSeenNodes[800]!.messageCount, 3);
+      expect(result!.coSeenNodes.containsKey(800), isFalse);
     });
   });
 
@@ -850,6 +850,10 @@ void main() {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
+
+      await store.bulkInsert(
+        List.generate(100, (i) => makeEntry(nodeNum: 1000 + i)),
+      );
 
       final remoteEntries = List.generate(
         100,
@@ -882,7 +886,7 @@ void main() {
       expect(entry50!.userNote, 'Note for node 1050');
     });
 
-    test('mixed new-and-merge batch in single pull', () async {
+    test('mixed known-and-unknown batch in single pull', () async {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
@@ -931,7 +935,7 @@ void main() {
       ];
 
       final applied = await store.applySyncPull(remoteEntries);
-      expect(applied, 3);
+      expect(applied, 2);
 
       // Verify merge results.
       final entry2000 = await store.getEntry(2000);
@@ -942,8 +946,8 @@ void main() {
       );
       expect(
         entry2000.encounterCount,
-        10,
-        reason: 'Max encounterCount should win',
+        3,
+        reason: 'Counts come only from this device\'s radio',
       );
 
       final entry2001 = await store.getEntry(2001);
@@ -954,13 +958,15 @@ void main() {
       );
       expect(
         entry2001.encounterCount,
-        5,
-        reason: 'Max encounterCount should win',
+        1,
+        reason: 'Counts come only from this device\'s radio',
       );
 
-      final entry2002 = await store.getEntry(2002);
-      expect(entry2002, isNotNull);
-      expect(entry2002!.socialTag, NodeSocialTag.frequentPeer);
+      expect(
+        await store.getEntry(2002),
+        isNull,
+        reason: 'A node this device never observed is not created by a pull',
+      );
 
       // No outbox entries.
       expect(await store.outboxCount, 0);
@@ -1012,6 +1018,9 @@ void main() {
         ..syncEnabled = true
         ..uploadsEnabled = true;
 
+      await store.saveEntryImmediate(makeEntry(nodeNum: 3010));
+      await clearOutbox();
+
       // Two entries for same node in one batch - last one wins.
       final entries = [
         makeEntry(
@@ -1031,8 +1040,8 @@ void main() {
 
       final result = await store.getEntry(3010);
       expect(result, isNotNull);
-      // The second entry in the batch is applied via mergeWith on top of
-      // the first, so the later timestamp wins.
+      // The second entry in the batch is applied on top of the first, so
+      // the later timestamp wins.
       expect(result!.socialTag, NodeSocialTag.trustedNode);
     });
   });
@@ -1558,9 +1567,10 @@ void main() {
         );
         expect(
           merged.encounterCount,
-          10,
-          reason: 'Max encounterCount should win',
+          3,
+          reason: 'Counts come only from Device B\'s own radio',
         );
+        expect(merged.lastKnownName, 'LOCAL-B');
 
         // No outbox from pull.
         expect(await deviceBStore.outboxCount, 0);
@@ -1837,10 +1847,13 @@ void main() {
       );
     });
 
-    test('sigil survives full pull cycle', () async {
+    test('local sigil survives a pull cycle', () async {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
+
+      await store.saveEntryImmediate(makeEntry(nodeNum: 11001));
+      await clearOutbox();
 
       final sigil = SigilGenerator.generate(11001);
       final remote = NodeDexEntry(

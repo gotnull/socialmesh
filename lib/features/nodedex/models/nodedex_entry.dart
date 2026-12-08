@@ -1621,6 +1621,63 @@ class NodeDexEntry {
     );
   }
 
+  /// Apply only the user-authored fields of a Cloud Sync copy to this entry.
+  ///
+  /// The social tag, the note and the local nickname are resolved by
+  /// last-write-wins on their per-field timestamps, as in [mergeWith]. Every
+  /// other field of [remote] is ignored: observations, counts, first and last
+  /// seen, positions, co-seen edges, radio metadata, SIP state and identity
+  /// keys come only from this device's own radio, so a cloud copy can never
+  /// set identity, verification or trust.
+  NodeDexEntry withSyncedUserFields(NodeDexEntry remote) {
+    assert(
+      nodeNum == remote.nodeNum,
+      'Cannot merge entries for different nodes',
+    );
+
+    final tag = _mergeUserField<NodeSocialTag>(
+      localValue: socialTag,
+      localTimestamp: socialTagUpdatedAtMs,
+      remoteValue: remote.socialTag,
+      remoteTimestamp: remote.socialTagUpdatedAtMs,
+    );
+    final note = _mergeUserField<String>(
+      localValue: userNote,
+      localTimestamp: userNoteUpdatedAtMs,
+      remoteValue: remote.userNote,
+      remoteTimestamp: remote.userNoteUpdatedAtMs,
+    );
+    final nickname = _mergeUserField<String>(
+      localValue: localNickname,
+      localTimestamp: localNicknameUpdatedAtMs,
+      remoteValue: remote.localNickname,
+      remoteTimestamp: remote.localNicknameUpdatedAtMs,
+    );
+
+    // A field is rewritten only when the merge changed it. copyWith stamps
+    // the current time on a cleared field that arrives without a timestamp,
+    // and an unchanged field must keep its own.
+    final tagChanged =
+        tag.value != socialTag || tag.timestamp != socialTagUpdatedAtMs;
+    final noteChanged =
+        note.value != userNote || note.timestamp != userNoteUpdatedAtMs;
+    final nicknameChanged =
+        nickname.value != localNickname ||
+        nickname.timestamp != localNicknameUpdatedAtMs;
+
+    return copyWith(
+      socialTag: tagChanged ? tag.value : null,
+      clearSocialTag: tagChanged && tag.value == null,
+      socialTagUpdatedAtMs: tagChanged ? tag.timestamp : null,
+      userNote: noteChanged ? note.value : null,
+      clearUserNote: noteChanged && note.value == null,
+      userNoteUpdatedAtMs: noteChanged ? note.timestamp : null,
+      localNickname: nicknameChanged ? nickname.value : null,
+      clearLocalNickname: nicknameChanged && nickname.value == null,
+      localNicknameUpdatedAtMs: nicknameChanged ? nickname.timestamp : null,
+    );
+  }
+
   /// Merge a single user-editable field using last-write-wins semantics.
   ///
   /// Rules:

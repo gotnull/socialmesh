@@ -609,16 +609,15 @@ void main() {
   // ===========================================================================
 
   group('sync pull', () {
-    test('applySyncPull adds new entries', () async {
-      final remote = [makeEntry(nodeNum: 100)];
+    test('applySyncPull skips nodes this device has never observed', () async {
+      final remote = [makeEntry(nodeNum: 100, userNote: 'remote note')];
       final count = await store.applySyncPull(remote);
 
-      expect(count, equals(1));
-      final loaded = await store.getEntry(100);
-      expect(loaded, isNotNull);
+      expect(count, equals(0));
+      expect(await store.getEntry(100), isNull);
     });
 
-    test('applySyncPull merges with existing', () async {
+    test('applySyncPull keeps local observations of a known node', () async {
       await store.saveEntryImmediate(
         makeEntry(
           nodeNum: 100,
@@ -633,25 +632,43 @@ void main() {
         makeEntry(
           nodeNum: 100,
           encounterCount: 5,
-          firstSeen: DateTime(2024, 2, 1),
+          firstSeen: DateTime(2023, 2, 1),
           lastSeen: DateTime(2024, 6, 1),
         ),
       ];
 
-      await store.applySyncPull(remote);
+      final count = await store.applySyncPull(remote);
 
+      expect(count, equals(1));
       final loaded = await store.getEntry(100);
-      // firstSeen: min
       expect(loaded!.firstSeen, equals(DateTime(2024, 1, 1)));
-      // lastSeen: max
-      expect(loaded.lastSeen, equals(DateTime(2024, 6, 1)));
-      // encounterCount: max
-      expect(loaded.encounterCount, equals(5));
-      // userNote: local wins (mergeWith prefers local)
+      expect(loaded.lastSeen, equals(DateTime(2024, 3, 1)));
+      expect(loaded.encounterCount, equals(3));
       expect(loaded.userNote, equals('local note'));
     });
 
-    test('applySyncPull merge keeps broadest co-seen', () async {
+    test('applySyncPull applies a newer remote note to a known node', () async {
+      await store.saveEntryImmediate(
+        makeEntry(nodeNum: 100)
+            .copyWith(userNote: 'old note', userNoteUpdatedAtMs: 1000),
+      );
+
+      await store.applySyncPull([
+        makeEntry(nodeNum: 100).copyWith(
+          userNote: 'new note',
+          userNoteUpdatedAtMs: 2000,
+          socialTag: NodeSocialTag.contact,
+          socialTagUpdatedAtMs: 2000,
+        ),
+      ]);
+
+      final loaded = await store.getEntry(100);
+      expect(loaded!.userNote, equals('new note'));
+      expect(loaded.userNoteUpdatedAtMs, equals(2000));
+      expect(loaded.socialTag, equals(NodeSocialTag.contact));
+    });
+
+    test('applySyncPull ignores remote co-seen edges', () async {
       final localCoSeen = {
         200: CoSeenRelationship(
           count: 3,
@@ -682,13 +699,9 @@ void main() {
       ]);
 
       final loaded = await store.getEntry(100);
-      // Merged edge 200: count=max(3,5)=5, firstSeen=min, lastSeen=max
-      expect(loaded!.coSeenNodes[200]!.count, equals(5));
-      expect(loaded.coSeenNodes[200]!.firstSeen, equals(DateTime(2024, 1, 1)));
-      expect(loaded.coSeenNodes[200]!.lastSeen, equals(DateTime(2024, 6, 1)));
-      // New edge 300 from remote.
-      expect(loaded.coSeenNodes[300], isNotNull);
-      expect(loaded.coSeenNodes[300]!.count, equals(1));
+      expect(loaded!.coSeenNodes[200]!.count, equals(3));
+      expect(loaded.coSeenNodes[200]!.lastSeen, equals(DateTime(2024, 3, 1)));
+      expect(loaded.coSeenNodes.containsKey(300), isFalse);
     });
   });
 

@@ -1107,15 +1107,12 @@ class NodeDexSqliteStore {
 
   /// Apply a batch of remote entries from Cloud Sync pull.
   ///
-  /// Uses conflict resolution rules:
-  /// - firstSeen: min
-  /// - lastSeen: max
-  /// - encounterCount: max
-  /// - userNote/socialTag: last-write-wins by updatedAtMs,
-  ///   but prefer non-empty over empty when timestamps are equal
-  /// - encounters: append-only, deduplicate by timestamp
-  /// - regions: merge counts and min/max times
-  /// - edges: merge counts and max lastSeen
+  /// The cloud copy is untrusted input. Only the user-authored fields (social
+  /// tag, note, local nickname) are applied, by last-write-wins on their
+  /// per-field timestamps ([NodeDexEntry.withSyncedUserFields]). A remote
+  /// entry for a node this device has never observed is skipped: an entry is
+  /// created only from this device's own radio observations. Returns the
+  /// number of local entries updated.
   ///
   /// IMPORTANT: Outbox enqueuing is disabled during pull to prevent
   /// a sync loop where pulled entries are re-uploaded, generating
@@ -1127,17 +1124,20 @@ class NodeDexSqliteStore {
     // re-enqueued, otherwise it creates an infinite push/pull loop:
     //   pull → enqueue → drain (new timestamp) → pull again → ...
     // This mirrors the same guard used by bulkInsert().
+    // Pruning drops the cache; reload it so known nodes are not skipped.
+    await loadAll();
+
     final prevSync = syncEnabled;
     syncEnabled = false;
 
-    _cache ??= {};
     int appliedCount = 0;
 
     try {
       await _db.transaction((txn) async {
         for (final remote in remoteEntries) {
           final local = _cache![remote.nodeNum];
-          final merged = local != null ? local.mergeWith(remote) : remote;
+          if (local == null) continue;
+          final merged = local.withSyncedUserFields(remote);
 
           _cache![merged.nodeNum] = merged;
           await _upsertEntryInTxn(txn, merged);
@@ -1146,7 +1146,8 @@ class NodeDexSqliteStore {
       });
 
       AppLogging.storage(
-        'NodeDexSqliteStore: Sync pull applied $appliedCount entries',
+        'NodeDexSqliteStore: Sync pull applied $appliedCount entries, '
+        'skipped ${remoteEntries.length - appliedCount} unknown nodes',
       );
     } finally {
       syncEnabled = prevSync;

@@ -105,9 +105,9 @@ void main() {
       }
       expect(await store.outboxCount, 0, reason: 'Outbox should be empty');
 
-      // Now simulate a sync pull with remote entries
+      // Now simulate a sync pull with a remote copy of the same node
       final remoteEntry = makeEntry(
-        nodeNum: 200,
+        nodeNum: 100,
         socialTag: NodeSocialTag.trustedNode,
         socialTagUpdatedAtMs: 2000,
         userNote: 'Remote note',
@@ -244,6 +244,10 @@ void main() {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
+
+      await store.bulkInsert(
+        List.generate(10, (i) => makeEntry(nodeNum: 600 + i)),
+      );
 
       final remoteEntries = List.generate(
         10,
@@ -785,7 +789,7 @@ void main() {
       },
     );
 
-    test('new remote entry (no local) is inserted cleanly', () async {
+    test('remote entry for an unobserved node is not inserted', () async {
       store
         ..syncEnabled = true
         ..uploadsEnabled = true;
@@ -798,12 +802,10 @@ void main() {
         userNoteUpdatedAtMs: 3000,
       );
 
-      await store.applySyncPull([remote]);
+      final applied = await store.applySyncPull([remote]);
 
-      final result = await store.getEntry(1700);
-      expect(result, isNotNull);
-      expect(result!.socialTag, NodeSocialTag.frequentPeer);
-      expect(result.userNote, 'Brand new from remote');
+      expect(applied, 0);
+      expect(await store.getEntry(1700), isNull);
 
       // No outbox entries
       expect(await store.outboxCount, 0);
