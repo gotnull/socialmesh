@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With Provide phone location on, your phone's position goes to your connected radio, and the radio's Position settings, Smart Broadcast included, decide how often it is broadcast. Settings has a new Location update interval for how often the phone updates the radio, from 10 seconds to 15 minutes.
 - Position settings for a radio without GPS say when your phone supplies its location.
 - NodeDex no longer uploads entries to Cloud Sync, and the Cloud Sync screens and help no longer list NodeDex. NodeDex data that was stored in Cloud Sync has been deleted; the NodeDex on your devices is unchanged.
-- Clear All Data also clears NodeDex on this device, for every radio you have used, including NodeDex groups and the presence history, and deletes its Cloud Sync copy.
+- Clear app data also clears NodeDex on this device, for every radio you have used, including NodeDex groups and the presence history, and deletes its Cloud Sync copy.
 - NodeDex keeps less history about other radios: presence history for 30 days, each node's latest position exactly and older positions rounded to about 110 metres, all positions removed after 90 days, and visited areas for 12 months after a node was last seen there. History recorded before the update stays as it is unless you apply the limits to it from NodeDex, History limits.
 - NodeDex records a node's position only when your radio hears it live, never from the radio's stored node list.
 - Clear all data is now Clear app data, and its confirmation lists exactly what is deleted and what is kept. Keys and credentials are kept unless you choose to delete them, which asks for its own confirmation.
