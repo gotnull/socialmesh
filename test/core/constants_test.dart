@@ -100,19 +100,6 @@ void main() {
       });
     });
 
-    group('Sigil URLs', () {
-      test('shareSigilUrl generates correct URL', () {
-        final url = AppUrls.shareSigilUrl('aBcDeFgHiJ');
-        expect(url, 'https://socialmesh.app/sigil/aBcDeFgHiJ');
-      });
-
-      test('shareSigilUrl with different ID', () {
-        final url = AppUrls.shareSigilUrl('xyz_123-456');
-        expect(url, contains('/sigil/xyz_123-456'));
-        expect(url, startsWith('https://'));
-      });
-    });
-
     group('App identifiers', () {
       test('iosAppId is correct format', () {
         expect(AppUrls.iosAppId, matches(RegExp(r'^\d+$')));

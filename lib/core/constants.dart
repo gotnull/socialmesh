@@ -98,7 +98,6 @@ class AppUrls {
 
   // Share link URLs - these point to public web portals, never API domains.
   // Portal domains (socialmesh.app/*) serve HTML; API domains serve JSON.
-  static String shareSigilUrl(String id) => 'https://socialmesh.app/sigil/$id';
   static String shareFlightUrl(String id) =>
       'https://socialmesh.app/aether/flight/$id';
   static String shareNodeUrl(String id) => '$baseUrl/share/node/$id';
