@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The privacy policy, updated 8th December 2026, describes what Cloud Sync stores, and SocialMesh asks you to accept it again.
 - Restoring NodeDex from Cloud Sync brings back only your tags, notes and nicknames, for nodes this device has heard. Sightings, counts, positions and identity details come only from your own radio.
+- Sharing an automation with a geofence shares its radius but not its location. Whoever imports it picks their own location before turning it on.
 
 ## [1.90.0] - 2026-12-08
 
