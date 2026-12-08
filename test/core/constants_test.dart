@@ -4,6 +4,7 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/constants.dart';
+import 'package:socialmesh/services/config/remote_flag_overrides_service.dart';
 
 void main() {
   setUpAll(() {
@@ -187,6 +188,25 @@ void main() {
   });
 
   group('AppFeatureFlags', () {
+    test('NodeDex cloud upload defaults to off', () {
+      dotenv.loadFromString(envString: 'TEST_MODE=true');
+      expect(AppFeatureFlags.isNodeDexCloudUploadEnabled, isFalse);
+    });
+
+    test('NodeDex cloud upload turns on only from env', () {
+      dotenv.loadFromString(
+        envString: 'TEST_MODE=true\nNODEDEX_CLOUD_UPLOAD_ENABLED=true',
+      );
+      expect(AppFeatureFlags.isNodeDexCloudUploadEnabled, isTrue);
+    });
+
+    test('NodeDex cloud upload is not remotely overridable', () {
+      expect(
+        RemoteFlagOverridesService.allowedKeys,
+        isNot(contains('NODEDEX_CLOUD_UPLOAD_ENABLED')),
+      );
+    });
+
     test('message timeline defaults to disabled', () {
       dotenv.loadFromString(envString: 'TEST_MODE=true');
       expect(AppFeatureFlags.isMessageTimelineEnabled, isFalse);

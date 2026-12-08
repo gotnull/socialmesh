@@ -28,6 +28,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../core/constants.dart';
 import '../../../core/logging.dart';
 import '../../../models/mesh_models.dart';
 import '../../../utils/text_sanitizer.dart';
@@ -152,7 +153,10 @@ final nodeDexSyncServiceProvider = Provider<NodeDexSyncService?>((ref) {
   final store = storeAsync.asData?.value;
   if (store == null) return null;
 
-  final syncService = NodeDexSyncService(store);
+  final syncService = NodeDexSyncService(
+    store,
+    uploadsEnabled: AppFeatureFlags.isNodeDexCloudUploadEnabled,
+  );
 
   // Watch cloud sync entitlement to enable/disable.
   final canWrite = ref.watch(canCloudSyncWriteProvider);

@@ -78,7 +78,9 @@ void main() {
   group('applySyncPull outbox isolation (BUG #1 fix)', () {
     test('pulled entries are NOT re-enqueued to outbox', () async {
       // Enable sync so outbox enqueuing would normally happen
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Save a local entry - this SHOULD create an outbox entry
       final localEntry = makeEntry(
@@ -129,7 +131,9 @@ void main() {
     test(
       'pulled entries merging with local entries do NOT create outbox entries',
       () async {
-        store.syncEnabled = true;
+        store
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // Create a local entry first
         final localEntry = makeEntry(
@@ -188,7 +192,9 @@ void main() {
     test(
       'syncEnabled is restored after applySyncPull even if exception occurs',
       () async {
-        store.syncEnabled = true;
+        store
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // Pull with valid entries should restore syncEnabled
         await store.applySyncPull([makeEntry(nodeNum: 400)]);
@@ -203,7 +209,9 @@ void main() {
     );
 
     test('local saves AFTER pull still enqueue to outbox', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Pull a remote entry
       await store.applySyncPull([
@@ -233,7 +241,9 @@ void main() {
     });
 
     test('bulk pull of multiple entries creates zero outbox entries', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final remoteEntries = List.generate(
         10,
@@ -384,7 +394,9 @@ void main() {
 
   group('Outbox enqueue correctness', () {
     test('saveEntry with syncEnabled=true creates outbox entry', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(nodeNum: 700, socialTag: NodeSocialTag.contact);
       await store.saveEntryImmediate(entry);
@@ -424,7 +436,9 @@ void main() {
     );
 
     test('outbox deduplicates entries for the same entity', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Save the same entry twice
       final entry1 = makeEntry(nodeNum: 900, socialTag: NodeSocialTag.contact);
@@ -458,7 +472,9 @@ void main() {
     test(
       'deleteEntry with syncEnabled=true creates delete outbox entry',
       () async {
-        store.syncEnabled = true;
+        store
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // First create an entry
         final entry = makeEntry(nodeNum: 1000);
@@ -565,7 +581,9 @@ void main() {
 
   group('Outbox payload serialization', () {
     test('socialTag survives outbox JSON round-trip', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       for (final tag in NodeSocialTag.values) {
         final entry = makeEntry(
@@ -599,7 +617,9 @@ void main() {
     });
 
     test('userNote survives outbox JSON round-trip', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(
         nodeNum: 1200,
@@ -619,7 +639,9 @@ void main() {
     });
 
     test('null socialTag and userNote survive round-trip', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(
         nodeNum: 1300,
@@ -644,7 +666,9 @@ void main() {
 
   group('Sync pull merge semantics', () {
     test('remote socialTag with later timestamp wins', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Local entry with older timestamp
       final local = makeEntry(
@@ -683,7 +707,9 @@ void main() {
     });
 
     test('local socialTag with later timestamp survives pull', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Local entry with NEWER timestamp
       final local = makeEntry(
@@ -721,7 +747,9 @@ void main() {
     test(
       'clearing socialTag with later timestamp propagates via pull',
       () async {
-        store.syncEnabled = true;
+        store
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // Local entry has a tag
         final local = makeEntry(
@@ -758,7 +786,9 @@ void main() {
     );
 
     test('new remote entry (no local) is inserted cleanly', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final remote = makeEntry(
         nodeNum: 1700,

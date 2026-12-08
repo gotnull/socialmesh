@@ -480,6 +480,27 @@ class AppFeatureFlags {
     }
   }
 
+  /// Whether NodeDex entries are uploaded to Cloud Sync.
+  ///
+  /// When false the app sends no NodeDex entry content to the cloud:
+  /// nothing new is queued, queued uploads are discarded, and only
+  /// deletions of the user's own cloud documents are sent. Pulling
+  /// existing cloud data is unaffected. Set
+  /// `NODEDEX_CLOUD_UPLOAD_ENABLED=true` in `.env` to upload again.
+  /// Default: false. Deliberately absent from
+  /// `RemoteFlagOverridesService.allowedKeys`: no remote document may
+  /// start uploading NodeDex data from fielded apps.
+  static bool get isNodeDexCloudUploadEnabled {
+    try {
+      final raw = dotenv.env['NODEDEX_CLOUD_UPLOAD_ENABLED']
+          ?.toLowerCase()
+          .trim();
+      return raw == 'true' || raw == '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Whether the TAK Mesh Bridge (on-device TAK server) is enabled.
   /// Set `TAK_MESH_BRIDGE_ENABLED=true` in `.env` to enable.
   /// Default: false - bridge functionality is off unless explicitly enabled.

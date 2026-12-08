@@ -651,10 +651,11 @@ class _AccountSubscriptionsScreenState
                   ),
                   child: Column(
                     children: [
-                      _FeatureRow(
-                        icon: Icons.hexagon_outlined,
-                        text: context.l10n.accountSubFeatureNodedex,
-                      ),
+                      if (AppFeatureFlags.isNodeDexCloudUploadEnabled)
+                        _FeatureRow(
+                          icon: Icons.hexagon_outlined,
+                          text: context.l10n.accountSubFeatureNodedex,
+                        ),
                       _FeatureRow(
                         icon: Icons.auto_awesome,
                         text: context.l10n.accountSubFeatureAutomations,
@@ -2826,11 +2827,13 @@ class _CloudSyncPaywallSheetState extends ConsumerState<_CloudSyncPaywallSheet>
           ),
           SizedBox(height: AppTheme.spacing24),
 
-          // Features - list actual premium sync types
-          _FeatureRow(
-            icon: Icons.hexagon_outlined,
-            text: context.l10n.accountSubFeatureNodedex,
-          ),
+          // Features - list actual premium sync types. NodeDex is listed
+          // only while its entries are actually uploaded.
+          if (AppFeatureFlags.isNodeDexCloudUploadEnabled)
+            _FeatureRow(
+              icon: Icons.hexagon_outlined,
+              text: context.l10n.accountSubFeatureNodedex,
+            ),
           _FeatureRow(
             icon: Icons.auto_awesome,
             text: context.l10n.accountSubFeatureAutomations,

@@ -34,6 +34,12 @@ class NodeDexSqliteStore {
   /// Whether sync outbox enqueuing is enabled.
   bool syncEnabled = false;
 
+  /// Whether entry content may be queued for upload.
+  ///
+  /// When false, only deletions are queued: no entry payload enters the
+  /// outbox, so nothing about an observed node can leave the device.
+  bool uploadsEnabled = false;
+
   /// Debounce timer for batched writes.
   Timer? _saveTimer;
 
@@ -606,7 +612,7 @@ class NodeDexSqliteStore {
     }
 
     // Enqueue sync outbox if enabled.
-    if (syncEnabled) {
+    if (syncEnabled && uploadsEnabled) {
       final payload = jsonEncode(entry.toJson());
       await _enqueueOutboxInTxn(
         txn,
@@ -920,6 +926,18 @@ class NodeDexSqliteStore {
       NodeDexTables.colOutboxUpdatedAtMs: now,
       NodeDexTables.colOutboxAttemptCount: 0,
     });
+  }
+
+  /// Remove every queued upload (any outbox row that is not a delete).
+  ///
+  /// Queued deletions are kept so the user's own cloud documents can
+  /// still be removed. Returns the number of rows removed.
+  Future<int> purgeQueuedUploads() async {
+    return _db.delete(
+      NodeDexTables.syncOutbox,
+      where: '${NodeDexTables.colOutboxOp} != ?',
+      whereArgs: ['delete'],
+    );
   }
 
   /// Read pending outbox entries for sync drain.

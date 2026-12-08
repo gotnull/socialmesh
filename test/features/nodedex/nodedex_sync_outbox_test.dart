@@ -96,7 +96,9 @@ void main() {
     test(
       'setSocialTag on existing entry produces outbox entry after flush',
       () async {
-        store.syncEnabled = true;
+        store
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // Create entry first.
         final entry = makeEntry(nodeNum: 100);
@@ -142,7 +144,9 @@ void main() {
     );
 
     test('clearing socialTag produces outbox entry with null tag', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(
         nodeNum: 102,
@@ -166,7 +170,9 @@ void main() {
     });
 
     test('setSocialTag on non-existent entry is a no-op', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.setSocialTag(999, NodeSocialTag.contact);
       await store.flush();
@@ -183,7 +189,9 @@ void main() {
     test(
       'setUserNote on existing entry produces outbox entry after flush',
       () async {
-        store.syncEnabled = true;
+        store
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         final entry = makeEntry(nodeNum: 200);
         await store.saveEntryImmediate(entry);
@@ -204,7 +212,9 @@ void main() {
     );
 
     test('clearing userNote produces outbox entry with null note', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(
         nodeNum: 201,
@@ -228,7 +238,9 @@ void main() {
     });
 
     test('empty string userNote is treated as clear', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(
         nodeNum: 202,
@@ -251,7 +263,9 @@ void main() {
     });
 
     test('userNote truncated at 280 chars', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(nodeNum: 203);
       await store.saveEntryImmediate(entry);
@@ -271,7 +285,9 @@ void main() {
     });
 
     test('setUserNote on non-existent entry is a no-op', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.setUserNote(998, 'ghost note');
       await store.flush();
@@ -284,9 +300,88 @@ void main() {
   // Store-level outbox: deleteEntry tombstone
   // ===========================================================================
 
+  group('uploads off', () {
+    test('new store queues no entry content by default', () async {
+      store.syncEnabled = true;
+
+      await store.saveEntryImmediate(
+        makeEntry(nodeNum: 700, userNote: 'note', userNoteUpdatedAtMs: 1),
+      );
+      await store.setSocialTag(700, NodeSocialTag.contact);
+      await store.setUserNote(700, 'changed');
+      await store.flush();
+
+      expect(store.uploadsEnabled, isFalse);
+      expect(await store.outboxCount, 0);
+    });
+
+    test('deleteEntry still queues a delete', () async {
+      store.syncEnabled = true;
+      await store.saveEntryImmediate(makeEntry(nodeNum: 701));
+
+      await store.deleteEntry(701);
+
+      final outbox = await store.readOutbox();
+      expect(outbox, hasLength(1));
+      expect(outbox.single['op'], 'delete');
+      expect(outbox.single['payload_json'], '{}');
+    });
+
+    test('purgeQueuedUploads removes uploads and keeps deletes', () async {
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
+      await store.saveEntryImmediate(makeEntry(nodeNum: 702));
+      await store.saveEntryImmediate(makeEntry(nodeNum: 703));
+      await store.deleteEntry(703);
+
+      final removed = await store.purgeQueuedUploads();
+
+      // Both uploads go: 702's, and 703's row queued before its delete.
+      final outbox = await store.readOutbox();
+      expect(removed, 2);
+      expect(outbox, hasLength(1));
+      expect(outbox.single['op'], 'delete');
+      expect(outbox.single['entity_id'], 'node:703');
+    });
+
+    test('enabling sync with uploads off discards queued uploads', () async {
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
+      await store.saveEntryImmediate(makeEntry(nodeNum: 704));
+      expect(await store.outboxCount, 1);
+
+      final service = NodeDexSyncService(store, uploadsEnabled: false);
+      service.setEnabled(true);
+      await pumpEventQueue();
+
+      expect(store.uploadsEnabled, isFalse);
+      expect(await store.outboxCount, 0);
+      service.setEnabled(false);
+      await service.dispose();
+    });
+
+    test('sync probe refuses to run with uploads off', () async {
+      final service = NodeDexSyncService(store, uploadsEnabled: false);
+      service.setEnabled(true);
+      await pumpEventQueue();
+
+      final result = await service.runSyncProbe();
+
+      expect(result.ok, isFalse);
+      expect(result.failedStage, 'A');
+      expect(await store.getEntry(999999999), isNull);
+      service.setEnabled(false);
+      await service.dispose();
+    });
+  });
+
   group('deleteEntry tombstone and outbox', () {
     test('deleteEntry with syncEnabled creates delete outbox entry', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(nodeNum: 300);
       await store.saveEntryImmediate(entry);
@@ -318,7 +413,9 @@ void main() {
     );
 
     test('deleted entry is not returned by loadAll', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(nodeNum: 302);
       await store.saveEntryImmediate(entry);
@@ -344,7 +441,9 @@ void main() {
     });
 
     test('deleted entry removed from pending saves', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Add entry to pending (debounced, not flushed).
       final entry = makeEntry(nodeNum: 303);
@@ -366,7 +465,9 @@ void main() {
 
   group('clearAll outbox behavior', () {
     test('clearAll removes outbox entries', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 400));
       await store.saveEntryImmediate(makeEntry(nodeNum: 401));
@@ -386,7 +487,9 @@ void main() {
     });
 
     test('clearAll cancels pending saves', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Add entries to pending (not flushed).
       store.saveEntry(makeEntry(nodeNum: 410));
@@ -408,7 +511,9 @@ void main() {
 
   group('markOutboxAttemptFailed', () {
     test('increments attempt count on outbox entry', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 500));
 
@@ -428,7 +533,9 @@ void main() {
     });
 
     test('multiple failures increment count cumulatively', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 501));
 
@@ -450,7 +557,9 @@ void main() {
     });
 
     test('removeOutboxEntry deletes the entry permanently', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 502));
 
@@ -469,7 +578,9 @@ void main() {
 
   group('outbox deduplication and ordering', () {
     test('rapid saves for same node produce single outbox entry', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Save the same node 5 times rapidly.
       for (var i = 0; i < 5; i++) {
@@ -492,7 +603,9 @@ void main() {
     });
 
     test('outbox entries for different nodes are independent', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 601));
       await store.saveEntryImmediate(makeEntry(nodeNum: 602));
@@ -504,7 +617,9 @@ void main() {
     });
 
     test('outbox is ordered by updated_at_ms ascending', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 610));
       await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -529,7 +644,9 @@ void main() {
     test(
       'upsert after delete for same node replaces delete outbox entry',
       () async {
-        store.syncEnabled = true;
+        store
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // Create and save.
         await store.saveEntryImmediate(makeEntry(nodeNum: 620));
@@ -567,7 +684,9 @@ void main() {
 
   group('sync pull lastKnownName', () {
     test('lastKnownName survives outbox JSON round-trip', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(nodeNum: 700, lastKnownName: 'AliceNode');
       await store.saveEntryImmediate(entry);
@@ -582,7 +701,9 @@ void main() {
     });
 
     test('null lastKnownName round-trips correctly', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = makeEntry(nodeNum: 701);
       await store.saveEntryImmediate(entry);
@@ -597,7 +718,9 @@ void main() {
     });
 
     test('lastKnownName merges correctly during sync pull', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Local has no name, remote has a name.
       final local = makeEntry(nodeNum: 702, lastKnownName: null);
@@ -628,7 +751,9 @@ void main() {
 
   group('sync pull child data', () {
     test('encounters are preserved through sync pull', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final remote = makeEntry(
         nodeNum: 750,
@@ -658,7 +783,9 @@ void main() {
     });
 
     test('regions are preserved through sync pull', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final remote = makeEntry(
         nodeNum: 751,
@@ -683,7 +810,9 @@ void main() {
     });
 
     test('co-seen edges are preserved through sync pull', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Need both nodes to exist for the edge to be valid.
       await store.saveEntryImmediate(makeEntry(nodeNum: 752));
@@ -718,7 +847,9 @@ void main() {
 
   group('sync pull large batch', () {
     test('applying 100 remote entries in one pull', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final remoteEntries = List.generate(
         100,
@@ -752,7 +883,9 @@ void main() {
     });
 
     test('mixed new-and-merge batch in single pull', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Pre-populate some local entries.
       await store.saveEntryImmediate(
@@ -840,7 +973,9 @@ void main() {
 
   group('sync pull edge cases', () {
     test('applySyncPull with empty list is a no-op', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final applied = await store.applySyncPull([]);
       expect(applied, 0);
@@ -859,7 +994,9 @@ void main() {
     });
 
     test('applySyncPull with syncEnabled=true restores to true', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.applySyncPull([makeEntry(nodeNum: 3001)]);
 
@@ -871,7 +1008,9 @@ void main() {
     });
 
     test('duplicate nodes in same pull batch are handled', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Two entries for same node in one batch - last one wins.
       final entries = [
@@ -904,7 +1043,9 @@ void main() {
 
   group('flush concurrency', () {
     test('concurrent flush calls do not lose data', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Add entries via debounced save (not flushed).
       for (var i = 0; i < 10; i++) {
@@ -924,7 +1065,9 @@ void main() {
     });
 
     test('saveEntryImmediate during pending debounced save works', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Debounced save (pending).
       store.saveEntry(makeEntry(nodeNum: 4100));
@@ -1015,7 +1158,9 @@ void main() {
 
   group('outbox payload fidelity', () {
     test('entry with all fields survives outbox round-trip', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entry = NodeDexEntry(
         nodeNum: 6000,
@@ -1085,7 +1230,9 @@ void main() {
     });
 
     test('every NodeSocialTag value round-trips through outbox', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       for (final tag in NodeSocialTag.values) {
         final entry = makeEntry(
@@ -1119,7 +1266,9 @@ void main() {
 
   group('sync contract alignment', () {
     test('outbox entity_type matches sync contract entityTypeKey', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 7000));
 
@@ -1139,7 +1288,9 @@ void main() {
     });
 
     test('outbox entity_id format is node:<nodeNum>', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 7001));
 
@@ -1151,7 +1302,9 @@ void main() {
     });
 
     test('outbox op is either upsert or delete', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Upsert.
       await store.saveEntryImmediate(makeEntry(nodeNum: 7002));
@@ -1167,7 +1320,9 @@ void main() {
     });
 
     test('delete outbox payload is empty JSON object', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       await store.saveEntryImmediate(makeEntry(nodeNum: 7003));
       await clearOutbox();
@@ -1247,7 +1402,9 @@ void main() {
 
   group('import and outbox interaction', () {
     test('importJson does not create outbox entries', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final entries = [
         makeEntry(nodeNum: 8000, socialTag: NodeSocialTag.contact),
@@ -1270,7 +1427,9 @@ void main() {
     });
 
     test('bulkInsert does not create outbox entries', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Clear any existing outbox.
       await clearOutbox();
@@ -1331,7 +1490,9 @@ void main() {
         final deviceADb = NodeDexDatabase(dbPathOverride: inMemoryDatabasePath);
         final deviceAStore = NodeDexSqliteStore(deviceADb);
         await deviceAStore.init();
-        deviceAStore.syncEnabled = true;
+        deviceAStore
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // Device A creates and tags a node.
         final nodeA = makeEntry(
@@ -1358,7 +1519,9 @@ void main() {
         final deviceBDb = NodeDexDatabase(dbPathOverride: inMemoryDatabasePath);
         final deviceBStore = NodeDexSqliteStore(deviceBDb);
         await deviceBStore.init();
-        deviceBStore.syncEnabled = true;
+        deviceBStore
+          ..syncEnabled = true
+          ..uploadsEnabled = true;
 
         // Device B has the same node with different local data.
         final nodeB = makeEntry(
@@ -1544,7 +1707,9 @@ void main() {
 
   group('outbox read limit', () {
     test('readOutbox respects limit parameter', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Create 10 entries.
       for (var i = 0; i < 10; i++) {
@@ -1561,7 +1726,9 @@ void main() {
     });
 
     test('readOutbox default limit is 100', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       // Create 5 entries (well under default limit).
       for (var i = 0; i < 5; i++) {
@@ -1590,12 +1757,12 @@ void main() {
       // Verify the service can be instantiated with a store.
       // (It won't do anything useful without Firebase, but it should
       // not crash on construction.)
-      final service = NodeDexSyncService(store);
+      final service = NodeDexSyncService(store, uploadsEnabled: true);
       expect(service.isEnabled, isFalse);
     });
 
     test('NodeDexSyncService setEnabled toggles state', () {
-      final service = NodeDexSyncService(store);
+      final service = NodeDexSyncService(store, uploadsEnabled: true);
 
       service.setEnabled(true);
       expect(service.isEnabled, isTrue);
@@ -1607,7 +1774,7 @@ void main() {
     });
 
     test('NodeDexSyncService syncNow is no-op when disabled', () async {
-      final service = NodeDexSyncService(store);
+      final service = NodeDexSyncService(store, uploadsEnabled: true);
       service.setEnabled(false);
 
       // Should return without error.
@@ -1615,7 +1782,7 @@ void main() {
     });
 
     test('NodeDexSyncService drainOutboxNow is no-op when disabled', () async {
-      final service = NodeDexSyncService(store);
+      final service = NodeDexSyncService(store, uploadsEnabled: true);
       service.setEnabled(false);
 
       // Should return without error.
@@ -1623,13 +1790,13 @@ void main() {
     });
 
     test('NodeDexSyncService dispose is safe when not enabled', () async {
-      final service = NodeDexSyncService(store);
+      final service = NodeDexSyncService(store, uploadsEnabled: true);
       // Dispose without ever enabling - should not crash.
       await service.dispose();
     });
 
     test('NodeDexSyncService dispose is safe after enable/disable', () async {
-      final service = NodeDexSyncService(store);
+      final service = NodeDexSyncService(store, uploadsEnabled: true);
       service.setEnabled(true);
       service.setEnabled(false);
       await service.dispose();
@@ -1642,7 +1809,9 @@ void main() {
 
   group('sigil preservation', () {
     test('sigil data survives outbox serialization', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final sigil = SigilGenerator.generate(11000);
       final entry = NodeDexEntry(
@@ -1669,7 +1838,9 @@ void main() {
     });
 
     test('sigil survives full pull cycle', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
 
       final sigil = SigilGenerator.generate(11001);
       final remote = NodeDexEntry(

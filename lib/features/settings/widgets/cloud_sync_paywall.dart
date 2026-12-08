@@ -209,11 +209,13 @@ class _CloudSyncPaywallState extends ConsumerState<CloudSyncPaywall>
           ),
           const SizedBox(height: AppTheme.spacing24),
 
-          // Features - list actual premium sync types
-          _buildFeatureItem(
-            Icons.hexagon_outlined,
-            context.l10n.cloudSyncNodeDex,
-          ),
+          // Features - list actual premium sync types. NodeDex is listed
+          // only while its entries are actually uploaded.
+          if (AppFeatureFlags.isNodeDexCloudUploadEnabled)
+            _buildFeatureItem(
+              Icons.hexagon_outlined,
+              context.l10n.cloudSyncNodeDex,
+            ),
           _buildFeatureItem(
             Icons.auto_awesome,
             context.l10n.cloudSyncAutomations,

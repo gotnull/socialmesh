@@ -522,7 +522,9 @@ void main() {
     });
 
     test('outbox enqueues on write when sync enabled', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
 
       final count = await store.outboxCount;
@@ -536,7 +538,9 @@ void main() {
     });
 
     test('outbox deduplicates on repeated writes', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
       await store.saveEntryImmediate(
         makeEntry(nodeNum: 100, encounterCount: 2),
@@ -548,7 +552,9 @@ void main() {
     });
 
     test('removeOutboxEntry removes specific entry', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
 
       final entries = await store.readOutbox();
@@ -559,7 +565,9 @@ void main() {
     });
 
     test('markOutboxAttemptFailed increments count', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
 
       final entries = await store.readOutbox();
@@ -698,7 +706,9 @@ void main() {
     });
 
     test('bulkInsert does not enqueue outbox', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.bulkInsert([makeEntry(nodeNum: 100)]);
 
       final outbox = await store.outboxCount;
