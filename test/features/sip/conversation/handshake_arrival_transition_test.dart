@@ -2,8 +2,9 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
 // The arrival transition: an entry that arrived while the screen is open
-// grows in from zero height; anything else, and everything when reduced
-// motion is on, appears at full height at once and never replays.
+// grows in from zero height and keeps its own horizontal alignment (an
+// outgoing bubble stays on the right); anything else, and everything when
+// reduced motion is on, appears at full height at once and never replays.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,5 +67,35 @@ void main() {
     await tester.pump(HandshakeArrivalTransition.duration);
     await pump(tester, animate: true);
     expect(height(tester), 60);
+  });
+
+  testWidgets('an outgoing message keeps its right alignment while and '
+      'after it grows in', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 400,
+            child: HandshakeArrivalTransition(
+              animate: true,
+              outbound: true,
+              // As the message item lays out an outgoing bubble.
+              child: const Padding(
+                padding: EdgeInsets.only(left: 64),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [SizedBox(key: box, width: 100, height: 60)],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(HandshakeArrivalTransition.duration);
+    expect(tester.getTopRight(find.byKey(box)).dx, 400);
   });
 }

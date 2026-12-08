@@ -78,7 +78,10 @@ class _HandshakeArrivalTransitionState extends State<HandshakeArrivalTransition>
           alignment: widget.outbound
               ? Alignment.bottomRight
               : Alignment.bottomLeft,
-          child: widget.child,
+          // SizeTransition aligns its child to the start with a loose
+          // width; full width keeps the entry's own alignment, so an
+          // outgoing bubble stays on the right.
+          child: SizedBox(width: double.infinity, child: widget.child),
         ),
       ),
     );
