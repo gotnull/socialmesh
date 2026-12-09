@@ -465,130 +465,158 @@ class _ChannelTile extends ConsumerWidget {
     final lock = channelLockStyle(channel, encryption);
     final channelUnreads = ref.watch(channelUnreadCountsProvider);
     final unreadCount = channelUnreads[channel.index] ?? 0;
+    // Shown in the detail pane beside the list: marked without relying on
+    // colour alone.
+    final isPicked =
+        AdaptiveLayoutScope.maybeOf(context)?.panes == 2 &&
+        ref.watch(
+          messagesPaneSelectionProvider.select(
+            (s) =>
+                s?.type == ConversationType.channel &&
+                s?.channelIndex == channel.index,
+          ),
+        );
 
-    return BouncyTap(
-      onTap: () => _openChannelChat(context),
-      onLongPress: () => showChannelOptionsSheet(context, channel, ref: ref),
-      scaleFactor: animationsEnabled ? 0.98 : 1.0,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          color: context.card,
-          borderRadius: BorderRadius.circular(AppTheme.radius12),
-          border: Border.all(color: context.border),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spacing16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: isPrimary ? context.accentColor : context.background,
-                  borderRadius: BorderRadius.circular(AppTheme.radius12),
-                ),
-                child: Center(
-                  child: Text(
-                    '${channel.index}',
-                    style: TextStyle(
-                      color: isPrimary ? Colors.white : context.textSecondary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: AppTheme.spacing16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      channelDisplayName(
-                        context.l10n,
-                        index: channel.index,
-                        name: channel.name,
-                      ),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: context.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: AppTheme.spacing6),
-                    Row(
-                      children: [
-                        Icon(lock.icon, size: 14, color: lock.color),
-                        SizedBox(width: AppTheme.spacing6),
-                        Text(
-                          channelEncryptionLabel(context, encryption),
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.textSecondary,
-                          ),
-                        ),
-                        if (isPrimary) ...[
-                          SizedBox(width: AppTheme.spacing12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.accentColor.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(
-                                AppTheme.radius4,
-                              ),
-                            ),
-                            child: Text(
-                              context.l10n.channelsTilePrimaryBadge,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: context.accentColor,
-
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              if (unreadCount > 0) ...[
+    return Semantics(
+      selected: isPicked,
+      child: BouncyTap(
+        onTap: () => _openChannelChat(context),
+        onLongPress: () => showChannelOptionsSheet(context, channel, ref: ref),
+        scaleFactor: animationsEnabled ? 0.98 : 1.0,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            color: context.card,
+            borderRadius: BorderRadius.circular(AppTheme.radius12),
+            border: isPicked
+                ? Border.all(color: context.accentColor, width: 2)
+                : Border.all(color: context.border),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppTheme.spacing16),
+            child: Row(
+              children: [
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: unreadCount > 9 ? 6 : 0,
-                    vertical: 2,
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 22,
-                    minHeight: 22,
-                  ),
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: context.accentColor,
-                    borderRadius: BorderRadius.circular(AppTheme.radius11),
+                    color: isPrimary ? context.accentColor : context.background,
+                    borderRadius: BorderRadius.circular(AppTheme.radius12),
                   ),
                   child: Center(
                     child: Text(
-                      unreadCount > 99
-                          ? context.l10n.channelsUnreadOverflow
-                          : context.formatCount(unreadCount),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
+                      '${channel.index}',
+                      style: TextStyle(
+                        color: isPrimary ? Colors.white : context.textSecondary,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 ),
-                SizedBox(width: AppTheme.spacing8),
+                SizedBox(width: AppTheme.spacing16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        channelDisplayName(
+                          context.l10n,
+                          index: channel.index,
+                          name: channel.name,
+                        ),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: context.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: AppTheme.spacing6),
+                      // Wraps so the badge drops below the label when the
+                      // row is narrow (a list pane, a long translation).
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppTheme.spacing12,
+                        runSpacing: AppTheme.spacing4,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(lock.icon, size: 14, color: lock.color),
+                              SizedBox(width: AppTheme.spacing6),
+                              Flexible(
+                                child: Text(
+                                  channelEncryptionLabel(context, encryption),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (isPrimary)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: context.accentColor.withValues(
+                                  alpha: 0.2,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.radius4,
+                                ),
+                              ),
+                              child: Text(
+                                context.l10n.channelsTilePrimaryBadge,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.accentColor,
+
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                if (unreadCount > 0) ...[
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: unreadCount > 9 ? 6 : 0,
+                      vertical: 2,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 22,
+                      minHeight: 22,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.accentColor,
+                      borderRadius: BorderRadius.circular(AppTheme.radius11),
+                    ),
+                    child: Center(
+                      child: Text(
+                        unreadCount > 99
+                            ? context.l10n.channelsUnreadOverflow
+                            : context.formatCount(unreadCount),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: AppTheme.spacing8),
+                ],
+                Icon(Icons.chevron_right, color: context.textTertiary),
               ],
-              Icon(Icons.chevron_right, color: context.textTertiary),
-            ],
+            ),
           ),
         ),
       ),
@@ -647,70 +675,101 @@ class _CompactChannelTile extends ConsumerWidget {
     final lock = channelLockStyle(channel, encryption);
     final unreadCount =
         ref.watch(channelUnreadCountsProvider)[channel.index] ?? 0;
+    // Shown in the detail pane beside the list: marked without relying on
+    // colour alone.
+    final isPicked =
+        AdaptiveLayoutScope.maybeOf(context)?.panes == 2 &&
+        ref.watch(
+          messagesPaneSelectionProvider.select(
+            (s) =>
+                s?.type == ConversationType.channel &&
+                s?.channelIndex == channel.index,
+          ),
+        );
+    final accent = context.accentColor;
 
-    return InkWell(
-      onTap: () => _openChannelChatFor(context, channel),
-      onLongPress: () => showChannelOptionsSheet(context, channel, ref: ref),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: isPrimary ? context.accentColor : context.background,
-                borderRadius: BorderRadius.circular(AppTheme.radius8),
-              ),
-              child: Center(
-                child: Text(
-                  '${channel.index}',
-                  style: TextStyle(
-                    color: isPrimary ? Colors.white : context.textSecondary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+    return Semantics(
+      selected: isPicked,
+      child: DecoratedBox(
+        decoration: isPicked
+            ? BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                border: Border(left: BorderSide(color: accent, width: 3)),
+              )
+            : const BoxDecoration(),
+        child: InkWell(
+          onTap: () => _openChannelChatFor(context, channel),
+          onLongPress: () =>
+              showChannelOptionsSheet(context, channel, ref: ref),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: isPrimary ? context.accentColor : context.background,
+                    borderRadius: BorderRadius.circular(AppTheme.radius8),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${channel.index}',
+                      style: TextStyle(
+                        color: isPrimary ? Colors.white : context.textSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(width: AppTheme.spacing12),
-            Expanded(
-              child: Text(
-                _channelDisplayName(context, channel),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: context.textPrimary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: AppTheme.spacing8),
-            Icon(lock.icon, size: 14, color: lock.color),
-            if (unreadCount > 0) ...[
-              const SizedBox(width: AppTheme.spacing8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: context.accentColor,
-                  borderRadius: BorderRadius.circular(AppTheme.radius10),
-                ),
-                child: Text(
-                  unreadCount > 99
-                      ? context.l10n.channelsUnreadOverflow
-                      : context.formatCount(unreadCount),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                const SizedBox(width: AppTheme.spacing12),
+                Expanded(
+                  child: Text(
+                    _channelDisplayName(context, channel),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: context.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ),
-            ],
-            const SizedBox(width: AppTheme.spacing8),
-            Icon(Icons.chevron_right, color: context.textTertiary, size: 16),
-          ],
+                const SizedBox(width: AppTheme.spacing8),
+                Icon(lock.icon, size: 14, color: lock.color),
+                if (unreadCount > 0) ...[
+                  const SizedBox(width: AppTheme.spacing8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.accentColor,
+                      borderRadius: BorderRadius.circular(AppTheme.radius10),
+                    ),
+                    child: Text(
+                      unreadCount > 99
+                          ? context.l10n.channelsUnreadOverflow
+                          : context.formatCount(unreadCount),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(width: AppTheme.spacing8),
+                Icon(
+                  Icons.chevron_right,
+                  color: context.textTertiary,
+                  size: 16,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

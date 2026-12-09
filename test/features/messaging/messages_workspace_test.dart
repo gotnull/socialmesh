@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/messaging/messages_pane.dart';
 import 'package:socialmesh/features/messaging/messaging_screen.dart';
 import 'package:socialmesh/features/messaging/widgets/messages_pane_empty_state.dart';
+import 'package:socialmesh/models/mesh_models.dart';
 import 'package:socialmesh/providers/app_providers.dart';
 
 import '../../support/shell_fixture.dart';
@@ -55,6 +56,14 @@ bool _isTopRoute(WidgetTester tester, Finder finder) =>
 
 NavigatorState _navigator(WidgetTester tester) =>
     tester.state<NavigatorState>(find.byType(Navigator).first);
+
+// One synthetic primary channel on the default key.
+class _Channels extends ChannelsNotifier {
+  @override
+  List<ChannelConfig> build() => [
+    ChannelConfig(index: 0, name: 'Fixture', psk: [1], role: 'PRIMARY'),
+  ];
+}
 
 // Counts channel mark-read calls; otherwise the real messages notifier.
 class _CountingMessages extends MessagesNotifier {
@@ -252,6 +261,51 @@ void main() {
     expect(fixtureContainer.read(messagesPaneSelectionProvider), _dm);
     expect(tester.widget<ChatScreen>(_chatFor(_dm)).inPane, isTrue);
     expect(_fullScreen(tester, _dm), isEmpty);
+    await unmountShell(tester);
+  });
+
+  testWidgets('two panes: the picked conversation is marked in the list', (
+    tester,
+  ) async {
+    Finder mark(String name) => find.ancestor(
+      of: find.text(name),
+      matching: find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.selected == true,
+      ),
+    );
+    await _pumpWide(tester);
+    expect(mark('Fixture Node 1'), findsNothing);
+    await tester.tap(find.text('Fixture Node 1').first);
+    await tester.pump();
+    expect(mark('Fixture Node 1'), findsOneWidget);
+    expect(mark('Fixture Node 2'), findsNothing);
+    await unmountShell(tester);
+  });
+
+  testWidgets('a tap in the channel list picks and marks the channel', (
+    tester,
+  ) async {
+    await _pumpWide(
+      tester,
+      overrides: [channelsProvider.overrideWith(_Channels.new)],
+    );
+    await tester.tap(find.text('Channels'));
+    await _settle(tester);
+    await tester.tap(find.text('Fixture').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(fixtureContainer.read(messagesPaneSelectionProvider), _channel);
+    expect(tester.widget<ChatScreen>(_chatFor(_channel)).inPane, isTrue);
+    expect(
+      find.ancestor(
+        of: find.text('Fixture').first,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.selected == true,
+        ),
+      ),
+      findsOneWidget,
+    );
     await unmountShell(tester);
   });
 }
