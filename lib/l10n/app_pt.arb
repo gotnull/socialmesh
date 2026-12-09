@@ -26566,6 +26566,8 @@
   "accountSubMonthSeptember": "Setembro",
   "accountSubMonthlyProduct": "Mensal",
   "accountSubMonthlySubscription": "Assinatura mensal",
+  "accountSubYearlySubscription": "Assinatura anual",
+  "accountSubIncludedWithAccount": "Incluído na sua conta",
   "accountSubNoPurchasesFound": "Nenhuma compra encontrada para restaurar",
   "accountSubOneTimePurchases": "Compras únicas · {owned} de {total}",
   "accountSubPaymentIssue": "Problema no pagamento - atualize os dados",

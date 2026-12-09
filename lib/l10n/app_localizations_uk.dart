@@ -27245,6 +27245,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get accountSubMonthlySubscription => 'Щомісячна підписка';
 
   @override
+  String get accountSubYearlySubscription => 'Щорічна підписка';
+
+  @override
+  String get accountSubIncludedWithAccount =>
+      'Входить до твого облікового запису';
+
+  @override
   String get accountSubSubscriptionExpired => 'Підписка закінчилася';
 
   @override

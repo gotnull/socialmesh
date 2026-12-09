@@ -26533,6 +26533,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get accountSubMonthlySubscription => 'Abbonamento mensile';
 
   @override
+  String get accountSubYearlySubscription => 'Abbonamento annuale';
+
+  @override
+  String get accountSubIncludedWithAccount => 'Incluso nel tuo account';
+
+  @override
   String get accountSubSubscriptionExpired => 'Abbonamento scaduto';
 
   @override

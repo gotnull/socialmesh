@@ -45238,6 +45238,18 @@ abstract class AppLocalizations {
   /// **'Monthly subscription'**
   String get accountSubMonthlySubscription;
 
+  /// Cloud Sync card subtitle for an active yearly subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly subscription'**
+  String get accountSubYearlySubscription;
+
+  /// Cloud Sync card subtitle when access comes with the account rather than a purchase
+  ///
+  /// In en, this message translates to:
+  /// **'Included with your account'**
+  String get accountSubIncludedWithAccount;
+
   /// Text displayed in account management
   ///
   /// In en, this message translates to:

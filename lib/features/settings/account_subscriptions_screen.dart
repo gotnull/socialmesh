@@ -31,6 +31,7 @@ import '../../providers/subscription_providers.dart';
 import '../../services/haptic_service.dart';
 import '../../services/subscription/cloud_sync_entitlement_service.dart';
 import '../../services/subscription/subscription_management.dart';
+import '../../generated/product_catalog.g.dart';
 import '../../services/sync/cloud_data_service.dart';
 import '../../utils/snackbar.dart';
 import '../auth/mfa_management_screen.dart';
@@ -535,7 +536,15 @@ class _AccountSubscriptionsScreenState
           borderColor = AccentColors.green.withValues(alpha: 0.3);
           badgeText = context.l10n.accountSubBadgeActive;
         } else if (hasAccess) {
-          subtitle = context.l10n.accountSubMonthlySubscription;
+          // Name the plan the access actually comes from. Store product IDs
+          // can carry a base-plan suffix (cloud_yearly:yearly on Play).
+          final productId = entitlement.productId ?? '';
+          subtitle =
+              entitlement.state == CloudSyncEntitlementState.grandfathered
+              ? context.l10n.accountSubIncludedWithAccount
+              : productId.startsWith(ProductCatalog.cloudYearly.id)
+              ? context.l10n.accountSubYearlySubscription
+              : context.l10n.accountSubMonthlySubscription;
           subtitleColor = context.textSecondary;
           borderColor = AccentColors.green.withValues(alpha: 0.3);
           badgeText = context.l10n.accountSubBadgeActive;

@@ -26523,6 +26523,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountSubMonthlySubscription => 'Assinatura mensal';
 
   @override
+  String get accountSubYearlySubscription => 'Assinatura anual';
+
+  @override
+  String get accountSubIncludedWithAccount => 'Incluído na sua conta';
+
+  @override
   String get accountSubSubscriptionExpired => 'Assinatura expirada';
 
   @override

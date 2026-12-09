@@ -94,6 +94,8 @@
   "accountSubMonthSeptember": "Сентябрь",
   "accountSubMonthlyProduct": "Ежемесячно",
   "accountSubMonthlySubscription": "Ежемесячная подписка",
+  "accountSubYearlySubscription": "Ежегодная подписка",
+  "accountSubIncludedWithAccount": "Входит в ваш аккаунт",
   "accountSubNoPurchasesFound": "Покупки для восстановления не найдены",
   "accountSubOneTimePurchases": "Разовые покупки · {owned} из {total}",
   "accountSubPaymentIssue": "Проблема с оплатой - обновите данные",

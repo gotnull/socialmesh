@@ -27277,6 +27277,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountSubMonthlySubscription => 'Monatliches Abonnement';
 
   @override
+  String get accountSubYearlySubscription => 'Jährliches Abonnement';
+
+  @override
+  String get accountSubIncludedWithAccount => 'In Ihrem Konto enthalten';
+
+  @override
   String get accountSubSubscriptionExpired => 'Abonnement abgelaufen';
 
   @override
