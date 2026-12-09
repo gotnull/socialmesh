@@ -9,9 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The Cloud Sync card names your actual plan: monthly, yearly, or included with your account.
 - Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
-- Your profile name and Member since date stay as they are in your account after Clear app data or on a newly set up phone; a placeholder such as Guest no longer replaces your name.
 
 ## [1.90.0] - 2026-12-09
 
@@ -53,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The detailed Android connection notification shows the radio's known node count and the actual time of its last message.
 - First-run setup saves progress after pairing and hands the connection back to automatic reconnect.
 - Deleting your account removes every database the app keeps on the phone, including incident, NodeBoard, operations, pet, translation and overlay data.
+- The Cloud Sync card names your actual plan: monthly, yearly, or included with your account.
+- Clear app data keeps the profile name and Member since date saved to your account.
 
 ## [1.89.0] - 2026-12-03
 
