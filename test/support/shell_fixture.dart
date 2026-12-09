@@ -9,6 +9,7 @@ import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/core/transport.dart';
 import 'package:socialmesh/features/incidents/providers/mesh_incident_providers.dart';
 import 'package:socialmesh/features/navigation/main_shell.dart';
+import 'package:socialmesh/features/navigation/meshcore_shell.dart';
 import 'package:socialmesh/features/nodedex/providers/node_groups_provider.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 import 'package:socialmesh/models/mesh_models.dart';
@@ -23,6 +24,8 @@ import 'package:socialmesh/providers/splash_mesh_provider.dart';
 import 'package:socialmesh/providers/subscription_providers.dart';
 import 'package:socialmesh/providers/whats_new_providers.dart';
 import 'package:socialmesh/services/storage/storage_service.dart';
+
+import 'layout_checks.dart';
 
 // Pumps MainShell with provider overrides and synthetic data, for layout and
 // navigation tests. No real names, positions or keys appear in fixture data.
@@ -85,15 +88,28 @@ Map<int, MeshNode> fixtureNodes({int count = 12}) {
   return nodes;
 }
 
+Future<SettingsService> _freshSettings() async {
+  SharedPreferences.setMockInitialValues({});
+  dotenv.loadFromString(envString: 'AETHER_ENABLED=false');
+  final settings = SettingsService();
+  await settings.init();
+  return settings;
+}
+
+Widget _app(Widget home) => MaterialApp(
+  theme: AppTheme.darkTheme(AccentColors.green),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: home,
+);
+
 /// Pumps MainShell on its default landing tab (Nodes) and settles one second.
 Future<void> pumpMainShell(
   WidgetTester tester, {
   Map<int, MeshNode> nodes = const {},
 }) async {
-  SharedPreferences.setMockInitialValues({});
-  dotenv.loadFromString(envString: 'AETHER_ENABLED=false');
-  final settings = SettingsService();
-  await settings.init();
+  await loadAppFonts();
+  final settings = await _freshSettings();
 
   await tester.pumpWidget(
     ProviderScope(
@@ -120,14 +136,35 @@ Future<void> pumpMainShell(
           (ref) async => SplashMeshConfig.defaultConfig,
         ),
       ],
-      child: MaterialApp(
-        theme: AppTheme.darkTheme(AccentColors.green),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const MainShell(),
-      ),
+      child: _app(const MainShell()),
     ),
   );
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
+}
+
+/// Pumps MeshCoreShell (no radio session) on its first tab and settles one
+/// second. All four tabs are mounted, as in the app (IndexedStack).
+Future<void> pumpMeshCoreShell(WidgetTester tester) async {
+  await loadAppFonts();
+  final settings = await _freshSettings();
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        settingsServiceProvider.overrideWith((ref) async => settings),
+        purchaseStateProvider.overrideWith(_Purchases.new),
+      ],
+      child: _app(const MeshCoreShell()),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+/// Unmounts the shell and lets timers started by its providers (reconnect
+/// and recovery timers) run out, so no timer is pending when the test ends.
+Future<void> unmountShell(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(seconds: 5));
 }

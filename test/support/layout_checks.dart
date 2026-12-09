@@ -3,11 +3,32 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Layout checks shared by the layout tests (docs/research/adaptive-ui/
 // README.md, section 11): layout-error capture and geometry snapshots.
+
+bool _fontsLoaded = false;
+
+/// Loads the app's bundled fonts, so text in layout tests measures as it
+/// does in the app instead of in the wider default test font.
+Future<void> loadAppFonts() async {
+  if (_fontsLoaded) return;
+  const families = {
+    'JetBrainsMono': ['Regular', 'Medium', 'SemiBold', 'Bold'],
+    'Inter': ['Regular', 'Medium', 'SemiBold', 'Bold'],
+  };
+  for (final entry in families.entries) {
+    final loader = FontLoader(entry.key);
+    for (final weight in entry.value) {
+      loader.addFont(rootBundle.load('assets/fonts/${entry.key}-$weight.ttf'));
+    }
+    await loader.load();
+  }
+  _fontsLoaded = true;
+}
 
 /// Runs [body] while collecting every FlutterError it raises, and returns
 /// them. The previous handler is restored before returning, even on failure.
@@ -30,9 +51,10 @@ List<String> summariseErrors(List<FlutterErrorDetails> errors) => [
   for (final e in errors) e.exceptionAsString().split('\n').first,
 ];
 
-/// Rectangles of the widgets [targets] find, rounded to 0.1 logical pixels.
+/// Rectangles of the widgets [targets] find, rounded to whole logical pixels
+/// so sub-pixel text-shaping differences between platforms do not count.
 Map<String, List<List<double>>> captureGeometry(Map<String, Finder> targets) {
-  double r(double v) => (v * 10).roundToDouble() / 10;
+  double r(double v) => v.roundToDouble();
   return {
     for (final entry in targets.entries)
       entry.key: [

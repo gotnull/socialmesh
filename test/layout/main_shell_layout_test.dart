@@ -43,7 +43,7 @@ void main() {
           'main_shell_${_slug(viewport.name)}',
           captureGeometry(_keyWidgets()),
         );
-        await tester.pumpWidget(const SizedBox.shrink());
+        await unmountShell(tester);
       });
     }
   });
@@ -71,7 +71,7 @@ void main() {
           'targetNav': decision.nav.name,
           'geometry': captureGeometry(_keyWidgets()),
         };
-        await tester.pumpWidget(const SizedBox.shrink());
+        await unmountShell(tester);
       });
     }
   });
