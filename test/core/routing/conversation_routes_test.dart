@@ -83,6 +83,22 @@ void main() {
   // Issue 283: repeated notifications for the same conversation used to push
   // a new chat screen every time, so the user had to back out of a pile of
   // identical screens. These drive the guard the notification router uses.
+  group('nodeNumFromDetailRouteName', () {
+    test('reads the node number back from a node detail tag', () {
+      expect(
+        nodeNumFromDetailRouteName(nodeDetailRouteName(0x10000001)),
+        0x10000001,
+      );
+    });
+
+    test('is null for other tags and for no name', () {
+      expect(nodeNumFromDetailRouteName(detectionLogRouteName(7)), isNull);
+      expect(nodeNumFromDetailRouteName(meshtasticDmRouteName(7)), isNull);
+      expect(nodeNumFromDetailRouteName('/nodes'), isNull);
+      expect(nodeNumFromDetailRouteName(null), isNull);
+    });
+  });
+
   group('pushRouteUnlessOnTop', () {
     late _RouteCounter counter;
 

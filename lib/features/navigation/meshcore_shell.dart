@@ -9,6 +9,7 @@ import 'package:socialmesh/core/logging.dart';
 
 import '../../core/l10n/l10n_extension.dart';
 import '../../core/layout/adaptive_layout.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/navigation.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/theme.dart';
@@ -411,11 +412,14 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: contentMaxWidth),
-                        child: IndexedStack(
-                          index: selectedIndex,
-                          children: List.generate(
-                            _navItems(context).length,
-                            (index) => _buildScreen(index),
+                        child: AdaptiveLayoutScope(
+                          decision: layout,
+                          child: IndexedStack(
+                            index: selectedIndex,
+                            children: List.generate(
+                              _navItems(context).length,
+                              (index) => _buildScreen(index),
+                            ),
                           ),
                         ),
                       ),

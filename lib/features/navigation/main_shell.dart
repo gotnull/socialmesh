@@ -3,6 +3,7 @@
 // lint-allow: scaffold - navigation shell root scaffold with drawer and bottom nav
 import '../../core/constants.dart';
 import '../../core/layout/adaptive_layout.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/logging.dart';
 import '../../core/navigation.dart';
 import '../incidents/providers/mesh_incident_providers.dart';
@@ -875,8 +876,11 @@ class _MainShellState extends ConsumerState<MainShell> {
                                   constraints: BoxConstraints(
                                     maxWidth: contentMaxWidth,
                                   ),
-                                  child: _buildScreen(
-                                    ref.watch(mainShellIndexProvider),
+                                  child: AdaptiveLayoutScope(
+                                    decision: layout,
+                                    child: _buildScreen(
+                                      ref.watch(mainShellIndexProvider),
+                                    ),
                                   ),
                                 ),
                               ),

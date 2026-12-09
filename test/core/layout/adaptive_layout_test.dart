@@ -220,4 +220,44 @@ void main() {
       expect(decision.splitX, isNull);
     });
   });
+
+  group('list pane width', () {
+    test('is the preferred 360 on a roomy window', () {
+      final decision = AdaptiveLayout.compute(
+        windowSize: const Size(1180, 820),
+        horizontalInsets: EdgeInsets.zero,
+      );
+      expect(decision.listPaneWidth, AdaptiveLayout.listPreferredWidth);
+    });
+
+    test('shrinks to the list minimum on the smallest two-pane window', () {
+      final decision = AdaptiveLayout.compute(
+        windowSize: const Size(790, 480),
+        horizontalInsets: EdgeInsets.zero,
+      );
+      expect(decision.panes, 2);
+      expect(decision.listPaneWidth, AdaptiveLayout.listMinWidth);
+      expect(
+        790 - AdaptiveLayout.railWidth - decision.listPaneWidth!,
+        AdaptiveLayout.detailMinWidth,
+      );
+    });
+
+    test('follows a fold division when one sets the split', () {
+      final decision = AdaptiveLayout.compute(
+        windowSize: const Size(951, 669),
+        horizontalInsets: EdgeInsets.zero,
+        divisions: const [Rect.fromLTWH(461, 0, 28, 669)],
+      );
+      expect(decision.listPaneWidth, 475 - AdaptiveLayout.railWidth);
+    });
+
+    test('is null for one pane', () {
+      final decision = AdaptiveLayout.compute(
+        windowSize: const Size(820, 1180),
+        horizontalInsets: EdgeInsets.zero,
+      );
+      expect(decision.listPaneWidth, isNull);
+    });
+  });
 }

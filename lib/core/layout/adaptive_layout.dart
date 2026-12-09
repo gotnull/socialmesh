@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 
 // The single place that decides how the app lays out for a window.
@@ -29,6 +31,7 @@ class AdaptiveLayoutDecision {
     required this.nav,
     required this.panes,
     this.splitX,
+    this.listPaneWidth,
     this.contentMaxWidth,
   });
 
@@ -42,6 +45,10 @@ class AdaptiveLayoutDecision {
   /// division dictates it. Null lets the list-detail host choose.
   final double? splitX;
 
+  /// Width of the list pane beside the detail pane, for two panes; null for
+  /// one pane.
+  final double? listPaneWidth;
+
   /// Maximum width for single-pane content on wide windows. Null means the
   /// content uses the full width, as on phones.
   final double? contentMaxWidth;
@@ -52,15 +59,18 @@ class AdaptiveLayoutDecision {
       other.nav == nav &&
       other.panes == panes &&
       other.splitX == splitX &&
+      other.listPaneWidth == listPaneWidth &&
       other.contentMaxWidth == contentMaxWidth;
 
   @override
-  int get hashCode => Object.hash(nav, panes, splitX, contentMaxWidth);
+  int get hashCode =>
+      Object.hash(nav, panes, splitX, listPaneWidth, contentMaxWidth);
 
   @override
   String toString() =>
       'AdaptiveLayoutDecision(nav: $nav, panes: $panes, '
-      'splitX: $splitX, contentMaxWidth: $contentMaxWidth)';
+      'splitX: $splitX, listPaneWidth: $listPaneWidth, '
+      'contentMaxWidth: $contentMaxWidth)';
 }
 
 /// Pure layout decisions for the adaptive shell and list-detail hosts.
@@ -76,6 +86,11 @@ abstract final class AdaptiveLayout {
   /// Narrowest detail pane in a two-pane layout; node detail and chat fit
   /// it in every locale at text scale 1.3.
   static const double detailMinWidth = 360;
+
+  /// List pane width when nothing else decides it: the default preferred
+  /// pane width of Material 3 adaptive list-detail layouts
+  /// (docs/research/adaptive-ui/README.md, 10th December 2026).
+  static const double listPreferredWidth = 360;
 
   /// Narrowest space beside the rail that holds two panes.
   static const double twoPaneMinHostWidth = listMinWidth + detailMinWidth;
@@ -125,10 +140,17 @@ abstract final class AdaptiveLayout {
 
     final hostLeft = horizontalInsets.left + railWidth;
     final hostRight = windowSize.width - horizontalInsets.right;
+    final splitX = _splitOnDivision(divisions, hostLeft, hostRight);
     return AdaptiveLayoutDecision(
       nav: AdaptiveNav.rail,
       panes: 2,
-      splitX: _splitOnDivision(divisions, hostLeft, hostRight),
+      splitX: splitX,
+      listPaneWidth: splitX != null
+          ? splitX - hostLeft
+          : math.max(
+              listMinWidth,
+              math.min(listPreferredWidth, hostWidth - detailMinWidth),
+            ),
     );
   }
 

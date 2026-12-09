@@ -16,6 +16,14 @@ const String _screenRoutePrefix = 'screen';
 /// Stack tag for the detail screen of one mesh node.
 String nodeDetailRouteName(int nodeNum) => '$_screenRoutePrefix:node:$nodeNum';
 
+/// The node number in a [nodeDetailRouteName] tag, or null for any other
+/// route name.
+int? nodeNumFromDetailRouteName(String? routeName) {
+  const prefix = '$_screenRoutePrefix:node:';
+  if (routeName == null || !routeName.startsWith(prefix)) return null;
+  return int.tryParse(routeName.substring(prefix.length));
+}
+
 /// Stack tag for the detection-sensor log of one node.
 String detectionLogRouteName(int nodeNum) =>
     '$_screenRoutePrefix:detection:$nodeNum';
