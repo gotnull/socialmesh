@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 import 'package:flutter/material.dart' hide Viewport;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/messaging/messages_pane.dart';
 import 'package:socialmesh/features/messaging/messaging_screen.dart';
 import 'package:socialmesh/features/messaging/widgets/messages_pane_empty_state.dart';
+import 'package:socialmesh/providers/app_providers.dart';
 
 import '../../support/shell_fixture.dart';
 import '../../support/viewports.dart';
@@ -54,13 +56,28 @@ bool _isTopRoute(WidgetTester tester, Finder finder) =>
 NavigatorState _navigator(WidgetTester tester) =>
     tester.state<NavigatorState>(find.byType(Navigator).first);
 
-Future<void> _pumpWide(WidgetTester tester) async {
+// Counts channel mark-read calls; otherwise the real messages notifier.
+class _CountingMessages extends MessagesNotifier {
+  int channelReads = 0;
+
+  @override
+  void markChannelAsRead(int channelIndex) {
+    channelReads++;
+    super.markChannelAsRead(channelIndex);
+  }
+}
+
+Future<void> _pumpWide(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
   _wide.applyTo(tester);
   await pumpMainShell(
     tester,
     nodes: fixtureNodes(),
     landingTab: MainShellTab.messages,
     adaptiveLayout: true,
+    overrides: overrides,
   );
 }
 
@@ -204,6 +221,24 @@ void main() {
           .text,
       _draft.text,
     );
+    await unmountShell(tester);
+  });
+
+  // T7: the pane adds no mark-read of its own: one per chat that opens,
+  // as on a phone.
+  testWidgets('marking read happens once per chat that opens', (tester) async {
+    final messages = _CountingMessages();
+    await _pumpWide(
+      tester,
+      overrides: [messagesProvider.overrideWith(() => messages)],
+    );
+    await _pick(tester, _channel);
+    expect(messages.channelReads, 1, reason: 'pane chat opened');
+
+    _phone.applyTo(tester);
+    await _settle(tester);
+    expect(_fullScreen(tester, _channel), hasLength(1));
+    expect(messages.channelReads, 2, reason: 'full-screen chat opened');
     await unmountShell(tester);
   });
 }

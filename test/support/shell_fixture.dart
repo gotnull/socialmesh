@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/core/accessibility_theme_adapter.dart';
@@ -208,6 +209,7 @@ Future<void> pumpMainShell(
   bool connected = true,
   bool countdowns = false,
   bool adaptiveLayout = false,
+  List<Override> overrides = const [],
   Brightness brightness = Brightness.dark,
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
@@ -252,6 +254,7 @@ Future<void> pumpMainShell(
       splashMeshConfigProvider.overrideWith(
         (ref) async => SplashMeshConfig.defaultConfig,
       ),
+      ...overrides,
     ],
   );
   _own(container);
