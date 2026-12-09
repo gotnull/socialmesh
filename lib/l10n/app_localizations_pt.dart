@@ -41312,36 +41312,54 @@ class AppLocalizationsPt extends AppLocalizations {
       'O telefone fornece a localização deste rádio, e o SocialMesh transmite-a no máximo a cada 5 minutos depois de se deslocar 150 m. As definições abaixo não alteram isso.';
 
   @override
-  String get accountSubDeleteNodeDexCloud =>
-      'Excluir a cópia do NodeDex na nuvem';
+  String get accountSubDeleteCloudData => 'Apagar dados na nuvem';
 
   @override
-  String get accountSubDeleteNodeDexCloudSubtitle =>
-      'Remove os dados do NodeDex armazenados no Cloud Sync. O NodeDex deste dispositivo continua.';
+  String get accountSubDeleteCloudDataSubtitle =>
+      'O que o Cloud Sync e suas configurações salvas guardam em nossos servidores. Funciona sem assinatura.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmTitle =>
-      'Excluir a cópia do NodeDex na nuvem?';
+  String get accountSubDeleteCloudDataRequiresInternet =>
+      'Para apagar os dados na nuvem é preciso uma conexão com a internet.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmMessage =>
-      'Isso exclui permanentemente os dados do NodeDex armazenados no Cloud Sync para sua conta. Não pode ser desfeito. O NodeDex deste dispositivo não é afetado.';
+  String get accountSubDeleteCloudDataConfirmTitle =>
+      'Apagar os dados na nuvem?';
 
   @override
-  String get accountSubDeleteNodeDexCloudDone =>
-      'Cópia do NodeDex na nuvem excluída';
+  String get accountSubDeleteCloudDataIntro =>
+      'Apaga estes dados dos nossos servidores. Não dá para desfazer. Nada muda neste celular nem no seu rádio.';
 
   @override
-  String get accountSubDeleteNodeDexCloudNothing =>
-      'Nenhum dado do NodeDex no Cloud Sync';
+  String get accountSubDeleteCloudDataDeletesSync =>
+      'Tudo o que o Cloud Sync guarda, incluindo NodeDex, automações e widgets';
 
   @override
-  String get accountSubDeleteNodeDexCloudFailed =>
-      'Não foi possível excluir a cópia do NodeDex na nuvem. Verifique sua conexão e tente novamente.';
+  String get accountSubDeleteCloudDataDeletesSettings =>
+      'Configurações do app salvas na sua conta';
 
   @override
-  String get accountSubDeleteNodeDexCloudRequiresInternet =>
-      'Excluir dados da nuvem requer conexão com a internet.';
+  String get accountSubDeleteCloudDataKeepsAccount =>
+      'Sua conta, login, assinatura e perfil público';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsLocal =>
+      'Tudo neste celular e as cópias nos seus outros dispositivos';
+
+  @override
+  String get accountSubDeleteCloudDataFootnote =>
+      'Enquanto o Cloud Sync estiver ativado, as alterações feitas depois são sincronizadas de novo.';
+
+  @override
+  String get accountSubDeleteCloudDataDone => 'Dados na nuvem apagados.';
+
+  @override
+  String get accountSubDeleteCloudDataNothing =>
+      'Não havia dados na nuvem para apagar.';
+
+  @override
+  String get accountSubDeleteCloudDataFailed =>
+      'Não foi possível apagar todos os dados na nuvem. Alguns podem já ter sido apagados. Verifique sua conexão e tente novamente.';
 
   @override
   String get settingsClearAllDataCloudFailed =>

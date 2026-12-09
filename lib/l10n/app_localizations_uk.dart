@@ -42129,35 +42129,53 @@ class AppLocalizationsUk extends AppLocalizations {
       'Телефон передає місцезнаходження цього радіо, а SocialMesh транслює його не частіше ніж раз на 5 хвилин після переміщення на 150 м. Налаштування нижче на це не впливають.';
 
   @override
-  String get accountSubDeleteNodeDexCloud => 'Видалити хмарну копію NodeDex';
+  String get accountSubDeleteCloudData => 'Видалити дані в хмарі';
 
   @override
-  String get accountSubDeleteNodeDexCloudSubtitle =>
-      'Видаляє дані NodeDex, збережені в Cloud Sync. NodeDex на цьому пристрої залишається.';
+  String get accountSubDeleteCloudDataSubtitle =>
+      'Те, що Cloud Sync і твої збережені налаштування зберігають на наших серверах. Працює без підписки.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmTitle =>
-      'Видалити хмарну копію NodeDex?';
+  String get accountSubDeleteCloudDataRequiresInternet =>
+      'Для видалення даних у хмарі потрібне підключення до інтернету.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmMessage =>
-      'Дані NodeDex, збережені в Cloud Sync для вашого облікового запису, буде видалено назавжди. Цю дію неможливо скасувати. NodeDex на цьому пристрої не зміниться.';
+  String get accountSubDeleteCloudDataConfirmTitle => 'Видалити дані в хмарі?';
 
   @override
-  String get accountSubDeleteNodeDexCloudDone =>
-      'Хмарну копію NodeDex видалено';
+  String get accountSubDeleteCloudDataIntro =>
+      'Видаляє ці дані з наших серверів. Скасувати це не можна. На цьому телефоні й твоїй радіостанції нічого не змінюється.';
 
   @override
-  String get accountSubDeleteNodeDexCloudNothing =>
-      'У Cloud Sync немає даних NodeDex';
+  String get accountSubDeleteCloudDataDeletesSync =>
+      'Усе, що зберігає Cloud Sync, зокрема NodeDex, автоматизації та віджети';
 
   @override
-  String get accountSubDeleteNodeDexCloudFailed =>
-      'Не вдалося видалити хмарну копію NodeDex. Перевірте з\'єднання та спробуйте ще раз.';
+  String get accountSubDeleteCloudDataDeletesSettings =>
+      'Налаштування застосунку, збережені в твоєму обліковому записі';
 
   @override
-  String get accountSubDeleteNodeDexCloudRequiresInternet =>
-      'Для видалення хмарних даних потрібне підключення до інтернету.';
+  String get accountSubDeleteCloudDataKeepsAccount =>
+      'Твій обліковий запис, вхід, підписка й публічний профіль';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsLocal =>
+      'Усе на цьому телефоні та копії на інших твоїх пристроях';
+
+  @override
+  String get accountSubDeleteCloudDataFootnote =>
+      'Поки Cloud Sync увімкнено, зміни, зроблені після цього, знову синхронізуються.';
+
+  @override
+  String get accountSubDeleteCloudDataDone => 'Дані в хмарі видалено.';
+
+  @override
+  String get accountSubDeleteCloudDataNothing =>
+      'Даних у хмарі для видалення не було.';
+
+  @override
+  String get accountSubDeleteCloudDataFailed =>
+      'Не вдалося повністю видалити дані в хмарі. Частину могло вже видалено. Перевір підключення та спробуй ще раз.';
 
   @override
   String get settingsClearAllDataCloudFailed =>

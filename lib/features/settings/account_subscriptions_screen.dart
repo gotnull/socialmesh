@@ -25,12 +25,12 @@ import '../../models/user_profile.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/cloud_sync_entitlement_providers.dart';
 import '../../providers/connectivity_providers.dart';
-import '../../providers/nodedex_data_providers.dart';
+import '../../providers/cloud_data_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/subscription_providers.dart';
 import '../../services/haptic_service.dart';
 import '../../services/subscription/cloud_sync_entitlement_service.dart';
-import '../../services/sync/nodedex_cloud_data_service.dart';
+import '../../services/sync/cloud_data_service.dart';
 import '../../utils/snackbar.dart';
 import '../auth/mfa_management_screen.dart';
 import '../auth/mfa_verification_dialog.dart';
@@ -55,7 +55,7 @@ class _AccountSubscriptionsScreenState
   bool _isSigningIn = false;
   bool _isPurchasing = false;
   bool _isRestoringPurchases = false;
-  bool _isDeletingNodeDexCloud = false;
+  bool _isDeletingCloudData = false;
 
   @override
   Widget build(BuildContext context) {
@@ -1019,11 +1019,11 @@ class _AccountSubscriptionsScreenState
               Divider(height: 1, color: context.border),
               _ManageListTile(
                 icon: Icons.delete_outline,
-                title: context.l10n.accountSubDeleteNodeDexCloud,
-                subtitle: context.l10n.accountSubDeleteNodeDexCloudSubtitle,
-                enabled: !_isDeletingNodeDexCloud,
-                loading: _isDeletingNodeDexCloud,
-                onTap: _deleteNodeDexCloudCopy,
+                title: context.l10n.accountSubDeleteCloudData,
+                subtitle: context.l10n.accountSubDeleteCloudDataSubtitle,
+                enabled: !_isDeletingCloudData,
+                loading: _isDeletingCloudData,
+                onTap: _deleteCloudData,
               ),
             ],
             Divider(height: 1, color: context.border),
@@ -1045,45 +1045,57 @@ class _AccountSubscriptionsScreenState
     );
   }
 
-  /// Delete the NodeDex copy in Cloud Sync. Works without a subscription:
-  /// removing uploaded data never requires paying.
-  Future<void> _deleteNodeDexCloudCopy() async {
-    if (_isDeletingNodeDexCloud) return;
+  /// Delete what Cloud Sync and the saved settings keep on the server.
+  /// Works without a subscription: removing stored data never requires
+  /// paying. Success is reported only when the server finds nothing left.
+  Future<void> _deleteCloudData() async {
+    if (_isDeletingCloudData) return;
     ref.read(hapticServiceProvider).trigger(HapticType.selection);
     final l10n = context.l10n;
     if (!ref.read(isOnlineProvider)) {
       showErrorSnackBar(
         context,
-        l10n.accountSubDeleteNodeDexCloudRequiresInternet,
+        l10n.accountSubDeleteCloudDataRequiresInternet,
       );
       return;
     }
-    final service = ref.read(nodeDexCloudDataServiceProvider);
+    final service = ref.read(cloudDataServiceProvider);
 
-    final confirmed = await AppBottomSheet.showConfirm(
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
       context: context,
-      title: l10n.accountSubDeleteNodeDexCloudConfirmTitle,
-      message: l10n.accountSubDeleteNodeDexCloudConfirmMessage,
-      confirmLabel: l10n.commonDelete,
-      isDestructive: true,
+      title: l10n.accountSubDeleteCloudDataConfirmTitle,
+      intro: l10n.accountSubDeleteCloudDataIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [
+        l10n.accountSubDeleteCloudDataDeletesSync,
+        l10n.accountSubDeleteCloudDataDeletesSettings,
+      ],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [
+        l10n.accountSubDeleteCloudDataKeepsAccount,
+        l10n.accountSubDeleteCloudDataKeepsLocal,
+      ],
+      footnote: l10n.accountSubDeleteCloudDataFootnote,
+      confirmLabel: l10n.accountSubDeleteCloudData,
+      cancelLabel: l10n.commonCancel,
     );
     if (confirmed != true || !mounted) return;
 
-    safeSetState(() => _isDeletingNodeDexCloud = true);
+    safeSetState(() => _isDeletingCloudData = true);
     final result = await service.deleteAll();
     if (!mounted) return;
-    safeSetState(() => _isDeletingNodeDexCloud = false);
+    safeSetState(() => _isDeletingCloudData = false);
 
     switch (result.status) {
-      case NodeDexCloudDeleteStatus.deleted:
+      case CloudDataDeleteStatus.deleted:
         if (result.deletedCount == 0) {
-          showInfoSnackBar(context, l10n.accountSubDeleteNodeDexCloudNothing);
+          showInfoSnackBar(context, l10n.accountSubDeleteCloudDataNothing);
         } else {
-          showSuccessSnackBar(context, l10n.accountSubDeleteNodeDexCloudDone);
+          showSuccessSnackBar(context, l10n.accountSubDeleteCloudDataDone);
         }
-      case NodeDexCloudDeleteStatus.signedOut:
-      case NodeDexCloudDeleteStatus.failed:
-        showErrorSnackBar(context, l10n.accountSubDeleteNodeDexCloudFailed);
+      case CloudDataDeleteStatus.signedOut:
+      case CloudDataDeleteStatus.failed:
+        showErrorSnackBar(context, l10n.accountSubDeleteCloudDataFailed);
     }
   }
 

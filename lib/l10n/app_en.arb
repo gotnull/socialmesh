@@ -53407,37 +53407,57 @@
   "@positionConfigPhoneFeedAppNote": {
     "description": "Position config note shown when the phone supplies location to a radio without GPS and the app broadcasts it itself."
   },
-  "accountSubDeleteNodeDexCloud": "Delete NodeDex cloud copy",
-  "@accountSubDeleteNodeDexCloud": {
-    "description": "Account screen tile that deletes the user's NodeDex data stored in Cloud Sync"
+  "accountSubDeleteCloudData": "Delete cloud data",
+  "@accountSubDeleteCloudData": {
+    "description": "Account row and confirm button that deletes the user's cloud data"
   },
-  "accountSubDeleteNodeDexCloudSubtitle": "Removes NodeDex data stored in Cloud Sync. NodeDex on this device stays.",
-  "@accountSubDeleteNodeDexCloudSubtitle": {
-    "description": "Subtitle of the delete NodeDex cloud copy tile"
+  "accountSubDeleteCloudDataSubtitle": "What Cloud Sync and your saved settings keep on our servers. Works without a subscription.",
+  "@accountSubDeleteCloudDataSubtitle": {
+    "description": "Subtitle of the Delete cloud data row"
   },
-  "accountSubDeleteNodeDexCloudConfirmTitle": "Delete NodeDex cloud copy?",
-  "@accountSubDeleteNodeDexCloudConfirmTitle": {
-    "description": "Title of the confirm sheet for deleting the NodeDex cloud copy"
+  "accountSubDeleteCloudDataRequiresInternet": "Deleting cloud data needs an internet connection.",
+  "@accountSubDeleteCloudDataRequiresInternet": {
+    "description": "Error when deleting cloud data while offline"
   },
-  "accountSubDeleteNodeDexCloudConfirmMessage": "This permanently deletes the NodeDex data stored in Cloud Sync for your account. It cannot be undone. NodeDex on this device is not affected.",
-  "@accountSubDeleteNodeDexCloudConfirmMessage": {
-    "description": "Body of the confirm sheet for deleting the NodeDex cloud copy"
+  "accountSubDeleteCloudDataConfirmTitle": "Delete cloud data?",
+  "@accountSubDeleteCloudDataConfirmTitle": {
+    "description": "Title of the Delete cloud data confirmation"
   },
-  "accountSubDeleteNodeDexCloudDone": "NodeDex cloud copy deleted",
-  "@accountSubDeleteNodeDexCloudDone": {
-    "description": "Snackbar after the NodeDex cloud copy was deleted"
+  "accountSubDeleteCloudDataIntro": "Deletes this data from our servers. It cannot be undone. Nothing on this phone or your radio changes.",
+  "@accountSubDeleteCloudDataIntro": {
+    "description": "Intro of the Delete cloud data confirmation"
   },
-  "accountSubDeleteNodeDexCloudNothing": "No NodeDex data in Cloud Sync",
-  "@accountSubDeleteNodeDexCloudNothing": {
-    "description": "Snackbar when there was no NodeDex data in Cloud Sync to delete"
+  "accountSubDeleteCloudDataDeletesSync": "Everything Cloud Sync stores, including NodeDex, automations and widgets",
+  "@accountSubDeleteCloudDataDeletesSync": {
+    "description": "Delete cloud data confirmation: deleted item"
   },
-  "accountSubDeleteNodeDexCloudFailed": "Could not delete the NodeDex cloud copy. Check your connection and try again.",
-  "@accountSubDeleteNodeDexCloudFailed": {
-    "description": "Error snackbar when the NodeDex cloud copy could not be deleted"
+  "accountSubDeleteCloudDataDeletesSettings": "App settings saved to your account",
+  "@accountSubDeleteCloudDataDeletesSettings": {
+    "description": "Delete cloud data confirmation: deleted item"
   },
-  "accountSubDeleteNodeDexCloudRequiresInternet": "Deleting cloud data requires an internet connection.",
-  "@accountSubDeleteNodeDexCloudRequiresInternet": {
-    "description": "Error snackbar when deleting cloud data while offline"
+  "accountSubDeleteCloudDataKeepsAccount": "Your account, sign-in, subscription and public profile",
+  "@accountSubDeleteCloudDataKeepsAccount": {
+    "description": "Delete cloud data confirmation: kept item"
+  },
+  "accountSubDeleteCloudDataKeepsLocal": "Everything on this phone, and the copies on your other devices",
+  "@accountSubDeleteCloudDataKeepsLocal": {
+    "description": "Delete cloud data confirmation: kept item"
+  },
+  "accountSubDeleteCloudDataFootnote": "While Cloud Sync is on, changes you make after this are synced again.",
+  "@accountSubDeleteCloudDataFootnote": {
+    "description": "Footnote on the Delete cloud data confirmation"
+  },
+  "accountSubDeleteCloudDataDone": "Cloud data deleted.",
+  "@accountSubDeleteCloudDataDone": {
+    "description": "Snackbar after cloud data was deleted and the server found nothing left"
+  },
+  "accountSubDeleteCloudDataNothing": "There was no cloud data to delete.",
+  "@accountSubDeleteCloudDataNothing": {
+    "description": "Snackbar when there was no cloud data to delete"
+  },
+  "accountSubDeleteCloudDataFailed": "Cloud data could not be fully deleted. Some may already be gone. Check your connection and try again.",
+  "@accountSubDeleteCloudDataFailed": {
+    "description": "Error when cloud data could not be fully deleted"
   },
   "settingsClearAllDataCloudFailed": "Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.",
   "@settingsClearAllDataCloudFailed": {

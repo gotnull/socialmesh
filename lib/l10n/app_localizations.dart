@@ -69645,53 +69645,83 @@ abstract class AppLocalizations {
   /// **'Your phone supplies this radio\'s location, and SocialMesh broadcasts it at most every 5 minutes after you move 150 m. The settings below do not change that.'**
   String get positionConfigPhoneFeedAppNote;
 
-  /// Account screen tile that deletes the user's NodeDex data stored in Cloud Sync
+  /// Account row and confirm button that deletes the user's cloud data
   ///
   /// In en, this message translates to:
-  /// **'Delete NodeDex cloud copy'**
-  String get accountSubDeleteNodeDexCloud;
+  /// **'Delete cloud data'**
+  String get accountSubDeleteCloudData;
 
-  /// Subtitle of the delete NodeDex cloud copy tile
+  /// Subtitle of the Delete cloud data row
   ///
   /// In en, this message translates to:
-  /// **'Removes NodeDex data stored in Cloud Sync. NodeDex on this device stays.'**
-  String get accountSubDeleteNodeDexCloudSubtitle;
+  /// **'What Cloud Sync and your saved settings keep on our servers. Works without a subscription.'**
+  String get accountSubDeleteCloudDataSubtitle;
 
-  /// Title of the confirm sheet for deleting the NodeDex cloud copy
+  /// Error when deleting cloud data while offline
   ///
   /// In en, this message translates to:
-  /// **'Delete NodeDex cloud copy?'**
-  String get accountSubDeleteNodeDexCloudConfirmTitle;
+  /// **'Deleting cloud data needs an internet connection.'**
+  String get accountSubDeleteCloudDataRequiresInternet;
 
-  /// Body of the confirm sheet for deleting the NodeDex cloud copy
+  /// Title of the Delete cloud data confirmation
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes the NodeDex data stored in Cloud Sync for your account. It cannot be undone. NodeDex on this device is not affected.'**
-  String get accountSubDeleteNodeDexCloudConfirmMessage;
+  /// **'Delete cloud data?'**
+  String get accountSubDeleteCloudDataConfirmTitle;
 
-  /// Snackbar after the NodeDex cloud copy was deleted
+  /// Intro of the Delete cloud data confirmation
   ///
   /// In en, this message translates to:
-  /// **'NodeDex cloud copy deleted'**
-  String get accountSubDeleteNodeDexCloudDone;
+  /// **'Deletes this data from our servers. It cannot be undone. Nothing on this phone or your radio changes.'**
+  String get accountSubDeleteCloudDataIntro;
 
-  /// Snackbar when there was no NodeDex data in Cloud Sync to delete
+  /// Delete cloud data confirmation: deleted item
   ///
   /// In en, this message translates to:
-  /// **'No NodeDex data in Cloud Sync'**
-  String get accountSubDeleteNodeDexCloudNothing;
+  /// **'Everything Cloud Sync stores, including NodeDex, automations and widgets'**
+  String get accountSubDeleteCloudDataDeletesSync;
 
-  /// Error snackbar when the NodeDex cloud copy could not be deleted
+  /// Delete cloud data confirmation: deleted item
   ///
   /// In en, this message translates to:
-  /// **'Could not delete the NodeDex cloud copy. Check your connection and try again.'**
-  String get accountSubDeleteNodeDexCloudFailed;
+  /// **'App settings saved to your account'**
+  String get accountSubDeleteCloudDataDeletesSettings;
 
-  /// Error snackbar when deleting cloud data while offline
+  /// Delete cloud data confirmation: kept item
   ///
   /// In en, this message translates to:
-  /// **'Deleting cloud data requires an internet connection.'**
-  String get accountSubDeleteNodeDexCloudRequiresInternet;
+  /// **'Your account, sign-in, subscription and public profile'**
+  String get accountSubDeleteCloudDataKeepsAccount;
+
+  /// Delete cloud data confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this phone, and the copies on your other devices'**
+  String get accountSubDeleteCloudDataKeepsLocal;
+
+  /// Footnote on the Delete cloud data confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'While Cloud Sync is on, changes you make after this are synced again.'**
+  String get accountSubDeleteCloudDataFootnote;
+
+  /// Snackbar after cloud data was deleted and the server found nothing left
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud data deleted.'**
+  String get accountSubDeleteCloudDataDone;
+
+  /// Snackbar when there was no cloud data to delete
+  ///
+  /// In en, this message translates to:
+  /// **'There was no cloud data to delete.'**
+  String get accountSubDeleteCloudDataNothing;
+
+  /// Error when cloud data could not be fully deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud data could not be fully deleted. Some may already be gone. Check your connection and try again.'**
+  String get accountSubDeleteCloudDataFailed;
 
   /// Error snackbar after Clear All Data when local data was cleared but the NodeDex cloud copy could not be deleted
   ///

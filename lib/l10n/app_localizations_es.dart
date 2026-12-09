@@ -42235,36 +42235,54 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu teléfono proporciona la ubicación de esta radio, y SocialMesh la emite como máximo cada 5 minutos después de que te desplaces 150 m. Los ajustes de abajo no cambian eso.';
 
   @override
-  String get accountSubDeleteNodeDexCloud =>
-      'Eliminar la copia de NodeDex en la nube';
+  String get accountSubDeleteCloudData => 'Eliminar datos en la nube';
 
   @override
-  String get accountSubDeleteNodeDexCloudSubtitle =>
-      'Elimina los datos de NodeDex guardados en Cloud Sync. El NodeDex de este dispositivo se conserva.';
+  String get accountSubDeleteCloudDataSubtitle =>
+      'Lo que Cloud Sync y sus ajustes guardados conservan en nuestros servidores. Funciona sin suscripción.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmTitle =>
-      '¿Eliminar la copia de NodeDex en la nube?';
+  String get accountSubDeleteCloudDataRequiresInternet =>
+      'Para eliminar los datos en la nube se necesita conexión a internet.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmMessage =>
-      'Esto elimina de forma permanente los datos de NodeDex guardados en Cloud Sync para su cuenta. No se puede deshacer. El NodeDex de este dispositivo no se ve afectado.';
+  String get accountSubDeleteCloudDataConfirmTitle =>
+      '¿Eliminar los datos en la nube?';
 
   @override
-  String get accountSubDeleteNodeDexCloudDone =>
-      'Copia de NodeDex en la nube eliminada';
+  String get accountSubDeleteCloudDataIntro =>
+      'Elimina estos datos de nuestros servidores. No se puede deshacer. No cambia nada en este teléfono ni en su radio.';
 
   @override
-  String get accountSubDeleteNodeDexCloudNothing =>
-      'No hay datos de NodeDex en Cloud Sync';
+  String get accountSubDeleteCloudDataDeletesSync =>
+      'Todo lo que guarda Cloud Sync, incluidos NodeDex, automatizaciones y widgets';
 
   @override
-  String get accountSubDeleteNodeDexCloudFailed =>
-      'No se pudo eliminar la copia de NodeDex en la nube. Compruebe su conexión e inténtelo de nuevo.';
+  String get accountSubDeleteCloudDataDeletesSettings =>
+      'Ajustes de la app guardados en su cuenta';
 
   @override
-  String get accountSubDeleteNodeDexCloudRequiresInternet =>
-      'Para eliminar datos de la nube se necesita conexión a internet.';
+  String get accountSubDeleteCloudDataKeepsAccount =>
+      'Su cuenta, inicio de sesión, suscripción y perfil público';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsLocal =>
+      'Todo lo de este teléfono y las copias de sus otros dispositivos';
+
+  @override
+  String get accountSubDeleteCloudDataFootnote =>
+      'Mientras Cloud Sync esté activado, los cambios que haga después se sincronizarán de nuevo.';
+
+  @override
+  String get accountSubDeleteCloudDataDone => 'Datos en la nube eliminados.';
+
+  @override
+  String get accountSubDeleteCloudDataNothing =>
+      'No había datos en la nube que eliminar.';
+
+  @override
+  String get accountSubDeleteCloudDataFailed =>
+      'No se pudieron eliminar todos los datos en la nube. Puede que algunos ya se hayan eliminado. Compruebe su conexión e inténtelo de nuevo.';
 
   @override
   String get settingsClearAllDataCloudFailed =>

@@ -42118,35 +42118,54 @@ class AppLocalizationsRu extends AppLocalizations {
       'Телефон передаёт местоположение этого радио, а SocialMesh транслирует его не чаще раза в 5 минут после перемещения на 150 м. Настройки ниже на это не влияют.';
 
   @override
-  String get accountSubDeleteNodeDexCloud => 'Удалить облачную копию NodeDex';
+  String get accountSubDeleteCloudData => 'Удалить данные в облаке';
 
   @override
-  String get accountSubDeleteNodeDexCloudSubtitle =>
-      'Удаляет данные NodeDex, хранящиеся в Cloud Sync. NodeDex на этом устройстве остаётся.';
+  String get accountSubDeleteCloudDataSubtitle =>
+      'То, что Cloud Sync и ваши сохранённые настройки хранят на наших серверах. Работает без подписки.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmTitle =>
-      'Удалить облачную копию NodeDex?';
+  String get accountSubDeleteCloudDataRequiresInternet =>
+      'Для удаления данных в облаке нужно подключение к интернету.';
 
   @override
-  String get accountSubDeleteNodeDexCloudConfirmMessage =>
-      'Данные NodeDex, хранящиеся в Cloud Sync для вашего аккаунта, будут удалены навсегда. Это нельзя отменить. NodeDex на этом устройстве не затрагивается.';
+  String get accountSubDeleteCloudDataConfirmTitle =>
+      'Удалить данные в облаке?';
 
   @override
-  String get accountSubDeleteNodeDexCloudDone =>
-      'Облачная копия NodeDex удалена';
+  String get accountSubDeleteCloudDataIntro =>
+      'Удаляет эти данные с наших серверов. Отменить это нельзя. На этом телефоне и вашей радиостанции ничего не меняется.';
 
   @override
-  String get accountSubDeleteNodeDexCloudNothing =>
-      'В Cloud Sync нет данных NodeDex';
+  String get accountSubDeleteCloudDataDeletesSync =>
+      'Всё, что хранит Cloud Sync, включая NodeDex, автоматизации и виджеты';
 
   @override
-  String get accountSubDeleteNodeDexCloudFailed =>
-      'Не удалось удалить облачную копию NodeDex. Проверьте подключение и повторите попытку.';
+  String get accountSubDeleteCloudDataDeletesSettings =>
+      'Настройки приложения, сохранённые в вашем аккаунте';
 
   @override
-  String get accountSubDeleteNodeDexCloudRequiresInternet =>
-      'Для удаления облачных данных нужно подключение к интернету.';
+  String get accountSubDeleteCloudDataKeepsAccount =>
+      'Ваш аккаунт, вход, подписка и публичный профиль';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsLocal =>
+      'Всё на этом телефоне и копии на других ваших устройствах';
+
+  @override
+  String get accountSubDeleteCloudDataFootnote =>
+      'Пока Cloud Sync включён, изменения, сделанные после этого, снова синхронизируются.';
+
+  @override
+  String get accountSubDeleteCloudDataDone => 'Данные в облаке удалены.';
+
+  @override
+  String get accountSubDeleteCloudDataNothing =>
+      'Данных в облаке для удаления не было.';
+
+  @override
+  String get accountSubDeleteCloudDataFailed =>
+      'Не удалось полностью удалить данные в облаке. Часть могла уже удалиться. Проверьте подключение и попробуйте ещё раз.';
 
   @override
   String get settingsClearAllDataCloudFailed =>
