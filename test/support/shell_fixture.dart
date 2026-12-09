@@ -119,14 +119,16 @@ Future<SettingsService> _freshSettings() async {
   return settings;
 }
 
-Widget _app(Widget home, Brightness brightness) => MaterialApp(
-  theme: brightness == Brightness.dark
-      ? AppTheme.darkTheme(AccentColors.green)
-      : AppTheme.lightTheme(AccentColors.green),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  home: home,
-);
+Widget _app(Widget home, Brightness brightness, [Locale? locale]) =>
+    MaterialApp(
+      locale: locale,
+      theme: brightness == Brightness.dark
+          ? AppTheme.darkTheme(AccentColors.green)
+          : AppTheme.lightTheme(AccentColors.green),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    );
 
 /// Tabs of MainShell by logical index.
 abstract final class MainShellTab {
@@ -143,6 +145,7 @@ Future<void> pumpMainShell(
   Map<int, MeshNode> nodes = const {},
   int landingTab = MainShellTab.nodes,
   Brightness brightness = Brightness.dark,
+  Locale? locale,
 }) async {
   await loadAppFonts();
   final settings = await _freshSettings();
@@ -177,7 +180,7 @@ Future<void> pumpMainShell(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(const MainShell(), brightness),
+      child: _app(const MainShell(), brightness, locale),
     ),
   );
   await tester.pump();
@@ -216,6 +219,7 @@ Future<void> pumpStandaloneScreen(
   WidgetTester tester,
   Widget home, {
   Brightness brightness = Brightness.dark,
+  Locale? locale,
 }) async {
   await loadAppFonts();
   final settings = await _freshSettings();
@@ -229,7 +233,7 @@ Future<void> pumpStandaloneScreen(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(home, brightness),
+      child: _app(home, brightness, locale),
     ),
   );
   await tester.pump();

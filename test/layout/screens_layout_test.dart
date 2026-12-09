@@ -30,7 +30,7 @@ class _Scenario {
   const _Scenario(this.name, this.open, this.reached);
 
   final String name;
-  final Future<void> Function(WidgetTester tester, Brightness brightness) open;
+  final Future<void> Function(WidgetTester tester, _Variant variant) open;
   final Finder Function() reached;
 }
 
@@ -43,22 +43,36 @@ class _Variant {
     this.brightness,
     this.textScale, {
     required this.gate,
+    this.locale = const Locale('en'),
   });
 
   final String name;
   final Brightness brightness;
   final double textScale;
   final bool gate;
+  final Locale locale;
 }
 
 const _variants = <_Variant>[
   _Variant('dark 1.0', Brightness.dark, 1.0, gate: true),
   _Variant('light 1.3', Brightness.light, 1.3, gate: true),
+  _Variant(
+    'dark ru 1.3',
+    Brightness.dark,
+    1.3,
+    gate: true,
+    locale: Locale('ru'),
+  ),
+  _Variant(
+    'light de 1.3',
+    Brightness.light,
+    1.3,
+    gate: true,
+    locale: Locale('de'),
+  ),
   _Variant('dark 1.6', Brightness.dark, 1.6, gate: false),
   _Variant('dark 2.0', Brightness.dark, 2.0, gate: false),
 ];
-
-final _l10n = lookupAppLocalizations(const Locale('en'));
 
 // Pumps a second of frames in steps, so navigation started from a post-frame
 // callback (the drawer pops, then pushes) builds and finishes its transition.
@@ -71,27 +85,44 @@ Future<void> _settle(WidgetTester tester) async {
 final _scenarios = <_Scenario>[
   _Scenario(
     'messages',
-    (tester, brightness) => pumpMainShell(
+    (tester, v) => pumpMainShell(
       tester,
       nodes: fixtureNodes(),
       landingTab: MainShellTab.messages,
-      brightness: brightness,
+      brightness: v.brightness,
+      locale: v.locale,
     ),
     () => find.byType(MessagesContainerScreen),
   ),
-  _Scenario('node detail', (tester, brightness) async {
-    await pumpMainShell(tester, nodes: fixtureNodes(), brightness: brightness);
+  _Scenario('node detail', (tester, v) async {
+    await pumpMainShell(
+      tester,
+      nodes: fixtureNodes(),
+      brightness: v.brightness,
+      locale: v.locale,
+    );
     await tester.tap(find.text('Fixture Node 11'));
     await _settle(tester);
   }, () => find.byType(NodeDetailScreen)),
-  _Scenario('device sheet', (tester, brightness) async {
-    await pumpMainShell(tester, nodes: fixtureNodes(), brightness: brightness);
+  _Scenario('device sheet', (tester, v) async {
+    await pumpMainShell(
+      tester,
+      nodes: fixtureNodes(),
+      brightness: v.brightness,
+      locale: v.locale,
+    );
     await tester.tap(find.byType(DeviceStatusButton).first);
     await _settle(tester);
   }, () => find.byType(BottomSheet)),
-  _Scenario('settings', (tester, brightness) async {
-    await pumpMainShell(tester, nodes: fixtureNodes(), brightness: brightness);
-    await tester.tap(find.byTooltip(_l10n.navigationMenuTooltip));
+  _Scenario('settings', (tester, v) async {
+    await pumpMainShell(
+      tester,
+      nodes: fixtureNodes(),
+      brightness: v.brightness,
+      locale: v.locale,
+    );
+    final l10n = lookupAppLocalizations(v.locale);
+    await tester.tap(find.byTooltip(l10n.navigationMenuTooltip));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(
@@ -104,32 +135,35 @@ final _scenarios = <_Scenario>[
   }, () => find.byType(SettingsScreen)),
   _Scenario(
     'channel chat',
-    (tester, brightness) => pumpStandaloneScreen(
+    (tester, v) => pumpStandaloneScreen(
       tester,
       const ChatScreen(
         type: ConversationType.channel,
         channelIndex: 0,
         title: 'Fixture Channel',
       ),
-      brightness: brightness,
+      brightness: v.brightness,
+      locale: v.locale,
     ),
     () => find.byType(ChatScreen),
   ),
   _Scenario(
     'onboarding',
-    (tester, brightness) => pumpStandaloneScreen(
+    (tester, v) => pumpStandaloneScreen(
       tester,
       const OnboardingScreen(),
-      brightness: brightness,
+      brightness: v.brightness,
+      locale: v.locale,
     ),
     () => find.byType(OnboardingScreen),
   ),
   _Scenario(
     'scanner',
-    (tester, brightness) => pumpStandaloneScreen(
+    (tester, v) => pumpStandaloneScreen(
       tester,
       const ScannerScreen(),
-      brightness: brightness,
+      brightness: v.brightness,
+      locale: v.locale,
     ),
     () => find.byType(ScannerScreen),
   ),
@@ -144,7 +178,12 @@ void main() {
     if (!variant.gate && !reporting) continue;
     for (final scenario in _scenarios) {
       group('${variant.name} ${scenario.name}', () {
-        for (final viewport in allViewports) {
+        // Large windows are report-only, so outside a report run only the
+        // first variant visits them (it carries the SH1 sheet-width gate).
+        final viewports = reporting || identical(variant, _variants.first)
+            ? allViewports
+            : phoneViewports;
+        for (final viewport in viewports) {
           testWidgets(viewport.name, (tester) async {
             viewport.applyTo(tester);
             tester.platformDispatcher.textScaleFactorTestValue =
@@ -153,7 +192,7 @@ void main() {
               tester.platformDispatcher.clearTextScaleFactorTestValue,
             );
             final errors = await captureLayoutErrors(
-              () => scenario.open(tester, variant.brightness),
+              () => scenario.open(tester, variant),
             );
             expect(scenario.reached(), findsWidgets, reason: '$viewport');
             final scaler = MediaQuery.textScalerOf(

@@ -2542,17 +2542,22 @@ class _NodeDexActionChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.radius14),
         border: Border.all(color: color.withValues(alpha: 0.25), width: 0.5),
       ),
+      // The label wraps inside the pill rather than overflowing it: longer
+      // translations at larger text sizes exceed the table cell's width.
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: AppTheme.spacing5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color,
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
             ),
           ),
         ],
