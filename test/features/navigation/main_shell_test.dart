@@ -45,7 +45,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.getSize(viewport).height, closeTo(initialHeight, 1));
-    await tester.pumpWidget(const SizedBox.shrink());
+    await unmountShell(tester);
   });
 
   testWidgets('drawer Settings cog is announced as a Settings button', (
@@ -67,7 +67,7 @@ void main() {
         hasTapAction: true,
       ),
     );
-    await tester.pumpWidget(const SizedBox.shrink());
+    await unmountShell(tester);
     semantics.dispose();
   });
 }

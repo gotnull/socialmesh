@@ -65,6 +65,15 @@ class _Purchases extends PurchaseStateNotifier {
   PurchaseState build() => const PurchaseState();
 }
 
+class _Tab extends MainShellIndexNotifier {
+  _Tab(this._tab);
+
+  final int _tab;
+
+  @override
+  int build() => _tab;
+}
+
 class _Peers extends NewMeshPeerCountNotifier {
   @override
   int build() => 0;
@@ -88,6 +97,20 @@ Map<int, MeshNode> fixtureNodes({int count = 12}) {
   return nodes;
 }
 
+ProviderContainer? _owned;
+
+// The fixture owns one container per test. unmountShell disposes it after
+// the widgets, and tear-down disposes it if a test never unmounted.
+void _own(ProviderContainer container) {
+  _owned = container;
+  addTearDown(_disposeOwned);
+}
+
+void _disposeOwned() {
+  _owned?.dispose();
+  _owned = null;
+}
+
 Future<SettingsService> _freshSettings() async {
   SharedPreferences.setMockInitialValues({});
   dotenv.loadFromString(envString: 'AETHER_ENABLED=false');
@@ -103,39 +126,54 @@ Widget _app(Widget home) => MaterialApp(
   home: home,
 );
 
-/// Pumps MainShell on its default landing tab (Nodes) and settles one second.
+/// Tabs of MainShell by logical index.
+abstract final class MainShellTab {
+  static const int messages = 0;
+  static const int map = 1;
+  static const int nodes = 2;
+  static const int dashboard = 3;
+}
+
+/// Pumps MainShell showing [landingTab] (default Nodes) and settles one
+/// second.
 Future<void> pumpMainShell(
   WidgetTester tester, {
   Map<int, MeshNode> nodes = const {},
+  int landingTab = MainShellTab.nodes,
 }) async {
   await loadAppFonts();
   final settings = await _freshSettings();
 
+  final container = ProviderContainer(
+    overrides: [
+      settingsServiceProvider.overrideWith((ref) async => settings),
+      connectionStateProvider.overrideWith(
+        (ref) => Stream.value(DeviceConnectionState.connected),
+      ),
+      deviceConnectionProvider.overrideWith(_Device.new),
+      needsRegionSetupProvider.overrideWithValue(false),
+      firestoreConfigWatcherProvider.overrideWith((ref) => Stream.empty()),
+      clientNotificationStreamProvider.overrideWith((ref) => Stream.empty()),
+      activeHelpRequestsProvider.overrideWith((ref) async => []),
+      hasActiveCountdownsProvider.overrideWithValue(false),
+      nodesProvider.overrideWith(() => _Nodes(nodes)),
+      mainShellIndexProvider.overrideWith(() => _Tab(landingTab)),
+      myNodeNumProvider.overrideWith(_MyNode.new),
+      nodeGroupsProvider.overrideWith(_Groups.new),
+      presenceMapProvider.overrideWith(_Presence.new),
+      linkedNodeIdsProvider.overrideWith((ref) => Stream.value([])),
+      newMeshPeerCountProvider.overrideWith(_Peers.new),
+      purchaseStateProvider.overrideWith(_Purchases.new),
+      whatsNewHasUnseenProvider.overrideWithValue(false),
+      splashMeshConfigProvider.overrideWith(
+        (ref) async => SplashMeshConfig.defaultConfig,
+      ),
+    ],
+  );
+  _own(container);
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        settingsServiceProvider.overrideWith((ref) async => settings),
-        connectionStateProvider.overrideWith(
-          (ref) => Stream.value(DeviceConnectionState.connected),
-        ),
-        deviceConnectionProvider.overrideWith(_Device.new),
-        needsRegionSetupProvider.overrideWithValue(false),
-        firestoreConfigWatcherProvider.overrideWith((ref) => Stream.empty()),
-        clientNotificationStreamProvider.overrideWith((ref) => Stream.empty()),
-        activeHelpRequestsProvider.overrideWith((ref) async => []),
-        hasActiveCountdownsProvider.overrideWithValue(false),
-        nodesProvider.overrideWith(() => _Nodes(nodes)),
-        myNodeNumProvider.overrideWith(_MyNode.new),
-        nodeGroupsProvider.overrideWith(_Groups.new),
-        presenceMapProvider.overrideWith(_Presence.new),
-        linkedNodeIdsProvider.overrideWith((ref) => Stream.value([])),
-        newMeshPeerCountProvider.overrideWith(_Peers.new),
-        purchaseStateProvider.overrideWith(_Purchases.new),
-        whatsNewHasUnseenProvider.overrideWithValue(false),
-        splashMeshConfigProvider.overrideWith(
-          (ref) async => SplashMeshConfig.defaultConfig,
-        ),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: _app(const MainShell()),
     ),
   );
@@ -149,12 +187,16 @@ Future<void> pumpMeshCoreShell(WidgetTester tester) async {
   await loadAppFonts();
   final settings = await _freshSettings();
 
+  final container = ProviderContainer(
+    overrides: [
+      settingsServiceProvider.overrideWith((ref) async => settings),
+      purchaseStateProvider.overrideWith(_Purchases.new),
+    ],
+  );
+  _own(container);
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        settingsServiceProvider.overrideWith((ref) async => settings),
-        purchaseStateProvider.overrideWith(_Purchases.new),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: _app(const MeshCoreShell()),
     ),
   );
@@ -162,9 +204,32 @@ Future<void> pumpMeshCoreShell(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
-/// Unmounts the shell and lets timers started by its providers (reconnect
+/// Pumps [home] on its own with fresh settings and the purchase override,
+/// for screens shown outside the shells (onboarding, scanner).
+Future<void> pumpStandaloneScreen(WidgetTester tester, Widget home) async {
+  await loadAppFonts();
+  final settings = await _freshSettings();
+  final container = ProviderContainer(
+    overrides: [
+      settingsServiceProvider.overrideWith((ref) async => settings),
+      purchaseStateProvider.overrideWith(_Purchases.new),
+    ],
+  );
+  _own(container);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: _app(home)),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+/// Unmounts the widget tree and lets timers started by providers (reconnect
 /// and recovery timers) run out, so no timer is pending when the test ends.
+/// The provider container outlives the widgets by one frame and is then
+/// disposed, as in the app, where the scope outlives every screen.
 Future<void> unmountShell(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+  _disposeOwned();
   await tester.pump(const Duration(seconds: 5));
 }
