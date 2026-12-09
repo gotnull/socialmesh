@@ -138,6 +138,8 @@ class _NodesScreenState extends ConsumerState<NodesScreen>
     return presenceMap[node.nodeNum]?.timeSinceLastHeard ?? node.lastHeardAge;
   }
 
+  int? _paneNodeNum;
+
   Widget _buildNodeItem({
     required MeshNode node,
     required bool isMyNode,
@@ -150,6 +152,7 @@ class _NodesScreenState extends ConsumerState<NodesScreen>
     if (_compactView) {
       return _CompactNodeTile(
         node: node,
+        isPicked: node.nodeNum == _paneNodeNum,
         presenceConfidence: presence,
         lastHeardAge: lastHeardAge,
         onTap: () => _showNodeDetails(context, node, isMyNode),
@@ -160,6 +163,7 @@ class _NodesScreenState extends ConsumerState<NodesScreen>
     return _NodeCard(
       node: node,
       isMyNode: isMyNode,
+      isPicked: node.nodeNum == _paneNodeNum,
       presenceConfidence: presence,
       lastHeardAge: lastHeardAge,
       animationsEnabled: animationsEnabled,
@@ -170,6 +174,11 @@ class _NodesScreenState extends ConsumerState<NodesScreen>
 
   @override
   Widget build(BuildContext context) {
+    // The node shown in the detail pane beside this list, marked in the
+    // list; null without a detail pane.
+    _paneNodeNum = AdaptiveLayoutScope.maybeOf(context)?.panes == 2
+        ? ref.watch(nodesPaneSelectionProvider)
+        : null;
     final nodes = ref.watch(nodesProvider);
     final presenceMap = ref.watch(presenceMapProvider);
     final myNodeNum = ref.watch(myNodeNumProvider);
@@ -1363,6 +1372,10 @@ void showNodeDetailsSheet(BuildContext context, MeshNode node, bool isMyNode) {
 class _NodeCard extends ConsumerWidget {
   final MeshNode node;
   final bool isMyNode;
+
+  /// Shown in the detail pane beside the list: a thicker accent border, so
+  /// the mark does not rely on colour alone.
+  final bool isPicked;
   final PresenceConfidence presenceConfidence;
   final Duration? lastHeardAge;
   final VoidCallback onTap;
@@ -1372,6 +1385,7 @@ class _NodeCard extends ConsumerWidget {
   const _NodeCard({
     required this.node,
     required this.isMyNode,
+    this.isPicked = false,
     required this.presenceConfidence,
     required this.lastHeardAge,
     required this.onTap,
@@ -1435,69 +1449,74 @@ class _NodeCard extends ConsumerWidget {
         ? ref.watch(transportTypeProvider)
         : null;
 
-    return BouncyTap(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      scaleFactor: animationsEnabled ? 0.98 : 1.0,
-      enable3DPress: animationsEnabled,
-      tiltDegrees: 4.0,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppTheme.radius12),
-          child: Stack(
-            children: [
-              // Layer 1: Flat card surface, matches the canonical
-              // settings tile so the bulk of the card reads as neutral.
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: context.card,
-                    borderRadius: BorderRadius.circular(AppTheme.radius12),
-                  ),
-                ),
-              ),
-              // Layer 2: Soft-light category tint. Composites blendColor
-              // into the surface via BlendMode.softLight rather than a
-              // flat alpha wash, so saturated states (active / favorite
-              // / owner) pick up a subtle hue while the inactive gray
-              // collapses to no visible change against the slate card.
-              Positioned.fill(
-                child: IgnorePointer(
+    return Semantics(
+      selected: isPicked,
+      child: BouncyTap(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        scaleFactor: animationsEnabled ? 0.98 : 1.0,
+        enable3DPress: animationsEnabled,
+        tiltDegrees: 4.0,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radius12),
+            child: Stack(
+              children: [
+                // Layer 1: Flat card surface, matches the canonical
+                // settings tile so the bulk of the card reads as neutral.
+                Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
-                      color: blendColor.withValues(alpha: 0.3),
-                      backgroundBlendMode: BlendMode.softLight,
+                      color: context.card,
                       borderRadius: BorderRadius.circular(AppTheme.radius12),
                     ),
                   ),
                 ),
-              ),
-              // Layer 3: Category-coloured border. blendColor encodes
-              // owner / favorite / active / fading / quiet / unknown.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTheme.radius12),
-                      border: Border.all(color: blendColor),
+                // Layer 2: Soft-light category tint. Composites blendColor
+                // into the surface via BlendMode.softLight rather than a
+                // flat alpha wash, so saturated states (active / favorite
+                // / owner) pick up a subtle hue while the inactive gray
+                // collapses to no visible change against the slate card.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: blendColor.withValues(alpha: 0.3),
+                        backgroundBlendMode: BlendMode.softLight,
+                        borderRadius: BorderRadius.circular(AppTheme.radius12),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              // Layer 4: Content
-              Padding(
-                padding: const EdgeInsets.all(AppTheme.spacing16),
-                child: _buildCardContent(
-                  context,
-                  signalBars,
-                  statusColor,
-                  statusText,
-                  myDirectTransport,
-                  ref.watch(measurementUnitsProvider),
+                // Layer 3: Category-coloured border. blendColor encodes
+                // owner / favorite / active / fading / quiet / unknown.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppTheme.radius12),
+                        border: isPicked
+                            ? Border.all(color: context.accentColor, width: 2)
+                            : Border.all(color: blendColor),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                // Layer 4: Content
+                Padding(
+                  padding: const EdgeInsets.all(AppTheme.spacing16),
+                  child: _buildCardContent(
+                    context,
+                    signalBars,
+                    statusColor,
+                    statusText,
+                    myDirectTransport,
+                    ref.watch(measurementUnitsProvider),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1954,6 +1973,10 @@ class _NodeCard extends ConsumerWidget {
 
 class _CompactNodeTile extends StatelessWidget {
   final MeshNode node;
+
+  /// Shown in the detail pane beside the list: a tinted row with a bar down
+  /// the leading edge, so the mark does not rely on colour alone.
+  final bool isPicked;
   final PresenceConfidence presenceConfidence;
   final Duration? lastHeardAge;
   final VoidCallback onTap;
@@ -1961,6 +1984,7 @@ class _CompactNodeTile extends StatelessWidget {
 
   const _CompactNodeTile({
     required this.node,
+    this.isPicked = false,
     required this.presenceConfidence,
     required this.lastHeardAge,
     required this.onTap,
@@ -1973,140 +1997,154 @@ class _CompactNodeTile extends StatelessWidget {
     final signalBars = _calculateSignalBars(node.rssi);
     final signalColor = _signalColor(node.rssi);
 
-    return InkWell(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: AppTheme.spacing8,
-        ),
-        child: Row(
-          // Top-align the avatar with the tile content (matches the full
-          // node card): multi-line text pairs with a top-aligned leading
-          // widget.
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Colored short-name circle (matches the Contacts list + expanded
-            // node card). Every node - including our own - uses its
-            // deterministic per-node colour, so it reads the same colour peers
-            // see. The online dot marks active presence; finer presence states
-            // are carried by the status text. Scales with the user's text
-            // size, clamped so dense rows keep their shape.
-            NodeAvatar(
-              text: node.avatarName,
-              color: resolveNodeColor(
-                nodeNum: node.nodeNum,
-                avatarColor: node.avatarColor,
-              ),
-              size: NodeAvatar.scaledSize(context, 36),
-              showOnlineIndicator: presenceConfidence.isActive,
-              onlineStatus: presenceConfidence.isActive
-                  ? OnlineStatus.online
-                  : null,
+    final accent = context.accentColor;
+    return Semantics(
+      selected: isPicked,
+      child: DecoratedBox(
+        decoration: isPicked
+            ? BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                border: Border(left: BorderSide(color: accent, width: 3)),
+              )
+            : const BoxDecoration(),
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: AppTheme.spacing8,
             ),
-            const SizedBox(width: AppTheme.spacing12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Row 1: full name (no truncation) + chevron
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          node.displayName,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: context.textPrimary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppTheme.spacing8),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 16,
-                        color: context.textTertiary,
-                      ),
-                    ],
+            child: Row(
+              // Top-align the avatar with the tile content (matches the full
+              // node card): multi-line text pairs with a top-aligned leading
+              // widget.
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Colored short-name circle (matches the Contacts list + expanded
+                // node card). Every node - including our own - uses its
+                // deterministic per-node colour, so it reads the same colour peers
+                // see. The online dot marks active presence; finer presence states
+                // are carried by the status text. Scales with the user's text
+                // size, clamped so dense rows keep their shape.
+                NodeAvatar(
+                  text: node.avatarName,
+                  color: resolveNodeColor(
+                    nodeNum: node.nodeNum,
+                    avatarColor: node.avatarColor,
                   ),
-                  const SizedBox(height: AppTheme.spacing4),
-                  // Row 2: Metadata with proper spacing
-                  Wrap(
-                    spacing: AppTheme.spacing12,
-                    runSpacing: AppTheme.spacing4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  size: NodeAvatar.scaledSize(context, 36),
+                  showOnlineIndicator: presenceConfidence.isActive,
+                  onlineStatus: presenceConfidence.isActive
+                      ? OnlineStatus.online
+                      : null,
+                ),
+                const SizedBox(width: AppTheme.spacing12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Signal bars (mini)
-                      if (node.rssi != null)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: List.generate(4, (i) {
-                            final isActive = i < signalBars;
-                            return Container(
-                              margin: const EdgeInsets.only(right: 1),
-                              width: 3,
-                              height: 6.0 + (i * 2.0),
-                              decoration: BoxDecoration(
-                                color: isActive
-                                    ? signalColor
-                                    : context.textTertiary.withValues(
-                                        alpha: 0.25,
-                                      ),
-                                borderRadius: BorderRadius.circular(
-                                  AppTheme.radius1,
-                                ),
+                      // Row 1: full name (no truncation) + chevron
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              node.displayName,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: context.textPrimary,
                               ),
-                            );
-                          }),
-                        ),
-                      // Hop count - graphical numbered dots
-                      if (node.hopCount != null)
-                        _CompactHopIndicator(hopCount: node.hopCount!),
-                      // Transport badge (RF / MQTT)
-                      Icon(
-                        node.viaMqtt ? Icons.cloud_outlined : Icons.cell_tower,
-                        size: 14,
-                        color: node.viaMqtt
-                            ? AccentColors.sky
-                            : AccentColors.emerald,
-                      ),
-                      // Battery
-                      if (node.batteryLevel != null &&
-                          node.batteryLevel! <= 100)
-                        Icon(
-                          _batteryIcon(node.batteryLevel!),
-                          size: 16,
-                          color: _batteryColor(node.batteryLevel!),
-                        ),
-                      // Uptime
-                      if (node.uptimeSeconds != null)
-                        Text(
-                          context.l10n.nodesScreenUptimeLabel(
-                            formatUptime(node.uptimeSeconds!),
+                            ),
                           ),
-                          style: TextStyle(
-                            fontSize: 12,
+                          const SizedBox(width: AppTheme.spacing8),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 16,
                             color: context.textTertiary,
                           ),
-                        ),
-                      // Status text
-                      Text(
-                        statusText,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: context.textSecondary,
-                        ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTheme.spacing4),
+                      // Row 2: Metadata with proper spacing
+                      Wrap(
+                        spacing: AppTheme.spacing12,
+                        runSpacing: AppTheme.spacing4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          // Signal bars (mini)
+                          if (node.rssi != null)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: List.generate(4, (i) {
+                                final isActive = i < signalBars;
+                                return Container(
+                                  margin: const EdgeInsets.only(right: 1),
+                                  width: 3,
+                                  height: 6.0 + (i * 2.0),
+                                  decoration: BoxDecoration(
+                                    color: isActive
+                                        ? signalColor
+                                        : context.textTertiary.withValues(
+                                            alpha: 0.25,
+                                          ),
+                                    borderRadius: BorderRadius.circular(
+                                      AppTheme.radius1,
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                          // Hop count - graphical numbered dots
+                          if (node.hopCount != null)
+                            _CompactHopIndicator(hopCount: node.hopCount!),
+                          // Transport badge (RF / MQTT)
+                          Icon(
+                            node.viaMqtt
+                                ? Icons.cloud_outlined
+                                : Icons.cell_tower,
+                            size: 14,
+                            color: node.viaMqtt
+                                ? AccentColors.sky
+                                : AccentColors.emerald,
+                          ),
+                          // Battery
+                          if (node.batteryLevel != null &&
+                              node.batteryLevel! <= 100)
+                            Icon(
+                              _batteryIcon(node.batteryLevel!),
+                              size: 16,
+                              color: _batteryColor(node.batteryLevel!),
+                            ),
+                          // Uptime
+                          if (node.uptimeSeconds != null)
+                            Text(
+                              context.l10n.nodesScreenUptimeLabel(
+                                formatUptime(node.uptimeSeconds!),
+                              ),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.textTertiary,
+                              ),
+                            ),
+                          // Status text
+                          Text(
+                            statusText,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

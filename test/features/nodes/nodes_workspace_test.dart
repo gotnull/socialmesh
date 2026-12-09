@@ -84,6 +84,26 @@ void main() {
     await unmountShell(tester);
   });
 
+  Finder pickedMark(String name) => find.ancestor(
+    of: find.text(name),
+    matching: find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.selected == true,
+    ),
+  );
+
+  testWidgets('two panes: the picked node is marked in the list', (
+    tester,
+  ) async {
+    _wide.applyTo(tester);
+    await pumpMainShell(tester, nodes: _nodes, adaptiveLayout: true);
+    expect(pickedMark('Fixture Node 11'), findsNothing);
+    await tester.tap(find.text('Fixture Node 11'));
+    await tester.pump();
+    expect(pickedMark('Fixture Node 11'), findsOneWidget);
+    expect(pickedMark('Fixture Node 10'), findsNothing);
+    await unmountShell(tester);
+  });
+
   testWidgets('a phone still opens the node full screen', (tester) async {
     _phone.applyTo(tester);
     await pumpMainShell(tester, nodes: _nodes, adaptiveLayout: true);
