@@ -8589,7 +8589,13 @@ class NotificationBatchNotifier extends Notifier<NotificationBatchState> {
   static const _maxBatchSize = 50;
 
   @override
-  NotificationBatchState build() => const NotificationBatchState();
+  NotificationBatchState build() {
+    ref.onDispose(() {
+      _flushTimer?.cancel();
+      _flushTimer = null;
+    });
+    return const NotificationBatchState();
+  }
 
   /// Queue a message notification for batching
   void queueMessage(PendingMessageNotification message) {
