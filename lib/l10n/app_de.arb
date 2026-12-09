@@ -12319,5 +12319,13 @@
   "nodesPaneOpenFullScreenTitlePrefix": "Dieser ",
   "nodesPaneOpenFullScreenTitleKeyword": "Knoten",
   "nodesPaneOpenFullScreenTitleSuffix": " ist im Vollbild geöffnet",
-  "nodesPaneOpenFullScreenTagline": "Schließen Sie ihn, um seine Details hier zu sehen."
+  "nodesPaneOpenFullScreenTagline": "Schließen Sie ihn, um seine Details hier zu sehen.",
+  "messagesPaneEmptyTitlePrefix": "Wählen Sie eine ",
+  "messagesPaneEmptyTitleKeyword": "Unterhaltung",
+  "messagesPaneEmptyTitleSuffix": " aus der Liste",
+  "messagesPaneEmptyTagline": "Sie öffnet sich hier, neben der Liste.",
+  "messagesPaneOpenFullScreenTitlePrefix": "Diese ",
+  "messagesPaneOpenFullScreenTitleKeyword": "Unterhaltung",
+  "messagesPaneOpenFullScreenTitleSuffix": " ist im Vollbild geöffnet",
+  "messagesPaneOpenFullScreenTagline": "Schließen Sie sie, um sie hier zu sehen."
 }

@@ -38761,5 +38761,13 @@
   "nodesPaneOpenFullScreenTitlePrefix": "Este ",
   "nodesPaneOpenFullScreenTitleKeyword": "nó",
   "nodesPaneOpenFullScreenTitleSuffix": " está aberto em tela cheia",
-  "nodesPaneOpenFullScreenTagline": "Feche-o para ver os detalhes aqui."
+  "nodesPaneOpenFullScreenTagline": "Feche-o para ver os detalhes aqui.",
+  "messagesPaneEmptyTitlePrefix": "Escolha uma ",
+  "messagesPaneEmptyTitleKeyword": "conversa",
+  "messagesPaneEmptyTitleSuffix": " da lista",
+  "messagesPaneEmptyTagline": "Ela abre aqui, ao lado da lista.",
+  "messagesPaneOpenFullScreenTitlePrefix": "Esta ",
+  "messagesPaneOpenFullScreenTitleKeyword": "conversa",
+  "messagesPaneOpenFullScreenTitleSuffix": " está aberta em tela cheia",
+  "messagesPaneOpenFullScreenTagline": "Feche-a para vê-la aqui."
 }

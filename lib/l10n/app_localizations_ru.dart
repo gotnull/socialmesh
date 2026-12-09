@@ -42182,4 +42182,30 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get nodesPaneOpenFullScreenTagline =>
       'Закройте его, чтобы увидеть данные здесь.';
+
+  @override
+  String get messagesPaneEmptyTitlePrefix => 'Выберите ';
+
+  @override
+  String get messagesPaneEmptyTitleKeyword => 'разговор';
+
+  @override
+  String get messagesPaneEmptyTitleSuffix => ' в списке';
+
+  @override
+  String get messagesPaneEmptyTagline =>
+      'Он откроется здесь, рядом со списком.';
+
+  @override
+  String get messagesPaneOpenFullScreenTitlePrefix => 'Этот ';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleKeyword => 'разговор';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleSuffix => ' открыт на весь экран';
+
+  @override
+  String get messagesPaneOpenFullScreenTagline =>
+      'Закройте его, чтобы увидеть здесь.';
 }

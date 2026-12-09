@@ -12319,5 +12319,13 @@
   "nodesPaneOpenFullScreenTitlePrefix": "Этот ",
   "nodesPaneOpenFullScreenTitleKeyword": "узел",
   "nodesPaneOpenFullScreenTitleSuffix": " открыт на весь экран",
-  "nodesPaneOpenFullScreenTagline": "Закройте его, чтобы увидеть данные здесь."
+  "nodesPaneOpenFullScreenTagline": "Закройте его, чтобы увидеть данные здесь.",
+  "messagesPaneEmptyTitlePrefix": "Выберите ",
+  "messagesPaneEmptyTitleKeyword": "разговор",
+  "messagesPaneEmptyTitleSuffix": " в списке",
+  "messagesPaneEmptyTagline": "Он откроется здесь, рядом со списком.",
+  "messagesPaneOpenFullScreenTitlePrefix": "Этот ",
+  "messagesPaneOpenFullScreenTitleKeyword": "разговор",
+  "messagesPaneOpenFullScreenTitleSuffix": " открыт на весь экран",
+  "messagesPaneOpenFullScreenTagline": "Закройте его, чтобы увидеть здесь."
 }

@@ -331,16 +331,20 @@ class ConversationTimelineController
     return _queryValue(query)?.messageByPacketId(packetId)?.id;
   }
 
+  /// Where a conversation opens: at [preferredPosition] when given (a pane
+  /// chat's position handed to its full-screen successor, newer than the
+  /// stored one), else at the stored position, else at the latest message.
   Future<ConversationRestoreTarget> resolveInitialRestoreTarget(
-    ConversationTimelineQuery query,
-  ) async {
+    ConversationTimelineQuery query, {
+    ConversationReadPosition? preferredPosition,
+  }) async {
     await ensureInitialized(query);
     var timelineState = _queryValue(query);
     if (timelineState == null || timelineState.rawMessages.isEmpty) {
       return const ConversationRestoreTarget.latest();
     }
 
-    final savedPosition = timelineState.savedPosition;
+    final savedPosition = preferredPosition ?? timelineState.savedPosition;
     if (savedPosition == null || savedPosition.wasNearLatest) {
       return const ConversationRestoreTarget.latest();
     }

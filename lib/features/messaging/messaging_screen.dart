@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:socialmesh/features/nodes/node_display_name_resolver.dart';
 
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/logging.dart';
 import '../../core/l10n/l10n_extension.dart';
 import '../../core/routing/conversation_routes.dart';
@@ -76,6 +77,7 @@ import '../nodes/nodes_screen.dart';
 import '../nodes/role_filter.dart';
 import '../navigation/main_shell.dart';
 import 'conversation_timeline.dart';
+import 'messages_pane.dart';
 import 'relay_node_label.dart';
 import 'widgets/message_context_menu.dart';
 import 'widgets/tapback_widget.dart';
@@ -563,6 +565,21 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen>
   // Messages view mode; tap and long-press behave identically in both.
   Widget _contactListTile(_Contact contact, {required bool compact}) {
     void openChat() {
+      // Beside a detail pane, a tap shows the conversation there instead of
+      // opening it full screen.
+      if (AdaptiveLayoutScope.maybeOf(context)?.panes == 2) {
+        ref
+            .read(messagesPaneSelectionProvider.notifier)
+            .select(
+              MessagesPaneSelection(
+                type: ConversationType.directMessage,
+                nodeNum: contact.nodeNum,
+                title: contact.displayName,
+                avatarColor: contact.avatarColor,
+              ),
+            );
+        return;
+      }
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -1051,6 +1068,15 @@ class ChatScreen extends ConsumerStatefulWidget {
   final String title;
   final int? avatarColor;
 
+  /// True when shown in the detail pane beside the conversation list rather
+  /// than as its own route: no back button, and on leaving the pane the chat
+  /// hands its draft and position to a full-screen successor.
+  final bool inPane;
+
+  /// Draft, reply target, position and focus taken over from the pane chat
+  /// this screen replaces when two panes become one.
+  final ChatHandoff? handoff;
+
   const ChatScreen({
     super.key,
     required this.type,
@@ -1058,7 +1084,13 @@ class ChatScreen extends ConsumerStatefulWidget {
     this.nodeNum,
     required this.title,
     this.avatarColor,
+    this.inPane = false,
+    this.handoff,
   });
+
+  String get _routeTag => type == ConversationType.directMessage
+      ? meshtasticDmRouteName(nodeNum!)
+      : meshtasticChannelRouteName(channelIndex!);
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -1123,6 +1155,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   @override
   void initState() {
     super.initState();
+    final handoff = widget.handoff;
+    if (handoff != null) {
+      _messageController.value = handoff.draft;
+      final replyId = handoff.replyToMessageId;
+      if (replyId != null) {
+        _replyingTo = ref
+            .read(messagesProvider)
+            .firstWhereOrNull((m) => m.id == replyId);
+      }
+      if (handoff.composerFocused) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _messageFocusNode.requestFocus();
+        });
+      }
+    }
     WidgetsBinding.instance.addObserver(this);
     _itemPositionsListener.itemPositions.addListener(
       _onTimelineViewportChanged,
@@ -1254,6 +1301,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (node != null) {
       showNodeDetailsSheet(context, node, false);
     }
+  }
+
+  @override
+  void deactivate() {
+    // A pane chat leaving the tree hands its state to a successor, which the
+    // messages workspace opens full screen when two panes become one. Focus
+    // is read here, before the focus tree is torn down.
+    if (widget.inPane) {
+      final query = _activeTimelineQuery;
+      ref
+          .read(chatHandoffSlotProvider)
+          .put(
+            widget._routeTag,
+            ChatHandoff(
+              draft: _messageController.value,
+              replyToMessageId: _replyingTo?.id,
+              readPosition: query == null ? null : _captureReadPosition(query),
+              composerFocused: _messageFocusNode.hasFocus,
+            ),
+          );
+    }
+    super.deactivate();
   }
 
   @override
@@ -1563,7 +1632,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       if (timelineController == null) {
         return;
       }
-      target = await timelineController.resolveInitialRestoreTarget(query);
+      target = await timelineController.resolveInitialRestoreTarget(
+        query,
+        preferredPosition: widget.handoff?.readPosition,
+      );
       if (!mounted || _activeTimelineQuery != query) {
         return;
       }
@@ -2686,24 +2758,29 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         },
         child: GlassScaffold.body(
           hasScrollBody: true,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: context.textPrimary),
-            onPressed: () {
-              _dismissKeyboard();
-              if (_isSearching) {
-                _toggleSearch();
-                return;
-              }
-              // Pop synchronously. The PopScope above this scaffold
-              // already calls _persistReadingPositionNow() after the
-              // pop completes - awaiting before popping risked the
-              // tap appearing dead if the storage write was slow or
-              // wedged. Every other caller of _persistReadingPositionNow
-              // in this file uses `unawaited()`; the back button now
-              // matches that pattern.
-              Navigator.of(context).pop();
-            },
-          ),
+          // In the pane there is no route to leave; the arrow only closes
+          // search there.
+          automaticallyImplyLeading: !widget.inPane,
+          leading: widget.inPane && !_isSearching
+              ? null
+              : IconButton(
+                  icon: Icon(Icons.arrow_back, color: context.textPrimary),
+                  onPressed: () {
+                    _dismissKeyboard();
+                    if (_isSearching) {
+                      _toggleSearch();
+                      return;
+                    }
+                    // Pop synchronously. The PopScope above this scaffold
+                    // already calls _persistReadingPositionNow() after the
+                    // pop completes - awaiting before popping risked the
+                    // tap appearing dead if the storage write was slow or
+                    // wedged. Every other caller of _persistReadingPositionNow
+                    // in this file uses `unawaited()`; the back button now
+                    // matches that pattern.
+                    Navigator.of(context).pop();
+                  },
+                ),
           titleWidget: GestureDetector(
             onTap: widget.type == ConversationType.directMessage
                 ? _showNodeDetails

@@ -12319,5 +12319,13 @@
   "nodesPaneOpenFullScreenTitlePrefix": "Este ",
   "nodesPaneOpenFullScreenTitleKeyword": "nodo",
   "nodesPaneOpenFullScreenTitleSuffix": " está abierto a pantalla completa",
-  "nodesPaneOpenFullScreenTagline": "Ciérrelo para ver sus detalles aquí."
+  "nodesPaneOpenFullScreenTagline": "Ciérrelo para ver sus detalles aquí.",
+  "messagesPaneEmptyTitlePrefix": "Elija una ",
+  "messagesPaneEmptyTitleKeyword": "conversación",
+  "messagesPaneEmptyTitleSuffix": " de la lista",
+  "messagesPaneEmptyTagline": "Se abre aquí, junto a la lista.",
+  "messagesPaneOpenFullScreenTitlePrefix": "Esta ",
+  "messagesPaneOpenFullScreenTitleKeyword": "conversación",
+  "messagesPaneOpenFullScreenTitleSuffix": " está abierta a pantalla completa",
+  "messagesPaneOpenFullScreenTagline": "Ciérrela para verla aquí."
 }

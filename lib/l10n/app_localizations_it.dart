@@ -41404,4 +41404,29 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get nodesPaneOpenFullScreenTagline =>
       'Chiudilo per vederne i dettagli qui.';
+
+  @override
+  String get messagesPaneEmptyTitlePrefix => 'Scegli una ';
+
+  @override
+  String get messagesPaneEmptyTitleKeyword => 'conversazione';
+
+  @override
+  String get messagesPaneEmptyTitleSuffix => ' dall\'elenco';
+
+  @override
+  String get messagesPaneEmptyTagline => 'Si apre qui, accanto all\'elenco.';
+
+  @override
+  String get messagesPaneOpenFullScreenTitlePrefix => 'Questa ';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleKeyword => 'conversazione';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleSuffix =>
+      ' è aperta a schermo intero';
+
+  @override
+  String get messagesPaneOpenFullScreenTagline => 'Chiudila per vederla qui.';
 }

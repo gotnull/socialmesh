@@ -41377,4 +41377,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get nodesPaneOpenFullScreenTagline =>
       'Feche-o para ver os detalhes aqui.';
+
+  @override
+  String get messagesPaneEmptyTitlePrefix => 'Escolha uma ';
+
+  @override
+  String get messagesPaneEmptyTitleKeyword => 'conversa';
+
+  @override
+  String get messagesPaneEmptyTitleSuffix => ' da lista';
+
+  @override
+  String get messagesPaneEmptyTagline => 'Ela abre aqui, ao lado da lista.';
+
+  @override
+  String get messagesPaneOpenFullScreenTitlePrefix => 'Esta ';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleKeyword => 'conversa';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleSuffix =>
+      ' está aberta em tela cheia';
+
+  @override
+  String get messagesPaneOpenFullScreenTagline => 'Feche-a para vê-la aqui.';
 }

@@ -144,6 +144,9 @@ Map<int, MeshNode> fixtureNodes({int count = 12, bool detailed = false}) {
 
 ProviderContainer? _owned;
 
+/// The provider container of the shell or screen the current test pumped.
+ProviderContainer get fixtureContainer => _owned!;
+
 // The fixture owns one container per test. unmountShell disposes it after
 // the widgets, and tear-down disposes it if a test never unmounted.
 void _own(ProviderContainer container) {

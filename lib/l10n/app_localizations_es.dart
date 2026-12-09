@@ -42300,4 +42300,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get nodesPaneOpenFullScreenTagline =>
       'Ciérrelo para ver sus detalles aquí.';
+
+  @override
+  String get messagesPaneEmptyTitlePrefix => 'Elija una ';
+
+  @override
+  String get messagesPaneEmptyTitleKeyword => 'conversación';
+
+  @override
+  String get messagesPaneEmptyTitleSuffix => ' de la lista';
+
+  @override
+  String get messagesPaneEmptyTagline => 'Se abre aquí, junto a la lista.';
+
+  @override
+  String get messagesPaneOpenFullScreenTitlePrefix => 'Esta ';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleKeyword => 'conversación';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleSuffix =>
+      ' está abierta a pantalla completa';
+
+  @override
+  String get messagesPaneOpenFullScreenTagline => 'Ciérrela para verla aquí.';
 }

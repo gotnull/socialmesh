@@ -38761,5 +38761,13 @@
   "nodesPaneOpenFullScreenTitlePrefix": "Questo ",
   "nodesPaneOpenFullScreenTitleKeyword": "nodo",
   "nodesPaneOpenFullScreenTitleSuffix": " è aperto a schermo intero",
-  "nodesPaneOpenFullScreenTagline": "Chiudilo per vederne i dettagli qui."
+  "nodesPaneOpenFullScreenTagline": "Chiudilo per vederne i dettagli qui.",
+  "messagesPaneEmptyTitlePrefix": "Scegli una ",
+  "messagesPaneEmptyTitleKeyword": "conversazione",
+  "messagesPaneEmptyTitleSuffix": " dall'elenco",
+  "messagesPaneEmptyTagline": "Si apre qui, accanto all'elenco.",
+  "messagesPaneOpenFullScreenTitlePrefix": "Questa ",
+  "messagesPaneOpenFullScreenTitleKeyword": "conversazione",
+  "messagesPaneOpenFullScreenTitleSuffix": " è aperta a schermo intero",
+  "messagesPaneOpenFullScreenTagline": "Chiudila per vederla qui."
 }

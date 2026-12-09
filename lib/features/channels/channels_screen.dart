@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/routing/conversation_routes.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../providers/app_providers.dart';
@@ -22,6 +23,7 @@ import '../../core/widgets/search_filter_header.dart';
 import '../../core/widgets/status_filter_chip.dart';
 import '../../core/widgets/ico_help_system.dart';
 import '../../utils/channel_display_name.dart';
+import '../messaging/messages_pane.dart';
 import '../messaging/messaging_screen.dart';
 import '../navigation/main_shell.dart';
 import 'channel_encryption_label.dart';
@@ -603,6 +605,20 @@ String _channelDisplayName(BuildContext context, ChannelConfig channel) =>
     channelDisplayName(context.l10n, index: channel.index, name: channel.name);
 
 void _openChannelChatFor(BuildContext context, ChannelConfig channel) {
+  // Beside a detail pane, a tap shows the channel there instead of opening
+  // it full screen.
+  if (AdaptiveLayoutScope.maybeOf(context)?.panes == 2) {
+    ProviderScope.containerOf(context, listen: false)
+        .read(messagesPaneSelectionProvider.notifier)
+        .select(
+          MessagesPaneSelection(
+            type: ConversationType.channel,
+            channelIndex: channel.index,
+            title: _channelDisplayName(context, channel),
+          ),
+        );
+    return;
+  }
   Navigator.push(
     context,
     MaterialPageRoute(

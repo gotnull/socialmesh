@@ -38,6 +38,7 @@ import '../../services/notifications/notification_service.dart';
 import '../settings/battery_optimization_guide.dart';
 import '../../utils/snackbar.dart';
 import '../messaging/messages_container_screen.dart';
+import '../messaging/messages_workspace.dart';
 import '../nodes/nodes_workspace.dart';
 import '../map/map_screen.dart';
 import '../dashboard/widget_dashboard_screen.dart';
@@ -498,7 +499,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     // handles the reconnecting/disconnected banner at the top.
     switch (index) {
       case 0:
-        return const MessagesContainerScreen();
+        return const MessagesWorkspace();
       case 1:
         return const MapScreen();
       case 2:
@@ -506,7 +507,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       case 3:
         return const WidgetDashboardScreen();
       default:
-        return const MessagesContainerScreen();
+        return const MessagesWorkspace();
     }
   }
 

@@ -42386,4 +42386,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get nodesPaneOpenFullScreenTagline =>
       'Fermez-le pour voir ses détails ici.';
+
+  @override
+  String get messagesPaneEmptyTitlePrefix => 'Choisissez une ';
+
+  @override
+  String get messagesPaneEmptyTitleKeyword => 'conversation';
+
+  @override
+  String get messagesPaneEmptyTitleSuffix => ' dans la liste';
+
+  @override
+  String get messagesPaneEmptyTagline =>
+      'Elle s\'ouvre ici, à côté de la liste.';
+
+  @override
+  String get messagesPaneOpenFullScreenTitlePrefix => 'Cette ';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleKeyword => 'conversation';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleSuffix =>
+      ' est ouverte en plein écran';
+
+  @override
+  String get messagesPaneOpenFullScreenTagline => 'Fermez-la pour la voir ici.';
 }

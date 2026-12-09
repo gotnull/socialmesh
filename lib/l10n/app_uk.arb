@@ -12319,5 +12319,13 @@
   "nodesPaneOpenFullScreenTitlePrefix": "Цей ",
   "nodesPaneOpenFullScreenTitleKeyword": "вузол",
   "nodesPaneOpenFullScreenTitleSuffix": " відкрито на весь екран",
-  "nodesPaneOpenFullScreenTagline": "Закрийте його, щоб побачити дані тут."
+  "nodesPaneOpenFullScreenTagline": "Закрийте його, щоб побачити дані тут.",
+  "messagesPaneEmptyTitlePrefix": "Виберіть ",
+  "messagesPaneEmptyTitleKeyword": "розмову",
+  "messagesPaneEmptyTitleSuffix": " у списку",
+  "messagesPaneEmptyTagline": "Вона відкриється тут, поруч зі списком.",
+  "messagesPaneOpenFullScreenTitlePrefix": "Ця ",
+  "messagesPaneOpenFullScreenTitleKeyword": "розмова",
+  "messagesPaneOpenFullScreenTitleSuffix": " відкрита на весь екран",
+  "messagesPaneOpenFullScreenTagline": "Закрийте її, щоб побачити тут."
 }

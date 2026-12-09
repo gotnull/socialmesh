@@ -53478,5 +53478,37 @@
   "nodesPaneOpenFullScreenTagline": "Close it to see its details here.",
   "@nodesPaneOpenFullScreenTagline": {
     "description": "Detail pane while the picked node is open full screen: tagline"
+  },
+  "messagesPaneEmptyTitlePrefix": "Pick a ",
+  "@messagesPaneEmptyTitlePrefix": {
+    "description": "Detail pane beside the conversation list on wide screens, before a conversation is picked: text before the highlighted word"
+  },
+  "messagesPaneEmptyTitleKeyword": "conversation",
+  "@messagesPaneEmptyTitleKeyword": {
+    "description": "Detail pane beside the conversation list, before a conversation is picked: highlighted word"
+  },
+  "messagesPaneEmptyTitleSuffix": " from the list",
+  "@messagesPaneEmptyTitleSuffix": {
+    "description": "Detail pane beside the conversation list, before a conversation is picked: text after the highlighted word"
+  },
+  "messagesPaneEmptyTagline": "It opens here, beside the list.",
+  "@messagesPaneEmptyTagline": {
+    "description": "Detail pane beside the conversation list, before a conversation is picked: tagline"
+  },
+  "messagesPaneOpenFullScreenTitlePrefix": "This ",
+  "@messagesPaneOpenFullScreenTitlePrefix": {
+    "description": "Detail pane beside the conversation list while the picked conversation is open full screen on top: text before the highlighted word"
+  },
+  "messagesPaneOpenFullScreenTitleKeyword": "conversation",
+  "@messagesPaneOpenFullScreenTitleKeyword": {
+    "description": "Detail pane while the picked conversation is open full screen: highlighted word"
+  },
+  "messagesPaneOpenFullScreenTitleSuffix": " is open full screen",
+  "@messagesPaneOpenFullScreenTitleSuffix": {
+    "description": "Detail pane while the picked conversation is open full screen: text after the highlighted word"
+  },
+  "messagesPaneOpenFullScreenTagline": "Close it to see it here.",
+  "@messagesPaneOpenFullScreenTagline": {
+    "description": "Detail pane while the picked conversation is open full screen: tagline"
   }
 }

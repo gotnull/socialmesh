@@ -42194,4 +42194,30 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get nodesPaneOpenFullScreenTagline =>
       'Закрийте його, щоб побачити дані тут.';
+
+  @override
+  String get messagesPaneEmptyTitlePrefix => 'Виберіть ';
+
+  @override
+  String get messagesPaneEmptyTitleKeyword => 'розмову';
+
+  @override
+  String get messagesPaneEmptyTitleSuffix => ' у списку';
+
+  @override
+  String get messagesPaneEmptyTagline =>
+      'Вона відкриється тут, поруч зі списком.';
+
+  @override
+  String get messagesPaneOpenFullScreenTitlePrefix => 'Ця ';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleKeyword => 'розмова';
+
+  @override
+  String get messagesPaneOpenFullScreenTitleSuffix => ' відкрита на весь екран';
+
+  @override
+  String get messagesPaneOpenFullScreenTagline =>
+      'Закрийте її, щоб побачити тут.';
 }

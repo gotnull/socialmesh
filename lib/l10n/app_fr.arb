@@ -12319,5 +12319,13 @@
   "nodesPaneOpenFullScreenTitlePrefix": "Ce ",
   "nodesPaneOpenFullScreenTitleKeyword": "noeud",
   "nodesPaneOpenFullScreenTitleSuffix": " est ouvert en plein écran",
-  "nodesPaneOpenFullScreenTagline": "Fermez-le pour voir ses détails ici."
+  "nodesPaneOpenFullScreenTagline": "Fermez-le pour voir ses détails ici.",
+  "messagesPaneEmptyTitlePrefix": "Choisissez une ",
+  "messagesPaneEmptyTitleKeyword": "conversation",
+  "messagesPaneEmptyTitleSuffix": " dans la liste",
+  "messagesPaneEmptyTagline": "Elle s'ouvre ici, à côté de la liste.",
+  "messagesPaneOpenFullScreenTitlePrefix": "Cette ",
+  "messagesPaneOpenFullScreenTitleKeyword": "conversation",
+  "messagesPaneOpenFullScreenTitleSuffix": " est ouverte en plein écran",
+  "messagesPaneOpenFullScreenTagline": "Fermez-la pour la voir ici."
 }

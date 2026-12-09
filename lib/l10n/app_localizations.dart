@@ -69749,6 +69749,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close it to see its details here.'**
   String get nodesPaneOpenFullScreenTagline;
+
+  /// Detail pane beside the conversation list on wide screens, before a conversation is picked: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a '**
+  String get messagesPaneEmptyTitlePrefix;
+
+  /// Detail pane beside the conversation list, before a conversation is picked: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'conversation'**
+  String get messagesPaneEmptyTitleKeyword;
+
+  /// Detail pane beside the conversation list, before a conversation is picked: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' from the list'**
+  String get messagesPaneEmptyTitleSuffix;
+
+  /// Detail pane beside the conversation list, before a conversation is picked: tagline
+  ///
+  /// In en, this message translates to:
+  /// **'It opens here, beside the list.'**
+  String get messagesPaneEmptyTagline;
+
+  /// Detail pane beside the conversation list while the picked conversation is open full screen on top: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'This '**
+  String get messagesPaneOpenFullScreenTitlePrefix;
+
+  /// Detail pane while the picked conversation is open full screen: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'conversation'**
+  String get messagesPaneOpenFullScreenTitleKeyword;
+
+  /// Detail pane while the picked conversation is open full screen: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' is open full screen'**
+  String get messagesPaneOpenFullScreenTitleSuffix;
+
+  /// Detail pane while the picked conversation is open full screen: tagline
+  ///
+  /// In en, this message translates to:
+  /// **'Close it to see it here.'**
+  String get messagesPaneOpenFullScreenTagline;
 }
 
 class _AppLocalizationsDelegate
