@@ -241,4 +241,17 @@ void main() {
     expect(messages.channelReads, 2, reason: 'full-screen chat opened');
     await unmountShell(tester);
   });
+
+  testWidgets('a tap in the direct message list picks the conversation', (
+    tester,
+  ) async {
+    await _pumpWide(tester);
+    await tester.tap(find.text('Fixture Node 1').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fixtureContainer.read(messagesPaneSelectionProvider), _dm);
+    expect(tester.widget<ChatScreen>(_chatFor(_dm)).inPane, isTrue);
+    expect(_fullScreen(tester, _dm), isEmpty);
+    await unmountShell(tester);
+  });
 }
