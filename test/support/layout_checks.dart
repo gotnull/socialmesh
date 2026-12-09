@@ -59,10 +59,10 @@ List<String> summariseErrors(List<FlutterErrorDetails> errors) => [
 
 final _appSource = RegExp(r'/(lib/[^\s:]+\.dart:\d+:\d+)');
 
-/// Rectangles of the widgets [targets] find, rounded to whole logical pixels
-/// so sub-pixel text-shaping differences between platforms do not count.
+/// Rectangles of the widgets [targets] find, in logical pixels to one
+/// decimal place.
 Map<String, List<List<double>>> captureGeometry(Map<String, Finder> targets) {
-  double r(double v) => v.roundToDouble();
+  double r(double v) => (v * 10).roundToDouble() / 10;
   return {
     for (final entry in targets.entries)
       entry.key: [
@@ -98,7 +98,45 @@ void expectGeometrySnapshot(
     isTrue,
     reason: 'Missing ${file.path}; record it with --update-goldens',
   );
-  expect(actual, file.readAsStringSync(), reason: 'Geometry of $name changed');
+  final expected = (jsonDecode(file.readAsStringSync()) as Map<String, dynamic>)
+      .map(
+        (key, rects) => MapEntry(key, [
+          for (final rect in rects as List)
+            [for (final v in rect as List) (v as num).toDouble()],
+        ]),
+      );
+  expect(
+    _geometryMatches(geometry, expected),
+    isTrue,
+    reason:
+        'Geometry of $name changed.\nExpected: $expected\nActual: $geometry',
+  );
+}
+
+// Text shaping differs between platforms by fractions of a pixel, so values
+// match within half a pixel. A layout change of a whole pixel still fails.
+const _geometryTolerance = 0.5;
+
+bool _geometryMatches(
+  Map<String, List<List<double>>> actual,
+  Map<String, List<List<double>>> expected,
+) {
+  if (actual.keys.toSet().difference(expected.keys.toSet()).isNotEmpty ||
+      actual.length != expected.length) {
+    return false;
+  }
+  for (final key in expected.keys) {
+    final a = actual[key]!;
+    final e = expected[key]!;
+    if (a.length != e.length) return false;
+    for (var i = 0; i < e.length; i++) {
+      if (a[i].length != e[i].length) return false;
+      for (var j = 0; j < e[i].length; j++) {
+        if ((a[i][j] - e[i][j]).abs() > _geometryTolerance) return false;
+      }
+    }
+  }
+  return true;
 }
 
 /// Writes a JSON report to build/qa/adaptive-layout/ when the
