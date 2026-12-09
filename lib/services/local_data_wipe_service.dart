@@ -39,6 +39,14 @@ class LocalDataWipeService {
     // License-org cache. Rows are uid-keyed so another account cannot
     // read them, but account deletion must still remove the file.
     'license_org_cache.db',
+    'mesh_incidents.db',
+    'nodeboard_cache.db',
+    'operations.db',
+    'pet.db',
+    'translation_cache.db',
+    // Overlay endpoint identities and resource transfers.
+    'endpoints.db',
+    'overlay_transfers.db',
   ];
 
   /// Database in a subdirectory.
@@ -83,7 +91,7 @@ class LocalDataWipeService {
 
       final dir = await getApplicationDocumentsDirectory();
 
-      // Delete the 9 databases in the root documents directory
+      // Delete the databases in the root documents directory
       for (final dbFile in _dbFiles) {
         deleted += await _deleteFile(p.join(dir.path, dbFile));
         // Also delete SQLite journal/WAL files if present
