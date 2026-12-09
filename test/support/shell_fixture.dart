@@ -119,8 +119,10 @@ Future<SettingsService> _freshSettings() async {
   return settings;
 }
 
-Widget _app(Widget home) => MaterialApp(
-  theme: AppTheme.darkTheme(AccentColors.green),
+Widget _app(Widget home, Brightness brightness) => MaterialApp(
+  theme: brightness == Brightness.dark
+      ? AppTheme.darkTheme(AccentColors.green)
+      : AppTheme.lightTheme(AccentColors.green),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: home,
@@ -140,6 +142,7 @@ Future<void> pumpMainShell(
   WidgetTester tester, {
   Map<int, MeshNode> nodes = const {},
   int landingTab = MainShellTab.nodes,
+  Brightness brightness = Brightness.dark,
 }) async {
   await loadAppFonts();
   final settings = await _freshSettings();
@@ -174,7 +177,7 @@ Future<void> pumpMainShell(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(const MainShell()),
+      child: _app(const MainShell(), brightness),
     ),
   );
   await tester.pump();
@@ -183,7 +186,10 @@ Future<void> pumpMainShell(
 
 /// Pumps MeshCoreShell (no radio session) on its first tab and settles one
 /// second. All four tabs are mounted, as in the app (IndexedStack).
-Future<void> pumpMeshCoreShell(WidgetTester tester) async {
+Future<void> pumpMeshCoreShell(
+  WidgetTester tester, {
+  Brightness brightness = Brightness.dark,
+}) async {
   await loadAppFonts();
   final settings = await _freshSettings();
 
@@ -197,7 +203,7 @@ Future<void> pumpMeshCoreShell(WidgetTester tester) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(const MeshCoreShell()),
+      child: _app(const MeshCoreShell(), brightness),
     ),
   );
   await tester.pump();
@@ -206,7 +212,11 @@ Future<void> pumpMeshCoreShell(WidgetTester tester) async {
 
 /// Pumps [home] on its own with fresh settings and the purchase override,
 /// for screens shown outside the shells (onboarding, scanner).
-Future<void> pumpStandaloneScreen(WidgetTester tester, Widget home) async {
+Future<void> pumpStandaloneScreen(
+  WidgetTester tester,
+  Widget home, {
+  Brightness brightness = Brightness.dark,
+}) async {
   await loadAppFonts();
   final settings = await _freshSettings();
   final container = ProviderContainer(
@@ -217,7 +227,10 @@ Future<void> pumpStandaloneScreen(WidgetTester tester, Widget home) async {
   );
   _own(container);
   await tester.pumpWidget(
-    UncontrolledProviderScope(container: container, child: _app(home)),
+    UncontrolledProviderScope(
+      container: container,
+      child: _app(home, brightness),
+    ),
   );
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));

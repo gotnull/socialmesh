@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/messaging/messages_container_screen.dart';
@@ -28,9 +30,33 @@ class _Scenario {
   const _Scenario(this.name, this.open, this.reached);
 
   final String name;
-  final Future<void> Function(WidgetTester tester) open;
+  final Future<void> Function(WidgetTester tester, Brightness brightness) open;
   final Finder Function() reached;
 }
+
+// Appearance variants. A variant gates phone windows once today's screens
+// are clean in it; until then it is reported only. Report-only variants run
+// when LAYOUT_REPORT is set, which keeps the CI run inside its time budget.
+class _Variant {
+  const _Variant(
+    this.name,
+    this.brightness,
+    this.textScale, {
+    required this.gate,
+  });
+
+  final String name;
+  final Brightness brightness;
+  final double textScale;
+  final bool gate;
+}
+
+const _variants = <_Variant>[
+  _Variant('dark 1.0', Brightness.dark, 1.0, gate: true),
+  _Variant('light 1.3', Brightness.light, 1.3, gate: true),
+  _Variant('dark 1.6', Brightness.dark, 1.6, gate: false),
+  _Variant('dark 2.0', Brightness.dark, 2.0, gate: false),
+];
 
 final _l10n = lookupAppLocalizations(const Locale('en'));
 
@@ -45,25 +71,26 @@ Future<void> _settle(WidgetTester tester) async {
 final _scenarios = <_Scenario>[
   _Scenario(
     'messages',
-    (tester) => pumpMainShell(
+    (tester, brightness) => pumpMainShell(
       tester,
       nodes: fixtureNodes(),
       landingTab: MainShellTab.messages,
+      brightness: brightness,
     ),
     () => find.byType(MessagesContainerScreen),
   ),
-  _Scenario('node detail', (tester) async {
-    await pumpMainShell(tester, nodes: fixtureNodes());
+  _Scenario('node detail', (tester, brightness) async {
+    await pumpMainShell(tester, nodes: fixtureNodes(), brightness: brightness);
     await tester.tap(find.text('Fixture Node 11'));
     await _settle(tester);
   }, () => find.byType(NodeDetailScreen)),
-  _Scenario('device sheet', (tester) async {
-    await pumpMainShell(tester, nodes: fixtureNodes());
+  _Scenario('device sheet', (tester, brightness) async {
+    await pumpMainShell(tester, nodes: fixtureNodes(), brightness: brightness);
     await tester.tap(find.byType(DeviceStatusButton).first);
     await _settle(tester);
   }, () => find.byType(BottomSheet)),
-  _Scenario('settings', (tester) async {
-    await pumpMainShell(tester, nodes: fixtureNodes());
+  _Scenario('settings', (tester, brightness) async {
+    await pumpMainShell(tester, nodes: fixtureNodes(), brightness: brightness);
     await tester.tap(find.byTooltip(_l10n.navigationMenuTooltip));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -77,24 +104,33 @@ final _scenarios = <_Scenario>[
   }, () => find.byType(SettingsScreen)),
   _Scenario(
     'channel chat',
-    (tester) => pumpStandaloneScreen(
+    (tester, brightness) => pumpStandaloneScreen(
       tester,
       const ChatScreen(
         type: ConversationType.channel,
         channelIndex: 0,
         title: 'Fixture Channel',
       ),
+      brightness: brightness,
     ),
     () => find.byType(ChatScreen),
   ),
   _Scenario(
     'onboarding',
-    (tester) => pumpStandaloneScreen(tester, const OnboardingScreen()),
+    (tester, brightness) => pumpStandaloneScreen(
+      tester,
+      const OnboardingScreen(),
+      brightness: brightness,
+    ),
     () => find.byType(OnboardingScreen),
   ),
   _Scenario(
     'scanner',
-    (tester) => pumpStandaloneScreen(tester, const ScannerScreen()),
+    (tester, brightness) => pumpStandaloneScreen(
+      tester,
+      const ScannerScreen(),
+      brightness: brightness,
+    ),
     () => find.byType(ScannerScreen),
   ),
 ];
@@ -103,38 +139,58 @@ void main() {
   final report = <String, Object>{};
   tearDownAll(() => writeLayoutReport('screens_baseline', report));
 
-  for (final scenario in _scenarios) {
-    group(scenario.name, () {
-      for (final viewport in allViewports) {
-        testWidgets(viewport.name, (tester) async {
-          viewport.applyTo(tester);
-          final errors = await captureLayoutErrors(() => scenario.open(tester));
-          expect(scenario.reached(), findsWidgets, reason: '$viewport');
-
-          if (scenario.name == 'device sheet') {
-            // SH1: Material 3 caps modal sheets at 640 wide. BottomSheet
-            // itself spans the window and centres the capped sheet, so the
-            // sheet's Material is what gets measured.
-            final sheet = find.descendant(
-              of: find.byType(BottomSheet).first,
-              matching: find.byType(Material),
+  final reporting = Platform.environment.containsKey('LAYOUT_REPORT');
+  for (final variant in _variants) {
+    if (!variant.gate && !reporting) continue;
+    for (final scenario in _scenarios) {
+      group('${variant.name} ${scenario.name}', () {
+        for (final viewport in allViewports) {
+          testWidgets(viewport.name, (tester) async {
+            viewport.applyTo(tester);
+            tester.platformDispatcher.textScaleFactorTestValue =
+                variant.textScale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            final errors = await captureLayoutErrors(
+              () => scenario.open(tester, variant.brightness),
+            );
+            expect(scenario.reached(), findsWidgets, reason: '$viewport');
+            final scaler = MediaQuery.textScalerOf(
+              tester.element(scenario.reached().first),
             );
             expect(
-              tester.getSize(sheet.first).width,
-              lessThanOrEqualTo(640),
-              reason: '$viewport',
+              scaler.scale(10),
+              closeTo(10 * variant.textScale, 0.01),
+              reason: 'text scale must apply',
             );
-          }
 
-          final summary = summariseErrors(errors);
-          if (viewport.compact) {
-            expect(summary, isEmpty, reason: '$viewport');
-          } else {
-            report['${scenario.name} / $viewport'] = summary;
-          }
-          await unmountShell(tester);
-        });
-      }
-    });
+            if (scenario.name == 'device sheet') {
+              // SH1: Material 3 caps modal sheets at 640 wide. BottomSheet
+              // itself spans the window and centres the capped sheet, so
+              // the sheet's Material is what gets measured.
+              final sheet = find.descendant(
+                of: find.byType(BottomSheet).first,
+                matching: find.byType(Material),
+              );
+              expect(
+                tester.getSize(sheet.first).width,
+                lessThanOrEqualTo(640),
+                reason: '$viewport',
+              );
+            }
+
+            final summary = summariseErrors(errors);
+            if (viewport.compact && variant.gate) {
+              expect(summary, isEmpty, reason: '$viewport');
+            } else {
+              report['${variant.name} / ${scenario.name} / $viewport'] =
+                  summary;
+            }
+            await unmountShell(tester);
+          });
+        }
+      });
+    }
   }
 }
