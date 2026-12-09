@@ -5,12 +5,12 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
   bonsoir_windows
-  cloud_firestore
   connectivity_plus
   emoji_picker_flutter
   file_selector_windows
-  firebase_auth
   firebase_core
+  cloud_firestore
+  firebase_auth
   firebase_storage
   flutter_blue_plus_winrt
   flutter_inappwebview_windows
@@ -19,8 +19,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   geolocator_windows
   permission_handler_windows
   record_windows
-  share_plus
   url_launcher_windows
+  share_plus
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

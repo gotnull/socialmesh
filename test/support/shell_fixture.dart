@@ -201,7 +201,7 @@ Future<void> pumpMainShell(
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
 }) async {
-  await loadAppFonts();
+  await loadAppFonts(tester);
   final settings = await _freshSettings();
 
   final container = ProviderContainer(
@@ -261,7 +261,7 @@ Future<void> pumpMeshCoreShell(
   Brightness brightness = Brightness.dark,
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
 }) async {
-  await loadAppFonts();
+  await loadAppFonts(tester);
   final settings = await _freshSettings();
 
   final container = ProviderContainer(
@@ -293,7 +293,7 @@ Future<void> pumpStandaloneScreen(
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
 }) async {
-  await loadAppFonts();
+  await loadAppFonts(tester);
   final settings = await _freshSettings();
   final container = ProviderContainer(
     overrides: [

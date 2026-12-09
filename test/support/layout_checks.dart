@@ -14,19 +14,47 @@ bool _fontsLoaded = false;
 
 /// Loads the app's bundled fonts, so text in layout tests measures as it
 /// does in the app instead of in the wider default test font.
-Future<void> loadAppFonts() async {
+///
+/// The engine answers each loaded font file with a system font change
+/// message, delivered on the real clock. Loading runs outside the test's fake
+/// clock and waits for every answer, then pumps the frame they schedule, so
+/// no frame callback is left pending when the test ends.
+Future<void> loadAppFonts(WidgetTester tester) async {
   if (_fontsLoaded) return;
   const families = {
     'JetBrainsMono': ['Regular', 'Medium', 'SemiBold', 'Bold'],
     'Inter': ['Regular', 'Medium', 'SemiBold', 'Bold'],
   };
-  for (final entry in families.entries) {
-    final loader = FontLoader(entry.key);
-    for (final weight in entry.value) {
-      loader.addFont(rootBundle.load('assets/fonts/${entry.key}-$weight.ttf'));
-    }
-    await loader.load();
+  final files = families.values.fold(0, (n, weights) => n + weights.length);
+  var announced = 0;
+  void onFontsChanged() => announced++;
+
+  PaintingBinding.instance.systemFonts.addListener(onFontsChanged);
+  try {
+    await tester.runAsync(() async {
+      for (final entry in families.entries) {
+        final loader = FontLoader(entry.key);
+        for (final weight in entry.value) {
+          loader.addFont(
+            rootBundle.load('assets/fonts/${entry.key}-$weight.ttf'),
+          );
+        }
+        await loader.load();
+      }
+      // A completer created in the test's zone would not deliver its result
+      // inside runAsync, so this checks the count on the real clock instead.
+      final deadline = DateTime.now().add(const Duration(seconds: 10));
+      while (announced < files) {
+        if (DateTime.now().isAfter(deadline)) {
+          throw StateError('Font change messages: $announced of $files');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+  } finally {
+    PaintingBinding.instance.systemFonts.removeListener(onFontsChanged);
   }
+  await tester.pump();
   _fontsLoaded = true;
 }
 
