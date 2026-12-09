@@ -323,6 +323,36 @@ void main() {
     },
   );
 
+  // T4: a pane chat's position handed to its full-screen successor wins
+  // over the stored one, which the leaving chat writes asynchronously and
+  // may not have updated yet.
+  test('a handed-off position is preferred over a stale stored one', () async {
+    final h = await _createHarness();
+    addTearDown(h.container.dispose);
+
+    await _seedDmConversation(h.storage, count: 30);
+    await h.storage.saveConversationReadPosition(
+      _savedPosition(anchorMessageId: 'message-005', anchorIndex: 5),
+    );
+
+    final query = const ConversationTimelineQuery.direct(
+      peerNodeNum: 20,
+      myNodeNum: 10,
+    );
+    final target = await h.container
+        .read(conversationTimelineControllerProvider.notifier)
+        .resolveInitialRestoreTarget(
+          query,
+          preferredPosition: _savedPosition(
+            anchorMessageId: 'message-018',
+            anchorIndex: 18,
+          ),
+        );
+
+    expect(target.kind, ConversationRestoreKind.anchor);
+    expect(target.messageId, 'message-018');
+  });
+
   test('restore chooses latest when saved state says near latest', () async {
     final h = await _createHarness();
     addTearDown(h.container.dispose);
