@@ -31448,7 +31448,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Votre NodeDex est stocké sur cet appareil et survit aux redémarrages de l\'application. Il ne fait pas partie de la synchronisation cloud, et supprimer l\'application le supprime. Sur Android, il ne suit pas vers un nouveau téléphone ; sur iPhone, seulement avec une sauvegarde chiffrée ou iCloud.';
+      'Votre NodeDex est stocké sur cet appareil et survit aux redémarrages de l\'application. Il ne fait partie ni de Cloud Sync ni des sauvegardes de l\'appareil, et supprimer l\'application le supprime. Pour le transférer sur un nouveau téléphone, utilisez Exporter NodeDex dans Données NodeDex.';
 
   @override
   String get helpNodedexSigilBubble =>

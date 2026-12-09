@@ -632,10 +632,31 @@ class RadioScope {
   /// and from the pre-scoping location under the documents directory. The
   /// database in use stays open; its owner clears it. Returns the number of
   /// files deleted.
-  Future<int> deleteFromOtherScopes(String fileName) =>
-      _serialised(() => _deleteFromOtherScopes(fileName));
+  Future<int> deleteFromOtherScopes(String fileName) => _serialised(() async {
+    final files = await _databaseFiles(fileName, includeCurrent: false);
+    for (final file in files) {
+      await file.delete();
+    }
+    AppLogging.storage(
+      'RADIO SCOPE: deleted ${files.length} $fileName files outside the '
+      'active scope',
+    );
+    return files.length;
+  });
 
-  Future<int> _deleteFromOtherScopes(String fileName) async {
+  /// Paths of the database [fileName], with its journal, WAL and shared
+  /// memory files, in every stored radio profile including the one in use,
+  /// and in the pre-scoping location. Only files that exist are listed.
+  Future<List<String>> databaseFilesInAllScopes(String fileName) =>
+      _serialised(() async {
+        final files = await _databaseFiles(fileName, includeCurrent: true);
+        return [for (final file in files) file.path];
+      });
+
+  Future<List<File>> _databaseFiles(
+    String fileName, {
+    required bool includeCurrent,
+  }) async {
     final currentDir = (await _directoryFor(_current, create: false)).path;
     final dirs = <String>[
       (_rootOverride ?? await getApplicationDocumentsDirectory()).path,
@@ -646,21 +667,15 @@ class RadioScope {
         if (entity is Directory) dirs.add(entity.path);
       }
     }
-    var deleted = 0;
+    final files = <File>[];
     for (final dir in dirs) {
-      if (p.equals(dir, currentDir)) continue;
+      if (!includeCurrent && p.equals(dir, currentDir)) continue;
       for (final suffix in const ['', '-journal', '-wal', '-shm']) {
         final file = File(p.join(dir, '$fileName$suffix'));
-        if (await file.exists()) {
-          await file.delete();
-          deleted++;
-        }
+        if (await file.exists()) files.add(file);
       }
     }
-    AppLogging.storage(
-      'RADIO SCOPE: deleted $deleted $fileName files outside the active scope',
-    );
-    return deleted;
+    return files;
   }
 
   // ---------------------------------------------------------------------------

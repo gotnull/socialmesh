@@ -71,6 +71,11 @@ class PlatformCapabilities {
   /// pass. Present so future work does not need to repaint the matrix.
   final bool supportsWebBridge;
 
+  /// Files can be marked so the system leaves them out of device backups
+  /// (iOS iCloud and computer backups). Android has app backup turned off
+  /// in its manifest, so nothing needs marking there.
+  final bool supportsBackupExclusion;
+
   const PlatformCapabilities({
     required this.platformFamily,
     required this.supportsBle,
@@ -84,6 +89,7 @@ class PlatformCapabilities {
     required this.supportsSecureStorage,
     required this.supportsLocalDatabase,
     required this.supportsWebBridge,
+    required this.supportsBackupExclusion,
   });
 
   /// Resolve the capability bundle for the current build.
@@ -153,6 +159,7 @@ class PlatformCapabilities {
     required bool supportsSecureStorage,
     required bool supportsLocalDatabase,
     required bool supportsWebBridge,
+    required bool supportsBackupExclusion,
   }) {
     return PlatformCapabilities(
       platformFamily: platformFamily,
@@ -167,6 +174,7 @@ class PlatformCapabilities {
       supportsSecureStorage: supportsSecureStorage,
       supportsLocalDatabase: supportsLocalDatabase,
       supportsWebBridge: supportsWebBridge,
+      supportsBackupExclusion: supportsBackupExclusion,
     );
   }
 
@@ -216,6 +224,7 @@ class PlatformCapabilities {
     supportsSecureStorage: true,
     supportsLocalDatabase: true,
     supportsWebBridge: false,
+    supportsBackupExclusion: true,
   );
 
   static const PlatformCapabilities _androidBundle = PlatformCapabilities(
@@ -231,6 +240,7 @@ class PlatformCapabilities {
     supportsSecureStorage: true,
     supportsLocalDatabase: true,
     supportsWebBridge: false,
+    supportsBackupExclusion: false,
   );
 
   static const PlatformCapabilities _desktopBundle = PlatformCapabilities(
@@ -246,6 +256,7 @@ class PlatformCapabilities {
     supportsSecureStorage: true,
     supportsLocalDatabase: true,
     supportsWebBridge: false,
+    supportsBackupExclusion: false,
   );
 
   static const PlatformCapabilities _webBundle = PlatformCapabilities(
@@ -261,6 +272,7 @@ class PlatformCapabilities {
     supportsSecureStorage: false,
     supportsLocalDatabase: false,
     supportsWebBridge: false,
+    supportsBackupExclusion: false,
   );
 
   @override
@@ -279,7 +291,8 @@ class PlatformCapabilities {
           supportsFileExport == other.supportsFileExport &&
           supportsSecureStorage == other.supportsSecureStorage &&
           supportsLocalDatabase == other.supportsLocalDatabase &&
-          supportsWebBridge == other.supportsWebBridge;
+          supportsWebBridge == other.supportsWebBridge &&
+          supportsBackupExclusion == other.supportsBackupExclusion;
 
   @override
   int get hashCode => Object.hash(
@@ -295,6 +308,7 @@ class PlatformCapabilities {
     supportsSecureStorage,
     supportsLocalDatabase,
     supportsWebBridge,
+    supportsBackupExclusion,
   );
 
   @override
@@ -305,5 +319,5 @@ class PlatformCapabilities {
       'bgLoc: $supportsBackgroundLocation, fgSvc: $supportsForegroundService, '
       'fileExport: $supportsFileExport, '
       'secStore: $supportsSecureStorage, localDb: $supportsLocalDatabase, '
-      'webBridge: $supportsWebBridge)';
+      'webBridge: $supportsWebBridge, backupExclusion: $supportsBackupExclusion)';
 }

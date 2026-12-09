@@ -131,6 +131,44 @@ class SceneDelegate: FlutterSceneDelegate {
                 result(FlutterMethodNotImplemented)
             }
         }
+
+        // Backup exclusion. Marks the given files so iCloud and computer
+        // backups leave them out. Apple notes that file operations can clear
+        // the mark, so Dart calls this again after the files change. Missing
+        // files are skipped; the result is how many were marked.
+        let backupChannel = FlutterMethodChannel(
+            name: "socialmesh/backup",
+            binaryMessenger: messenger
+        )
+        backupChannel.setMethodCallHandler { call, result in
+            guard call.method == "exclude",
+                  let args = call.arguments as? [String: Any],
+                  let paths = args["paths"] as? [String] else {
+                result(FlutterMethodNotImplemented)
+                return
+            }
+            var marked = 0
+            for path in paths where FileManager.default.fileExists(atPath: path) {
+                var url = URL(fileURLWithPath: path)
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = true
+                do {
+                    try url.setResourceValues(values)
+                    // Count a file only once the mark reads back as set.
+                    url.removeAllCachedResourceValues()
+                    let check = try url.resourceValues(forKeys: [.isExcludedFromBackupKey])
+                    if check.isExcludedFromBackup == true { marked += 1 }
+                } catch {
+                    result(FlutterError(
+                        code: "exclude_failed",
+                        message: error.localizedDescription,
+                        details: nil
+                    ))
+                    return
+                }
+            }
+            result(marked)
+        }
     }
 }
 

@@ -31274,7 +31274,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Твій NodeDex зберігається на цьому пристрої й переживає перезапуск застосунку. Він не входить до Cloud Sync, а видалення застосунку видаляє і його. На Android він не переноситься на новий телефон; на iPhone переноситься лише із зашифрованою або iCloud-копією.';
+      'Твій NodeDex зберігається на цьому пристрої й переживає перезапуск застосунку. Він не входить до Cloud Sync і резервних копій пристрою, а з видаленням застосунку видаляється. Щоб перенести його на новий телефон, скористайся «Експортувати NodeDex» у даних NodeDex.';
 
   @override
   String get helpNodedexSigilBubble =>

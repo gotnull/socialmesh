@@ -3116,7 +3116,7 @@
   "helpNodedexAlbumTitle": "Álbum de colección",
   "helpNodedexAtmosphereBubble": "¿Nota las sutiles **partículas ambientales** detrás de la pantalla? Es la **Atmósfera elemental**: lluvia, brasas, niebla y luz estelar impulsadas por sus datos reales de malla. ¡Más nodos y actividad significan más atmósfera!",
   "helpNodedexAutoSummaryBubble": "**Resumen automático** calcula perspectivas del historial de encuentros: distribución por hora del día, rachas de observación y patrones del día más activo. Todo se actualiza automáticamente a medida que llegan nuevos encuentros.",
-  "helpNodedexCloudSyncBubble": "Su NodeDex se guarda en este dispositivo y se conserva al reiniciar la aplicación. No forma parte de Cloud Sync, y eliminar la aplicación lo elimina. En Android no pasa a un teléfono nuevo; en iPhone solo pasa con una copia de seguridad cifrada o de iCloud.",
+  "helpNodedexCloudSyncBubble": "Su NodeDex se guarda en este dispositivo y se conserva al reiniciar la aplicación. No forma parte de Cloud Sync ni de las copias de seguridad del dispositivo, y al eliminar la aplicación se elimina. Para llevarlo a otro teléfono, use Exportar NodeDex en Datos de NodeDex.",
   "helpNodedexConstellationDescription": "Una visualización de mapa estelar de relaciones históricas co-vistas entre nodos",
   "helpNodedexConstellationTitle": "Constelación histórica",
   "helpNodedexCoseenBubble": "Los **enlaces co-vistos** muestran nodos observados frecuentemente en la misma sesión que este. Toque cualquier enlace para ver la relación completa: encuentros compartidos, recuentos de mensajes y fortaleza de la conexión.",

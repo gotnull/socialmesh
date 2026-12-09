@@ -30,10 +30,14 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants.dart';
+import '../../../core/platform/backup_exclusion.dart';
+import '../../../core/platform/platform_capabilities_provider.dart';
+import '../../../core/radio_scope.dart';
 import '../../../core/logging.dart';
 import '../../../models/mesh_models.dart';
 import '../../../utils/text_sanitizer.dart';
 import '../../../models/presence_confidence.dart';
+import '../../../providers/app_lifecycle_provider.dart';
 import '../../../providers/app_providers.dart';
 import '../../../providers/cloud_sync_entitlement_providers.dart';
 import '../models/import_preview.dart';
@@ -146,6 +150,15 @@ final nodeDexStoreProvider = FutureProvider<NodeDexSqliteStore>((ref) async {
   if (!AppFeatureFlags.isNodeDexCloudUploadEnabled) {
     await store.purgeQueuedUploads();
   }
+  // NodeDex stays out of device backups; its data moves to a new phone
+  // through the password-protected export. File operations can clear the
+  // mark, so it is applied again whenever the app goes to the background.
+  if (ref.read(platformCapabilitiesProvider).supportsBackupExclusion) {
+    unawaited(_excludeNodeDexFromBackup());
+    ref.listen<bool>(appLifecycleProvider, (_, foreground) {
+      if (!foreground) unawaited(_excludeNodeDexFromBackup());
+    });
+  }
 
   ref.onDispose(() {
     store.flush();
@@ -153,6 +166,13 @@ final nodeDexStoreProvider = FutureProvider<NodeDexSqliteStore>((ref) async {
 
   return store;
 });
+
+Future<void> _excludeNodeDexFromBackup() async {
+  final paths = await RadioScope.instance.databaseFilesInAllScopes(
+    NodeDexDatabase.fileName,
+  );
+  await const BackupExclusion().exclude(paths);
+}
 
 /// Provides the NodeDex Cloud Sync service.
 ///

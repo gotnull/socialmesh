@@ -781,4 +781,24 @@ void main() {
       expect(f.existsSync(), isFalse, reason: f.path);
     }
   });
+
+  test('databaseFilesInAllScopes lists a database in every profile, '
+      'including the active one and the pre-scoping location', () async {
+    RadioScope.instance.debugSetRoot(root, currentKey: 'a');
+    Future<File> touch(String rel) async =>
+        File(p.join(root.path, rel)).create(recursive: true);
+    final listed = [
+      await touch('nodedex.db'),
+      await touch('radios/a/nodedex.db'),
+      await touch('radios/a/nodedex.db-wal'),
+      await touch('radios/b/nodedex.db-shm'),
+    ];
+    await touch('radios/b/messages.db');
+
+    final paths = await RadioScope.instance.databaseFilesInAllScopes(
+      'nodedex.db',
+    );
+
+    expect(paths.toSet(), {for (final f in listed) f.path});
+  });
 }

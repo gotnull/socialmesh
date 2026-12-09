@@ -30887,7 +30887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync, and deleting the app deletes it. On Android it does not move to a new phone; on iPhone it moves only with an encrypted or iCloud backup.';
+      'Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync or device backups, and deleting the app deletes it. To move it to a new phone, use Export NodeDex in NodeDex data.';
 
   @override
   String get helpNodedexSigilBubble =>

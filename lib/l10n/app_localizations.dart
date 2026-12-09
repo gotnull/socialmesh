@@ -51947,7 +51947,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_cloud_sync
   ///
   /// In en, this message translates to:
-  /// **'Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync, and deleting the app deletes it. On Android it does not move to a new phone; on iPhone it moves only with an encrypted or iCloud backup.'**
+  /// **'Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync or device backups, and deleting the app deletes it. To move it to a new phone, use Export NodeDex in NodeDex data.'**
   String get helpNodedexCloudSyncBubble;
 
   /// Help bubble text for step nodedex_sigil

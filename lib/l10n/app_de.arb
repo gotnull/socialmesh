@@ -3116,7 +3116,7 @@
   "helpNodedexAlbumTitle": "Sammler-Album",
   "helpNodedexAtmosphereBubble": "Sehen Sie die subtilen **Umgebungspartikel** hinter dem Bildschirm? Das ist die **Elementare Atmosphäre** - Regen, Glut, Nebel und Sternenlicht, die von Ihren echten Mesh-Daten gesteuert werden. Mehr Knoten und Aktivität bedeutet mehr Atmosphäre!",
   "helpNodedexAutoSummaryBubble": "**Auto-Zusammenfassung** berechnet Erkenntnisse aus der Begegnungshistorie - Tageszeit-Verteilung, Beobachtungsserien und Muster des geschäftigsten Tages. Alles aktualisiert sich automatisch, wenn neue Begegnungen eintreffen.",
-  "helpNodedexCloudSyncBubble": "Ihr NodeDex wird auf diesem Gerät gespeichert und übersteht App-Neustarts. Er ist nicht Teil von Cloud-Sync, und das Löschen der App löscht ihn. Unter Android wird er nicht auf ein neues Telefon übertragen; auf dem iPhone nur mit einem verschlüsselten oder iCloud-Backup.",
+  "helpNodedexCloudSyncBubble": "Ihr NodeDex wird auf diesem Gerät gespeichert und übersteht App-Neustarts. Er ist weder Teil von Cloud-Sync noch von Gerätebackups, und das Löschen der App löscht ihn. Um ihn auf ein neues Telefon zu übertragen, verwenden Sie „NodeDex exportieren“ in den NodeDex-Daten.",
   "helpNodedexConstellationDescription": "Eine Sternenkarten-Visualisierung historischer gemeinsam gesehener Knotenbeziehungen",
   "helpNodedexConstellationTitle": "Historische Konstellation",
   "helpNodedexCoseenBubble": "**Gemeinsam gesehene Links** zeigen Knoten, die häufig in derselben Sitzung wie dieser beobachtet wurden. Tippen Sie auf einen Link, um die vollständige Beziehung zu sehen - gemeinsame Begegnungen, Nachrichtenanzahl und Verbindungsstärke.",
