@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Layout checks shared by the layout tests (docs/research/adaptive-ui/
+// README.md, section 11): layout-error capture and geometry snapshots.
+
+/// Runs [body] while collecting every FlutterError it raises, and returns
+/// them. The previous handler is restored before returning, even on failure.
+Future<List<FlutterErrorDetails>> captureLayoutErrors(
+  Future<void> Function() body,
+) async {
+  final errors = <FlutterErrorDetails>[];
+  final previous = FlutterError.onError;
+  FlutterError.onError = errors.add;
+  try {
+    await body();
+  } finally {
+    FlutterError.onError = previous;
+  }
+  return errors;
+}
+
+/// One-line summaries of [errors], for assertion messages and reports.
+List<String> summariseErrors(List<FlutterErrorDetails> errors) => [
+  for (final e in errors) e.exceptionAsString().split('\n').first,
+];
+
+/// Rectangles of the widgets [targets] find, rounded to 0.1 logical pixels.
+Map<String, List<List<double>>> captureGeometry(Map<String, Finder> targets) {
+  double r(double v) => (v * 10).roundToDouble() / 10;
+  return {
+    for (final entry in targets.entries)
+      entry.key: [
+        for (final element in entry.value.evaluate())
+          if (element.renderObject case final RenderBox box)
+            [
+              r(box.localToGlobal(Offset.zero).dx),
+              r(box.localToGlobal(Offset.zero).dy),
+              r(box.size.width),
+              r(box.size.height),
+            ],
+      ],
+  };
+}
+
+/// Compares [geometry] with the snapshot file [name] under
+/// test/layout/geometry/. With `flutter test --update-goldens` the file is
+/// written instead, so intentional changes are reviewed as a diff.
+void expectGeometrySnapshot(
+  String name,
+  Map<String, List<List<double>>> geometry,
+) {
+  final file = File('test/layout/geometry/$name.json');
+  const encoder = JsonEncoder.withIndent('  ');
+  final actual = '${encoder.convert(geometry)}\n';
+  if (autoUpdateGoldenFiles) {
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync(actual);
+    return;
+  }
+  expect(
+    file.existsSync(),
+    isTrue,
+    reason: 'Missing ${file.path}; record it with --update-goldens',
+  );
+  expect(actual, file.readAsStringSync(), reason: 'Geometry of $name changed');
+}
+
+/// Writes a JSON report to build/qa/adaptive-layout/ when the
+/// LAYOUT_REPORT environment variable is set; otherwise does nothing, so
+/// ordinary test runs leave no files behind.
+void writeLayoutReport(String name, Object report) {
+  if (!Platform.environment.containsKey('LAYOUT_REPORT')) return;
+  final file = File('build/qa/adaptive-layout/$name.json');
+  file.parent.createSync(recursive: true);
+  file.writeAsStringSync(
+    '${const JsonEncoder.withIndent('  ').convert(report)}\n',
+  );
+}
