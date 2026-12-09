@@ -128,10 +128,6 @@ void main() {
   });
 
   group('StorageConstants', () {
-    test('has correct database name', () {
-      expect(StorageConstants.databaseName, 'socialmesh.db');
-    });
-
     test('has correct database version', () {
       expect(StorageConstants.databaseVersion, 1);
     });

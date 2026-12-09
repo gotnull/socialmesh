@@ -94,6 +94,8 @@
   "accountSubMonthSeptember": "September",
   "accountSubMonthlyProduct": "Monatlich",
   "accountSubMonthlySubscription": "Monatliches Abonnement",
+  "accountSubYearlySubscription": "Jährliches Abonnement",
+  "accountSubIncludedWithAccount": "In Ihrem Konto enthalten",
   "accountSubNoPurchasesFound": "Keine Käufe zum Wiederherstellen gefunden",
   "accountSubOneTimePurchases": "Einmalige Käufe · {owned} von {total}",
   "accountSubPaymentIssue": "Zahlungsproblem - bitte aktualisieren",

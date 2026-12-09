@@ -26566,6 +26566,8 @@
   "accountSubMonthSeptember": "Settembre",
   "accountSubMonthlyProduct": "Mensile",
   "accountSubMonthlySubscription": "Abbonamento mensile",
+  "accountSubYearlySubscription": "Abbonamento annuale",
+  "accountSubIncludedWithAccount": "Incluso nel tuo account",
   "accountSubNoPurchasesFound": "Nessun acquisto da ripristinare",
   "accountSubOneTimePurchases": "Acquisti una tantum · {owned} di {total}",
   "accountSubPaymentIssue": "Problema di pagamento - aggiorna i dati",

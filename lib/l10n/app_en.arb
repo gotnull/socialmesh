@@ -35096,6 +35096,14 @@
   "@accountSubMonthlySubscription": {
     "description": "Text displayed in account management"
   },
+  "accountSubYearlySubscription": "Yearly subscription",
+  "@accountSubYearlySubscription": {
+    "description": "Cloud Sync card subtitle for an active yearly subscription"
+  },
+  "accountSubIncludedWithAccount": "Included with your account",
+  "@accountSubIncludedWithAccount": {
+    "description": "Cloud Sync card subtitle when access comes with the account rather than a purchase"
+  },
   "accountSubSubscriptionExpired": "Subscription expired",
   "@accountSubSubscriptionExpired": {
     "description": "Text displayed in account management"

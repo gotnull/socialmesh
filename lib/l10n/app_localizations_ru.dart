@@ -27238,6 +27238,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountSubMonthlySubscription => 'Ежемесячная подписка';
 
   @override
+  String get accountSubYearlySubscription => 'Ежегодная подписка';
+
+  @override
+  String get accountSubIncludedWithAccount => 'Входит в ваш аккаунт';
+
+  @override
   String get accountSubSubscriptionExpired => 'Подписка истекла';
 
   @override

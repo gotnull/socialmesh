@@ -35,11 +35,7 @@ void main() {
         .allMatches(File('lib/core/radio_scope.dart').readAsStringSync())
         .map((m) => m.group(1)!)
         .toSet();
-    // Declared in AppConstants but never opened.
-    const neverOpened = {'socialmesh.db'};
-
-    final uncovered = names.difference(wiped).difference(scoped)
-      ..removeAll(neverOpened);
+    final uncovered = names.difference(wiped).difference(scoped);
     expect(uncovered, isEmpty, reason: 'not removed by account deletion');
   });
 }

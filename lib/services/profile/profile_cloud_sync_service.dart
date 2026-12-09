@@ -21,6 +21,17 @@ import 'profile_service.dart';
 @visibleForTesting
 const Set<String> placeholderDisplayNames = {'Guest', 'New User'};
 
+/// The display name to keep when one copy of a profile has [chosen] and the
+/// other has [other]. A placeholder never replaces a name the user chose: a
+/// device whose local profile was reset still holds `Guest` until it syncs.
+@visibleForTesting
+String keepRealDisplayName(String chosen, String? other) {
+  if (!placeholderDisplayNames.contains(chosen)) return chosen;
+  if (other == null || other.isEmpty) return chosen;
+  if (placeholderDisplayNames.contains(other)) return chosen;
+  return other;
+}
+
 /// Sanitise an auth-provider display name so it passes Firestore rules.
 ///
 /// Rules require `^[a-zA-Z0-9._]+$`, 2-30 chars, no leading/trailing period,
@@ -204,8 +215,21 @@ class ProfileCloudSyncService {
     }
 
     try {
-      // Update the profile ID to match Firebase user
-      final profileForCloud = localProfile.copyWith(id: uid, isSynced: true);
+      // Update the profile ID to match Firebase user. A placeholder local
+      // name takes the account's own name rather than replacing it.
+      var displayName = localProfile.displayName;
+      if (placeholderDisplayNames.contains(displayName)) {
+        final cloudDoc = await _userDoc(uid).get();
+        displayName = keepRealDisplayName(
+          displayName,
+          cloudDoc.data()?['displayName'] as String?,
+        );
+      }
+      final profileForCloud = localProfile.copyWith(
+        id: uid,
+        isSynced: true,
+        displayName: displayName,
+      );
 
       // Convert to Firestore-compatible map
       final data = profileToFirestoreMap(profileForCloud);
@@ -1269,6 +1293,7 @@ class ProfileCloudSyncService {
         ...cloud.linkedNodeIds,
       }.toList();
       return cloud.copyWith(
+        displayName: keepRealDisplayName(cloud.displayName, local.displayName),
         // Preserve any local customizations that don't exist in cloud
         bio: cloud.bio ?? local.bio,
         callsign: cloud.callsign ?? local.callsign,
@@ -1288,8 +1313,12 @@ class ProfileCloudSyncService {
     );
     if (local.updatedAt.isAfter(cloud.updatedAt)) {
       AppLogging.auth('ProfileSync: Local is newer, using local profile');
-      return local.copyWith(isSynced: true);
+      return local.copyWith(
+        isSynced: true,
+        displayName: keepRealDisplayName(local.displayName, cloud.displayName),
+      );
     }
+    final cloudName = keepRealDisplayName(cloud.displayName, local.displayName);
     AppLogging.auth('ProfileSync: Cloud is newer, using cloud profile');
     AppLogging.auth(
       'ProfileSync: Cloud accentColorIndex: ${cloud.accentColorIndex}',
@@ -1310,11 +1339,13 @@ class ProfileCloudSyncService {
         'banner: ${mergedBannerUrl != cloud.bannerUrl}',
       );
       return cloud.copyWith(
+        displayName: cloudName,
         avatarUrl: mergedAvatarUrl,
         bannerUrl: mergedBannerUrl,
       );
     }
-    return cloud;
+    if (cloudName == cloud.displayName) return cloud;
+    return cloud.copyWith(displayName: cloudName, updatedAt: cloud.updatedAt);
   }
 
   /// Attempt to read the user profile from Firestore's offline cache.
