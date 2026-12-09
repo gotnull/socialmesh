@@ -78,7 +78,16 @@ const phoneViewports = <Viewport>[
     padding: EdgeInsets.only(top: 32, bottom: 24),
     compact: true,
   ),
-  Viewport('Duo outer portrait', Size(466, 678), dpr: 3, compact: true),
+  // Measured on the iPhone Duo simulator (iOS 27.2): the status bar and
+  // camera area sit on the right edge of the outer display.
+  Viewport(
+    'Duo outer portrait',
+    Size(466, 678),
+    dpr: 3,
+    padding: EdgeInsets.only(right: 84, bottom: 34),
+    measured: true,
+    compact: true,
+  ),
 ];
 
 const largeViewports = <Viewport>[
