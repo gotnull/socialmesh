@@ -38,7 +38,7 @@ import '../../services/notifications/notification_service.dart';
 import '../settings/battery_optimization_guide.dart';
 import '../../utils/snackbar.dart';
 import '../messaging/messages_container_screen.dart';
-import '../nodes/nodes_screen.dart';
+import '../nodes/nodes_workspace.dart';
 import '../map/map_screen.dart';
 import '../dashboard/widget_dashboard_screen.dart';
 import '../scanner/scanner_screen.dart';
@@ -502,7 +502,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       case 1:
         return const MapScreen();
       case 2:
-        return const NodesScreen();
+        return const NodesWorkspace();
       case 3:
         return const WidgetDashboardScreen();
       default:

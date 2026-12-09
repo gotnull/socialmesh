@@ -42212,4 +42212,30 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsClearAllDataCloudFailed =>
       'Die Daten auf diesem Gerät wurden gelöscht, aber die NodeDex-Cloud-Kopie konnte nicht gelöscht werden. Versuchen Sie es erneut unter Einstellungen, Konto.';
+
+  @override
+  String get nodesPaneEmptyTitlePrefix => 'Wählen Sie einen ';
+
+  @override
+  String get nodesPaneEmptyTitleKeyword => 'Knoten';
+
+  @override
+  String get nodesPaneEmptyTitleSuffix => ' aus der Liste';
+
+  @override
+  String get nodesPaneEmptyTagline =>
+      'Seine Details erscheinen hier, neben der Liste.';
+
+  @override
+  String get nodesPaneOpenFullScreenTitlePrefix => 'Dieser ';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleKeyword => 'Knoten';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleSuffix => ' ist im Vollbild geöffnet';
+
+  @override
+  String get nodesPaneOpenFullScreenTagline =>
+      'Schließen Sie ihn, um seine Details hier zu sehen.';
 }

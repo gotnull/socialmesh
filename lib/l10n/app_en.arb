@@ -53446,5 +53446,37 @@
   "settingsClearAllDataCloudFailed": "Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.",
   "@settingsClearAllDataCloudFailed": {
     "description": "Error snackbar after Clear All Data when local data was cleared but the NodeDex cloud copy could not be deleted"
+  },
+  "nodesPaneEmptyTitlePrefix": "Pick a ",
+  "@nodesPaneEmptyTitlePrefix": {
+    "description": "Detail pane beside the node list on wide screens, before a node is picked: text before the highlighted word"
+  },
+  "nodesPaneEmptyTitleKeyword": "node",
+  "@nodesPaneEmptyTitleKeyword": {
+    "description": "Detail pane beside the node list, before a node is picked: highlighted word"
+  },
+  "nodesPaneEmptyTitleSuffix": " from the list",
+  "@nodesPaneEmptyTitleSuffix": {
+    "description": "Detail pane beside the node list, before a node is picked: text after the highlighted word"
+  },
+  "nodesPaneEmptyTagline": "Its details open here, beside the list.",
+  "@nodesPaneEmptyTagline": {
+    "description": "Detail pane beside the node list, before a node is picked: tagline"
+  },
+  "nodesPaneOpenFullScreenTitlePrefix": "This ",
+  "@nodesPaneOpenFullScreenTitlePrefix": {
+    "description": "Detail pane beside the node list while the picked node is open full screen on top: text before the highlighted word"
+  },
+  "nodesPaneOpenFullScreenTitleKeyword": "node",
+  "@nodesPaneOpenFullScreenTitleKeyword": {
+    "description": "Detail pane while the picked node is open full screen: highlighted word"
+  },
+  "nodesPaneOpenFullScreenTitleSuffix": " is open full screen",
+  "@nodesPaneOpenFullScreenTitleSuffix": {
+    "description": "Detail pane while the picked node is open full screen: text after the highlighted word"
+  },
+  "nodesPaneOpenFullScreenTagline": "Close it to see its details here.",
+  "@nodesPaneOpenFullScreenTagline": {
+    "description": "Detail pane while the picked node is open full screen: tagline"
   }
 }

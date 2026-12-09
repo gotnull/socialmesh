@@ -12311,5 +12311,13 @@
   "accountSubRestoreCloudSettings": "Restaurer les réglages",
   "accountSubRestoreCloudSettingsSubtitle": "Rétablit les réglages enregistrés dans votre compte. Ils n'ont pas été restaurés après Effacer les données de l'application.",
   "accountSubRestoreCloudSettingsDone": "Restauration des réglages enregistrés dans votre compte.",
-  "settingsClearAllDataCloudFailed": "Les données de cet appareil ont été effacées, mais la copie cloud de NodeDex n'a pas pu être supprimée. Réessayez depuis Paramètres, Compte."
+  "settingsClearAllDataCloudFailed": "Les données de cet appareil ont été effacées, mais la copie cloud de NodeDex n'a pas pu être supprimée. Réessayez depuis Paramètres, Compte.",
+  "nodesPaneEmptyTitlePrefix": "Choisissez un ",
+  "nodesPaneEmptyTitleKeyword": "noeud",
+  "nodesPaneEmptyTitleSuffix": " dans la liste",
+  "nodesPaneEmptyTagline": "Ses détails s'ouvrent ici, à côté de la liste.",
+  "nodesPaneOpenFullScreenTitlePrefix": "Ce ",
+  "nodesPaneOpenFullScreenTitleKeyword": "noeud",
+  "nodesPaneOpenFullScreenTitleSuffix": " est ouvert en plein écran",
+  "nodesPaneOpenFullScreenTagline": "Fermez-le pour voir ses détails ici."
 }

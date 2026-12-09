@@ -11,6 +11,7 @@ import '../../core/l10n/l10n_extension.dart';
 import '../../core/logging.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/node_color.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/theme.dart';
 import '../../core/transport.dart';
 import '../../core/widgets/animations.dart';
@@ -43,6 +44,7 @@ import '../nodedex/providers/node_groups_provider.dart';
 import '../nodedex/screens/manage_node_groups_screen.dart';
 import '../nodedex/widgets/group_filter.dart';
 import 'node_detail_screen.dart';
+import 'nodes_pane_providers.dart';
 import 'node_quick_actions_sheet.dart';
 import 'role_filter.dart';
 import 'widgets/node_health_badge.dart';
@@ -1133,6 +1135,12 @@ class _NodesScreenState extends ConsumerState<NodesScreen>
 
   void _showNodeDetails(BuildContext context, MeshNode node, bool isMyNode) {
     unawaited(ref.read(hapticServiceProvider).trigger(HapticType.selection));
+    // Beside a detail pane, a tap shows the node there instead of opening
+    // it full screen.
+    if (AdaptiveLayoutScope.maybeOf(context)?.panes == 2) {
+      ref.read(nodesPaneSelectionProvider.notifier).select(node.nodeNum);
+      return;
+    }
     showNodeDetailsSheet(context, node, isMyNode);
   }
 

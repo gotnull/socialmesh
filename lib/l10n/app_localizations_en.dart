@@ -41652,4 +41652,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsClearAllDataCloudFailed =>
       'Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.';
+
+  @override
+  String get nodesPaneEmptyTitlePrefix => 'Pick a ';
+
+  @override
+  String get nodesPaneEmptyTitleKeyword => 'node';
+
+  @override
+  String get nodesPaneEmptyTitleSuffix => ' from the list';
+
+  @override
+  String get nodesPaneEmptyTagline => 'Its details open here, beside the list.';
+
+  @override
+  String get nodesPaneOpenFullScreenTitlePrefix => 'This ';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleKeyword => 'node';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleSuffix => ' is open full screen';
+
+  @override
+  String get nodesPaneOpenFullScreenTagline =>
+      'Close it to see its details here.';
 }

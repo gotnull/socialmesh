@@ -42156,4 +42156,30 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsClearAllDataCloudFailed =>
       'Данные на этом устройстве удалены, но облачную копию NodeDex удалить не удалось. Повторите попытку в разделе Настройки, Аккаунт.';
+
+  @override
+  String get nodesPaneEmptyTitlePrefix => 'Выберите ';
+
+  @override
+  String get nodesPaneEmptyTitleKeyword => 'узел';
+
+  @override
+  String get nodesPaneEmptyTitleSuffix => ' в списке';
+
+  @override
+  String get nodesPaneEmptyTagline =>
+      'Его данные откроются здесь, рядом со списком.';
+
+  @override
+  String get nodesPaneOpenFullScreenTitlePrefix => 'Этот ';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleKeyword => 'узел';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleSuffix => ' открыт на весь экран';
+
+  @override
+  String get nodesPaneOpenFullScreenTagline =>
+      'Закройте его, чтобы увидеть данные здесь.';
 }

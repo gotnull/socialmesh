@@ -61,6 +61,8 @@ import 'core/routing/route_guard.dart';
 import 'features/device/firmware_update_screen.dart';
 import 'features/meshcore/screens/meshcore_nodes_screen.dart';
 import 'features/nodes/node_detail_screen.dart';
+import 'features/nodes/node_detail_route_observer.dart';
+import 'features/nodes/nodes_pane_providers.dart';
 import 'features/pet/screens/pet_home_screen.dart';
 import 'features/tak/providers/tak_providers.dart';
 import 'features/tak/screens/tak_event_detail_screen.dart';
@@ -2406,6 +2408,12 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
         navigatorObservers: [
           _KeyboardDismissObserver(),
           _DelegatingAnalyticsObserver(ref),
+          NodeDetailRouteObserver(
+            onOpened: (nodeNum) =>
+                ref.read(openNodeDetailRoutesProvider.notifier).opened(nodeNum),
+            onClosed: (nodeNum) =>
+                ref.read(openNodeDetailRoutesProvider.notifier).closed(nodeNum),
+          ),
         ],
         home: const _AppRouter(),
         routes: {

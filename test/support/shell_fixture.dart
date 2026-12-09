@@ -12,6 +12,8 @@ import 'package:socialmesh/features/incidents/providers/mesh_incident_providers.
 import 'package:socialmesh/features/navigation/main_shell.dart';
 import 'package:socialmesh/features/navigation/meshcore_shell.dart';
 import 'package:socialmesh/features/nodedex/providers/node_groups_provider.dart';
+import 'package:socialmesh/features/nodes/node_detail_route_observer.dart';
+import 'package:socialmesh/features/nodes/nodes_pane_providers.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 import 'package:socialmesh/models/accessibility_preferences.dart';
 import 'package:socialmesh/models/mesh_models.dart';
@@ -171,8 +173,10 @@ Widget _app(
   Brightness brightness,
   AccessibilityPreferences accessibility, [
   Locale? locale,
+  List<NavigatorObserver> navigatorObservers = const [],
 ]) => MaterialApp(
   locale: locale,
+  navigatorObservers: navigatorObservers,
   theme: AccessibilityThemeAdapter.applyPreferences(
     baseTheme: brightness == Brightness.dark
         ? AppTheme.darkTheme(AccentColors.green)
@@ -251,7 +255,16 @@ Future<void> pumpMainShell(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(const MainShell(), brightness, accessibility, locale),
+      child: _app(const MainShell(), brightness, accessibility, locale, [
+        // As in the app root: lets the node list's detail pane see which
+        // nodes are open full screen.
+        NodeDetailRouteObserver(
+          onOpened: (n) =>
+              container.read(openNodeDetailRoutesProvider.notifier).opened(n),
+          onClosed: (n) =>
+              container.read(openNodeDetailRoutesProvider.notifier).closed(n),
+        ),
+      ]),
     ),
   );
   await tester.pump();

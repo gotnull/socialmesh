@@ -42168,4 +42168,30 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get settingsClearAllDataCloudFailed =>
       'Дані на цьому пристрої видалено, але хмарну копію NodeDex видалити не вдалося. Спробуйте ще раз у розділі Налаштування, Обліковий запис.';
+
+  @override
+  String get nodesPaneEmptyTitlePrefix => 'Виберіть ';
+
+  @override
+  String get nodesPaneEmptyTitleKeyword => 'вузол';
+
+  @override
+  String get nodesPaneEmptyTitleSuffix => ' у списку';
+
+  @override
+  String get nodesPaneEmptyTagline =>
+      'Його дані відкриються тут, поруч зі списком.';
+
+  @override
+  String get nodesPaneOpenFullScreenTitlePrefix => 'Цей ';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleKeyword => 'вузол';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleSuffix => ' відкрито на весь екран';
+
+  @override
+  String get nodesPaneOpenFullScreenTagline =>
+      'Закрийте його, щоб побачити дані тут.';
 }

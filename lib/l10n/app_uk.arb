@@ -12311,5 +12311,13 @@
   "accountSubRestoreCloudSettings": "Відновити налаштування",
   "accountSubRestoreCloudSettingsSubtitle": "Повертає налаштування, збережені в обліковому записі. Після «Очистити дані застосунку» їх не було відновлено.",
   "accountSubRestoreCloudSettingsDone": "Відновлюємо налаштування, збережені в обліковому записі.",
-  "settingsClearAllDataCloudFailed": "Дані на цьому пристрої видалено, але хмарну копію NodeDex видалити не вдалося. Спробуйте ще раз у розділі Налаштування, Обліковий запис."
+  "settingsClearAllDataCloudFailed": "Дані на цьому пристрої видалено, але хмарну копію NodeDex видалити не вдалося. Спробуйте ще раз у розділі Налаштування, Обліковий запис.",
+  "nodesPaneEmptyTitlePrefix": "Виберіть ",
+  "nodesPaneEmptyTitleKeyword": "вузол",
+  "nodesPaneEmptyTitleSuffix": " у списку",
+  "nodesPaneEmptyTagline": "Його дані відкриються тут, поруч зі списком.",
+  "nodesPaneOpenFullScreenTitlePrefix": "Цей ",
+  "nodesPaneOpenFullScreenTitleKeyword": "вузол",
+  "nodesPaneOpenFullScreenTitleSuffix": " відкрито на весь екран",
+  "nodesPaneOpenFullScreenTagline": "Закрийте його, щоб побачити дані тут."
 }

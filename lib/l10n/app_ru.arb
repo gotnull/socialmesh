@@ -12311,5 +12311,13 @@
   "accountSubRestoreCloudSettings": "Восстановить настройки",
   "accountSubRestoreCloudSettingsSubtitle": "Возвращает настройки, сохранённые в аккаунте. После «Очистить данные приложения» они не восстанавливались.",
   "accountSubRestoreCloudSettingsDone": "Восстанавливаем настройки, сохранённые в аккаунте.",
-  "settingsClearAllDataCloudFailed": "Данные на этом устройстве удалены, но облачную копию NodeDex удалить не удалось. Повторите попытку в разделе Настройки, Аккаунт."
+  "settingsClearAllDataCloudFailed": "Данные на этом устройстве удалены, но облачную копию NodeDex удалить не удалось. Повторите попытку в разделе Настройки, Аккаунт.",
+  "nodesPaneEmptyTitlePrefix": "Выберите ",
+  "nodesPaneEmptyTitleKeyword": "узел",
+  "nodesPaneEmptyTitleSuffix": " в списке",
+  "nodesPaneEmptyTagline": "Его данные откроются здесь, рядом со списком.",
+  "nodesPaneOpenFullScreenTitlePrefix": "Этот ",
+  "nodesPaneOpenFullScreenTitleKeyword": "узел",
+  "nodesPaneOpenFullScreenTitleSuffix": " открыт на весь экран",
+  "nodesPaneOpenFullScreenTagline": "Закройте его, чтобы увидеть данные здесь."
 }

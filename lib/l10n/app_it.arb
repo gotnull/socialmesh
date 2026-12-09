@@ -38753,5 +38753,13 @@
   "accountSubRestoreCloudSettings": "Ripristina impostazioni",
   "accountSubRestoreCloudSettingsSubtitle": "Riporta le impostazioni salvate nel tuo account. Non sono state ripristinate dopo Cancella dati dell'app.",
   "accountSubRestoreCloudSettingsDone": "Ripristino delle impostazioni salvate nel tuo account.",
-  "settingsClearAllDataCloudFailed": "I dati su questo dispositivo sono stati cancellati, ma non è stato possibile eliminare la copia cloud di NodeDex. Riprova da Impostazioni, Account."
+  "settingsClearAllDataCloudFailed": "I dati su questo dispositivo sono stati cancellati, ma non è stato possibile eliminare la copia cloud di NodeDex. Riprova da Impostazioni, Account.",
+  "nodesPaneEmptyTitlePrefix": "Scegli un ",
+  "nodesPaneEmptyTitleKeyword": "nodo",
+  "nodesPaneEmptyTitleSuffix": " dall'elenco",
+  "nodesPaneEmptyTagline": "I suoi dettagli si aprono qui, accanto all'elenco.",
+  "nodesPaneOpenFullScreenTitlePrefix": "Questo ",
+  "nodesPaneOpenFullScreenTitleKeyword": "nodo",
+  "nodesPaneOpenFullScreenTitleSuffix": " è aperto a schermo intero",
+  "nodesPaneOpenFullScreenTagline": "Chiudilo per vederne i dettagli qui."
 }

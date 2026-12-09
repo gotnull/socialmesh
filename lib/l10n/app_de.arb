@@ -12311,5 +12311,13 @@
   "accountSubRestoreCloudSettings": "Einstellungen wiederherstellen",
   "accountSubRestoreCloudSettingsSubtitle": "Holt die in Ihrem Konto gespeicherten Einstellungen zurück. Nach „App-Daten löschen“ wurden sie nicht wiederhergestellt.",
   "accountSubRestoreCloudSettingsDone": "Die in Ihrem Konto gespeicherten Einstellungen werden wiederhergestellt.",
-  "settingsClearAllDataCloudFailed": "Die Daten auf diesem Gerät wurden gelöscht, aber die NodeDex-Cloud-Kopie konnte nicht gelöscht werden. Versuchen Sie es erneut unter Einstellungen, Konto."
+  "settingsClearAllDataCloudFailed": "Die Daten auf diesem Gerät wurden gelöscht, aber die NodeDex-Cloud-Kopie konnte nicht gelöscht werden. Versuchen Sie es erneut unter Einstellungen, Konto.",
+  "nodesPaneEmptyTitlePrefix": "Wählen Sie einen ",
+  "nodesPaneEmptyTitleKeyword": "Knoten",
+  "nodesPaneEmptyTitleSuffix": " aus der Liste",
+  "nodesPaneEmptyTagline": "Seine Details erscheinen hier, neben der Liste.",
+  "nodesPaneOpenFullScreenTitlePrefix": "Dieser ",
+  "nodesPaneOpenFullScreenTitleKeyword": "Knoten",
+  "nodesPaneOpenFullScreenTitleSuffix": " ist im Vollbild geöffnet",
+  "nodesPaneOpenFullScreenTagline": "Schließen Sie ihn, um seine Details hier zu sehen."
 }

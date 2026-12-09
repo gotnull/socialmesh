@@ -42360,4 +42360,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsClearAllDataCloudFailed =>
       'Les données de cet appareil ont été effacées, mais la copie cloud de NodeDex n\'a pas pu être supprimée. Réessayez depuis Paramètres, Compte.';
+
+  @override
+  String get nodesPaneEmptyTitlePrefix => 'Choisissez un ';
+
+  @override
+  String get nodesPaneEmptyTitleKeyword => 'noeud';
+
+  @override
+  String get nodesPaneEmptyTitleSuffix => ' dans la liste';
+
+  @override
+  String get nodesPaneEmptyTagline =>
+      'Ses détails s\'ouvrent ici, à côté de la liste.';
+
+  @override
+  String get nodesPaneOpenFullScreenTitlePrefix => 'Ce ';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleKeyword => 'noeud';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleSuffix => ' est ouvert en plein écran';
+
+  @override
+  String get nodesPaneOpenFullScreenTagline =>
+      'Fermez-le pour voir ses détails ici.';
 }

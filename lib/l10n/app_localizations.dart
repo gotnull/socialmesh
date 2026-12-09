@@ -69701,6 +69701,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.'**
   String get settingsClearAllDataCloudFailed;
+
+  /// Detail pane beside the node list on wide screens, before a node is picked: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a '**
+  String get nodesPaneEmptyTitlePrefix;
+
+  /// Detail pane beside the node list, before a node is picked: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'node'**
+  String get nodesPaneEmptyTitleKeyword;
+
+  /// Detail pane beside the node list, before a node is picked: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' from the list'**
+  String get nodesPaneEmptyTitleSuffix;
+
+  /// Detail pane beside the node list, before a node is picked: tagline
+  ///
+  /// In en, this message translates to:
+  /// **'Its details open here, beside the list.'**
+  String get nodesPaneEmptyTagline;
+
+  /// Detail pane beside the node list while the picked node is open full screen on top: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'This '**
+  String get nodesPaneOpenFullScreenTitlePrefix;
+
+  /// Detail pane while the picked node is open full screen: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'node'**
+  String get nodesPaneOpenFullScreenTitleKeyword;
+
+  /// Detail pane while the picked node is open full screen: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' is open full screen'**
+  String get nodesPaneOpenFullScreenTitleSuffix;
+
+  /// Detail pane while the picked node is open full screen: tagline
+  ///
+  /// In en, this message translates to:
+  /// **'Close it to see its details here.'**
+  String get nodesPaneOpenFullScreenTagline;
 }
 
 class _AppLocalizationsDelegate

@@ -12311,5 +12311,13 @@
   "accountSubRestoreCloudSettings": "Restaurar ajustes",
   "accountSubRestoreCloudSettingsSubtitle": "Recupera los ajustes guardados en su cuenta. No se restauraron después de Borrar datos de la aplicación.",
   "accountSubRestoreCloudSettingsDone": "Restaurando los ajustes guardados en su cuenta.",
-  "settingsClearAllDataCloudFailed": "Se borraron los datos de este dispositivo, pero no se pudo eliminar la copia de NodeDex en la nube. Inténtelo de nuevo en Ajustes, Cuenta."
+  "settingsClearAllDataCloudFailed": "Se borraron los datos de este dispositivo, pero no se pudo eliminar la copia de NodeDex en la nube. Inténtelo de nuevo en Ajustes, Cuenta.",
+  "nodesPaneEmptyTitlePrefix": "Elija un ",
+  "nodesPaneEmptyTitleKeyword": "nodo",
+  "nodesPaneEmptyTitleSuffix": " de la lista",
+  "nodesPaneEmptyTagline": "Sus detalles se abren aquí, junto a la lista.",
+  "nodesPaneOpenFullScreenTitlePrefix": "Este ",
+  "nodesPaneOpenFullScreenTitleKeyword": "nodo",
+  "nodesPaneOpenFullScreenTitleSuffix": " está abierto a pantalla completa",
+  "nodesPaneOpenFullScreenTagline": "Ciérrelo para ver sus detalles aquí."
 }

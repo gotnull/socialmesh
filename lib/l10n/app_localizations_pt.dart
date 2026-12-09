@@ -41351,4 +41351,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsClearAllDataCloudFailed =>
       'Os dados deste dispositivo foram apagados, mas não foi possível excluir a cópia do NodeDex na nuvem. Tente novamente em Configurações, Conta.';
+
+  @override
+  String get nodesPaneEmptyTitlePrefix => 'Escolha um ';
+
+  @override
+  String get nodesPaneEmptyTitleKeyword => 'nó';
+
+  @override
+  String get nodesPaneEmptyTitleSuffix => ' da lista';
+
+  @override
+  String get nodesPaneEmptyTagline =>
+      'Os detalhes abrem aqui, ao lado da lista.';
+
+  @override
+  String get nodesPaneOpenFullScreenTitlePrefix => 'Este ';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleKeyword => 'nó';
+
+  @override
+  String get nodesPaneOpenFullScreenTitleSuffix => ' está aberto em tela cheia';
+
+  @override
+  String get nodesPaneOpenFullScreenTagline =>
+      'Feche-o para ver os detalhes aqui.';
 }
