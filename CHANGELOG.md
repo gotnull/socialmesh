@@ -5,35 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- NodeDex has a NodeDex data screen, opened from the NodeDex menu, with what NodeDex records, its history limits, Clear location history and Clear NodeDex. Clear NodeDex covers the radio in use, or every radio if you choose.
-- Settings, Account has Delete cloud data, which deletes everything Cloud Sync stores for your account and the app settings saved to it, with or without a subscription. It replaces Delete NodeDex cloud copy, and reports success only when nothing is left on the server.
-- NodeDex data has Export NodeDex and Import NodeDex, free for everyone, so NodeDex can move to a new phone. An export is a file protected by a password you choose, and it includes your groups. Import also opens unencrypted exports from earlier versions.
-- A node's NodeDex page has Forget this node, which deletes everything NodeDex recorded about it. A forgotten or cleared node returns only if your radio hears it again.
-
-### Changed
-
-- After Clear app data, settings saved to your account are no longer written back at the next launch. Settings, Account offers Restore settings to bring them back.
-- Deleting your account while a Cloud Sync subscription is set to renew first says that the App Store or Google Play keeps charging until you cancel it there, and offers the subscription page.
-- When an automation or widget is deleted with Cloud Sync on, the cloud keeps only a deletion marker, without the item's content, so your other devices remove it too.
-- The Data Export screen no longer has Clear everything on this screen, which repeated what Settings already offers. Each kind of data on that screen still has its own Clear button.
-- On iPhone, NodeDex is no longer included in iCloud or computer backups. To move NodeDex to a new phone, use Export NodeDex and Import NodeDex.
-- NodeDex records where other radios were, and the areas they and your radio were in, only after you turn on Record node positions in NodeDex data. It is off by default, including after updating. Positions already saved are kept.
-
-### Fixed
-
-- Deleting your account removes every database the app keeps on the phone, including incident, NodeBoard, operations, pet, translation and overlay data.
-
 ## [1.90.0] - 2026-12-09
 
 ### Added
 
 - On Android, the Devices screen lists attached USB serial radios so you can connect over a data cable.
 - Swipe a message to reply in Meshtastic channel and direct chats.
-- Account has a Delete NodeDex cloud copy action that removes NodeDex data stored in Cloud Sync, with or without a subscription.
+- NodeDex has a NodeDex data screen, opened from the NodeDex menu, with what NodeDex records, its history limits, Clear location history and Clear NodeDex. Clear NodeDex covers the radio in use, or every radio if you choose.
+- Settings, Account has Delete cloud data, which deletes everything Cloud Sync stores for your account and the app settings saved to it, with or without a subscription. It reports success only when nothing is left on the server.
+- NodeDex data has Export NodeDex and Import NodeDex, free for everyone, so NodeDex can move to a new phone. An export is a file protected by a password you choose, and it includes your groups. Import also opens unencrypted exports from earlier versions.
+- A node's NodeDex page has Forget this node, which deletes everything NodeDex recorded about it. A forgotten or cleared node returns only if your radio hears it again.
 
 ### Changed
 
@@ -45,7 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - NodeDex records a node's position only when your radio hears it live, never from the radio's stored node list.
 - Clear all data is now Clear app data, and its confirmation lists exactly what is deleted and what is kept. Keys and credentials are kept unless you choose to delete them, which asks for its own confirmation.
 - Reset local data is now Reset messages and nodes, and its confirmation lists what it deletes and keeps.
-- On the Data Export screen, Clear everything on this screen lists every kind of data it deletes, and afterwards says only that screen was cleared.
 - Deleting your account asks you to sign in again before anything is deleted, and stops with a message if any of your data on our servers cannot be removed.
 - Sharing a Sigil Card sends only the card image made on your phone. Nothing is uploaded, and a nickname you gave the node is never sent to SocialMesh.
 - SocialMesh sends identity information over the radio only when you act, never in reply to a request from another node.
@@ -53,11 +33,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SocialMesh no longer declares the microphone permission on Android. No released feature records audio.
 - Sharing an automation with a geofence shares its radius but not its location. Whoever imports it picks their own location before turning it on.
 - The privacy policy, updated 8th December 2026, describes what Cloud Sync stores, and SocialMesh asks you to accept it again.
+- After Clear app data, settings saved to your account are no longer written back at the next launch. Settings, Account offers Restore settings to bring them back.
+- Deleting your account while a Cloud Sync subscription is set to renew first says that the App Store or Google Play keeps charging until you cancel it there, and offers the subscription page.
+- When an automation or widget is deleted with Cloud Sync on, the cloud keeps only a deletion marker, without the item's content, so your other devices remove it too.
+- The Data Export screen no longer has Clear everything on this screen, which repeated what Settings already offers. Each kind of data on that screen still has its own Clear button.
+- On iPhone, NodeDex is no longer included in iCloud or computer backups. To move NodeDex to a new phone, use Export NodeDex and Import NodeDex.
+- NodeDex records where other radios were, and the areas they and your radio were in, only after you turn on Record node positions in NodeDex data. It is off by default, including after updating. Positions already saved are kept.
 
 ### Fixed
 
 - The detailed Android connection notification shows the radio's known node count and the actual time of its last message.
 - First-run setup saves progress after pairing and hands the connection back to automatic reconnect.
+- Deleting your account removes every database the app keeps on the phone, including incident, NodeBoard, operations, pet, translation and overlay data.
 
 ## [1.89.0] - 2026-12-03
 
