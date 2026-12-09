@@ -55,7 +55,7 @@ const _cases = <_Case>[
   _Case(
     'Duo inner landscape, right inset above the two-pane limit',
     Size(951, 669),
-    right: 232,
+    right: 162,
     panes: 1,
   ),
 
@@ -80,8 +80,8 @@ const _cases = <_Case>[
 
   // Boundaries.
   _Case('Wide but short window', Size(1100, 440), panes: 1),
-  _Case('Smallest landscape two-pane host', Size(720, 480), panes: 2),
-  _Case('Landscape just under the host minimum', Size(719, 480), panes: 1),
+  _Case('Smallest landscape two-pane host', Size(790, 480), panes: 2),
+  _Case('Landscape just under the host minimum', Size(789, 480), panes: 1),
   _Case('Landscape just under the height floor', Size(900, 479), panes: 1),
   _Case('Portrait at the wide-window width', Size(1000, 1300), panes: 2),
   _Case('Portrait just under the wide-window width', Size(999, 1300), panes: 1),

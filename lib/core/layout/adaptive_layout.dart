@@ -16,8 +16,9 @@ import 'package:flutter/painting.dart';
 // common device width.
 //
 // Specification and evidence: docs/research/adaptive-ui/README.md (C11 and
-// section 9). The numeric thresholds below are provisional until the
-// simulator probes and the content check confirm them (PoC-5, PoC-6, PoC-7).
+// section 9). The pane minimums come from the content check (PoC-7); the
+// window thresholds stay provisional until the simulator probes confirm them
+// (PoC-5, PoC-6).
 
 /// How the app shell presents its primary navigation.
 enum AdaptiveNav { bottomBar, rail }
@@ -67,10 +68,13 @@ abstract final class AdaptiveLayout {
   /// Width of the navigation rail.
   static const double railWidth = 80;
 
-  /// Narrowest list pane in a two-pane layout.
-  static const double listMinWidth = 280;
+  /// Narrowest list pane in a two-pane layout. The node list needs 350 for
+  /// its rows to fit in every locale at text scale 1.3 (German is the
+  /// widest); measured by test/layout/pane_content_test.dart.
+  static const double listMinWidth = 350;
 
-  /// Narrowest detail pane in a two-pane layout.
+  /// Narrowest detail pane in a two-pane layout; node detail and chat fit
+  /// it in every locale at text scale 1.3.
   static const double detailMinWidth = 360;
 
   /// Narrowest space beside the rail that holds two panes.
