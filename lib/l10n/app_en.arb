@@ -24263,7 +24263,7 @@
   "@settingsClearAppDataKeepsAccount": {
     "description": "Clear app data keeps: account, subscription and radio settings"
   },
-  "settingsClearAppDataKeepsCloudSettings": "Settings saved to your account. They return the next time you open the app while signed in.",
+  "settingsClearAppDataKeepsCloudSettings": "Settings saved to your account. They come back only if you choose Restore settings in Account.",
   "@settingsClearAppDataKeepsCloudSettings": {
     "description": "Clear app data keeps: settings saved to the account, which return"
   },
@@ -35524,10 +35524,6 @@
   "@dataExportSectionCompleteExport": {
     "description": "UI text: data export section complete export"
   },
-  "dataExportSectionClearData": "Clear Data",
-  "@dataExportSectionClearData": {
-    "description": "UI text: data export section clear data"
-  },
   "dataExportAllMessages": "All Messages",
   "@dataExportAllMessages": {
     "description": "UI text: data export all messages"
@@ -35624,14 +35620,6 @@
   "@dataExportExportAllSubtitle": {
     "description": "Subtitle or secondary text"
   },
-  "dataExportClearAll": "Clear everything on this screen",
-  "@dataExportClearAll": {
-    "description": "UI text: data export clear all"
-  },
-  "dataExportClearAllSubtitle": "Messages, telemetry, positions, routes, traceroutes and automations",
-  "@dataExportClearAllSubtitle": {
-    "description": "Subtitle or secondary text"
-  },
   "dataExportInfoText": "Exported files can be shared via email, AirDrop, or saved to Files. Tap the trash icon to clear specific data.",
   "@dataExportInfoText": {
     "description": "UI text: data export info text"
@@ -35678,14 +35666,6 @@
   "@dataExportClearConfirmBtn": {
     "description": "Confirmation dialog text"
   },
-  "dataExportClearAllConfirmTitle": "Clear everything on this screen?",
-  "@dataExportClearAllConfirmTitle": {
-    "description": "Screen or section title"
-  },
-  "dataExportClearAllConfirmBtn": "Delete All",
-  "@dataExportClearAllConfirmBtn": {
-    "description": "Confirmation dialog text"
-  },
   "dataExportExportFailed": "Export failed: {error}",
   "@dataExportExportFailed": {
     "placeholders": {
@@ -35707,38 +35687,6 @@
       }
     },
     "description": "Error message Parameters: {error} = error/status message."
-  },
-  "dataExportAllDataCleared": "Everything on this screen was cleared",
-  "@dataExportAllDataCleared": {
-    "description": "UI text: data export all data cleared"
-  },
-  "dataExportClearAllIntro": "Deletes these records from this phone. Messages, telemetry, positions, routes and traceroutes are cleared for the radio in use.",
-  "@dataExportClearAllIntro": {
-    "description": "Introduction of the Data Export clear-all confirmation"
-  },
-  "dataExportClearAllItemAutomations": "Automation rules and their run log",
-  "@dataExportClearAllItemAutomations": {
-    "description": "Clear-all deletes: automation rules and log"
-  },
-  "dataExportClearAllItemMessages": "Messages",
-  "@dataExportClearAllItemMessages": {
-    "description": "Clear-all deletes: messages"
-  },
-  "dataExportClearAllItemPositions": "Position logs",
-  "@dataExportClearAllItemPositions": {
-    "description": "Clear-all deletes: position logs"
-  },
-  "dataExportClearAllItemRoutes": "Routes and traceroutes",
-  "@dataExportClearAllItemRoutes": {
-    "description": "Clear-all deletes: routes and traceroutes"
-  },
-  "dataExportClearAllItemTelemetry": "Device, environment, air quality and power telemetry",
-  "@dataExportClearAllItemTelemetry": {
-    "description": "Clear-all deletes: telemetry"
-  },
-  "dataExportClearAllKeepsOther": "NodeDex, nodes, channels, settings, keys and everything for other radios",
-  "@dataExportClearAllKeepsOther": {
-    "description": "Clear-all keeps: everything else"
   },
   "dataExportClearAllMessages": "all messages",
   "@dataExportClearAllMessages": {
@@ -39009,6 +38957,22 @@
   "profileDeleteConfirmLabel": "Delete",
   "@profileDeleteConfirmLabel": {
     "description": "Label in user profile"
+  },
+  "profileDeleteSubscriptionTitle": "Your subscription keeps billing",
+  "@profileDeleteSubscriptionTitle": {
+    "description": "Title of the warning before account deletion when a store subscription renews"
+  },
+  "profileDeleteSubscriptionMessage": "Deleting your account does not cancel your Cloud Sync subscription. The App Store or Google Play keeps charging until you cancel it there.",
+  "@profileDeleteSubscriptionMessage": {
+    "description": "Explains that deleting the account does not cancel the store subscription"
+  },
+  "profileDeleteSubscriptionContinue": "Continue",
+  "@profileDeleteSubscriptionContinue": {
+    "description": "Button that continues to account deletion after the subscription warning"
+  },
+  "profileDeleteSubscriptionOpenStore": "Open store",
+  "@profileDeleteSubscriptionOpenStore": {
+    "description": "Button on the subscription warning that opens the store's subscription page; kept short to fit beside Continue"
   },
   "scannerFilteringByUuid": "Filtering by Meshtastic UUID",
   "@scannerFilteringByUuid": {
@@ -53458,6 +53422,18 @@
   "accountSubDeleteCloudDataFailed": "Cloud data could not be fully deleted. Some may already be gone. Check your connection and try again.",
   "@accountSubDeleteCloudDataFailed": {
     "description": "Error when cloud data could not be fully deleted"
+  },
+  "accountSubRestoreCloudSettings": "Restore settings",
+  "@accountSubRestoreCloudSettings": {
+    "description": "Account row, shown after Clear app data, that restores the settings saved to the account"
+  },
+  "accountSubRestoreCloudSettingsSubtitle": "Bring back the settings saved to your account. They were not restored after Clear app data.",
+  "@accountSubRestoreCloudSettingsSubtitle": {
+    "description": "Subtitle of the Restore settings row"
+  },
+  "accountSubRestoreCloudSettingsDone": "Restoring the settings saved to your account.",
+  "@accountSubRestoreCloudSettingsDone": {
+    "description": "Snackbar when restoring the saved settings starts"
   },
   "settingsClearAllDataCloudFailed": "Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.",
   "@settingsClearAllDataCloudFailed": {

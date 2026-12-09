@@ -4758,9 +4758,6 @@
   "@dataExportAirQualitySubtitle": {
     "description": "Subtitle or secondary text"
   },
-  "@dataExportAllDataCleared": {
-    "description": "UI text: data export all data cleared"
-  },
   "@dataExportAllMessages": {
     "description": "UI text: data export all messages"
   },
@@ -4776,26 +4773,14 @@
   "@dataExportClearAirQualityData": {
     "description": "UI text: data export clear air quality data"
   },
-  "@dataExportClearAll": {
-    "description": "UI text: data export clear all"
-  },
   "@dataExportClearAllAutomationRules": {
     "description": "UI text: data export clear all automation rules"
-  },
-  "@dataExportClearAllConfirmBtn": {
-    "description": "Confirmation dialog text"
-  },
-  "@dataExportClearAllConfirmTitle": {
-    "description": "Screen or section title"
   },
   "@dataExportClearAllMessages": {
     "description": "UI text: data export clear all messages"
   },
   "@dataExportClearAllRoutes": {
     "description": "UI text: data export clear all routes"
-  },
-  "@dataExportClearAllSubtitle": {
-    "description": "Subtitle or secondary text"
   },
   "@dataExportClearAutomationLog": {
     "description": "UI text: data export clear automation log"
@@ -4915,9 +4900,6 @@
   },
   "@dataExportSectionAutomations": {
     "description": "UI text: data export section automations"
-  },
-  "@dataExportSectionClearData": {
-    "description": "UI text: data export section clear data"
   },
   "@dataExportSectionCompleteExport": {
     "description": "UI text: data export section complete export"
@@ -28047,26 +28029,14 @@
   "dashboardTraceroute": "Traceroute",
   "dataExportAirQuality": "Qualità dell'aria",
   "dataExportAirQualitySubtitle": "Letture PM2.5, PM10, CO2",
-  "dataExportAllDataCleared": "Tutto in questa schermata è stato cancellato",
   "dataExportAllMessages": "Tutti i messaggi",
   "dataExportAllMessagesSubtitle": "Esporta tutti i messaggi di canale e diretti",
   "dataExportAutomationRules": "Regole automazione",
   "dataExportAutomationRulesSubtitle": "Tutte le configurazioni di automazione",
   "dataExportClearAirQualityData": "dati qualità dell'aria",
-  "dataExportClearAll": "Cancella tutto in questa schermata",
   "dataExportClearAllAutomationRules": "tutte le regole di automazione",
-  "dataExportClearAllConfirmBtn": "Elimina tutto",
-  "dataExportClearAllConfirmTitle": "Cancellare tutto in questa schermata?",
-  "dataExportClearAllIntro": "Elimina questi dati da questo telefono. Messaggi, telemetria, posizioni, percorsi e traceroute vengono cancellati per la radio in uso.",
-  "dataExportClearAllItemAutomations": "Regole di automazione e il loro registro di esecuzione",
-  "dataExportClearAllItemMessages": "Messaggi",
-  "dataExportClearAllItemPositions": "Registri delle posizioni",
-  "dataExportClearAllItemRoutes": "Percorsi e traceroute",
-  "dataExportClearAllItemTelemetry": "Telemetria del dispositivo, ambientale, della qualità dell'aria e dell'alimentazione",
-  "dataExportClearAllKeepsOther": "NodeDex, nodi, canali, impostazioni, chiavi e tutto ciò che riguarda altre radio",
   "dataExportClearAllMessages": "tutti i messaggi",
   "dataExportClearAllRoutes": "tutti i percorsi",
-  "dataExportClearAllSubtitle": "Messaggi, telemetria, posizioni, percorsi, traceroute e automazioni",
   "dataExportClearAutomationLog": "log automazione",
   "dataExportClearConfirmBtn": "Elimina",
   "dataExportClearConfirmMsg": "Questo eliminerà permanentemente tutti i dati di {dataName}. Questa azione non può essere annullata.",
@@ -28136,7 +28106,6 @@
   "dataExportRoutes": "Percorsi",
   "dataExportRoutesSubtitle": "Percorsi e tracce registrati",
   "dataExportSectionAutomations": "Automazioni",
-  "dataExportSectionClearData": "Cancella dati",
   "dataExportSectionCompleteExport": "Esportazione completa",
   "dataExportSectionDeviceConfig": "Configurazione dispositivo",
   "dataExportSectionMessages": "Messaggi",
@@ -34531,6 +34500,10 @@
   "profileCreate": "Crea profilo",
   "profileDeleteAccount": "Elimina account",
   "profileDeleteConfirmLabel": "Elimina",
+  "profileDeleteSubscriptionTitle": "Il tuo abbonamento continua a essere addebitato",
+  "profileDeleteSubscriptionMessage": "Eliminare l'account non annulla l'abbonamento a Cloud Sync. L'App Store o Google Play continuano ad addebitarlo finché non lo annulli lì.",
+  "profileDeleteSubscriptionContinue": "Continua",
+  "profileDeleteSubscriptionOpenStore": "Apri store",
   "profileDeleteConfirmMsg": "Questo eliminerà permanentemente il tuo account e tutti i dati associati. Questa azione non può essere annullata.",
   "profileDeleteRequiresInternet": "L'eliminazione dell'account richiede una connessione internet.",
   "profileDeletingAccount": "Eliminazione account...",
@@ -35471,7 +35444,7 @@
   "settingsClearAppDataDoneSignedOut": "Dati dell'app cancellati da questo telefono. Non hai effettuato l'accesso, quindi nel cloud non è cambiato nulla.",
   "settingsClearAppDataIntro": "Cancella questi dati da questo telefono. Sulla tua radio non cambia nulla.",
   "settingsClearAppDataKeepsAccount": "Il tuo account, il tuo abbonamento e le impostazioni della tua radio",
-  "settingsClearAppDataKeepsCloudSettings": "Le impostazioni salvate nel tuo account. Tornano alla prossima apertura dell'app se hai effettuato l'accesso.",
+  "settingsClearAppDataKeepsCloudSettings": "Le impostazioni salvate nel tuo account. Tornano solo se scegli Ripristina impostazioni in Account.",
   "settingsClearAppDataKeepsKeys": "Chiavi e credenziali, a meno che tu non scelga di eliminarle qui sotto",
   "settingsClearAppDataKeepsOther": "Tutto il resto su questo telefono, compresi messaggi e nodi di altre radio, telemetria, percorsi, waypoint, TAK, trasferimenti di file, dati MeshCore, incidenti, attività e widget",
   "settingsClearMessagesLabel": "Cancella",
@@ -38775,5 +38748,8 @@
   "accountSubDeleteCloudDataDone": "Dati cloud eliminati.",
   "accountSubDeleteCloudDataNothing": "Non c'erano dati cloud da eliminare.",
   "accountSubDeleteCloudDataFailed": "Non è stato possibile eliminare tutti i dati cloud. Alcuni potrebbero essere già stati eliminati. Controlla la connessione e riprova.",
+  "accountSubRestoreCloudSettings": "Ripristina impostazioni",
+  "accountSubRestoreCloudSettingsSubtitle": "Riporta le impostazioni salvate nel tuo account. Non sono state ripristinate dopo Cancella dati dell'app.",
+  "accountSubRestoreCloudSettingsDone": "Ripristino delle impostazioni salvate nel tuo account.",
   "settingsClearAllDataCloudFailed": "I dati su questo dispositivo sono stati cancellati, ma non è stato possibile eliminare la copia cloud di NodeDex. Riprova da Impostazioni, Account."
 }

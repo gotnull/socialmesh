@@ -18165,7 +18165,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsClearAppDataKeepsCloudSettings =>
-      'As configurações salvas na sua conta. Elas voltam na próxima vez que você abrir o app conectado.';
+      'As configurações salvas na sua conta. Elas só voltam se você escolher Restaurar configurações em Conta.';
 
   @override
   String get settingsClearAppDataKeepsKeys =>
@@ -26852,9 +26852,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataExportSectionCompleteExport => 'Exportação completa';
 
   @override
-  String get dataExportSectionClearData => 'Limpar dados';
-
-  @override
   String get dataExportAllMessages => 'Todas as mensagens';
 
   @override
@@ -26935,13 +26932,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Backup completo de todos os dados do app';
 
   @override
-  String get dataExportClearAll => 'Apagar tudo nesta tela';
-
-  @override
-  String get dataExportClearAllSubtitle =>
-      'Mensagens, telemetria, posições, rotas, traceroutes e automações';
-
-  @override
   String get dataExportInfoText =>
       'Os arquivos exportados podem ser compartilhados por e-mail, AirDrop ou salvos em Arquivos. Toque no ícone de lixeira para limpar dados específicos.';
 
@@ -26974,12 +26964,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Excluir';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Apagar tudo nesta tela?';
-
-  @override
-  String get dataExportClearAllConfirmBtn => 'Excluir tudo';
-
-  @override
   String dataExportExportFailed(String error) {
     return 'Falha na exportação: $error';
   }
@@ -26991,34 +26975,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String dataExportClearFailed(String error) {
     return 'Falha ao limpar dados: $error';
   }
-
-  @override
-  String get dataExportAllDataCleared => 'Tudo nesta tela foi apagado';
-
-  @override
-  String get dataExportClearAllIntro =>
-      'Apaga estes registros deste celular. Mensagens, telemetria, posições, rotas e traceroutes são apagados para o rádio em uso.';
-
-  @override
-  String get dataExportClearAllItemAutomations =>
-      'Regras de automação e o registro de execução';
-
-  @override
-  String get dataExportClearAllItemMessages => 'Mensagens';
-
-  @override
-  String get dataExportClearAllItemPositions => 'Registros de posição';
-
-  @override
-  String get dataExportClearAllItemRoutes => 'Rotas e traceroutes';
-
-  @override
-  String get dataExportClearAllItemTelemetry =>
-      'Telemetria do dispositivo, do ambiente, da qualidade do ar e de energia';
-
-  @override
-  String get dataExportClearAllKeepsOther =>
-      'NodeDex, nós, canais, configurações, chaves e tudo dos outros rádios';
 
   @override
   String get dataExportClearAllMessages => 'todas as mensagens';
@@ -29539,6 +29495,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileDeleteConfirmLabel => 'Excluir';
+
+  @override
+  String get profileDeleteSubscriptionTitle =>
+      'Sua assinatura continua sendo cobrada';
+
+  @override
+  String get profileDeleteSubscriptionMessage =>
+      'Apagar sua conta não cancela sua assinatura do Cloud Sync. A App Store ou o Google Play continuam cobrando até você cancelar lá.';
+
+  @override
+  String get profileDeleteSubscriptionContinue => 'Continuar';
+
+  @override
+  String get profileDeleteSubscriptionOpenStore => 'Abrir loja';
 
   @override
   String get scannerFilteringByUuid => 'Filtrando por UUID Meshtastic';
@@ -41360,6 +41330,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get accountSubDeleteCloudDataFailed =>
       'Não foi possível apagar todos os dados na nuvem. Alguns podem já ter sido apagados. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get accountSubRestoreCloudSettings => 'Restaurar configurações';
+
+  @override
+  String get accountSubRestoreCloudSettingsSubtitle =>
+      'Traz de volta as configurações salvas na sua conta. Elas não foram restauradas depois de Apagar dados do app.';
+
+  @override
+  String get accountSubRestoreCloudSettingsDone =>
+      'Restaurando as configurações salvas na sua conta.';
 
   @override
   String get settingsClearAllDataCloudFailed =>

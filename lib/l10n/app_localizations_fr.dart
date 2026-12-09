@@ -18780,7 +18780,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsClearAppDataKeepsCloudSettings =>
-      'Les réglages enregistrés dans votre compte. Ils reviennent à la prochaine ouverture de l\'application si vous êtes connecté.';
+      'Les réglages enregistrés dans votre compte. Ils ne reviennent que si vous choisissez Restaurer les réglages dans Compte.';
 
   @override
   String get settingsClearAppDataKeepsKeys =>
@@ -27723,9 +27723,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataExportSectionCompleteExport => 'Exportation complète';
 
   @override
-  String get dataExportSectionClearData => 'Effacer les données';
-
-  @override
   String get dataExportAllMessages => 'Tous les messages';
 
   @override
@@ -27806,13 +27803,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sauvegarde complète de toutes les données de l\'application';
 
   @override
-  String get dataExportClearAll => 'Tout effacer sur cet écran';
-
-  @override
-  String get dataExportClearAllSubtitle =>
-      'Messages, télémétrie, positions, itinéraires, traceroutes et automatisations';
-
-  @override
   String get dataExportInfoText =>
       'Les fichiers exportés peuvent être partagés par e-mail, AirDrop ou enregistrés dans Fichiers. Appuyez sur l\'icône de corbeille pour effacer des données spécifiques.';
 
@@ -27845,12 +27835,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Supprimer';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Tout effacer sur cet écran ?';
-
-  @override
-  String get dataExportClearAllConfirmBtn => 'Tout supprimer';
-
-  @override
   String dataExportExportFailed(String error) {
     return 'Échec de l\'exportation : $error';
   }
@@ -27862,34 +27846,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String dataExportClearFailed(String error) {
     return 'Échec de l\'effacement des données : $error';
   }
-
-  @override
-  String get dataExportAllDataCleared => 'Tout a été effacé sur cet écran';
-
-  @override
-  String get dataExportClearAllIntro =>
-      'Supprime ces enregistrements de ce téléphone. Messages, télémétrie, positions, itinéraires et traceroutes sont effacés pour la radio utilisée.';
-
-  @override
-  String get dataExportClearAllItemAutomations =>
-      'Règles d\'automatisation et leur journal d\'exécution';
-
-  @override
-  String get dataExportClearAllItemMessages => 'Messages';
-
-  @override
-  String get dataExportClearAllItemPositions => 'Journaux de positions';
-
-  @override
-  String get dataExportClearAllItemRoutes => 'Itinéraires et traceroutes';
-
-  @override
-  String get dataExportClearAllItemTelemetry =>
-      'Télémétrie de l\'appareil, de l\'environnement, de la qualité de l\'air et de l\'alimentation';
-
-  @override
-  String get dataExportClearAllKeepsOther =>
-      'NodeDex, noeuds, canaux, réglages, clés et tout ce qui concerne les autres radios';
 
   @override
   String get dataExportClearAllMessages => 'tous les messages';
@@ -30492,6 +30448,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileDeleteConfirmLabel => 'Supprimer';
+
+  @override
+  String get profileDeleteSubscriptionTitle => 'Votre abonnement reste facturé';
+
+  @override
+  String get profileDeleteSubscriptionMessage =>
+      'Supprimer votre compte n\'annule pas votre abonnement Cloud Sync. L\'App Store ou Google Play continue de facturer jusqu\'à ce que vous l\'annuliez là-bas.';
+
+  @override
+  String get profileDeleteSubscriptionContinue => 'Continuer';
+
+  @override
+  String get profileDeleteSubscriptionOpenStore => 'Ouvrir le store';
 
   @override
   String get scannerFilteringByUuid => 'Filtrage par UUID Meshtastic';
@@ -42370,6 +42339,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountSubDeleteCloudDataFailed =>
       'Les données cloud n\'ont pas pu être entièrement supprimées. Certaines le sont peut-être déjà. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get accountSubRestoreCloudSettings => 'Restaurer les réglages';
+
+  @override
+  String get accountSubRestoreCloudSettingsSubtitle =>
+      'Rétablit les réglages enregistrés dans votre compte. Ils n\'ont pas été restaurés après Effacer les données de l\'application.';
+
+  @override
+  String get accountSubRestoreCloudSettingsDone =>
+      'Restauration des réglages enregistrés dans votre compte.';
 
   @override
   String get settingsClearAllDataCloudFailed =>

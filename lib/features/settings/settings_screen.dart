@@ -17,6 +17,7 @@ import '../../config/revenuecat_config.dart';
 import '../../core/transport.dart' show DeviceConnectionState;
 import '../../models/user_profile.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/cloud_settings_restore_provider.dart';
 import '../../utils/version_compare.dart';
 import '../../providers/age_eligibility_provider.dart';
 import '../../core/legal/age_group.dart';
@@ -4368,6 +4369,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final automations = ref.read(automationsProvider).value ?? [];
     final clearLocalNodeDex = ref.read(clearLocalNodeDexProvider);
     final nodeDexCloud = ref.read(nodeDexCloudDataServiceProvider);
+    final cloudSettingsRestore = ref.read(
+      cloudSettingsRestoreProvider.notifier,
+    );
     final l10n = context.l10n;
     final deleteKeys = ValueNotifier<bool>(false);
     final confirmed = await AppBottomSheet.showDeletionConfirm(
@@ -4443,6 +4447,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       // SharedPreferences (all other cached data)
       final prefs = await SharedPreferences.getInstance();
       await prefs.clear();
+      // Settings saved to the account stay there but are not written back
+      // until the user restores them from Account.
+      await cloudSettingsRestore.pause();
 
       if (!context.mounted) return;
       switch (nodeDexCloudResult.status) {

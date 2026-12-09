@@ -222,6 +222,15 @@ class SettingsService {
 
   int? get lastMyNodeNum => _preferences.getInt('last_my_node_num');
 
+  // Set by Clear app data: settings saved to the account are not written
+  // back into this phone until the user asks to restore them.
+  bool get cloudSettingsRestorePaused =>
+      _preferences.getBool('cloud_settings_restore_paused') ?? false;
+
+  Future<void> setCloudSettingsRestorePaused(bool paused) async {
+    await _preferences.setBool('cloud_settings_restore_paused', paused);
+  }
+
   // Auto-reconnect
   Future<void> setAutoReconnect(bool enabled) async {
     await _preferences.setBool('auto_reconnect', enabled);

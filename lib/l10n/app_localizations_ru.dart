@@ -18687,7 +18687,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsClearAppDataKeepsCloudSettings =>
-      'Настройки, сохранённые в учётной записи. Они вернутся при следующем открытии приложения, если вы вошли в систему.';
+      'Настройки, сохранённые в учётной записи. Они вернутся, только если выбрать «Восстановить настройки» в разделе «Аккаунт».';
 
   @override
   String get settingsClearAppDataKeepsKeys =>
@@ -27574,9 +27574,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dataExportSectionCompleteExport => 'Полный экспорт';
 
   @override
-  String get dataExportSectionClearData => 'Очистить данные';
-
-  @override
   String get dataExportAllMessages => 'Все сообщения';
 
   @override
@@ -27655,13 +27652,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Полная резервная копия всех данных приложения';
 
   @override
-  String get dataExportClearAll => 'Очистить всё на этом экране';
-
-  @override
-  String get dataExportClearAllSubtitle =>
-      'Сообщения, телеметрия, позиции, маршруты, трассировки и автоматизации';
-
-  @override
   String get dataExportInfoText =>
       'Экспортированные файлы можно отправить по электронной почте, через AirDrop или сохранить в Файлах. Нажмите значок корзины, чтобы очистить определённые данные.';
 
@@ -27694,12 +27684,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Удалить';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Очистить всё на этом экране?';
-
-  @override
-  String get dataExportClearAllConfirmBtn => 'Удалить всё';
-
-  @override
   String dataExportExportFailed(String error) {
     return 'Ошибка экспорта: $error';
   }
@@ -27711,34 +27695,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String dataExportClearFailed(String error) {
     return 'Не удалось очистить данные: $error';
   }
-
-  @override
-  String get dataExportAllDataCleared => 'Всё на этом экране очищено';
-
-  @override
-  String get dataExportClearAllIntro =>
-      'Удаляет эти записи с этого телефона. Сообщения, телеметрия, позиции, маршруты и трассировки удаляются для используемой радиостанции.';
-
-  @override
-  String get dataExportClearAllItemAutomations =>
-      'Правила автоматизации и журнал их выполнения';
-
-  @override
-  String get dataExportClearAllItemMessages => 'Сообщения';
-
-  @override
-  String get dataExportClearAllItemPositions => 'Журналы позиций';
-
-  @override
-  String get dataExportClearAllItemRoutes => 'Маршруты и трассировки';
-
-  @override
-  String get dataExportClearAllItemTelemetry =>
-      'Телеметрия устройства, среды, качества воздуха и питания';
-
-  @override
-  String get dataExportClearAllKeepsOther =>
-      'NodeDex, узлы, каналы, настройки, ключи и всё для других радиостанций';
 
   @override
   String get dataExportClearAllMessages => 'все сообщения';
@@ -30313,6 +30269,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileDeleteConfirmLabel => 'Удалить';
+
+  @override
+  String get profileDeleteSubscriptionTitle => 'Подписка продолжит списываться';
+
+  @override
+  String get profileDeleteSubscriptionMessage =>
+      'Удаление аккаунта не отменяет подписку Cloud Sync. App Store или Google Play продолжат списывать оплату, пока вы не отмените её там.';
+
+  @override
+  String get profileDeleteSubscriptionContinue => 'Продолжить';
+
+  @override
+  String get profileDeleteSubscriptionOpenStore => 'Открыть магазин';
 
   @override
   String get scannerFilteringByUuid => 'Фильтрация по UUID Meshtastic';
@@ -42166,6 +42135,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get accountSubDeleteCloudDataFailed =>
       'Не удалось полностью удалить данные в облаке. Часть могла уже удалиться. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get accountSubRestoreCloudSettings => 'Восстановить настройки';
+
+  @override
+  String get accountSubRestoreCloudSettingsSubtitle =>
+      'Возвращает настройки, сохранённые в аккаунте. После «Очистить данные приложения» они не восстанавливались.';
+
+  @override
+  String get accountSubRestoreCloudSettingsDone =>
+      'Восстанавливаем настройки, сохранённые в аккаунте.';
 
   @override
   String get settingsClearAllDataCloudFailed =>

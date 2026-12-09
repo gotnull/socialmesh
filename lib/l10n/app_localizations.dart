@@ -30509,7 +30509,7 @@ abstract class AppLocalizations {
   /// Clear app data keeps: settings saved to the account, which return
   ///
   /// In en, this message translates to:
-  /// **'Settings saved to your account. They return the next time you open the app while signed in.'**
+  /// **'Settings saved to your account. They come back only if you choose Restore settings in Account.'**
   String get settingsClearAppDataKeepsCloudSettings;
 
   /// Clear app data keeps: keys and credentials unless the option is chosen
@@ -45832,12 +45832,6 @@ abstract class AppLocalizations {
   /// **'Complete Export'**
   String get dataExportSectionCompleteExport;
 
-  /// UI text: data export section clear data
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Data'**
-  String get dataExportSectionClearData;
-
   /// UI text: data export all messages
   ///
   /// In en, this message translates to:
@@ -45982,18 +45976,6 @@ abstract class AppLocalizations {
   /// **'Complete backup of all app data'**
   String get dataExportExportAllSubtitle;
 
-  /// UI text: data export clear all
-  ///
-  /// In en, this message translates to:
-  /// **'Clear everything on this screen'**
-  String get dataExportClearAll;
-
-  /// Subtitle or secondary text
-  ///
-  /// In en, this message translates to:
-  /// **'Messages, telemetry, positions, routes, traceroutes and automations'**
-  String get dataExportClearAllSubtitle;
-
   /// UI text: data export info text
   ///
   /// In en, this message translates to:
@@ -46048,18 +46030,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get dataExportClearConfirmBtn;
 
-  /// Screen or section title
-  ///
-  /// In en, this message translates to:
-  /// **'Clear everything on this screen?'**
-  String get dataExportClearAllConfirmTitle;
-
-  /// Confirmation dialog text
-  ///
-  /// In en, this message translates to:
-  /// **'Delete All'**
-  String get dataExportClearAllConfirmBtn;
-
   /// Error message Parameters: {error} = error/status message.
   ///
   /// In en, this message translates to:
@@ -46077,54 +46047,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to clear data: {error}'**
   String dataExportClearFailed(String error);
-
-  /// UI text: data export all data cleared
-  ///
-  /// In en, this message translates to:
-  /// **'Everything on this screen was cleared'**
-  String get dataExportAllDataCleared;
-
-  /// Introduction of the Data Export clear-all confirmation
-  ///
-  /// In en, this message translates to:
-  /// **'Deletes these records from this phone. Messages, telemetry, positions, routes and traceroutes are cleared for the radio in use.'**
-  String get dataExportClearAllIntro;
-
-  /// Clear-all deletes: automation rules and log
-  ///
-  /// In en, this message translates to:
-  /// **'Automation rules and their run log'**
-  String get dataExportClearAllItemAutomations;
-
-  /// Clear-all deletes: messages
-  ///
-  /// In en, this message translates to:
-  /// **'Messages'**
-  String get dataExportClearAllItemMessages;
-
-  /// Clear-all deletes: position logs
-  ///
-  /// In en, this message translates to:
-  /// **'Position logs'**
-  String get dataExportClearAllItemPositions;
-
-  /// Clear-all deletes: routes and traceroutes
-  ///
-  /// In en, this message translates to:
-  /// **'Routes and traceroutes'**
-  String get dataExportClearAllItemRoutes;
-
-  /// Clear-all deletes: telemetry
-  ///
-  /// In en, this message translates to:
-  /// **'Device, environment, air quality and power telemetry'**
-  String get dataExportClearAllItemTelemetry;
-
-  /// Clear-all keeps: everything else
-  ///
-  /// In en, this message translates to:
-  /// **'NodeDex, nodes, channels, settings, keys and everything for other radios'**
-  String get dataExportClearAllKeepsOther;
 
   /// UI text: data export clear all messages
   ///
@@ -50437,6 +50359,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get profileDeleteConfirmLabel;
+
+  /// Title of the warning before account deletion when a store subscription renews
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription keeps billing'**
+  String get profileDeleteSubscriptionTitle;
+
+  /// Explains that deleting the account does not cancel the store subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account does not cancel your Cloud Sync subscription. The App Store or Google Play keeps charging until you cancel it there.'**
+  String get profileDeleteSubscriptionMessage;
+
+  /// Button that continues to account deletion after the subscription warning
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get profileDeleteSubscriptionContinue;
+
+  /// Button on the subscription warning that opens the store's subscription page; kept short to fit beside Continue
+  ///
+  /// In en, this message translates to:
+  /// **'Open store'**
+  String get profileDeleteSubscriptionOpenStore;
 
   /// Text displayed in BLE scanner
   ///
@@ -69722,6 +69668,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cloud data could not be fully deleted. Some may already be gone. Check your connection and try again.'**
   String get accountSubDeleteCloudDataFailed;
+
+  /// Account row, shown after Clear app data, that restores the settings saved to the account
+  ///
+  /// In en, this message translates to:
+  /// **'Restore settings'**
+  String get accountSubRestoreCloudSettings;
+
+  /// Subtitle of the Restore settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the settings saved to your account. They were not restored after Clear app data.'**
+  String get accountSubRestoreCloudSettingsSubtitle;
+
+  /// Snackbar when restoring the saved settings starts
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring the settings saved to your account.'**
+  String get accountSubRestoreCloudSettingsDone;
 
   /// Error snackbar after Clear All Data when local data was cleared but the NodeDex cloud copy could not be deleted
   ///

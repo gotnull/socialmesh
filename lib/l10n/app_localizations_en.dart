@@ -18484,7 +18484,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsClearAppDataKeepsCloudSettings =>
-      'Settings saved to your account. They return the next time you open the app while signed in.';
+      'Settings saved to your account. They come back only if you choose Restore settings in Account.';
 
   @override
   String get settingsClearAppDataKeepsKeys =>
@@ -27227,9 +27227,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataExportSectionCompleteExport => 'Complete Export';
 
   @override
-  String get dataExportSectionClearData => 'Clear Data';
-
-  @override
   String get dataExportAllMessages => 'All Messages';
 
   @override
@@ -27308,13 +27305,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataExportExportAllSubtitle => 'Complete backup of all app data';
 
   @override
-  String get dataExportClearAll => 'Clear everything on this screen';
-
-  @override
-  String get dataExportClearAllSubtitle =>
-      'Messages, telemetry, positions, routes, traceroutes and automations';
-
-  @override
   String get dataExportInfoText =>
       'Exported files can be shared via email, AirDrop, or saved to Files. Tap the trash icon to clear specific data.';
 
@@ -27347,13 +27337,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Delete';
 
   @override
-  String get dataExportClearAllConfirmTitle =>
-      'Clear everything on this screen?';
-
-  @override
-  String get dataExportClearAllConfirmBtn => 'Delete All';
-
-  @override
   String dataExportExportFailed(String error) {
     return 'Export failed: $error';
   }
@@ -27365,35 +27348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String dataExportClearFailed(String error) {
     return 'Failed to clear data: $error';
   }
-
-  @override
-  String get dataExportAllDataCleared =>
-      'Everything on this screen was cleared';
-
-  @override
-  String get dataExportClearAllIntro =>
-      'Deletes these records from this phone. Messages, telemetry, positions, routes and traceroutes are cleared for the radio in use.';
-
-  @override
-  String get dataExportClearAllItemAutomations =>
-      'Automation rules and their run log';
-
-  @override
-  String get dataExportClearAllItemMessages => 'Messages';
-
-  @override
-  String get dataExportClearAllItemPositions => 'Position logs';
-
-  @override
-  String get dataExportClearAllItemRoutes => 'Routes and traceroutes';
-
-  @override
-  String get dataExportClearAllItemTelemetry =>
-      'Device, environment, air quality and power telemetry';
-
-  @override
-  String get dataExportClearAllKeepsOther =>
-      'NodeDex, nodes, channels, settings, keys and everything for other radios';
 
   @override
   String get dataExportClearAllMessages => 'all messages';
@@ -29940,6 +29894,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteConfirmLabel => 'Delete';
+
+  @override
+  String get profileDeleteSubscriptionTitle =>
+      'Your subscription keeps billing';
+
+  @override
+  String get profileDeleteSubscriptionMessage =>
+      'Deleting your account does not cancel your Cloud Sync subscription. The App Store or Google Play keeps charging until you cancel it there.';
+
+  @override
+  String get profileDeleteSubscriptionContinue => 'Continue';
+
+  @override
+  String get profileDeleteSubscriptionOpenStore => 'Open store';
 
   @override
   String get scannerFilteringByUuid => 'Filtering by Meshtastic UUID';
@@ -41663,6 +41631,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountSubDeleteCloudDataFailed =>
       'Cloud data could not be fully deleted. Some may already be gone. Check your connection and try again.';
+
+  @override
+  String get accountSubRestoreCloudSettings => 'Restore settings';
+
+  @override
+  String get accountSubRestoreCloudSettingsSubtitle =>
+      'Bring back the settings saved to your account. They were not restored after Clear app data.';
+
+  @override
+  String get accountSubRestoreCloudSettingsDone =>
+      'Restoring the settings saved to your account.';
 
   @override
   String get settingsClearAllDataCloudFailed =>

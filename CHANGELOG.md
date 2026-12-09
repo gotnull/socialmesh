@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- After Clear app data, settings saved to your account are no longer written back at the next launch. Settings, Account offers Restore settings to bring them back.
+- Deleting your account while a Cloud Sync subscription is set to renew first says that the App Store or Google Play keeps charging until you cancel it there, and offers the subscription page.
+- When an automation or widget is deleted with Cloud Sync on, the cloud keeps only a deletion marker so your other devices remove it too; the deleted item's content is no longer kept.
+- The Data Export screen no longer has Clear everything on this screen, which repeated what Settings already offers. Each kind of data on that screen still has its own Clear button.
 - On iPhone, NodeDex is no longer included in iCloud or computer backups. To move NodeDex to a new phone, use Export NodeDex and Import NodeDex.
 - NodeDex records where other radios were, and the areas they and your radio were in, only after you turn on Record node positions in NodeDex data. It is off by default, including after updating. Positions already saved are kept.
 

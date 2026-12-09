@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants.dart';
 import '../../core/l10n/l10n_extension.dart';
@@ -26,10 +25,12 @@ import '../../providers/auth_providers.dart';
 import '../../providers/cloud_sync_entitlement_providers.dart';
 import '../../providers/connectivity_providers.dart';
 import '../../providers/cloud_data_providers.dart';
+import '../../providers/cloud_settings_restore_provider.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/subscription_providers.dart';
 import '../../services/haptic_service.dart';
 import '../../services/subscription/cloud_sync_entitlement_service.dart';
+import '../../services/subscription/subscription_management.dart';
 import '../../services/sync/cloud_data_service.dart';
 import '../../utils/snackbar.dart';
 import '../auth/mfa_management_screen.dart';
@@ -931,6 +932,8 @@ class _AccountSubscriptionsScreenState
 
   Widget _buildManageCard() {
     final isSignedIn = ref.watch(isSignedInProvider);
+    final restorePaused =
+        ref.watch(cloudSettingsRestoreProvider).asData?.value ?? false;
     return Container(
       decoration: BoxDecoration(
         color: context.card,
@@ -1015,6 +1018,15 @@ class _AccountSubscriptionsScreenState
               },
               isFirst: true,
             ),
+            if (isSignedIn && restorePaused) ...[
+              Divider(height: 1, color: context.border),
+              _ManageListTile(
+                icon: Icons.settings_backup_restore,
+                title: context.l10n.accountSubRestoreCloudSettings,
+                subtitle: context.l10n.accountSubRestoreCloudSettingsSubtitle,
+                onTap: _restoreCloudSettings,
+              ),
+            ],
             if (isSignedIn) ...[
               Divider(height: 1, color: context.border),
               _ManageListTile(
@@ -1043,6 +1055,16 @@ class _AccountSubscriptionsScreenState
         ),
       ),
     );
+  }
+
+  /// End the pause Clear app data set; the app shell then restores the
+  /// settings saved to the account.
+  Future<void> _restoreCloudSettings() async {
+    ref.read(hapticServiceProvider).trigger(HapticType.selection);
+    final l10n = context.l10n;
+    await ref.read(cloudSettingsRestoreProvider.notifier).resume();
+    if (!mounted) return;
+    showInfoSnackBar(context, l10n.accountSubRestoreCloudSettingsDone);
   }
 
   /// Delete what Cloud Sync and the saved settings keep on the server.
@@ -1804,50 +1826,7 @@ class _AccountSubscriptionsScreenState
       return;
     }
 
-    // RevenueCat provides a direct URL to the App Store/Play Store subscription management
-    final managementURL = entitlement.managementURL;
-
-    if (managementURL != null && managementURL.isNotEmpty) {
-      // Open the management URL directly
-      final uri = Uri.parse(managementURL);
-      try {
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-          return;
-        }
-      } catch (e) {
-        AppLogging.subscriptions('Error launching management URL: $e');
-      }
-    }
-
-    // Fallback: Open the platform-specific subscription settings
-    if (Platform.isIOS) {
-      // Deep link to iOS subscription settings
-      const iosUrl = 'https://apps.apple.com/account/subscriptions';
-      final uri = Uri.parse(iosUrl);
-      try {
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-          return;
-        }
-      } catch (e) {
-        AppLogging.subscriptions('Error launching iOS subscription URL: $e');
-      }
-    } else if (Platform.isAndroid) {
-      // Deep link to Google Play subscription settings
-      const androidUrl = 'https://play.google.com/store/account/subscriptions';
-      final uri = Uri.parse(androidUrl);
-      try {
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-          return;
-        }
-      } catch (e) {
-        AppLogging.subscriptions(
-          'Error launching Android subscription URL: $e',
-        );
-      }
-    }
+    if (await openSubscriptionManagement(entitlement.managementURL)) return;
 
     // Last resort: Show instructions
     if (mounted) {

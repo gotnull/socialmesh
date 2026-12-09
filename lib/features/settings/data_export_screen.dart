@@ -231,15 +231,6 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen>
                 isHighlighted: true,
               ),
 
-              SettingsSectionHeader(
-                title: l10n.dataExportSectionClearData.toUpperCase(),
-              ),
-              _ClearAllTile(
-                label: l10n.dataExportClearAll,
-                subtitle: l10n.dataExportClearAllSubtitle,
-                onTap: _confirmClearAll,
-              ),
-
               const SizedBox(height: AppTheme.spacing16),
 
               Padding(
@@ -412,33 +403,6 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen>
     }
   }
 
-  Future<void> _confirmClearAll() async {
-    final l10n = context.l10n;
-    final confirmed = await AppBottomSheet.showDeletionConfirm(
-      context: context,
-      title: l10n.dataExportClearAllConfirmTitle,
-      intro: l10n.dataExportClearAllIntro,
-      deletesTitle: l10n.settingsDeletionDeletesHeading,
-      deletes: [
-        l10n.dataExportClearAllItemMessages,
-        l10n.dataExportClearAllItemTelemetry,
-        l10n.dataExportClearAllItemPositions,
-        l10n.dataExportClearAllItemRoutes,
-        l10n.dataExportClearAllItemAutomations,
-      ],
-      keepsTitle: l10n.settingsDeletionKeepsHeading,
-      keeps: [
-        l10n.dataExportClearAllKeepsOther,
-        l10n.settingsClearAppDataKeepsAccount,
-      ],
-      confirmLabel: l10n.dataExportClearAllConfirmBtn,
-      cancelLabel: l10n.commonCancel,
-    );
-    if (confirmed == true && mounted) {
-      await _handleClearAll();
-    }
-  }
-
   Future<void> _handleClear(String type) async {
     // Capture providers + l10n BEFORE await to avoid accessing disposed state
     // and to keep error snackbars valid even after navigation.
@@ -508,71 +472,6 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen>
     } finally {
       safeSetState(() {
         _clearingTypes.remove(type);
-      });
-    }
-  }
-
-  Future<void> _handleClearAll() async {
-    // Track every type the user expects to be cleared so the spinner state
-    // and the actual delete pass stay in sync.
-    const types = [
-      'messages',
-      'device_metrics',
-      'environment_metrics',
-      'air_quality',
-      'power_metrics',
-      'positions',
-      'routes',
-      'traceroutes',
-      'automations',
-      'automation_log',
-    ];
-
-    final l10n = context.l10n;
-    final messagesNotifier = ref.read(messagesProvider.notifier);
-    final routesNotifier = ref.read(routesProvider.notifier);
-    final automationsNotifier = ref.read(automationsProvider.notifier);
-    final automationRepo = ref.read(automationRepositoryProvider);
-
-    safeSetState(() {
-      _clearingTypes.addAll(types);
-    });
-
-    try {
-      final storage = await ref.read(telemetryStorageProvider.future);
-      if (!mounted) return;
-
-      messagesNotifier.clearMessages();
-      await storage.clearAllData();
-      if (!mounted) return;
-
-      final routeStorage = await ref.read(routeStorageProvider.future);
-      if (!mounted) return;
-      await routeStorage.clearAllRoutes();
-      if (!mounted) return;
-      routesNotifier.refresh();
-
-      final trRepo = await ref.read(tracerouteRepositoryProvider.future);
-      if (!mounted) return;
-      await trRepo.deleteAllRuns();
-      ref.invalidate(traceRouteLogsProvider);
-
-      for (final auto in automationRepo.automations.toList()) {
-        await automationRepo.deleteAutomation(auto.id);
-        if (!mounted) return;
-      }
-      automationsNotifier.refresh();
-
-      await automationRepo.clearLog();
-      if (!mounted) return;
-
-      showSuccessSnackBar(context, l10n.dataExportAllDataCleared);
-    } catch (e) {
-      if (!mounted) return;
-      showErrorSnackBar(context, l10n.dataExportClearFailed(e.toString()));
-    } finally {
-      safeSetState(() {
-        _clearingTypes.clear();
       });
     }
   }
@@ -1124,75 +1023,6 @@ class _FormatPill extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: context.textTertiary,
-        ),
-      ),
-    );
-  }
-}
-
-/// Destructive "Clear all data" tile. Mirrors the canonical settings tile but
-/// paints a red tint + border + tappable to make the destructive intent
-/// unmistakable.
-class _ClearAllTile extends StatelessWidget {
-  final String label;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _ClearAllTile({
-    required this.label,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spacing16,
-        vertical: AppTheme.spacing2,
-      ),
-      decoration: BoxDecoration(
-        color: AppTheme.errorRed.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        border: Border.all(color: AppTheme.errorRed.withValues(alpha: 0.3)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spacing16,
-            vertical: AppTheme.spacing12,
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.delete_forever, color: AppTheme.errorRed),
-              SizedBox(width: AppTheme.spacing16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.errorRed,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spacing2),
-                    Text(
-                      subtitle,
-                      style: context.bodySmallStyle?.copyWith(
-                        color: context.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.warning_amber, color: AppTheme.errorRed, size: 20),
-            ],
-          ),
         ),
       ),
     );

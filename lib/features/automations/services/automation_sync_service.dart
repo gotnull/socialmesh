@@ -391,12 +391,15 @@ class AutomationSyncService {
         final nowMs = DateTime.now().millisecondsSinceEpoch;
 
         if (op == 'delete') {
+          // The marker replaces the whole document, so the deleted item's
+          // content does not stay in the cloud. Other devices still learn of
+          // the deletion from it.
           await collection.doc(docId).set({
             'deleted': true,
             'updated_at_ms': nowMs,
             'entity_type': entityType,
             'entity_id': entityId,
-          }, SetOptions(merge: true));
+          });
         } else {
           final payload = jsonDecode(payloadJson) as Map<String, dynamic>;
           await collection.doc(docId).set({

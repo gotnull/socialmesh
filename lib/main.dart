@@ -75,6 +75,7 @@ import 'models/tapback.dart';
 import 'models/user_profile.dart';
 import 'providers/app_badge_providers.dart';
 import 'providers/app_providers.dart';
+import 'providers/cloud_settings_restore_provider.dart';
 import 'providers/meshcore_lifecycle_provider.dart';
 import 'providers/meshcore_providers.dart';
 import 'providers/auth_providers.dart';
@@ -2037,47 +2038,11 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
         // UserProfileNotifier.build() already calls fullSync() which syncs from cloud.
         // Invalidating here causes redundant Firestore writes (batches 6, 7, 8).
 
-        AppLogging.sync('Waiting for profile future...');
-        final profile = await ref.read(userProfileProvider.future);
-        final prefs = profile?.preferences;
-
-        AppLogging.sync('Profile loaded: ${profile?.displayName}');
-        AppLogging.sync(
-          'Profile accentColorIndex: ${profile?.accentColorIndex}',
-        );
-        AppLogging.sync('Profile updatedAt: ${profile?.updatedAt}');
-        AppLogging.sync('Profile isSynced: ${profile?.isSynced}');
-
-        // Update accent color from cloud if available
-        final colorIndex = profile?.accentColorIndex;
-        AppLogging.sync('Cloud profile accentColorIndex: $colorIndex');
-        if (colorIndex != null &&
-            colorIndex >= 0 &&
-            colorIndex < AccentColors.all.length) {
-          final cloudColor = AccentColors.all[colorIndex];
-          AppLogging.sync(
-            'Setting color to: ${AccentColors.names[colorIndex]}',
-          );
-          await ref.read(accentColorProvider.notifier).setColor(cloudColor);
-          AppLogging.sync(
-            'Updated accent color from cloud: ${AccentColors.names[colorIndex]}',
-          );
-        } else {
-          AppLogging.sync(
-            'No valid accentColorIndex in profile, colorIndex=$colorIndex',
-          );
+        if (settings.cloudSettingsRestorePaused) {
+          AppLogging.sync('Cloud settings restore paused after Clear app data');
+          return;
         }
-
-        // Update theme mode from cloud preferences
-        // NOTE: We intentionally DON'T sync theme from cloud to local.
-        // Theme preference is device-specific and local storage is the source of truth.
-        // Cloud sync is only used for backup/restore scenarios, not for overwriting
-        // user's current device preference.
-        // The drawer toggle and theme settings screen both save to local AND cloud,
-        // so cloud stays in sync, but we don't let cloud override local on startup.
-
-        // Load remaining cloud preferences
-        await _loadRemainingCloudPreferences(settings, prefs);
+        await _applyCloudSettings(settings);
       }
     } catch (e) {
       AppLogging.sync('Cloud sync failed, using local settings: $e');
@@ -2113,6 +2078,59 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
     if (!mounted) return;
     if (authState != null) {
       ref.read(userPresenceServiceProvider).setOnline();
+    }
+  }
+
+  /// Apply the accent colour and settings saved to the signed-in account.
+  Future<void> _applyCloudSettings(dynamic settings) async {
+    AppLogging.sync('Waiting for profile future...');
+    final profile = await ref.read(userProfileProvider.future);
+    final prefs = profile?.preferences;
+
+    AppLogging.sync('Profile loaded: ${profile?.displayName}');
+    AppLogging.sync('Profile accentColorIndex: ${profile?.accentColorIndex}');
+    AppLogging.sync('Profile updatedAt: ${profile?.updatedAt}');
+    AppLogging.sync('Profile isSynced: ${profile?.isSynced}');
+
+    // Update accent color from cloud if available
+    final colorIndex = profile?.accentColorIndex;
+    AppLogging.sync('Cloud profile accentColorIndex: $colorIndex');
+    if (colorIndex != null &&
+        colorIndex >= 0 &&
+        colorIndex < AccentColors.all.length) {
+      final cloudColor = AccentColors.all[colorIndex];
+      AppLogging.sync('Setting color to: ${AccentColors.names[colorIndex]}');
+      await ref.read(accentColorProvider.notifier).setColor(cloudColor);
+      AppLogging.sync(
+        'Updated accent color from cloud: ${AccentColors.names[colorIndex]}',
+      );
+    } else {
+      AppLogging.sync(
+        'No valid accentColorIndex in profile, colorIndex=$colorIndex',
+      );
+    }
+
+    // Update theme mode from cloud preferences
+    // NOTE: We intentionally DON'T sync theme from cloud to local.
+    // Theme preference is device-specific and local storage is the source of truth.
+    // Cloud sync is only used for backup/restore scenarios, not for overwriting
+    // user's current device preference.
+    // The drawer toggle and theme settings screen both save to local AND cloud,
+    // so cloud stays in sync, but we don't let cloud override local on startup.
+
+    // Load remaining cloud preferences
+    await _loadRemainingCloudPreferences(settings, prefs);
+  }
+
+  /// Restore the account's saved settings once the user ends the pause that
+  /// Clear app data set.
+  Future<void> _restoreCloudSettingsNow() async {
+    try {
+      final settings = await ref.read(settingsServiceProvider.future);
+      if (await ref.read(authStateProvider.future) == null) return;
+      await _applyCloudSettings(settings);
+    } catch (e) {
+      AppLogging.sync('Restoring cloud settings failed: $e');
     }
   }
 
@@ -2276,6 +2294,13 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
 
   @override
   Widget build(BuildContext context) {
+    // Settings saved to the account come back only when the user ends the
+    // pause Clear app data set.
+    ref.listen<AsyncValue<bool>>(cloudSettingsRestoreProvider, (prev, next) {
+      if (prev?.value == true && next.value == false) {
+        _restoreCloudSettingsNow();
+      }
+    });
     // Watch auto-reconnect and live activity managers at app level
     // so they stay active regardless of which screen is shown
     ref.watch(autoReconnectManagerProvider);

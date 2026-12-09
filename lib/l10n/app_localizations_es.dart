@@ -18743,7 +18743,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsClearAppDataKeepsCloudSettings =>
-      'Los ajustes guardados en su cuenta. Vuelven la próxima vez que abra la aplicación con la sesión iniciada.';
+      'Los ajustes guardados en su cuenta. Solo vuelven si elige Restaurar ajustes en Cuenta.';
 
   @override
   String get settingsClearAppDataKeepsKeys =>
@@ -27663,9 +27663,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataExportSectionCompleteExport => 'Exportación completa';
 
   @override
-  String get dataExportSectionClearData => 'Limpiar datos';
-
-  @override
   String get dataExportAllMessages => 'Todos los mensajes';
 
   @override
@@ -27746,13 +27743,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Copia de seguridad completa de todos los datos de la aplicación';
 
   @override
-  String get dataExportClearAll => 'Borrar todo lo de esta pantalla';
-
-  @override
-  String get dataExportClearAllSubtitle =>
-      'Mensajes, telemetría, posiciones, rutas, traceroutes y automatizaciones';
-
-  @override
   String get dataExportInfoText =>
       'Los archivos exportados se pueden compartir por correo electrónico, AirDrop o guardar en Archivos. Toque el ícono de papelera para limpiar datos específicos.';
 
@@ -27785,13 +27775,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Eliminar';
 
   @override
-  String get dataExportClearAllConfirmTitle =>
-      '¿Borrar todo lo de esta pantalla?';
-
-  @override
-  String get dataExportClearAllConfirmBtn => 'Eliminar todo';
-
-  @override
   String dataExportExportFailed(String error) {
     return 'Error al exportar: $error';
   }
@@ -27803,34 +27786,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String dataExportClearFailed(String error) {
     return 'Error al limpiar los datos: $error';
   }
-
-  @override
-  String get dataExportAllDataCleared => 'Se borró todo lo de esta pantalla';
-
-  @override
-  String get dataExportClearAllIntro =>
-      'Borra estos registros de este teléfono. Mensajes, telemetría, posiciones, rutas y traceroutes se borran para la radio en uso.';
-
-  @override
-  String get dataExportClearAllItemAutomations =>
-      'Reglas de automatización y su registro de ejecución';
-
-  @override
-  String get dataExportClearAllItemMessages => 'Mensajes';
-
-  @override
-  String get dataExportClearAllItemPositions => 'Registros de posición';
-
-  @override
-  String get dataExportClearAllItemRoutes => 'Rutas y traceroutes';
-
-  @override
-  String get dataExportClearAllItemTelemetry =>
-      'Telemetría del dispositivo, del entorno, de calidad del aire y de energía';
-
-  @override
-  String get dataExportClearAllKeepsOther =>
-      'NodeDex, nodos, canales, ajustes, claves y todo lo de otras radios';
 
   @override
   String get dataExportClearAllMessages => 'todos los mensajes';
@@ -30418,6 +30373,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileDeleteConfirmLabel => 'Eliminar';
+
+  @override
+  String get profileDeleteSubscriptionTitle =>
+      'Su suscripción se seguirá cobrando';
+
+  @override
+  String get profileDeleteSubscriptionMessage =>
+      'Eliminar su cuenta no cancela su suscripción a Cloud Sync. La App Store o Google Play seguirán cobrando hasta que la cancele allí.';
+
+  @override
+  String get profileDeleteSubscriptionContinue => 'Continuar';
+
+  @override
+  String get profileDeleteSubscriptionOpenStore => 'Abrir tienda';
 
   @override
   String get scannerFilteringByUuid => 'Filtrando por UUID de Meshtastic';
@@ -42283,6 +42252,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountSubDeleteCloudDataFailed =>
       'No se pudieron eliminar todos los datos en la nube. Puede que algunos ya se hayan eliminado. Compruebe su conexión e inténtelo de nuevo.';
+
+  @override
+  String get accountSubRestoreCloudSettings => 'Restaurar ajustes';
+
+  @override
+  String get accountSubRestoreCloudSettingsSubtitle =>
+      'Recupera los ajustes guardados en su cuenta. No se restauraron después de Borrar datos de la aplicación.';
+
+  @override
+  String get accountSubRestoreCloudSettingsDone =>
+      'Restaurando los ajustes guardados en su cuenta.';
 
   @override
   String get settingsClearAllDataCloudFailed =>
