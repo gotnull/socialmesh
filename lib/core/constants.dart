@@ -417,6 +417,19 @@ class AppFeatureFlags {
     }
   }
 
+  /// Whether large windows (tablets, unfolded foldables) get the adaptive
+  /// layout: a navigation rail instead of the bottom bar, and readable-width
+  /// content. Off, every window uses the phone layout.
+  /// Set `ADAPTIVE_LAYOUT_ENABLED=true` in `.env` to enable.
+  static bool get isAdaptiveLayoutEnabled {
+    try {
+      final raw = dotenv.env['ADAPTIVE_LAYOUT_ENABLED']?.toLowerCase().trim();
+      return raw == 'true' || raw == '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Whether the Aether flight tracking feature is enabled.
   /// Set `AETHER_ENABLED=true` in `.env` to enable.
   static bool get isAetherEnabled {

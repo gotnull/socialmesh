@@ -3,6 +3,7 @@
 # Values are intentionally absent. tool/generate_client_env.dart copies only
 # these keys from the developer/release .env into the generated .env.client
 # asset without printing values.
+ADAPTIVE_LAYOUT_ENABLED
 ADMIN_DIAG_LOGGING_ENABLED
 AETHER_API_KEY
 AETHER_API_URL

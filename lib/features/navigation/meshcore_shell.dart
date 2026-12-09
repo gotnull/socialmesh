@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:socialmesh/core/logging.dart';
 
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/layout/adaptive_layout.dart';
 import '../../core/navigation.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/theme.dart';
@@ -354,48 +355,81 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
     // Determine if we should show reconnection banner
     final showReconnectionBanner = !isConnected && !isConnecting;
 
+    // Large windows get the navigation rail and readable-width content, as
+    // in the main shell. The body keeps one widget structure in every
+    // layout, so a change of layout never rebuilds the tabs.
+    final layout = AppFeatureFlags.isAdaptiveLayoutEnabled
+        ? AdaptiveLayout.compute(
+            windowSize: MediaQuery.sizeOf(context),
+            horizontalInsets: MediaQuery.paddingOf(context),
+          )
+        : null;
+    final useRail = layout?.nav == AdaptiveNav.rail;
+    final contentMaxWidth = layout?.contentMaxWidth ?? double.infinity;
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: theme.scaffoldBackgroundColor,
       drawer: _buildDrawer(context, theme),
-      body: Column(
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top status banner for disconnection/reconnection
-          if (showReconnectionBanner)
-            _buildReconnectingBanner(context, deviceName),
-          // Initial-sync progress (MO-4): thin bar that fills while the
-          // contacts/channels roster drains, then collapses. Self-hides
-          // when no sync is active.
-          const MeshCoreSyncProgressBar(),
-          // Main content. D23: when the disconnected banner is shown
-          // it consumes the system top safe-area itself (via its
-          // SafeArea wrapper). The inner per-tab `GlassScaffold`
-          // would otherwise re-pad for the status bar from
-          // `MediaQuery.padding.top`, leaving a ~50 px dark gap
-          // between the banner and the inner app bar (most visible
-          // on the disconnected Tools empty-state). Stripping
-          // `removeTop: true` here tells the inner scaffolds the top
-          // padding has already been consumed, collapsing the gap.
+          SizedBox(
+            width: useRail ? AdaptiveLayout.railWidth : 0,
+            child: useRail
+                ? _buildNavRail(context, theme, selectedIndex)
+                : null,
+          ),
           Expanded(
-            // The shell Scaffold already consumed the keyboard inset, as in
-            // the main shell; passing it on made every tab subtract it a
-            // second time and squashed lists to a sliver while typing.
-            child: MediaQuery(
-              data: MediaQuery.of(context)
-                  .removePadding(removeTop: showReconnectionBanner)
-                  .removeViewInsets(removeBottom: true),
-              child: IndexedStack(
-                index: selectedIndex,
-                children: List.generate(
-                  _navItems(context).length,
-                  (index) => _buildScreen(index),
+            child: Column(
+              children: [
+                // Top status banner for disconnection/reconnection
+                if (showReconnectionBanner)
+                  _buildReconnectingBanner(context, deviceName),
+                // Initial-sync progress (MO-4): thin bar that fills while the
+                // contacts/channels roster drains, then collapses. Self-hides
+                // when no sync is active.
+                const MeshCoreSyncProgressBar(),
+                // Main content. D23: when the disconnected banner is shown
+                // it consumes the system top safe-area itself (via its
+                // SafeArea wrapper). The inner per-tab `GlassScaffold`
+                // would otherwise re-pad for the status bar from
+                // `MediaQuery.padding.top`, leaving a ~50 px dark gap
+                // between the banner and the inner app bar (most visible
+                // on the disconnected Tools empty-state). Stripping
+                // `removeTop: true` here tells the inner scaffolds the top
+                // padding has already been consumed, collapsing the gap.
+                Expanded(
+                  // The shell Scaffold already consumed the keyboard inset, as in
+                  // the main shell; passing it on made every tab subtract it a
+                  // second time and squashed lists to a sliver while typing.
+                  child: MediaQuery(
+                    data: MediaQuery.of(context)
+                        .removePadding(removeTop: showReconnectionBanner)
+                        .removeViewInsets(removeBottom: true),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: contentMaxWidth),
+                        child: IndexedStack(
+                          index: selectedIndex,
+                          children: List.generate(
+                            _navItems(context).length,
+                            (index) => _buildScreen(index),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(context, theme, selectedIndex),
+      bottomNavigationBar: useRail
+          ? null
+          : _buildBottomNav(context, theme, selectedIndex),
     );
   }
 
@@ -532,30 +566,69 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(_navItems(context).length, (index) {
-              final item = _navItems(context)[index];
-              final isSelected = index == selected;
+            children: List.generate(
+              _navItems(context).length,
+              (index) => _buildNavTab(context, index, selected),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-              return MeshCoreNavBarItem(
-                icon: isSelected ? item.activeIcon : item.icon,
-                label: item.label,
-                isSelected: isSelected,
-                onTap: () {
-                  // Guard against tap-up events that fire after the
-                  // shell element has been disposed (e.g. user tapped
-                  // a nav tab the same frame Disconnect tore the
-                  // shell down). Crashlytics issue 5f6578e8 traced
-                  // here: `setIndex` triggered a Riverpod
-                  // notification on the build watch at line 282,
-                  // hitting a defunct ConsumerStatefulElement and
-                  // failing the framework
-                  // `_lifecycleState != defunct` assertion.
-                  if (!mounted) return;
-                  ref.haptics.tabChange();
-                  ref.read(meshCoreShellIndexProvider.notifier).setIndex(index);
-                },
-              );
-            }),
+  Widget _buildNavTab(BuildContext context, int index, int selected) {
+    final item = _navItems(context)[index];
+    final isSelected = index == selected;
+    return MeshCoreNavBarItem(
+      icon: isSelected ? item.activeIcon : item.icon,
+      label: item.label,
+      isSelected: isSelected,
+      onTap: () {
+        // Guard against tap-up events that fire after the
+        // shell element has been disposed (e.g. user tapped
+        // a nav tab the same frame Disconnect tore the
+        // shell down). Crashlytics issue 5f6578e8 traced
+        // here: `setIndex` triggered a Riverpod
+        // notification on the build watch at line 282,
+        // hitting a defunct ConsumerStatefulElement and
+        // failing the framework
+        // `_lifecycleState != defunct` assertion.
+        if (!mounted) return;
+        ref.haptics.tabChange();
+        ref.read(meshCoreShellIndexProvider.notifier).setIndex(index);
+      },
+    );
+  }
+
+  // The navigation rail used on large windows: the bottom bar's tabs
+  // stacked down the leading edge.
+  Widget _buildNavRail(BuildContext context, ThemeData theme, int selected) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        border: Border(
+          right: BorderSide(
+            color: theme.dividerColor.withValues(
+              alpha: theme.brightness == Brightness.dark ? 0.1 : 0.2,
+            ),
+          ),
+        ),
+      ),
+      child: SafeArea(
+        right: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.spacing8,
+            vertical: AppTheme.spacing8,
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < _navItems(context).length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
+                  child: _buildNavTab(context, i, selected),
+                ),
+            ],
           ),
         ),
       ),

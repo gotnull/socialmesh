@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+import 'package:flutter/widgets.dart' show IndexedStack;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/core/layout/adaptive_layout.dart';
+import 'package:socialmesh/core/widgets/countdown_banner.dart';
+import 'package:socialmesh/features/meshcore/widgets/meshcore_shell_nav_bar_item.dart';
+import 'package:socialmesh/features/navigation/widgets/nav_bar_item.dart';
+import 'package:socialmesh/features/nodes/nodes_screen.dart';
+
+import '../support/layout_checks.dart';
+import '../support/shell_fixture.dart';
+import '../support/viewports.dart';
+
+// MainShell with the adaptive layout switched on (docs/research/adaptive-ui/
+// README.md, C1): the rail on large windows, the bottom bar on phones,
+// readable-width content, and the open tab kept across layout changes.
+
+Viewport _viewport(String name) =>
+    allViewports.firstWhere((v) => v.name == name);
+
+final _phone = _viewport('iPhone SE portrait');
+final _wide = _viewport('iPad Air 11 landscape');
+final _tall = _viewport('iPad Air 11 portrait');
+
+// Navigation items sit in the rail when every one starts inside the rail's
+// width, and in the bottom bar when every one sits in the window's bottom
+// band.
+bool _inRail(WidgetTester tester, [Type item = NavBarItem]) => tester
+    .widgetList(find.byType(item))
+    .map((w) => tester.getRect(find.byWidget(w)))
+    .every((r) => r.right <= AdaptiveLayout.railWidth);
+
+bool _inBottomBar(WidgetTester tester, Viewport v, [Type item = NavBarItem]) =>
+    tester
+        .widgetList(find.byType(item))
+        .map((w) => tester.getRect(find.byWidget(w)))
+        .every((r) => r.top >= v.size.height - 120);
+
+Future<void> _resize(WidgetTester tester, Viewport v) async {
+  v.applyTo(tester);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  testWidgets('a large window shows the rail instead of the bottom bar', (
+    tester,
+  ) async {
+    _wide.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    expect(find.byType(NavBarItem), findsNWidgets(4));
+    expect(_inRail(tester), isTrue);
+    await unmountShell(tester);
+  });
+
+  testWidgets('a phone keeps the bottom bar with the switch on', (
+    tester,
+  ) async {
+    _phone.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    expect(_inBottomBar(tester, _phone), isTrue);
+    await unmountShell(tester);
+  });
+
+  testWidgets('with the switch off a large window keeps the bottom bar', (
+    tester,
+  ) async {
+    _wide.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes());
+    expect(_inBottomBar(tester, _wide), isTrue);
+    await unmountShell(tester);
+  });
+
+  // T0: the open tab's State survives every change of layout.
+  testWidgets('the open tab keeps its state when the layout changes', (
+    tester,
+  ) async {
+    _wide.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    final original = tester.state(find.byType(NodesScreen));
+
+    await _resize(tester, _phone);
+    expect(_inBottomBar(tester, _phone), isTrue);
+    expect(identical(tester.state(find.byType(NodesScreen)), original), isTrue);
+
+    await _resize(tester, _wide);
+    expect(_inRail(tester), isTrue);
+    expect(identical(tester.state(find.byType(NodesScreen)), original), isTrue);
+    await unmountShell(tester);
+  });
+
+  // CB1: the countdown banner shows in both layouts.
+  for (final v in [_phone, _wide]) {
+    testWidgets('the countdown banner shows on $v', (tester) async {
+      v.applyTo(tester);
+      await pumpMainShell(
+        tester,
+        nodes: fixtureNodes(),
+        countdowns: true,
+        adaptiveLayout: true,
+      );
+      expect(find.byType(CountdownBanner), findsOneWidget);
+      await unmountShell(tester);
+    });
+  }
+
+  testWidgets('a tall large window caps content at the readable width', (
+    tester,
+  ) async {
+    _tall.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    expect(_inBottomBar(tester, _tall), isTrue);
+    expect(
+      tester.getSize(find.byType(NodesScreen)).width,
+      AdaptiveLayout.readableMaxWidth,
+    );
+    await unmountShell(tester);
+  });
+
+  testWidgets('a phone uses the full width', (tester) async {
+    _phone.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    expect(tester.getSize(find.byType(NodesScreen)).width, _phone.size.width);
+    await unmountShell(tester);
+  });
+
+  // G2 for the adaptive layout: every large window lays out without errors.
+  group('large windows lay out without errors', () {
+    for (final v in largeViewports) {
+      testWidgets('$v', (tester) async {
+        v.applyTo(tester);
+        final errors = await captureLayoutErrors(
+          () => pumpMainShell(
+            tester,
+            nodes: fixtureNodes(),
+            adaptiveLayout: true,
+          ),
+        );
+        expect(summariseErrors(errors), isEmpty);
+        await unmountShell(tester);
+      });
+    }
+  });
+  group('MeshCoreShell', () {
+    testWidgets('a large window shows the rail', (tester) async {
+      _wide.applyTo(tester);
+      await pumpMeshCoreShell(tester, adaptiveLayout: true);
+      expect(_inRail(tester, MeshCoreNavBarItem), isTrue);
+      await unmountShell(tester);
+    });
+
+    testWidgets('a phone keeps the bottom bar', (tester) async {
+      _phone.applyTo(tester);
+      await pumpMeshCoreShell(tester, adaptiveLayout: true);
+      expect(_inBottomBar(tester, _phone, MeshCoreNavBarItem), isTrue);
+      await unmountShell(tester);
+    });
+
+    testWidgets('the tabs keep their state when the layout changes', (
+      tester,
+    ) async {
+      _wide.applyTo(tester);
+      await pumpMeshCoreShell(tester, adaptiveLayout: true);
+      final tabs = find.byType(IndexedStack);
+      final original = tester.element(tabs);
+
+      await _resize(tester, _phone);
+      expect(_inBottomBar(tester, _phone, MeshCoreNavBarItem), isTrue);
+      expect(identical(tester.element(tabs), original), isTrue);
+
+      await _resize(tester, _wide);
+      expect(identical(tester.element(tabs), original), isTrue);
+      await unmountShell(tester);
+    });
+
+    testWidgets('a tall large window caps content at the readable width', (
+      tester,
+    ) async {
+      _tall.applyTo(tester);
+      await pumpMeshCoreShell(tester, adaptiveLayout: true);
+      expect(
+        tester.getSize(find.byType(IndexedStack)).width,
+        AdaptiveLayout.readableMaxWidth,
+      );
+      await unmountShell(tester);
+    });
+
+    group('large windows lay out without errors', () {
+      for (final v in largeViewports) {
+        testWidgets('$v', (tester) async {
+          v.applyTo(tester);
+          final errors = await captureLayoutErrors(
+            () => pumpMeshCoreShell(tester, adaptiveLayout: true),
+          );
+          expect(summariseErrors(errors), isEmpty);
+          await unmountShell(tester);
+        });
+      }
+    });
+  });
+}

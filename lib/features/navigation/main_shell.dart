@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 // lint-allow: scaffold - navigation shell root scaffold with drawer and bottom nav
 import '../../core/constants.dart';
+import '../../core/layout/adaptive_layout.dart';
 import '../../core/logging.dart';
 import '../../core/navigation.dart';
 import '../incidents/providers/mesh_incident_providers.dart';
@@ -732,6 +733,19 @@ class _MainShellState extends ConsumerState<MainShell> {
     // Either banner occupying the top means the content drops its own top inset.
     final topInsetOwnedByBanner = _bannerActuallyVisible || showHelpBanner;
 
+    // Large windows get the navigation rail and readable-width content;
+    // AdaptiveLayout decides from the window size, never the keyboard. The
+    // body keeps one widget structure in every layout, so a change of
+    // layout never rebuilds the open tab.
+    final layout = AppFeatureFlags.isAdaptiveLayoutEnabled
+        ? AdaptiveLayout.compute(
+            windowSize: MediaQuery.sizeOf(context),
+            horizontalInsets: MediaQuery.paddingOf(context),
+          )
+        : null;
+    final useRail = layout?.nav == AdaptiveNav.rail;
+    final contentMaxWidth = layout?.contentMaxWidth ?? double.infinity;
+
     return Scaffold(
       key: _scaffoldKey,
       drawer: const _MainDrawer(),
@@ -746,184 +760,330 @@ class _MainShellState extends ConsumerState<MainShell> {
           ref.read(drawerEditModeProvider.notifier).exit();
         }
       },
-      body: Column(
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Reconnection status banner - sits above content when
-          // disconnected after having paired before. Always in the tree
-          // so it can animate in/out; visibility is driven by [visible].
-          TopStatusBanner(
-            autoReconnectState: autoReconnectState,
-            autoReconnectEnabled: autoReconnectEnabled,
-            visible: showReconnectionBanner,
-            onVisibilityChanged: (visible) {
-              if (mounted && visible != _bannerActuallyVisible) {
-                setState(() => _bannerActuallyVisible = visible);
-              }
-            },
-            onRetry: () {
-              ref
-                  .read(deviceConnectionProvider.notifier)
-                  .startBackgroundConnection();
-            },
-            onGoToScanner: () {
-              // setNeedsScanner triggers the existing home `_AppRouter`
-              // to rebuild and render ScannerScreen via
-              // `appShellProvider`. Pop any screens stacked on top of
-              // the AppRouter so the user actually sees it.
-              // `pushNamedAndRemoveUntil('/app', ...)` would create a
-              // SECOND AppRouter on top of the persistent home route
-              // - the two AppRouters then diverge as state changes
-              // and the one on top is stuck on stale state.
-              ref.read(appInitProvider.notifier).setNeedsScanner();
-              final nav = navigatorKey.currentState;
-              if (nav != null) {
-                AppLogging.connection(
-                  'RECONNECT_CANCEL_ROUTE_POP_TO_ROOT source=banner '
-                  'method=popUntil(isFirst)',
-                );
-                nav.popUntil((route) => route.isFirst);
-              } else {
-                AppLogging.connection(
-                  'RECONNECT_CANCEL_ROUTE_POP_TO_ROOT source=banner '
-                  'method=local_fallback (navigatorKey.currentState=null)',
-                );
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              }
-            },
-            deviceState: deviceState,
+          SizedBox(
+            width: useRail ? AdaptiveLayout.railWidth : 0,
+            child: useRail ? _buildNavRail(l10n, theme) : null,
           ),
-
-          // Incident Mode global help banner. Self-gating: renders nothing
-          // unless there is at least one active trusted help request (and the
-          // Incident Mode flags are on). Tapping opens the responder inbox.
-          // When the reconnection banner is visible it owns the status-bar
-          // inset and the help banner stacks beneath it; otherwise the help
-          // banner is topmost and consumes the inset itself.
-          IncidentHelpBanner(applyTopInset: !_bannerActuallyVisible),
-
-          // Main content (fills remaining space below banner)
-          // Users can fully interact with cached data while
-          // reconnecting - app bars, drawers, and nav all work.
           Expanded(
-            // Smoothly transition the top inset as the banner animates
-            // in/out so the app bar doesn't jump when safe-area padding
-            // is restored. Duration & curve match TopStatusBanner's
-            // AnimationController so they stay in visual sync.
-            child: AnimatedPadding(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              padding: EdgeInsets.only(
-                top: topInsetOwnedByBanner
-                    ? 0.0
-                    : MediaQuery.of(context).padding.top,
-              ),
-              child: MediaQuery(
-                // Always strip the framework-level top inset - we
-                // manage it ourselves via the AnimatedPadding above.
-                // The shell Scaffold already consumed the keyboard inset.
-                // Do not restore it from the context above that Scaffold.
-                data: MediaQuery.of(context)
-                    .removePadding(removeTop: true)
-                    .removeViewInsets(removeBottom: true),
-                child: Stack(
-                  children: [
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      transitionBuilder: (child, animation) {
-                        return FadeTransition(
-                          opacity: animation,
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0, 0.02),
-                              end: Offset.zero,
-                            ).animate(animation),
-                            child: child,
+            child: Column(
+              children: [
+                // Reconnection status banner - sits above content when
+                // disconnected after having paired before. Always in the tree
+                // so it can animate in/out; visibility is driven by [visible].
+                TopStatusBanner(
+                  autoReconnectState: autoReconnectState,
+                  autoReconnectEnabled: autoReconnectEnabled,
+                  visible: showReconnectionBanner,
+                  onVisibilityChanged: (visible) {
+                    if (mounted && visible != _bannerActuallyVisible) {
+                      setState(() => _bannerActuallyVisible = visible);
+                    }
+                  },
+                  onRetry: () {
+                    ref
+                        .read(deviceConnectionProvider.notifier)
+                        .startBackgroundConnection();
+                  },
+                  onGoToScanner: () {
+                    // setNeedsScanner triggers the existing home `_AppRouter`
+                    // to rebuild and render ScannerScreen via
+                    // `appShellProvider`. Pop any screens stacked on top of
+                    // the AppRouter so the user actually sees it.
+                    // `pushNamedAndRemoveUntil('/app', ...)` would create a
+                    // SECOND AppRouter on top of the persistent home route
+                    // - the two AppRouters then diverge as state changes
+                    // and the one on top is stuck on stale state.
+                    ref.read(appInitProvider.notifier).setNeedsScanner();
+                    final nav = navigatorKey.currentState;
+                    if (nav != null) {
+                      AppLogging.connection(
+                        'RECONNECT_CANCEL_ROUTE_POP_TO_ROOT source=banner '
+                        'method=popUntil(isFirst)',
+                      );
+                      nav.popUntil((route) => route.isFirst);
+                    } else {
+                      AppLogging.connection(
+                        'RECONNECT_CANCEL_ROUTE_POP_TO_ROOT source=banner '
+                        'method=local_fallback (navigatorKey.currentState=null)',
+                      );
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    }
+                  },
+                  deviceState: deviceState,
+                ),
+
+                // Incident Mode global help banner. Self-gating: renders nothing
+                // unless there is at least one active trusted help request (and the
+                // Incident Mode flags are on). Tapping opens the responder inbox.
+                // When the reconnection banner is visible it owns the status-bar
+                // inset and the help banner stacks beneath it; otherwise the help
+                // banner is topmost and consumes the inset itself.
+                IncidentHelpBanner(applyTopInset: !_bannerActuallyVisible),
+
+                // Main content (fills remaining space below banner)
+                // Users can fully interact with cached data while
+                // reconnecting - app bars, drawers, and nav all work.
+                Expanded(
+                  // Smoothly transition the top inset as the banner animates
+                  // in/out so the app bar doesn't jump when safe-area padding
+                  // is restored. Duration & curve match TopStatusBanner's
+                  // AnimationController so they stay in visual sync.
+                  child: AnimatedPadding(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                    padding: EdgeInsets.only(
+                      top: topInsetOwnedByBanner
+                          ? 0.0
+                          : MediaQuery.of(context).padding.top,
+                    ),
+                    child: MediaQuery(
+                      // Always strip the framework-level top inset - we
+                      // manage it ourselves via the AnimatedPadding above.
+                      // The shell Scaffold already consumed the keyboard inset.
+                      // Do not restore it from the context above that Scaffold.
+                      data: MediaQuery.of(context)
+                          .removePadding(removeTop: true)
+                          .removeViewInsets(removeBottom: true),
+                      child: Stack(
+                        children: [
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.02),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: KeyedSubtree(
+                              key: ValueKey(
+                                'main_${ref.watch(mainShellIndexProvider)}',
+                              ),
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: contentMaxWidth,
+                                  ),
+                                  child: _buildScreen(
+                                    ref.watch(mainShellIndexProvider),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        );
-                      },
-                      child: KeyedSubtree(
-                        key: ValueKey(
-                          'main_${ref.watch(mainShellIndexProvider)}',
-                        ),
-                        child: _buildScreen(ref.watch(mainShellIndexProvider)),
+                          // Aether flight match floating overlay - flush to bottom
+                          if (AppFeatureFlags.isAetherEnabled)
+                            const Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: AetherFlightDetectedOverlay(),
+                            ),
+                          // Bottom-nav reorder banner. Renders here, INSIDE
+                          // the body Stack, so its transparent top edge
+                          // reveals actual body content underneath - which
+                          // is the only way to get the chip-row-style soft
+                          // fade in a Scaffold without `extendBody: true`
+                          // (the bottomNavigationBar slot has no body
+                          // content behind it, so placing the banner
+                          // there paints onto an empty region and the
+                          // fade is invisible). The banner sits flush
+                          // with the bottom of the body area, which is
+                          // directly above the bottom-nav row's top edge.
+                          if (!useRail && ref.watch(bottomNavEditModeProvider))
+                            const Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: _BottomNavEditBanner(),
+                            ),
+                        ],
                       ),
                     ),
-                    // Aether flight match floating overlay - flush to bottom
-                    if (AppFeatureFlags.isAetherEnabled)
-                      const Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: AetherFlightDetectedOverlay(),
-                      ),
-                    // Bottom-nav reorder banner. Renders here, INSIDE
-                    // the body Stack, so its transparent top edge
-                    // reveals actual body content underneath - which
-                    // is the only way to get the chip-row-style soft
-                    // fade in a Scaffold without `extendBody: true`
-                    // (the bottomNavigationBar slot has no body
-                    // content behind it, so placing the banner
-                    // there paints onto an empty region and the
-                    // fade is invisible). The banner sits flush
-                    // with the bottom of the body area, which is
-                    // directly above the bottom-nav row's top edge.
-                    if (ref.watch(bottomNavEditModeProvider))
-                      const Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: _BottomNavEditBanner(),
-                      ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Global countdown banner - sits just above the bottom nav bar
-          // so it is visible regardless of which tab/screen is active
-          // without obstructing app bar content (search fields, filters, etc.).
-          if (ref.watch(hasActiveCountdownsProvider)) const CountdownBanner(),
-          // NOTE: The reorder edit-mode banner used to live HERE in
-          // the bottomNavigationBar Column, but the bottomNavigationBar
-          // slot has no body content behind it, so the banner's
-          // transparent top edge couldn't fade into anything visible.
-          // It now renders inside the body Stack (search for
-          // `_BottomNavEditBanner` above), positioned at the bottom
-          // of the body area, where the body's own painted content
-          // shows through the fade.
-          Container(
-            decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
-              border: Border(
-                top: BorderSide(
-                  color: theme.dividerColor.withValues(
-                    alpha: theme.brightness == Brightness.dark ? 0.1 : 0.2,
+      // With the rail, the bottom slot holds only the countdown banner, so
+      // it stays visible in both layouts.
+      bottomNavigationBar: useRail
+          ? (ref.watch(hasActiveCountdownsProvider)
+                ? const SafeArea(top: false, child: CountdownBanner())
+                : null)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Global countdown banner - sits just above the bottom nav bar
+                // so it is visible regardless of which tab/screen is active
+                // without obstructing app bar content (search fields, filters, etc.).
+                if (ref.watch(hasActiveCountdownsProvider))
+                  const CountdownBanner(),
+                // NOTE: The reorder edit-mode banner used to live HERE in
+                // the bottomNavigationBar Column, but the bottomNavigationBar
+                // slot has no body content behind it, so the banner's
+                // transparent top edge couldn't fade into anything visible.
+                // It now renders inside the body Stack (search for
+                // `_BottomNavEditBanner` above), positioned at the bottom
+                // of the body area, where the body's own painted content
+                // shows through the fade.
+                Container(
+                  decoration: BoxDecoration(
+                    color: theme.scaffoldBackgroundColor,
+                    border: Border(
+                      top: BorderSide(
+                        color: theme.dividerColor.withValues(
+                          alpha: theme.brightness == Brightness.dark
+                              ? 0.1
+                              : 0.2,
+                        ),
+                      ),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.darkBackground.withValues(alpha: 0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, -2),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.darkBackground.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child: _buildBottomNavRow(l10n),
+                    ),
+                  ),
                 ),
               ],
             ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: _buildBottomNavRow(l10n),
-              ),
+    );
+  }
+
+  // Builds the NavBarItem widget for a tab at the given physical
+  // position. The same widget renders in both modes so the visual
+  // identity is preserved across the edit transition.
+  Widget _buildNavTab({
+    required int physicalPosition,
+    required List<String> resolvedOrder,
+    required Map<String, NavItem> navItemsById,
+    required bool editMode,
+    required int currentLogicalIndex,
+  }) {
+    final tabId = resolvedOrder[physicalPosition];
+    final item = navItemsById[tabId];
+    if (item == null) {
+      // Unknown id (shouldn't happen because the provider already
+      // reconciles against the default set, but be defensive
+      // against future Phase 2 tab additions colliding with an
+      // older render path).
+      return const SizedBox.shrink();
+    }
+    final logicalIndex = _logicalIndexForId(tabId);
+    final isSelected = currentLogicalIndex == logicalIndex;
+
+    // Badge wiring stays keyed off the LOGICAL tab identity so a
+    // reorder never swaps badges between tabs.
+    int badgeCount = 0;
+    if (tabId == bottomTabIdMessages) {
+      badgeCount = ref.watch(unreadMessagesCountProvider);
+    } else if (tabId == bottomTabIdNodes) {
+      final hideBadge =
+          ref.watch(settingsServiceProvider).value?.hideNewNodesBadge ?? false;
+      badgeCount = hideBadge ? 0 : ref.watch(newNodesCountProvider);
+    }
+
+    return NavBarItem(
+      icon: isSelected ? item.activeIcon : item.icon,
+      label: item.label,
+      isSelected: isSelected,
+      badgeCount: badgeCount,
+      showWarningBadge: false,
+      showReconnectingBadge: false,
+      onTap: () {
+        ref.haptics.tabChange();
+        // Tap in edit mode performs BOTH actions: exit edit mode
+        // and select the tapped tab. Guarantees a single-tap exit
+        // path so the user never gets stuck.
+        if (editMode) {
+          ref.read(bottomNavEditModeProvider.notifier).exit();
+        }
+        if (logicalIndex == 2) {
+          ref.read(newNodesCountProvider.notifier).reset();
+        }
+        if (logicalIndex == 0) {
+          // Tapping Messages with unread jumps straight to the sub-tab
+          // holding it. DMs (Contacts) take priority over channels since
+          // they are addressed to the user personally. Set before
+          // setIndex so a fresh container build sees the pending request.
+          if (ref.read(hasUnreadDmProvider)) {
+            ref.read(messagesSubtabRequestProvider.notifier).request(0);
+          } else if (ref.read(hasUnreadChannelProvider)) {
+            ref.read(messagesSubtabRequestProvider.notifier).request(1);
+          }
+        }
+        ref.read(mainShellIndexProvider.notifier).setIndex(logicalIndex);
+      },
+    );
+  }
+
+  // The navigation rail used on large windows: the bottom bar's tabs, in the
+  // same order and with the same badges, stacked down the leading edge.
+  // Reordering stays a bottom-bar gesture.
+  Widget _buildNavRail(AppLocalizations l10n, ThemeData theme) {
+    final navItemsById = _buildNavItemsById(l10n);
+    final resolvedOrder =
+        ref.watch(bottomTabOrderProvider).value ?? defaultBottomTabOrder;
+    final currentLogicalIndex = ref.watch(mainShellIndexProvider);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        border: Border(
+          right: BorderSide(
+            color: theme.dividerColor.withValues(
+              alpha: theme.brightness == Brightness.dark ? 0.1 : 0.2,
             ),
           ),
-        ],
+        ),
+      ),
+      child: SafeArea(
+        right: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.spacing8,
+            vertical: AppTheme.spacing8,
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < resolvedOrder.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
+                  child: _buildNavTab(
+                    physicalPosition: i,
+                    resolvedOrder: resolvedOrder,
+                    navItemsById: navItemsById,
+                    editMode: false,
+                    currentLogicalIndex: currentLogicalIndex,
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -935,67 +1095,13 @@ class _MainShellState extends ConsumerState<MainShell> {
     final editMode = ref.watch(bottomNavEditModeProvider);
     final currentLogicalIndex = ref.watch(mainShellIndexProvider);
 
-    // Builds the NavBarItem widget for a tab at the given physical
-    // position. The same widget renders in both modes so the visual
-    // identity is preserved across the edit transition.
-    Widget buildTab(int physicalPosition) {
-      final tabId = resolvedOrder[physicalPosition];
-      final item = navItemsById[tabId];
-      if (item == null) {
-        // Unknown id (shouldn't happen because the provider already
-        // reconciles against the default set, but be defensive
-        // against future Phase 2 tab additions colliding with an
-        // older render path).
-        return const SizedBox.shrink();
-      }
-      final logicalIndex = _logicalIndexForId(tabId);
-      final isSelected = currentLogicalIndex == logicalIndex;
-
-      // Badge wiring stays keyed off the LOGICAL tab identity so a
-      // reorder never swaps badges between tabs.
-      int badgeCount = 0;
-      if (tabId == bottomTabIdMessages) {
-        badgeCount = ref.watch(unreadMessagesCountProvider);
-      } else if (tabId == bottomTabIdNodes) {
-        final hideBadge =
-            ref.watch(settingsServiceProvider).value?.hideNewNodesBadge ??
-            false;
-        badgeCount = hideBadge ? 0 : ref.watch(newNodesCountProvider);
-      }
-
-      return NavBarItem(
-        icon: isSelected ? item.activeIcon : item.icon,
-        label: item.label,
-        isSelected: isSelected,
-        badgeCount: badgeCount,
-        showWarningBadge: false,
-        showReconnectingBadge: false,
-        onTap: () {
-          ref.haptics.tabChange();
-          // Tap in edit mode performs BOTH actions: exit edit mode
-          // and select the tapped tab. Guarantees a single-tap exit
-          // path so the user never gets stuck.
-          if (editMode) {
-            ref.read(bottomNavEditModeProvider.notifier).exit();
-          }
-          if (logicalIndex == 2) {
-            ref.read(newNodesCountProvider.notifier).reset();
-          }
-          if (logicalIndex == 0) {
-            // Tapping Messages with unread jumps straight to the sub-tab
-            // holding it. DMs (Contacts) take priority over channels since
-            // they are addressed to the user personally. Set before
-            // setIndex so a fresh container build sees the pending request.
-            if (ref.read(hasUnreadDmProvider)) {
-              ref.read(messagesSubtabRequestProvider.notifier).request(0);
-            } else if (ref.read(hasUnreadChannelProvider)) {
-              ref.read(messagesSubtabRequestProvider.notifier).request(1);
-            }
-          }
-          ref.read(mainShellIndexProvider.notifier).setIndex(logicalIndex);
-        },
-      );
-    }
+    Widget buildTab(int physicalPosition) => _buildNavTab(
+      physicalPosition: physicalPosition,
+      resolvedOrder: resolvedOrder,
+      navItemsById: navItemsById,
+      editMode: editMode,
+      currentLogicalIndex: currentLogicalIndex,
+    );
 
     if (!editMode) {
       // Non-edit mode keeps the canonical `Row(Expanded NavBarItem)`

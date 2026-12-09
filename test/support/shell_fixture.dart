@@ -154,9 +154,11 @@ void _disposeOwned() {
   _owned = null;
 }
 
-Future<SettingsService> _freshSettings() async {
+Future<SettingsService> _freshSettings({bool adaptiveLayout = false}) async {
   SharedPreferences.setMockInitialValues({});
-  dotenv.loadFromString(envString: 'AETHER_ENABLED=false');
+  dotenv.loadFromString(
+    envString: 'AETHER_ENABLED=false\nADAPTIVE_LAYOUT_ENABLED=$adaptiveLayout',
+  );
   final settings = SettingsService();
   await settings.init();
   return settings;
@@ -197,12 +199,14 @@ Future<void> pumpMainShell(
   Map<int, MeshNode> nodes = const {},
   int landingTab = MainShellTab.nodes,
   bool connected = true,
+  bool countdowns = false,
+  bool adaptiveLayout = false,
   Brightness brightness = Brightness.dark,
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
 }) async {
   await loadAppFonts(tester);
-  final settings = await _freshSettings();
+  final settings = await _freshSettings(adaptiveLayout: adaptiveLayout);
 
   final container = ProviderContainer(
     overrides: [
@@ -225,7 +229,7 @@ Future<void> pumpMainShell(
       firestoreConfigWatcherProvider.overrideWith((ref) => Stream.empty()),
       clientNotificationStreamProvider.overrideWith((ref) => Stream.empty()),
       activeHelpRequestsProvider.overrideWith((ref) async => []),
-      hasActiveCountdownsProvider.overrideWithValue(false),
+      hasActiveCountdownsProvider.overrideWithValue(countdowns),
       nodesProvider.overrideWith(() => _Nodes(nodes)),
       mainShellIndexProvider.overrideWith(() => _Tab(landingTab)),
       myNodeNumProvider.overrideWith(_MyNode.new),
@@ -258,11 +262,12 @@ Future<void> pumpMainShell(
 /// second. All four tabs are mounted, as in the app (IndexedStack).
 Future<void> pumpMeshCoreShell(
   WidgetTester tester, {
+  bool adaptiveLayout = false,
   Brightness brightness = Brightness.dark,
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
 }) async {
   await loadAppFonts(tester);
-  final settings = await _freshSettings();
+  final settings = await _freshSettings(adaptiveLayout: adaptiveLayout);
 
   final container = ProviderContainer(
     overrides: [
