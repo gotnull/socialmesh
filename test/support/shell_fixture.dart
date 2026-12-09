@@ -6,14 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/core/accessibility_theme_adapter.dart';
+import 'package:socialmesh/core/routing/tagged_route_observer.dart';
 import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/core/transport.dart';
 import 'package:socialmesh/features/incidents/providers/mesh_incident_providers.dart';
 import 'package:socialmesh/features/navigation/main_shell.dart';
 import 'package:socialmesh/features/navigation/meshcore_shell.dart';
 import 'package:socialmesh/features/nodedex/providers/node_groups_provider.dart';
-import 'package:socialmesh/features/nodes/node_detail_route_observer.dart';
-import 'package:socialmesh/features/nodes/nodes_pane_providers.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 import 'package:socialmesh/models/accessibility_preferences.dart';
 import 'package:socialmesh/models/mesh_models.dart';
@@ -21,6 +20,7 @@ import 'package:socialmesh/models/subscription_models.dart';
 import 'package:socialmesh/providers/accessibility_providers.dart';
 import 'package:socialmesh/providers/app_providers.dart';
 import 'package:socialmesh/providers/connection_providers.dart';
+import 'package:socialmesh/providers/open_routes_providers.dart';
 import 'package:socialmesh/providers/countdown_providers.dart';
 import 'package:socialmesh/providers/mesh_explorer_providers.dart';
 import 'package:socialmesh/providers/presence_providers.dart';
@@ -258,11 +258,11 @@ Future<void> pumpMainShell(
       child: _app(const MainShell(), brightness, accessibility, locale, [
         // As in the app root: lets the node list's detail pane see which
         // nodes are open full screen.
-        NodeDetailRouteObserver(
-          onOpened: (n) =>
-              container.read(openNodeDetailRoutesProvider.notifier).opened(n),
-          onClosed: (n) =>
-              container.read(openNodeDetailRoutesProvider.notifier).closed(n),
+        TaggedRouteObserver(
+          onOpened: (name) =>
+              container.read(openTaggedRoutesProvider.notifier).opened(name),
+          onClosed: (name) =>
+              container.read(openTaggedRoutesProvider.notifier).closed(name),
         ),
       ]),
     ),

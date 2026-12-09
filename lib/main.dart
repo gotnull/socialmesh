@@ -58,11 +58,10 @@ import 'core/widgets/gradient_border_container.dart';
 import 'core/routing/conversation_routes.dart';
 import 'core/routing/notification_routes.dart';
 import 'core/routing/route_guard.dart';
+import 'core/routing/tagged_route_observer.dart';
 import 'features/device/firmware_update_screen.dart';
 import 'features/meshcore/screens/meshcore_nodes_screen.dart';
 import 'features/nodes/node_detail_screen.dart';
-import 'features/nodes/node_detail_route_observer.dart';
-import 'features/nodes/nodes_pane_providers.dart';
 import 'features/pet/screens/pet_home_screen.dart';
 import 'features/tak/providers/tak_providers.dart';
 import 'features/tak/screens/tak_event_detail_screen.dart';
@@ -72,6 +71,7 @@ import 'providers/splash_mesh_provider.dart';
 import 'providers/connection_providers.dart' as conn;
 import 'providers/lifecycle_command_provider.dart';
 import 'providers/locale_provider.dart';
+import 'providers/open_routes_providers.dart';
 import 'models/canned_response.dart';
 import 'models/tapback.dart';
 import 'models/user_profile.dart';
@@ -2408,11 +2408,11 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
         navigatorObservers: [
           _KeyboardDismissObserver(),
           _DelegatingAnalyticsObserver(ref),
-          NodeDetailRouteObserver(
-            onOpened: (nodeNum) =>
-                ref.read(openNodeDetailRoutesProvider.notifier).opened(nodeNum),
-            onClosed: (nodeNum) =>
-                ref.read(openNodeDetailRoutesProvider.notifier).closed(nodeNum),
+          TaggedRouteObserver(
+            onOpened: (name) =>
+                ref.read(openTaggedRoutesProvider.notifier).opened(name),
+            onClosed: (name) =>
+                ref.read(openTaggedRoutesProvider.notifier).closed(name),
           ),
         ],
         home: const _AppRouter(),

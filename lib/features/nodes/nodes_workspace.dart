@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/layout/adaptive_layout_scope.dart';
+import '../../core/routing/notification_routes.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/open_routes_providers.dart';
 import 'node_detail_screen.dart';
 import 'nodes_pane_providers.dart';
 import 'nodes_screen.dart';
@@ -77,8 +79,11 @@ class _NodesWorkspaceState extends ConsumerState<NodesWorkspace>
     if (picked == null) {
       return const NodesPaneEmptyState(openFullScreen: false);
     }
-    final openFullScreen =
-        (ref.watch(openNodeDetailRoutesProvider)[picked] ?? 0) > 0;
+    final openFullScreen = ref.watch(
+      openTaggedRoutesProvider.select(
+        (open) => open.containsKey(nodeDetailRouteName(picked)),
+      ),
+    );
     if (openFullScreen) {
       return const NodesPaneEmptyState(openFullScreen: true);
     }
@@ -96,7 +101,11 @@ class _NodesWorkspaceState extends ConsumerState<NodesWorkspace>
 
   void _openFullScreen(int nodeNum) {
     if (!mounted) return;
-    if ((ref.read(openNodeDetailRoutesProvider)[nodeNum] ?? 0) > 0) return;
+    if (ref
+        .read(openTaggedRoutesProvider)
+        .containsKey(nodeDetailRouteName(nodeNum))) {
+      return;
+    }
     final node = ref.read(nodesProvider)[nodeNum];
     if (node == null) return;
     showNodeDetails(context, node, nodeNum == ref.read(myNodeNumProvider));
