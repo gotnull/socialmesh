@@ -853,6 +853,9 @@ class BottomSheetTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final TextCapitalization textCapitalization;
 
+  /// Hides the text and turns off autocorrect and suggestions, for passwords.
+  final bool obscureText;
+
   const BottomSheetTextField({
     super.key,
     required this.controller,
@@ -867,6 +870,7 @@ class BottomSheetTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.textCapitalization = TextCapitalization.sentences,
+    this.obscureText = false,
   });
 
   @override
@@ -876,6 +880,9 @@ class BottomSheetTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       autofocus: autofocus,
+      obscureText: obscureText,
+      autocorrect: !obscureText,
+      enableSuggestions: !obscureText,
       maxLength: maxLength,
       maxLines: maxLines,
       keyboardType: keyboardType,
@@ -900,6 +907,7 @@ class BottomSheetTextField extends StatelessWidget {
           fontFamily: AppTheme.fontFamily,
         ),
         errorText: errorText,
+        errorMaxLines: 3,
         filled: true,
         fillColor: context.background,
         border: OutlineInputBorder(

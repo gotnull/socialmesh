@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - NodeDex has a NodeDex data screen, opened from the NodeDex menu, with what NodeDex records, its history limits, Clear location history and Clear NodeDex. Clear NodeDex covers the radio in use, or every radio if you choose.
+- NodeDex data has Export NodeDex and Import NodeDex, free for everyone, so NodeDex can move to a new phone. An export is a file protected by a password you choose, and it includes your groups. Import also opens unencrypted exports from earlier versions.
 - A node's NodeDex page has Forget this node, which deletes everything NodeDex recorded about it. A forgotten or cleared node returns only if your radio hears it again.
 
 ### Changed

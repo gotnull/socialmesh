@@ -224,4 +224,39 @@ void main() {
       expect(membership[100], {'b'});
     });
   });
+
+  group('importGroups', () {
+    test(
+      'adds new groups, keeps local ones, and links only known nodes',
+      () async {
+        final database = NodeDexDatabase(dbPathOverride: inMemoryDatabasePath);
+        await database.open();
+        addTearDown(database.close);
+        final store = NodeGroupsStore(database);
+        await store.upsertGroup(makeGroup('local', name: 'Mine'));
+
+        final added = await store.importGroups(
+          groups: [
+            makeGroup('local', name: 'From file'),
+            makeGroup('new', name: 'Repeaters'),
+          ],
+          membership: const {
+            1: {'local', 'new'},
+            2: {'new', 'missing'},
+            3: {'new'},
+          },
+          nodeNums: const {1, 2},
+          nowMs: 5000,
+        );
+
+        expect(added, 1);
+        final groups = {for (final g in await store.loadGroups()) g.id: g.name};
+        expect(groups, {'local': 'Mine', 'new': 'Repeaters'});
+        final membership = await store.loadMembership();
+        expect(membership[1], {'local', 'new'});
+        expect(membership[2], {'new'});
+        expect(membership.containsKey(3), isFalse);
+      },
+    );
+  });
 }

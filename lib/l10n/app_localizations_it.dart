@@ -38754,6 +38754,73 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nodedexClearFailed => 'Impossibile svuotare NodeDex. Riprova.';
 
   @override
+  String get nodedexDataBackupHeading => 'Esporta e importa';
+
+  @override
+  String get nodedexExportTitle => 'Esporta NodeDex';
+
+  @override
+  String get nodedexExportSubtitle =>
+      'Salva un file protetto da password per spostare NodeDex su un altro telefono';
+
+  @override
+  String get nodedexImportTitle => 'Importa NodeDex';
+
+  @override
+  String get nodedexImportSubtitle =>
+      'Aggiunge nodi, etichette, note e gruppi da un\'esportazione NodeDex';
+
+  @override
+  String get nodedexBackupPasswordTitleExport => 'Proteggi l\'esportazione';
+
+  @override
+  String get nodedexBackupPasswordIntroExport =>
+      'Scegli una password per questo file. Ti servirà per importarlo su un altro telefono.';
+
+  @override
+  String get nodedexBackupPasswordWarning =>
+      'Una password dimenticata non si può recuperare e senza di essa il file non si apre.';
+
+  @override
+  String get nodedexBackupPasswordTitleImport =>
+      'Inserisci la password dell\'esportazione';
+
+  @override
+  String get nodedexBackupPasswordIntroImport =>
+      'Questa esportazione NodeDex è protetta da password.';
+
+  @override
+  String get nodedexBackupPasswordLabel => 'Password';
+
+  @override
+  String get nodedexBackupPasswordConfirmLabel => 'Ripeti la password';
+
+  @override
+  String nodedexBackupPasswordTooShort(int count) {
+    return 'Usa almeno $count caratteri';
+  }
+
+  @override
+  String get nodedexBackupPasswordMismatch => 'Le password non coincidono';
+
+  @override
+  String get nodedexBackupPasswordWrong => 'Password errata o file danneggiato';
+
+  @override
+  String get nodedexBackupExportButton => 'Esporta';
+
+  @override
+  String get nodedexBackupOpenButton => 'Apri';
+
+  @override
+  String get nodedexImportNotNodeDex =>
+      'Questo file non è un\'esportazione NodeDex.';
+
+  @override
+  String get nodedexImportUnsupported =>
+      'Questa esportazione richiede una versione più recente di SocialMesh.';
+
+  @override
   String get nodedexHistoryLimitsTitle => 'La tua cronologia NodeDex';
 
   @override

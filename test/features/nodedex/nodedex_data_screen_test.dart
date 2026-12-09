@@ -52,6 +52,9 @@ void main() {
   testWidgets('shows the switch off by default and the history limits row', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1290, 4200);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
@@ -60,6 +63,8 @@ void main() {
     expect(find.text(l10n.nodedexHistoryLimitsMenu), findsOneWidget);
     expect(find.text(l10n.nodedexClearLocationTitle), findsOneWidget);
     expect(find.text(l10n.nodedexClearTitle), findsOneWidget);
+    expect(find.text(l10n.nodedexExportTitle), findsOneWidget);
+    expect(find.text(l10n.nodedexImportTitle), findsOneWidget);
     final toggle = tester.widget<ThemedSwitch>(find.byType(ThemedSwitch));
     expect(toggle.value, isFalse);
   });

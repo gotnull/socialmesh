@@ -39049,6 +39049,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodedexClearFailed => 'Could not clear NodeDex. Try again.';
 
   @override
+  String get nodedexDataBackupHeading => 'Export and import';
+
+  @override
+  String get nodedexExportTitle => 'Export NodeDex';
+
+  @override
+  String get nodedexExportSubtitle =>
+      'Save a password-protected file to move NodeDex to another phone';
+
+  @override
+  String get nodedexImportTitle => 'Import NodeDex';
+
+  @override
+  String get nodedexImportSubtitle =>
+      'Add nodes, tags, notes and groups from a NodeDex export';
+
+  @override
+  String get nodedexBackupPasswordTitleExport => 'Protect the export';
+
+  @override
+  String get nodedexBackupPasswordIntroExport =>
+      'Choose a password for this file. You need it to import the file on another phone.';
+
+  @override
+  String get nodedexBackupPasswordWarning =>
+      'A forgotten password cannot be recovered, and without it the file cannot be opened.';
+
+  @override
+  String get nodedexBackupPasswordTitleImport => 'Enter the export password';
+
+  @override
+  String get nodedexBackupPasswordIntroImport =>
+      'This NodeDex export is password-protected.';
+
+  @override
+  String get nodedexBackupPasswordLabel => 'Password';
+
+  @override
+  String get nodedexBackupPasswordConfirmLabel => 'Password again';
+
+  @override
+  String nodedexBackupPasswordTooShort(int count) {
+    return 'Use at least $count characters';
+  }
+
+  @override
+  String get nodedexBackupPasswordMismatch => 'The passwords do not match';
+
+  @override
+  String get nodedexBackupPasswordWrong =>
+      'Wrong password, or the file is damaged';
+
+  @override
+  String get nodedexBackupExportButton => 'Export';
+
+  @override
+  String get nodedexBackupOpenButton => 'Open';
+
+  @override
+  String get nodedexImportNotNodeDex => 'This file is not a NodeDex export.';
+
+  @override
+  String get nodedexImportUnsupported =>
+      'This export needs a newer version of SocialMesh.';
+
+  @override
   String get nodedexHistoryLimitsTitle => 'Your NodeDex history';
 
   @override

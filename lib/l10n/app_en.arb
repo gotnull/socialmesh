@@ -50362,6 +50362,87 @@
   "@nodedexClearFailed": {
     "description": "Snackbar when clearing NodeDex failed"
   },
+  "nodedexDataBackupHeading": "Export and import",
+  "@nodedexDataBackupHeading": {
+    "description": "Section heading on the NodeDex data screen for export and import"
+  },
+  "nodedexExportTitle": "Export NodeDex",
+  "@nodedexExportTitle": {
+    "description": "NodeDex data row that exports NodeDex to a password-protected file"
+  },
+  "nodedexExportSubtitle": "Save a password-protected file to move NodeDex to another phone",
+  "@nodedexExportSubtitle": {
+    "description": "Subtitle of the Export NodeDex row"
+  },
+  "nodedexImportTitle": "Import NodeDex",
+  "@nodedexImportTitle": {
+    "description": "NodeDex data row that imports a NodeDex export"
+  },
+  "nodedexImportSubtitle": "Add nodes, tags, notes and groups from a NodeDex export",
+  "@nodedexImportSubtitle": {
+    "description": "Subtitle of the Import NodeDex row"
+  },
+  "nodedexBackupPasswordTitleExport": "Protect the export",
+  "@nodedexBackupPasswordTitleExport": {
+    "description": "Title of the sheet that asks for the export password"
+  },
+  "nodedexBackupPasswordIntroExport": "Choose a password for this file. You need it to import the file on another phone.",
+  "@nodedexBackupPasswordIntroExport": {
+    "description": "Explains the export password"
+  },
+  "nodedexBackupPasswordWarning": "A forgotten password cannot be recovered, and without it the file cannot be opened.",
+  "@nodedexBackupPasswordWarning": {
+    "description": "Warns that a forgotten export password cannot be recovered"
+  },
+  "nodedexBackupPasswordTitleImport": "Enter the export password",
+  "@nodedexBackupPasswordTitleImport": {
+    "description": "Title of the sheet that asks for the password of an export being imported"
+  },
+  "nodedexBackupPasswordIntroImport": "This NodeDex export is password-protected.",
+  "@nodedexBackupPasswordIntroImport": {
+    "description": "Says the picked NodeDex export is password-protected"
+  },
+  "nodedexBackupPasswordLabel": "Password",
+  "@nodedexBackupPasswordLabel": {
+    "description": "Label of the export password field"
+  },
+  "nodedexBackupPasswordConfirmLabel": "Password again",
+  "@nodedexBackupPasswordConfirmLabel": {
+    "description": "Label of the field that repeats the export password"
+  },
+  "nodedexBackupPasswordTooShort": "Use at least {count} characters",
+  "@nodedexBackupPasswordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Error when the export password is too short. {count} = minimum length"
+  },
+  "nodedexBackupPasswordMismatch": "The passwords do not match",
+  "@nodedexBackupPasswordMismatch": {
+    "description": "Error when the two export passwords differ"
+  },
+  "nodedexBackupPasswordWrong": "Wrong password, or the file is damaged",
+  "@nodedexBackupPasswordWrong": {
+    "description": "Error when an export cannot be opened with the password given"
+  },
+  "nodedexBackupExportButton": "Export",
+  "@nodedexBackupExportButton": {
+    "description": "Confirm button that writes the NodeDex export"
+  },
+  "nodedexBackupOpenButton": "Open",
+  "@nodedexBackupOpenButton": {
+    "description": "Confirm button that opens a password-protected NodeDex export"
+  },
+  "nodedexImportNotNodeDex": "This file is not a NodeDex export.",
+  "@nodedexImportNotNodeDex": {
+    "description": "Error when the picked file is not a NodeDex export"
+  },
+  "nodedexImportUnsupported": "This export needs a newer version of SocialMesh.",
+  "@nodedexImportUnsupported": {
+    "description": "Error when a NodeDex export was written by a newer version"
+  },
   "nodedexHistoryLimitsTitle": "Your NodeDex history",
   "@nodedexHistoryLimitsTitle": {
     "description": "Title of the one-time sheet about NodeDex history limits"

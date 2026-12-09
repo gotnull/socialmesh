@@ -65649,6 +65649,120 @@ abstract class AppLocalizations {
   /// **'Could not clear NodeDex. Try again.'**
   String get nodedexClearFailed;
 
+  /// Section heading on the NodeDex data screen for export and import
+  ///
+  /// In en, this message translates to:
+  /// **'Export and import'**
+  String get nodedexDataBackupHeading;
+
+  /// NodeDex data row that exports NodeDex to a password-protected file
+  ///
+  /// In en, this message translates to:
+  /// **'Export NodeDex'**
+  String get nodedexExportTitle;
+
+  /// Subtitle of the Export NodeDex row
+  ///
+  /// In en, this message translates to:
+  /// **'Save a password-protected file to move NodeDex to another phone'**
+  String get nodedexExportSubtitle;
+
+  /// NodeDex data row that imports a NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'Import NodeDex'**
+  String get nodedexImportTitle;
+
+  /// Subtitle of the Import NodeDex row
+  ///
+  /// In en, this message translates to:
+  /// **'Add nodes, tags, notes and groups from a NodeDex export'**
+  String get nodedexImportSubtitle;
+
+  /// Title of the sheet that asks for the export password
+  ///
+  /// In en, this message translates to:
+  /// **'Protect the export'**
+  String get nodedexBackupPasswordTitleExport;
+
+  /// Explains the export password
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password for this file. You need it to import the file on another phone.'**
+  String get nodedexBackupPasswordIntroExport;
+
+  /// Warns that a forgotten export password cannot be recovered
+  ///
+  /// In en, this message translates to:
+  /// **'A forgotten password cannot be recovered, and without it the file cannot be opened.'**
+  String get nodedexBackupPasswordWarning;
+
+  /// Title of the sheet that asks for the password of an export being imported
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the export password'**
+  String get nodedexBackupPasswordTitleImport;
+
+  /// Says the picked NodeDex export is password-protected
+  ///
+  /// In en, this message translates to:
+  /// **'This NodeDex export is password-protected.'**
+  String get nodedexBackupPasswordIntroImport;
+
+  /// Label of the export password field
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get nodedexBackupPasswordLabel;
+
+  /// Label of the field that repeats the export password
+  ///
+  /// In en, this message translates to:
+  /// **'Password again'**
+  String get nodedexBackupPasswordConfirmLabel;
+
+  /// Error when the export password is too short. {count} = minimum length
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters'**
+  String nodedexBackupPasswordTooShort(int count);
+
+  /// Error when the two export passwords differ
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match'**
+  String get nodedexBackupPasswordMismatch;
+
+  /// Error when an export cannot be opened with the password given
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password, or the file is damaged'**
+  String get nodedexBackupPasswordWrong;
+
+  /// Confirm button that writes the NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get nodedexBackupExportButton;
+
+  /// Confirm button that opens a password-protected NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get nodedexBackupOpenButton;
+
+  /// Error when the picked file is not a NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a NodeDex export.'**
+  String get nodedexImportNotNodeDex;
+
+  /// Error when a NodeDex export was written by a newer version
+  ///
+  /// In en, this message translates to:
+  /// **'This export needs a newer version of SocialMesh.'**
+  String get nodedexImportUnsupported;
+
   /// Title of the one-time sheet about NodeDex history limits
   ///
   /// In en, this message translates to:

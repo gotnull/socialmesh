@@ -18,6 +18,7 @@ import '../../../utils/snackbar.dart';
 import '../providers/node_groups_provider.dart';
 import '../providers/nodedex_providers.dart';
 import '../providers/nodedex_record_positions_provider.dart';
+import '../widgets/import_sheet.dart';
 import '../widgets/nodedex_history_limits_sheet.dart';
 
 /// What NodeDex records and keeps about other radios, and the controls for it.
@@ -156,6 +157,34 @@ class _NodeDexDataScreenState extends ConsumerState<NodeDexDataScreen>
                 onTap: () {
                   HapticFeedback.selectionClick();
                   confirmNodeDexHistoryLimits(context, ref);
+                },
+              ),
+              const SizedBox(height: AppTheme.spacing16),
+              SettingsSectionHeader(title: l10n.nodedexDataBackupHeading),
+              SettingsTile(
+                icon: Icons.ios_share,
+                title: l10n.nodedexExportTitle,
+                subtitle: l10n.nodedexExportSubtitle,
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: context.textTertiary,
+                ),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  showNodeDexExportSheet(context: context, ref: ref);
+                },
+              ),
+              SettingsTile(
+                icon: Icons.file_open_outlined,
+                title: l10n.nodedexImportTitle,
+                subtitle: l10n.nodedexImportSubtitle,
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: context.textTertiary,
+                ),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  startNodeDexImport(context: context, ref: ref);
                 },
               ),
               const SizedBox(height: AppTheme.spacing16),

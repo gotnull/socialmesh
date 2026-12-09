@@ -39730,6 +39730,75 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nodedexClearFailed => 'Impossible de vider NodeDex. Réessayez.';
 
   @override
+  String get nodedexDataBackupHeading => 'Export et import';
+
+  @override
+  String get nodedexExportTitle => 'Exporter NodeDex';
+
+  @override
+  String get nodedexExportSubtitle =>
+      'Enregistre un fichier protégé par mot de passe pour transférer NodeDex sur un autre téléphone';
+
+  @override
+  String get nodedexImportTitle => 'Importer NodeDex';
+
+  @override
+  String get nodedexImportSubtitle =>
+      'Ajoute les nœuds, étiquettes, notes et groupes d\'un export NodeDex';
+
+  @override
+  String get nodedexBackupPasswordTitleExport => 'Protéger l\'export';
+
+  @override
+  String get nodedexBackupPasswordIntroExport =>
+      'Choisissez un mot de passe pour ce fichier. Vous en aurez besoin pour l\'importer sur un autre téléphone.';
+
+  @override
+  String get nodedexBackupPasswordWarning =>
+      'Un mot de passe oublié ne peut pas être récupéré, et sans lui le fichier ne peut pas être ouvert.';
+
+  @override
+  String get nodedexBackupPasswordTitleImport =>
+      'Saisissez le mot de passe de l\'export';
+
+  @override
+  String get nodedexBackupPasswordIntroImport =>
+      'Cet export NodeDex est protégé par un mot de passe.';
+
+  @override
+  String get nodedexBackupPasswordLabel => 'Mot de passe';
+
+  @override
+  String get nodedexBackupPasswordConfirmLabel => 'Confirmez le mot de passe';
+
+  @override
+  String nodedexBackupPasswordTooShort(int count) {
+    return 'Utilisez au moins $count caractères';
+  }
+
+  @override
+  String get nodedexBackupPasswordMismatch =>
+      'Les mots de passe ne correspondent pas';
+
+  @override
+  String get nodedexBackupPasswordWrong =>
+      'Mot de passe incorrect ou fichier endommagé';
+
+  @override
+  String get nodedexBackupExportButton => 'Exporter';
+
+  @override
+  String get nodedexBackupOpenButton => 'Ouvrir';
+
+  @override
+  String get nodedexImportNotNodeDex =>
+      'Ce fichier n\'est pas un export NodeDex.';
+
+  @override
+  String get nodedexImportUnsupported =>
+      'Cet export nécessite une version plus récente de SocialMesh.';
+
+  @override
   String get nodedexHistoryLimitsTitle => 'Votre historique NodeDex';
 
   @override
