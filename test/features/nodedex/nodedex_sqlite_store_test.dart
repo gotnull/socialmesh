@@ -1022,6 +1022,142 @@ void main() {
     });
   });
 
+  group('forgetNode', () {
+    NodeDexEntry positioned(
+      int nodeNum, {
+      Map<int, CoSeenRelationship>? coSeen,
+    }) => makeEntry(
+      nodeNum: nodeNum,
+      encounters: [
+        EncounterRecord(
+          timestamp: DateTime(2026, 12, 1),
+          latitude: -33.86,
+          longitude: 151.2,
+        ),
+      ],
+      seenRegions: [
+        SeenRegion(
+          regionId: 'g-34_151',
+          label: '34S 151E',
+          firstSeen: DateTime(2026, 12, 1),
+          lastSeen: DateTime(2026, 12, 1),
+          encounterCount: 1,
+        ),
+      ],
+      coSeenNodes: coSeen ?? const {},
+    );
+
+    test('removes the node and every row about it, and nothing else', () async {
+      final link = CoSeenRelationship.initial(timestamp: DateTime(2026, 12, 1));
+      await store.saveEntryImmediate(positioned(1, coSeen: {2: link}));
+      await store.saveEntryImmediate(positioned(2, coSeen: {1: link}));
+      for (final nodeNum in [1, 2]) {
+        await store.insertPresenceTransition(
+          nodeNum: nodeNum,
+          fromState: 'active',
+          toState: 'stale',
+          timestamp: DateTime(2026, 12, 1),
+        );
+      }
+
+      await store.forgetNode(1, now: DateTime(2026, 12, 9));
+
+      expect(await store.getEntry(1), isNull);
+      final kept = await store.getEntry(2);
+      expect(kept, isNotNull);
+      expect(kept!.coSeenNodes, isEmpty);
+      expect(kept.encounters, hasLength(1));
+      expect(await rowCount(NodeDexTables.coSeenEdges), 0);
+      expect(await rowCount(NodeDexTables.encounters), 1);
+      expect(await rowCount(NodeDexTables.seenRegions), 1);
+      expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+      expect(store.reAddCutoff(1), DateTime(2026, 12, 9));
+      expect(store.reAddCutoff(2), isNull);
+    });
+
+    test(
+      'ignores presence changes for the node until it is added again',
+      () async {
+        await store.saveEntryImmediate(positioned(1));
+        await store.forgetNode(1, now: DateTime(2026, 12, 9));
+
+        await store.insertPresenceTransition(
+          nodeNum: 1,
+          fromState: 'stale',
+          toState: 'active',
+          timestamp: DateTime(2026, 12, 10),
+        );
+        expect(await rowCount(NodeDexTables.presenceTransitions), 0);
+
+        await store.saveEntryImmediate(positioned(1));
+        await store.insertPresenceTransition(
+          nodeNum: 1,
+          fromState: 'stale',
+          toState: 'active',
+          timestamp: DateTime(2026, 12, 11),
+        );
+        expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+      },
+    );
+
+    test(
+      'the cutoff survives reopening the store and a later clear wins',
+      () async {
+        await store.saveEntryImmediate(positioned(1));
+        await store.forgetNode(1, now: DateTime(2026, 12, 9));
+
+        final reopened = NodeDexSqliteStore(database);
+        await reopened.init();
+        expect(reopened.reAddCutoff(1), DateTime(2026, 12, 9));
+
+        await reopened.clearAll(now: DateTime(2026, 12, 10));
+        expect(reopened.reAddCutoff(1), DateTime(2026, 12, 10));
+        expect(reopened.reAddCutoff(7), DateTime(2026, 12, 10));
+      },
+    );
+  });
+
+  group('clearLocationHistory', () {
+    test('removes positions and areas and keeps the encounters', () async {
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 1,
+          userNote: 'roof node',
+          encounters: [
+            EncounterRecord(
+              timestamp: DateTime(2026, 12, 1),
+              distanceMeters: 1200,
+              snr: 5,
+              latitude: -33.86,
+              longitude: 151.2,
+            ),
+          ],
+          seenRegions: [
+            SeenRegion(
+              regionId: 'g-34_151',
+              label: '34S 151E',
+              firstSeen: DateTime(2026, 12, 1),
+              lastSeen: DateTime(2026, 12, 1),
+              encounterCount: 1,
+            ),
+          ],
+        ),
+      );
+
+      await store.clearLocationHistory();
+
+      final entry = (await store.getEntry(1))!;
+      expect(entry.userNote, 'roof node');
+      expect(entry.encounters, hasLength(1));
+      expect(entry.encounters.single.latitude, isNull);
+      expect(entry.encounters.single.longitude, isNull);
+      expect(entry.encounters.single.distanceMeters, 1200);
+      expect(entry.seenRegions, isEmpty);
+      expect(await rowCount(NodeDexTables.seenRegions), 0);
+      expect(await rowCount(NodeDexTables.observedFromRegions), 0);
+    });
+  });
+
   group('applyRetentionLimits', () {
     final now = DateTime(2026, 12, 8, 12);
 

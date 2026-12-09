@@ -31,9 +31,11 @@ import '../../../providers/accessibility_providers.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/logging.dart';
+import '../../../utils/snackbar.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/app_bar_overflow_menu.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/info_table.dart';
 
@@ -53,6 +55,7 @@ import '../../../services/protocol/sip/mrrp_types.dart';
 import '../models/nodedex_entry.dart';
 import '../models/sigil_evolution.dart';
 import '../node_constellation/node_constellation_screen.dart';
+import '../providers/node_groups_provider.dart';
 import '../providers/nodedex_providers.dart';
 import '../services/patina_score.dart';
 
@@ -114,6 +117,38 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
   void dispose() {
     AppLogging.nodeDex('Detail screen disposed for node ${widget.nodeNum}');
     super.dispose();
+  }
+
+  Future<void> _forgetNode(String displayName) async {
+    final l10n = context.l10n;
+    final notifier = ref.read(nodeDexProvider.notifier);
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
+      context: context,
+      title: l10n.nodedexForgetTitle(displayName),
+      intro: l10n.nodedexForgetIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [
+        l10n.nodedexForgetDeletesHistory,
+        l10n.nodedexForgetDeletesPresence,
+        l10n.nodedexForgetDeletesYours,
+      ],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [l10n.nodedexForgetKeeps],
+      confirmLabel: l10n.nodedexForgetConfirm,
+      cancelLabel: l10n.commonCancel,
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await notifier.forgetNode(widget.nodeNum);
+      ref.invalidate(nodeGroupsProvider);
+      if (!mounted) return;
+      showSuccessSnackBar(context, l10n.nodedexForgetDone);
+      safeNavigatorPop();
+    } catch (e) {
+      AppLogging.nodeDex('Forget node ${widget.nodeNum} failed: $e');
+      if (!mounted) return;
+      showErrorSnackBar(context, l10n.nodedexForgetFailed);
+    }
   }
 
   @override
@@ -239,6 +274,26 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
             ),
 
             IcoHelpAppBarButton(topicId: 'nodedex_detail'),
+            if (!isSelf)
+              AppBarOverflowMenu<String>(
+                onSelected: (value) {
+                  if (value == 'forget') _forgetNode(displayName);
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'forget',
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.delete_outline,
+                        color: AppTheme.errorRed,
+                      ),
+                      title: Text(context.l10n.nodedexForgetNodeMenu),
+                      contentPadding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ],
+              ),
           ],
           slivers: [
             // Sigil hero section with identity overlay

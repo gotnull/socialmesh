@@ -15628,6 +15628,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nodedexMapTitle => 'Carte NodeDex';
 
   @override
+  String get nodedexMapOffTitlePrefix => 'L\'';
+
+  @override
+  String get nodedexMapOffTitleKeyword => 'enregistrement';
+
+  @override
+  String get nodedexMapOffTitleSuffix => ' des positions est désactivé';
+
+  @override
+  String get nodedexMapOffTagline1 =>
+      'NodeDex enregistre les positions des nœuds seulement si vous activez l\'enregistrement.';
+
+  @override
+  String get nodedexMapOffTagline2 =>
+      'Activez Enregistrer les positions des nœuds dans Données NodeDex pour voir les nœuds ici.';
+
+  @override
+  String get nodedexMapOpenData => 'Ouvrir les données NodeDex';
+
+  @override
+  String get nodedexMapNoneTitlePrefix => 'Aucune ';
+
+  @override
+  String get nodedexMapNoneTitleKeyword => 'position';
+
+  @override
+  String get nodedexMapNoneTitleSuffix => ' de nœud pour l\'instant';
+
+  @override
+  String get nodedexMapNoneTagline =>
+      'Les nœuds apparaissent ici quand votre radio les entend partager une position.';
+
+  @override
   String get nodedexMenuHelp => 'Aide';
 
   @override
@@ -31451,11 +31484,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**Historique des régions** liste les zones, d\'environ 110 km de large, où ce noeud a diffusé une position pendant que votre radio le recevait en direct. Utile pour suivre les noeuds mobiles. Les limites de l\'historique NodeDex déterminent combien de temps les zones sont conservées.';
+      '**Historique des régions** liste les zones, d\'environ 110 km de large, où ce noeud a diffusé une position pendant que votre radio le recevait en direct. Les zones ne sont enregistrées que lorsque Enregistrer les positions des nœuds est activé dans Données NodeDex. Utile pour suivre les noeuds mobiles. Les limites de l\'historique NodeDex déterminent combien de temps les zones sont conservées.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Rencontres récentes** est une chronologie des moments où votre radio a reçu ce noeud. Chaque entrée indique l\'heure, la qualité du signal et la distance, et NodeDex enregistre aussi la position diffusée par le noeud, s\'il en a envoyé une. Les limites de l\'historique déterminent combien de temps les positions sont conservées.';
+      '**Rencontres récentes** est une chronologie des moments où votre radio a reçu ce noeud. Chaque entrée indique l\'heure, la qualité du signal et la distance. Quand Enregistrer les positions des nœuds est activé dans Données NodeDex, NodeDex enregistre aussi la position diffusée par le noeud, s\'il en a envoyé une. Les limites de l\'historique déterminent combien de temps les positions sont conservées.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -39538,6 +39571,163 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nodedexHistoryLimitsMenu => 'Limites de l\'historique';
+
+  @override
+  String get nodedexDataTitle => 'Données NodeDex';
+
+  @override
+  String get nodedexDataRecordingHeading => 'Enregistrement';
+
+  @override
+  String get nodedexRecordPositionsTitle =>
+      'Enregistrer les positions des nœuds';
+
+  @override
+  String get nodedexRecordPositionsSubtitle =>
+      'Enregistre où se trouvaient les autres radios quand elles ont été entendues, et la zone où se trouvait votre radio. La carte NodeDex, les zones et les traits de déplacement utilisent ces données.';
+
+  @override
+  String get nodedexRecordPositionsOn => 'Enregistrement des positions activé';
+
+  @override
+  String get nodedexRecordPositionsOff =>
+      'Enregistrement des positions désactivé. Les positions déjà enregistrées sont conservées.';
+
+  @override
+  String get nodedexDataHistoryHeading => 'Historique';
+
+  @override
+  String get nodedexHistoryLimitsSubtitle =>
+      'Durée de conservation de la présence, des positions et des zones';
+
+  @override
+  String get nodedexForgetNodeMenu => 'Oublier ce nœud';
+
+  @override
+  String nodedexForgetTitle(String name) {
+    return 'Oublier $name ?';
+  }
+
+  @override
+  String get nodedexForgetIntro =>
+      'Supprime ce que NodeDex a enregistré sur ce nœud sur ce téléphone. Impossible d\'annuler. Si votre radio entend de nouveau le nœud, NodeDex crée une nouvelle entrée.';
+
+  @override
+  String get nodedexForgetDeletesHistory => 'Rencontres, positions et zones';
+
+  @override
+  String get nodedexForgetDeletesPresence =>
+      'Historique de présence et changements d\'identité';
+
+  @override
+  String get nodedexForgetDeletesYours =>
+      'Votre étiquette, note, surnom et appartenance aux groupes';
+
+  @override
+  String get nodedexForgetKeeps =>
+      'Les messages et le nœud dans votre liste de nœuds';
+
+  @override
+  String get nodedexForgetConfirm => 'Oublier le nœud';
+
+  @override
+  String get nodedexForgetDone => 'Nœud oublié';
+
+  @override
+  String get nodedexForgetFailed => 'Impossible d\'oublier ce nœud. Réessayez.';
+
+  @override
+  String get nodedexDataDeleteHeading => 'Supprimer';
+
+  @override
+  String get nodedexClearLocationTitle => 'Effacer l\'historique des positions';
+
+  @override
+  String get nodedexClearLocationSubtitle =>
+      'Supprime les positions et zones enregistrées pour la radio utilisée';
+
+  @override
+  String get nodedexClearLocationConfirmTitle =>
+      'Effacer l\'historique des positions ?';
+
+  @override
+  String get nodedexClearLocationIntro =>
+      'Pour la radio utilisée. Impossible d\'annuler.';
+
+  @override
+  String get nodedexClearLocationDeletesPositions =>
+      'Positions enregistrées à chaque rencontre';
+
+  @override
+  String get nodedexClearLocationDeletesAreas =>
+      'Zones d\'où les nœuds ont émis et zones où se trouvait votre radio';
+
+  @override
+  String get nodedexKeepsNodesAndNotes =>
+      'Nœuds, étiquettes, notes, surnoms et groupes';
+
+  @override
+  String get nodedexClearLocationKeepsEncounters =>
+      'Heures, mesures de signal et distances des rencontres';
+
+  @override
+  String get nodedexKeepsOtherRadios => 'NodeDex des autres radios';
+
+  @override
+  String get nodedexClearLocationConfirm => 'Effacer l\'historique';
+
+  @override
+  String get nodedexClearLocationDone => 'Historique des positions effacé';
+
+  @override
+  String get nodedexClearLocationFailed =>
+      'Impossible d\'effacer l\'historique des positions. Réessayez.';
+
+  @override
+  String get nodedexClearTitle => 'Vider NodeDex';
+
+  @override
+  String get nodedexClearSubtitle =>
+      'Supprime tous les nœuds enregistrés par NodeDex pour la radio utilisée';
+
+  @override
+  String get nodedexClearConfirmTitle => 'Vider NodeDex ?';
+
+  @override
+  String get nodedexClearIntro =>
+      'Impossible d\'annuler. Les nœuds que votre radio entendra ensuite auront de nouvelles entrées.';
+
+  @override
+  String get nodedexClearDeletesNodes =>
+      'Tous les nœuds, avec leurs rencontres, positions et zones';
+
+  @override
+  String get nodedexClearDeletesYours =>
+      'Vos étiquettes, notes, surnoms et groupes';
+
+  @override
+  String get nodedexClearDeletesPresence => 'Historique de présence';
+
+  @override
+  String get nodedexClearKeepsOther =>
+      'Les messages, la liste des nœuds et les réglages';
+
+  @override
+  String get nodedexKeepsOtherRadiosUnlessChosen =>
+      'NodeDex des autres radios, sauf si vous choisissez autrement ci-dessous';
+
+  @override
+  String get nodedexClearOtherRadiosOption =>
+      'Vider aussi NodeDex pour les autres radios';
+
+  @override
+  String get nodedexClearConfirm => 'Vider NodeDex';
+
+  @override
+  String get nodedexClearDone => 'NodeDex vidé';
+
+  @override
+  String get nodedexClearFailed => 'Impossible de vider NodeDex. Réessayez.';
 
   @override
   String get nodedexHistoryLimitsTitle => 'Votre historique NodeDex';

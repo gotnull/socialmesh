@@ -15374,6 +15374,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodedexMapTitle => 'NodeDex Map';
 
   @override
+  String get nodedexMapOffTitlePrefix => 'Position ';
+
+  @override
+  String get nodedexMapOffTitleKeyword => 'recording';
+
+  @override
+  String get nodedexMapOffTitleSuffix => ' is off';
+
+  @override
+  String get nodedexMapOffTagline1 =>
+      'NodeDex saves node positions only when you turn recording on.';
+
+  @override
+  String get nodedexMapOffTagline2 =>
+      'Turn on Record node positions in NodeDex data to see nodes here.';
+
+  @override
+  String get nodedexMapOpenData => 'Open NodeDex data';
+
+  @override
+  String get nodedexMapNoneTitlePrefix => 'No node ';
+
+  @override
+  String get nodedexMapNoneTitleKeyword => 'positions';
+
+  @override
+  String get nodedexMapNoneTitleSuffix => ' yet';
+
+  @override
+  String get nodedexMapNoneTagline =>
+      'Nodes appear here when your radio hears them sharing a position.';
+
+  @override
   String get nodedexMenuHelp => 'Help';
 
   @override
@@ -30890,11 +30923,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Useful for tracking mobile nodes. NodeDex\'s history limits decide how long areas are kept.';
+      '**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Areas are recorded only while Record node positions is on in NodeDex data. Useful for tracking mobile nodes. NodeDex\'s history limits decide how long areas are kept.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance, and NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.';
+      '**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance. With Record node positions on in NodeDex data, NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -38861,6 +38894,159 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodedexHistoryLimitsMenu => 'History limits';
+
+  @override
+  String get nodedexDataTitle => 'NodeDex data';
+
+  @override
+  String get nodedexDataRecordingHeading => 'Recording';
+
+  @override
+  String get nodedexRecordPositionsTitle => 'Record node positions';
+
+  @override
+  String get nodedexRecordPositionsSubtitle =>
+      'Saves where other radios were when they were heard, and the area your radio was in. The NodeDex map, areas and movement traits use these.';
+
+  @override
+  String get nodedexRecordPositionsOn => 'Position recording is on';
+
+  @override
+  String get nodedexRecordPositionsOff =>
+      'Position recording is off. Positions already saved are kept.';
+
+  @override
+  String get nodedexDataHistoryHeading => 'History';
+
+  @override
+  String get nodedexHistoryLimitsSubtitle =>
+      'How long presence, positions and areas are kept';
+
+  @override
+  String get nodedexForgetNodeMenu => 'Forget this node';
+
+  @override
+  String nodedexForgetTitle(String name) {
+    return 'Forget $name?';
+  }
+
+  @override
+  String get nodedexForgetIntro =>
+      'Deletes what NodeDex recorded about this node on this phone. This cannot be undone. If your radio hears the node again, NodeDex starts a new entry.';
+
+  @override
+  String get nodedexForgetDeletesHistory => 'Encounters, positions and areas';
+
+  @override
+  String get nodedexForgetDeletesPresence =>
+      'Presence history and identity changes';
+
+  @override
+  String get nodedexForgetDeletesYours =>
+      'Your tag, note, nickname and group membership';
+
+  @override
+  String get nodedexForgetKeeps => 'Messages, and the node in your node list';
+
+  @override
+  String get nodedexForgetConfirm => 'Forget node';
+
+  @override
+  String get nodedexForgetDone => 'Node forgotten';
+
+  @override
+  String get nodedexForgetFailed => 'Could not forget this node. Try again.';
+
+  @override
+  String get nodedexDataDeleteHeading => 'Delete';
+
+  @override
+  String get nodedexClearLocationTitle => 'Clear location history';
+
+  @override
+  String get nodedexClearLocationSubtitle =>
+      'Removes saved positions and areas for the radio in use';
+
+  @override
+  String get nodedexClearLocationConfirmTitle => 'Clear location history?';
+
+  @override
+  String get nodedexClearLocationIntro =>
+      'For the radio in use. This cannot be undone.';
+
+  @override
+  String get nodedexClearLocationDeletesPositions =>
+      'Positions saved with each encounter';
+
+  @override
+  String get nodedexClearLocationDeletesAreas =>
+      'Areas nodes broadcast from, and areas your radio was in';
+
+  @override
+  String get nodedexKeepsNodesAndNotes =>
+      'Nodes, tags, notes, nicknames and groups';
+
+  @override
+  String get nodedexClearLocationKeepsEncounters =>
+      'Encounter times, signal readings and distances';
+
+  @override
+  String get nodedexKeepsOtherRadios => 'NodeDex for other radios';
+
+  @override
+  String get nodedexClearLocationConfirm => 'Clear history';
+
+  @override
+  String get nodedexClearLocationDone => 'Location history cleared';
+
+  @override
+  String get nodedexClearLocationFailed =>
+      'Could not clear location history. Try again.';
+
+  @override
+  String get nodedexClearTitle => 'Clear NodeDex';
+
+  @override
+  String get nodedexClearSubtitle =>
+      'Deletes every node NodeDex recorded for the radio in use';
+
+  @override
+  String get nodedexClearConfirmTitle => 'Clear NodeDex?';
+
+  @override
+  String get nodedexClearIntro =>
+      'This cannot be undone. Nodes your radio hears after this start new entries.';
+
+  @override
+  String get nodedexClearDeletesNodes =>
+      'Every node, with its encounters, positions and areas';
+
+  @override
+  String get nodedexClearDeletesYours =>
+      'Your tags, notes, nicknames and groups';
+
+  @override
+  String get nodedexClearDeletesPresence => 'Presence history';
+
+  @override
+  String get nodedexClearKeepsOther => 'Messages, the node list and settings';
+
+  @override
+  String get nodedexKeepsOtherRadiosUnlessChosen =>
+      'NodeDex for other radios, unless you choose below';
+
+  @override
+  String get nodedexClearOtherRadiosOption =>
+      'Also clear NodeDex for other radios';
+
+  @override
+  String get nodedexClearConfirm => 'Clear NodeDex';
+
+  @override
+  String get nodedexClearDone => 'NodeDex cleared';
+
+  @override
+  String get nodedexClearFailed => 'Could not clear NodeDex. Try again.';
 
   @override
   String get nodedexHistoryLimitsTitle => 'Your NodeDex history';

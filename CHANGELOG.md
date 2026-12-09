@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- NodeDex has a NodeDex data screen, opened from the NodeDex menu, with what NodeDex records, its history limits, Clear location history and Clear NodeDex. Clear NodeDex covers the radio in use, or every radio if you choose.
+- A node's NodeDex page has Forget this node, which deletes everything NodeDex recorded about it. A forgotten or cleared node returns only if your radio hears it again.
+
+### Changed
+
+- NodeDex records where other radios were, and the areas they and your radio were in, only after you turn on Record node positions in NodeDex data. It is off by default, including after updating. Positions already saved are kept.
+
 ## [1.90.0] - 2026-12-09
 
 ### Added

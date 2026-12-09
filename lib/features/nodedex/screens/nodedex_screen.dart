@@ -27,7 +27,6 @@ import '../../../core/widgets/animated_empty_state.dart';
 import '../../../core/widgets/app_bar_overflow_menu.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
-import '../../../utils/snackbar.dart';
 import '../../pet/widgets/pet_mini_preview.dart';
 import '../../../providers/accessibility_providers.dart';
 import '../../../core/units/distance_format.dart';
@@ -66,6 +65,7 @@ import '../widgets/sigil_painter.dart';
 import '../widgets/reticulum_activity_badge.dart';
 import '../widgets/trait_badge.dart';
 import '../widgets/trust_indicator.dart';
+import 'nodedex_data_screen.dart';
 import 'nodedex_detail_screen.dart';
 
 /// The main NodeDex screen - a personal mesh field journal.
@@ -104,55 +104,7 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen>
     if (decision != NodeDexHistoryLimitsDecision.undecided) return;
     if (await limits.pendingCount() == 0) return;
     if (!mounted) return;
-    await _confirmHistoryLimits();
-  }
-
-  /// Shows the history limits. Until they cover all history, the user picks
-  /// between keeping older history and applying the limits to it; applying
-  /// needs a second, explicit confirmation because it cannot be undone. Any
-  /// answer other than that confirmation keeps older history as it is.
-  Future<void> _confirmHistoryLimits() async {
-    final limits = ref.read(nodeDexHistoryLimitsProvider.notifier);
-    final applied =
-        ref.read(nodeDexHistoryLimitsProvider).asData?.value ==
-        NodeDexHistoryLimitsDecision.applied;
-    final l10n = context.l10n;
-    final choice = await NodeDexHistoryLimitsSheet.show(
-      context,
-      applied: applied,
-    );
-    if (applied || !mounted) return;
-    var confirmed = false;
-    if (choice == NodeDexHistoryLimitsChoice.apply) {
-      confirmed =
-          await AppBottomSheet.showDeletionConfirm(
-            context: context,
-            title: l10n.nodedexHistoryConfirmTitle,
-            intro: l10n.nodedexHistoryConfirmMessage,
-            deletesTitle: l10n.settingsDeletionDeletesHeading,
-            deletes: [
-              l10n.nodedexHistoryConfirmDeletesPresence,
-              l10n.nodedexHistoryConfirmDeletesPositions,
-              l10n.nodedexHistoryConfirmDeletesRounding,
-              l10n.nodedexHistoryConfirmDeletesAreas,
-            ],
-            keepsTitle: l10n.settingsDeletionKeepsHeading,
-            keeps: [
-              l10n.nodedexHistoryConfirmKeepsNodes,
-              l10n.nodedexHistoryConfirmKeepsEncounters,
-            ],
-            confirmLabel: l10n.nodedexHistoryLimitsApply,
-            cancelLabel: l10n.commonCancel,
-          ) ==
-          true;
-    }
-    if (confirmed) {
-      await limits.applyToAll();
-      if (!mounted) return;
-      showSuccessSnackBar(context, l10n.nodedexHistoryLimitsApplied);
-    } else {
-      await limits.keep();
-    }
+    await confirmNodeDexHistoryLimits(context, ref);
   }
 
   @override
@@ -266,8 +218,12 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen>
                         .startTour(
                           isAlbumMode ? 'nodedex_album' : 'nodedex_overview',
                         );
-                  case 'historyLimits':
-                    _confirmHistoryLimits();
+                  case 'data':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NodeDexDataScreen(),
+                      ),
+                    );
                   case 'settings':
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -287,10 +243,10 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen>
                   ),
                 ),
                 PopupMenuItem(
-                  value: 'historyLimits',
+                  value: 'data',
                   child: ListTile(
-                    leading: const Icon(Icons.history_toggle_off),
-                    title: Text(context.l10n.nodedexHistoryLimitsMenu),
+                    leading: const Icon(Icons.storage_outlined),
+                    title: Text(context.l10n.nodedexDataTitle),
                     contentPadding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
                   ),

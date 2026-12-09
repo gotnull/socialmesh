@@ -22,6 +22,7 @@
 
 import 'dart:async';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/transport.dart';
 import 'package:socialmesh/features/nodedex/models/nodedex_entry.dart';
 import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
+import 'package:socialmesh/features/nodedex/providers/nodedex_record_positions_provider.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_database.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_sqlite_store.dart';
 import 'package:socialmesh/models/mesh_models.dart';
@@ -406,6 +408,9 @@ void main() {
     });
 
     test('a node first seen live records its position', () async {
+      SharedPreferences.setMockInitialValues({
+        NodeDexRecordPositionsNotifier.prefsKey: true,
+      });
       final ctx = _createTestContainer(preInitStore: preInitStore);
       addTearDown(ctx.container.dispose);
       await _initProvider(ctx.container);

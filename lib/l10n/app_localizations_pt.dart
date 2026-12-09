@@ -15109,6 +15109,39 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nodedexMapTitle => 'Mapa NodeDex';
 
   @override
+  String get nodedexMapOffTitlePrefix => 'O ';
+
+  @override
+  String get nodedexMapOffTitleKeyword => 'registro';
+
+  @override
+  String get nodedexMapOffTitleSuffix => ' de posições está desativado';
+
+  @override
+  String get nodedexMapOffTagline1 =>
+      'O NodeDex salva posições de nós só quando você ativa o registro.';
+
+  @override
+  String get nodedexMapOffTagline2 =>
+      'Ative Registrar posições dos nós em Dados do NodeDex para ver nós aqui.';
+
+  @override
+  String get nodedexMapOpenData => 'Abrir dados do NodeDex';
+
+  @override
+  String get nodedexMapNoneTitlePrefix => 'Ainda não há ';
+
+  @override
+  String get nodedexMapNoneTitleKeyword => 'posições';
+
+  @override
+  String get nodedexMapNoneTitleSuffix => ' de nós';
+
+  @override
+  String get nodedexMapNoneTagline =>
+      'Os nós aparecem aqui quando seu rádio os ouve compartilhando uma posição.';
+
+  @override
   String get nodedexMenuHelp => 'Ajuda';
 
   @override
@@ -30490,11 +30523,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**Histórico de regiões** lista as áreas, com cerca de 110 km de largura, onde este nó transmitiu uma posição enquanto seu rádio o recebia ao vivo. Útil para acompanhar nós móveis. Os limites do histórico do NodeDex definem por quanto tempo as áreas são guardadas.';
+      '**Histórico de regiões** lista as áreas, com cerca de 110 km de largura, onde este nó transmitiu uma posição enquanto seu rádio o recebia ao vivo. As áreas só são registradas enquanto Registrar posições dos nós está ativado em Dados do NodeDex. Útil para acompanhar nós móveis. Os limites do histórico do NodeDex definem por quanto tempo as áreas são guardadas.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Encontros recentes** é uma linha do tempo de quando seu rádio recebeu este nó. Cada entrada mostra a hora, a qualidade do sinal e a distância, e o NodeDex também guarda a posição transmitida pelo nó, se ele enviou uma. Os limites do histórico definem por quanto tempo as posições são guardadas.';
+      '**Encontros recentes** é uma linha do tempo de quando seu rádio recebeu este nó. Cada entrada mostra a hora, a qualidade do sinal e a distância. Com Registrar posições dos nós ativado em Dados do NodeDex, o NodeDex também guarda a posição transmitida pelo nó, se ele enviou uma. Os limites do histórico definem por quanto tempo as posições são guardadas.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -38541,6 +38574,163 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nodedexHistoryLimitsMenu => 'Limites do histórico';
+
+  @override
+  String get nodedexDataTitle => 'Dados do NodeDex';
+
+  @override
+  String get nodedexDataRecordingHeading => 'Registro';
+
+  @override
+  String get nodedexRecordPositionsTitle => 'Registrar posições dos nós';
+
+  @override
+  String get nodedexRecordPositionsSubtitle =>
+      'Salva onde estavam outros rádios quando foram ouvidos e a área em que seu rádio estava. O mapa do NodeDex, as áreas e os traços de movimento usam esses dados.';
+
+  @override
+  String get nodedexRecordPositionsOn => 'Registro de posições ativado';
+
+  @override
+  String get nodedexRecordPositionsOff =>
+      'Registro de posições desativado. As posições já salvas são mantidas.';
+
+  @override
+  String get nodedexDataHistoryHeading => 'Histórico';
+
+  @override
+  String get nodedexHistoryLimitsSubtitle =>
+      'Por quanto tempo presença, posições e áreas são mantidas';
+
+  @override
+  String get nodedexForgetNodeMenu => 'Esquecer este nó';
+
+  @override
+  String nodedexForgetTitle(String name) {
+    return 'Esquecer $name?';
+  }
+
+  @override
+  String get nodedexForgetIntro =>
+      'Apaga o que o NodeDex salvou sobre este nó neste celular. Não dá para desfazer. Se seu rádio ouvir o nó de novo, o NodeDex cria uma nova entrada.';
+
+  @override
+  String get nodedexForgetDeletesHistory => 'Encontros, posições e áreas';
+
+  @override
+  String get nodedexForgetDeletesPresence =>
+      'Histórico de presença e mudanças de identidade';
+
+  @override
+  String get nodedexForgetDeletesYours =>
+      'Sua etiqueta, nota, apelido e participação em grupos';
+
+  @override
+  String get nodedexForgetKeeps => 'As mensagens e o nó na sua lista de nós';
+
+  @override
+  String get nodedexForgetConfirm => 'Esquecer nó';
+
+  @override
+  String get nodedexForgetDone => 'Nó esquecido';
+
+  @override
+  String get nodedexForgetFailed =>
+      'Não foi possível esquecer este nó. Tente novamente.';
+
+  @override
+  String get nodedexDataDeleteHeading => 'Apagar';
+
+  @override
+  String get nodedexClearLocationTitle => 'Apagar histórico de localização';
+
+  @override
+  String get nodedexClearLocationSubtitle =>
+      'Remove posições e áreas salvas do rádio em uso';
+
+  @override
+  String get nodedexClearLocationConfirmTitle =>
+      'Apagar histórico de localização?';
+
+  @override
+  String get nodedexClearLocationIntro =>
+      'Para o rádio em uso. Não dá para desfazer.';
+
+  @override
+  String get nodedexClearLocationDeletesPositions =>
+      'Posições salvas em cada encontro';
+
+  @override
+  String get nodedexClearLocationDeletesAreas =>
+      'Áreas de onde os nós transmitiram e áreas onde seu rádio estava';
+
+  @override
+  String get nodedexKeepsNodesAndNotes =>
+      'Nós, etiquetas, notas, apelidos e grupos';
+
+  @override
+  String get nodedexClearLocationKeepsEncounters =>
+      'Horários, leituras de sinal e distâncias dos encontros';
+
+  @override
+  String get nodedexKeepsOtherRadios => 'NodeDex de outros rádios';
+
+  @override
+  String get nodedexClearLocationConfirm => 'Apagar histórico';
+
+  @override
+  String get nodedexClearLocationDone => 'Histórico de localização apagado';
+
+  @override
+  String get nodedexClearLocationFailed =>
+      'Não foi possível apagar o histórico de localização. Tente novamente.';
+
+  @override
+  String get nodedexClearTitle => 'Limpar NodeDex';
+
+  @override
+  String get nodedexClearSubtitle =>
+      'Apaga todos os nós que o NodeDex salvou para o rádio em uso';
+
+  @override
+  String get nodedexClearConfirmTitle => 'Limpar NodeDex?';
+
+  @override
+  String get nodedexClearIntro =>
+      'Não dá para desfazer. Os nós que seu rádio ouvir depois terão novas entradas.';
+
+  @override
+  String get nodedexClearDeletesNodes =>
+      'Todos os nós, com encontros, posições e áreas';
+
+  @override
+  String get nodedexClearDeletesYours =>
+      'Suas etiquetas, notas, apelidos e grupos';
+
+  @override
+  String get nodedexClearDeletesPresence => 'Histórico de presença';
+
+  @override
+  String get nodedexClearKeepsOther =>
+      'As mensagens, a lista de nós e as configurações';
+
+  @override
+  String get nodedexKeepsOtherRadiosUnlessChosen =>
+      'NodeDex de outros rádios, a menos que você escolha abaixo';
+
+  @override
+  String get nodedexClearOtherRadiosOption =>
+      'Limpar também o NodeDex de outros rádios';
+
+  @override
+  String get nodedexClearConfirm => 'Limpar NodeDex';
+
+  @override
+  String get nodedexClearDone => 'NodeDex limpo';
+
+  @override
+  String get nodedexClearFailed =>
+      'Não foi possível limpar o NodeDex. Tente novamente.';
 
   @override
   String get nodedexHistoryLimitsTitle => 'Seu histórico do NodeDex';

@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/transport.dart';
 import 'package:socialmesh/features/nodedex/models/nodedex_entry.dart';
 import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
+import 'package:socialmesh/features/nodedex/providers/nodedex_record_positions_provider.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_database.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_sqlite_store.dart';
 import 'package:socialmesh/features/nodedex/widgets/coseen_network_card.dart';
@@ -636,6 +638,9 @@ void main() {
     });
 
     test('node with position records position in encounter', () async {
+      SharedPreferences.setMockInitialValues({
+        NodeDexRecordPositionsNotifier.prefsKey: true,
+      });
       final ctx = _createTestContainer(preInitStore: preInitStore);
       addTearDown(ctx.container.dispose);
 
@@ -650,7 +655,60 @@ void main() {
       expect(entry.encounters.length, equals(1));
       expect(entry.encounters.first.latitude, equals(48.8566));
       expect(entry.encounters.first.longitude, equals(2.3522));
+      expect(entry.seenRegions, isNotEmpty);
     });
+
+    test('a forgotten node stays out until the radio hears it again', () async {
+      final ctx = _createTestContainer(preInitStore: preInitStore);
+      addTearDown(ctx.container.dispose);
+      await _initProvider(ctx.container);
+
+      final heard = DateTime.now().subtract(const Duration(seconds: 5));
+      ctx.nodesNotifier.addNode(_makeNode(100, lastHeard: heard));
+      await _pumpEventQueue();
+      expect(ctx.container.read(nodeDexProvider)[100], isNotNull);
+
+      await ctx.container.read(nodeDexProvider.notifier).forgetNode(100);
+      expect(ctx.container.read(nodeDexProvider)[100], isNull);
+
+      // The radio reports the node again with the same last-heard time.
+      ctx.nodesNotifier.setNodes({100: _makeNode(100, lastHeard: heard)});
+      await _pumpEventQueue();
+      expect(ctx.container.read(nodeDexProvider)[100], isNull);
+
+      // Heard after it was forgotten: NodeDex starts a new entry.
+      ctx.nodesNotifier.setNodes({
+        100: _makeNode(
+          100,
+          lastHeard: DateTime.now().add(const Duration(seconds: 1)),
+        ),
+      });
+      await _pumpEventQueue();
+      expect(ctx.container.read(nodeDexProvider)[100], isNotNull);
+    });
+
+    test(
+      'records no position or area while position recording is off',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final ctx = _createTestContainer(preInitStore: preInitStore);
+        addTearDown(ctx.container.dispose);
+
+        await _initProvider(ctx.container);
+
+        ctx.nodesNotifier.addNode(
+          _makeNode(100, latitude: 48.8566, longitude: 2.3522),
+        );
+        await _pumpEventQueue();
+
+        final entry = ctx.container.read(nodeDexProvider)[100]!;
+        expect(entry.encounters.length, equals(1));
+        expect(entry.encounters.first.latitude, isNull);
+        expect(entry.encounters.first.longitude, isNull);
+        expect(entry.seenRegions, isEmpty);
+        expect(entry.observedFromRegions, isEmpty);
+      },
+    );
   });
 
   // ===========================================================================

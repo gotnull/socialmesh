@@ -2,11 +2,66 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/info_table.dart';
+import '../../../utils/snackbar.dart';
+import '../providers/nodedex_history_limits_provider.dart';
+import '../services/nodedex_history_limits.dart';
+
+/// Shows the history limits. Until they cover all history, the user picks
+/// between keeping older history and applying the limits to it; applying
+/// needs a second, explicit confirmation because it cannot be undone. Any
+/// answer other than that confirmation keeps older history as it is.
+Future<void> confirmNodeDexHistoryLimits(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final limits = ref.read(nodeDexHistoryLimitsProvider.notifier);
+  final applied =
+      ref.read(nodeDexHistoryLimitsProvider).asData?.value ==
+      NodeDexHistoryLimitsDecision.applied;
+  final l10n = context.l10n;
+  final choice = await NodeDexHistoryLimitsSheet.show(
+    context,
+    applied: applied,
+  );
+  if (applied || !context.mounted) return;
+  var confirmed = false;
+  if (choice == NodeDexHistoryLimitsChoice.apply) {
+    confirmed =
+        await AppBottomSheet.showDeletionConfirm(
+          context: context,
+          title: l10n.nodedexHistoryConfirmTitle,
+          intro: l10n.nodedexHistoryConfirmMessage,
+          deletesTitle: l10n.settingsDeletionDeletesHeading,
+          deletes: [
+            l10n.nodedexHistoryConfirmDeletesPresence,
+            l10n.nodedexHistoryConfirmDeletesPositions,
+            l10n.nodedexHistoryConfirmDeletesRounding,
+            l10n.nodedexHistoryConfirmDeletesAreas,
+          ],
+          keepsTitle: l10n.settingsDeletionKeepsHeading,
+          keeps: [
+            l10n.nodedexHistoryConfirmKeepsNodes,
+            l10n.nodedexHistoryConfirmKeepsEncounters,
+          ],
+          confirmLabel: l10n.nodedexHistoryLimitsApply,
+          cancelLabel: l10n.commonCancel,
+        ) ==
+        true;
+  }
+  if (confirmed) {
+    await limits.applyToAll();
+    if (!context.mounted) return;
+    showSuccessSnackBar(context, l10n.nodedexHistoryLimitsApplied);
+  } else {
+    await limits.keep();
+  }
+}
 
 /// What the user chose in [NodeDexHistoryLimitsSheet].
 enum NodeDexHistoryLimitsChoice { keep, apply }

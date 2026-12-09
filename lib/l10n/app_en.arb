@@ -20122,6 +20122,46 @@
   "@nodedexMapTitle": {
     "description": "App bar title shown when MapScreen runs in nodedexMode (drawer NodeDex → Map child + in-NodeDex overflow menu Map item)"
   },
+  "nodedexMapOffTitlePrefix": "Position ",
+  "@nodedexMapOffTitlePrefix": {
+    "description": "NodeDex map empty state while position recording is off: text before the highlighted word"
+  },
+  "nodedexMapOffTitleKeyword": "recording",
+  "@nodedexMapOffTitleKeyword": {
+    "description": "NodeDex map empty state while position recording is off: highlighted word"
+  },
+  "nodedexMapOffTitleSuffix": " is off",
+  "@nodedexMapOffTitleSuffix": {
+    "description": "NodeDex map empty state while position recording is off: text after the highlighted word"
+  },
+  "nodedexMapOffTagline1": "NodeDex saves node positions only when you turn recording on.",
+  "@nodedexMapOffTagline1": {
+    "description": "NodeDex map empty state tagline while position recording is off"
+  },
+  "nodedexMapOffTagline2": "Turn on Record node positions in NodeDex data to see nodes here.",
+  "@nodedexMapOffTagline2": {
+    "description": "NodeDex map empty state tagline saying where to turn position recording on"
+  },
+  "nodedexMapOpenData": "Open NodeDex data",
+  "@nodedexMapOpenData": {
+    "description": "Button on the NodeDex map empty state that opens the NodeDex data screen"
+  },
+  "nodedexMapNoneTitlePrefix": "No node ",
+  "@nodedexMapNoneTitlePrefix": {
+    "description": "NodeDex map empty state while recording is on but nothing is recorded yet: text before the highlighted word"
+  },
+  "nodedexMapNoneTitleKeyword": "positions",
+  "@nodedexMapNoneTitleKeyword": {
+    "description": "NodeDex map empty state while recording is on but nothing is recorded yet: highlighted word"
+  },
+  "nodedexMapNoneTitleSuffix": " yet",
+  "@nodedexMapNoneTitleSuffix": {
+    "description": "NodeDex map empty state while recording is on but nothing is recorded yet: text after the highlighted word"
+  },
+  "nodedexMapNoneTagline": "Nodes appear here when your radio hears them sharing a position.",
+  "@nodedexMapNoneTagline": {
+    "description": "NodeDex map empty state tagline while recording is on but nothing is recorded yet"
+  },
   "nodedexMenuHelp": "Help",
   "@nodedexMenuHelp": {
     "description": "Help item in the NodeDex header overflow menu"
@@ -40026,11 +40066,11 @@
   "@helpNodedexNoteBubble": {
     "description": "Help bubble text for step nodedex_note"
   },
-  "helpNodedexRegionsBubble": "**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Useful for tracking mobile nodes. NodeDex's history limits decide how long areas are kept.",
+  "helpNodedexRegionsBubble": "**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Areas are recorded only while Record node positions is on in NodeDex data. Useful for tracking mobile nodes. NodeDex's history limits decide how long areas are kept.",
   "@helpNodedexRegionsBubble": {
     "description": "Help bubble text for step nodedex_regions"
   },
-  "helpNodedexEncountersBubble": "**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance, and NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.",
+  "helpNodedexEncountersBubble": "**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance. With Record node positions on in NodeDex data, NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.",
   "@helpNodedexEncountersBubble": {
     "description": "Help bubble text for step nodedex_encounters"
   },
@@ -50140,6 +50180,187 @@
   "nodedexHistoryLimitsMenu": "History limits",
   "@nodedexHistoryLimitsMenu": {
     "description": "NodeDex menu item that opens the history limits sheet"
+  },
+  "nodedexDataTitle": "NodeDex data",
+  "@nodedexDataTitle": {
+    "description": "Title of the NodeDex data screen and its NodeDex menu item"
+  },
+  "nodedexDataRecordingHeading": "Recording",
+  "@nodedexDataRecordingHeading": {
+    "description": "Section heading on the NodeDex data screen for what NodeDex records"
+  },
+  "nodedexRecordPositionsTitle": "Record node positions",
+  "@nodedexRecordPositionsTitle": {
+    "description": "Switch on the NodeDex data screen that turns position recording on or off"
+  },
+  "nodedexRecordPositionsSubtitle": "Saves where other radios were when they were heard, and the area your radio was in. The NodeDex map, areas and movement traits use these.",
+  "@nodedexRecordPositionsSubtitle": {
+    "description": "Explains what the Record node positions switch saves and what uses it"
+  },
+  "nodedexRecordPositionsOn": "Position recording is on",
+  "@nodedexRecordPositionsOn": {
+    "description": "Snackbar after turning position recording on"
+  },
+  "nodedexRecordPositionsOff": "Position recording is off. Positions already saved are kept.",
+  "@nodedexRecordPositionsOff": {
+    "description": "Snackbar after turning position recording off; saved positions stay until cleared"
+  },
+  "nodedexDataHistoryHeading": "History",
+  "@nodedexDataHistoryHeading": {
+    "description": "Section heading on the NodeDex data screen for history retention"
+  },
+  "nodedexHistoryLimitsSubtitle": "How long presence, positions and areas are kept",
+  "@nodedexHistoryLimitsSubtitle": {
+    "description": "Subtitle of the History limits row on the NodeDex data screen"
+  },
+  "nodedexForgetNodeMenu": "Forget this node",
+  "@nodedexForgetNodeMenu": {
+    "description": "Menu item on a NodeDex node page that forgets the node"
+  },
+  "nodedexForgetTitle": "Forget {name}?",
+  "@nodedexForgetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Title of the confirmation for forgetting a NodeDex node. {name} = node name"
+  },
+  "nodedexForgetIntro": "Deletes what NodeDex recorded about this node on this phone. This cannot be undone. If your radio hears the node again, NodeDex starts a new entry.",
+  "@nodedexForgetIntro": {
+    "description": "Explains what forgetting a NodeDex node does"
+  },
+  "nodedexForgetDeletesHistory": "Encounters, positions and areas",
+  "@nodedexForgetDeletesHistory": {
+    "description": "Forget node confirmation: deleted item"
+  },
+  "nodedexForgetDeletesPresence": "Presence history and identity changes",
+  "@nodedexForgetDeletesPresence": {
+    "description": "Forget node confirmation: deleted item"
+  },
+  "nodedexForgetDeletesYours": "Your tag, note, nickname and group membership",
+  "@nodedexForgetDeletesYours": {
+    "description": "Forget node confirmation: deleted item"
+  },
+  "nodedexForgetKeeps": "Messages, and the node in your node list",
+  "@nodedexForgetKeeps": {
+    "description": "Forget node confirmation: kept item"
+  },
+  "nodedexForgetConfirm": "Forget node",
+  "@nodedexForgetConfirm": {
+    "description": "Confirm button for forgetting a NodeDex node"
+  },
+  "nodedexForgetDone": "Node forgotten",
+  "@nodedexForgetDone": {
+    "description": "Snackbar after a NodeDex node was forgotten"
+  },
+  "nodedexForgetFailed": "Could not forget this node. Try again.",
+  "@nodedexForgetFailed": {
+    "description": "Snackbar when forgetting a NodeDex node failed"
+  },
+  "nodedexDataDeleteHeading": "Delete",
+  "@nodedexDataDeleteHeading": {
+    "description": "Section heading on the NodeDex data screen for deleting NodeDex data"
+  },
+  "nodedexClearLocationTitle": "Clear location history",
+  "@nodedexClearLocationTitle": {
+    "description": "NodeDex data row that clears saved positions and areas"
+  },
+  "nodedexClearLocationSubtitle": "Removes saved positions and areas for the radio in use",
+  "@nodedexClearLocationSubtitle": {
+    "description": "Subtitle of the Clear location history row"
+  },
+  "nodedexClearLocationConfirmTitle": "Clear location history?",
+  "@nodedexClearLocationConfirmTitle": {
+    "description": "Title of the Clear location history confirmation"
+  },
+  "nodedexClearLocationIntro": "For the radio in use. This cannot be undone.",
+  "@nodedexClearLocationIntro": {
+    "description": "Intro of the Clear location history confirmation"
+  },
+  "nodedexClearLocationDeletesPositions": "Positions saved with each encounter",
+  "@nodedexClearLocationDeletesPositions": {
+    "description": "Clear location history confirmation: deleted item"
+  },
+  "nodedexClearLocationDeletesAreas": "Areas nodes broadcast from, and areas your radio was in",
+  "@nodedexClearLocationDeletesAreas": {
+    "description": "Clear location history confirmation: deleted item"
+  },
+  "nodedexKeepsNodesAndNotes": "Nodes, tags, notes, nicknames and groups",
+  "@nodedexKeepsNodesAndNotes": {
+    "description": "NodeDex deletion confirmation: kept item"
+  },
+  "nodedexClearLocationKeepsEncounters": "Encounter times, signal readings and distances",
+  "@nodedexClearLocationKeepsEncounters": {
+    "description": "Clear location history confirmation: kept item"
+  },
+  "nodedexKeepsOtherRadios": "NodeDex for other radios",
+  "@nodedexKeepsOtherRadios": {
+    "description": "NodeDex deletion confirmation: kept item"
+  },
+  "nodedexClearLocationConfirm": "Clear history",
+  "@nodedexClearLocationConfirm": {
+    "description": "Confirm button for clearing location history"
+  },
+  "nodedexClearLocationDone": "Location history cleared",
+  "@nodedexClearLocationDone": {
+    "description": "Snackbar after location history was cleared"
+  },
+  "nodedexClearLocationFailed": "Could not clear location history. Try again.",
+  "@nodedexClearLocationFailed": {
+    "description": "Snackbar when clearing location history failed"
+  },
+  "nodedexClearTitle": "Clear NodeDex",
+  "@nodedexClearTitle": {
+    "description": "NodeDex data row that clears NodeDex"
+  },
+  "nodedexClearSubtitle": "Deletes every node NodeDex recorded for the radio in use",
+  "@nodedexClearSubtitle": {
+    "description": "Subtitle of the Clear NodeDex row"
+  },
+  "nodedexClearConfirmTitle": "Clear NodeDex?",
+  "@nodedexClearConfirmTitle": {
+    "description": "Title of the Clear NodeDex confirmation"
+  },
+  "nodedexClearIntro": "This cannot be undone. Nodes your radio hears after this start new entries.",
+  "@nodedexClearIntro": {
+    "description": "Intro of the Clear NodeDex confirmation"
+  },
+  "nodedexClearDeletesNodes": "Every node, with its encounters, positions and areas",
+  "@nodedexClearDeletesNodes": {
+    "description": "Clear NodeDex confirmation: deleted item"
+  },
+  "nodedexClearDeletesYours": "Your tags, notes, nicknames and groups",
+  "@nodedexClearDeletesYours": {
+    "description": "Clear NodeDex confirmation: deleted item"
+  },
+  "nodedexClearDeletesPresence": "Presence history",
+  "@nodedexClearDeletesPresence": {
+    "description": "Clear NodeDex confirmation: deleted item"
+  },
+  "nodedexClearKeepsOther": "Messages, the node list and settings",
+  "@nodedexClearKeepsOther": {
+    "description": "Clear NodeDex confirmation: kept item"
+  },
+  "nodedexKeepsOtherRadiosUnlessChosen": "NodeDex for other radios, unless you choose below",
+  "@nodedexKeepsOtherRadiosUnlessChosen": {
+    "description": "Clear NodeDex confirmation: kept item, unless the option below is turned on"
+  },
+  "nodedexClearOtherRadiosOption": "Also clear NodeDex for other radios",
+  "@nodedexClearOtherRadiosOption": {
+    "description": "Option on the Clear NodeDex confirmation, off by default"
+  },
+  "nodedexClearConfirm": "Clear NodeDex",
+  "@nodedexClearConfirm": {
+    "description": "Confirm button for clearing NodeDex"
+  },
+  "nodedexClearDone": "NodeDex cleared",
+  "@nodedexClearDone": {
+    "description": "Snackbar after NodeDex was cleared"
+  },
+  "nodedexClearFailed": "Could not clear NodeDex. Try again.",
+  "@nodedexClearFailed": {
+    "description": "Snackbar when clearing NodeDex failed"
   },
   "nodedexHistoryLimitsTitle": "Your NodeDex history",
   "@nodedexHistoryLimitsTitle": {

@@ -51,6 +51,7 @@ import '../../core/widgets/glass_scaffold.dart';
 import '../../models/mesh_models.dart';
 import '../nodedex/map/nodedex_map_pin.dart';
 import '../nodedex/map/nodedex_map_pins_provider.dart';
+import '../nodedex/map/widgets/nodedex_map_empty_state.dart';
 import '../nodedex/map/widgets/nodedex_sigil_marker.dart';
 import '../../models/presence_confidence.dart';
 import '../../models/route.dart' as route_model;
@@ -3620,6 +3621,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   Widget _buildEmptyState() {
+    if (widget.nodedexMode) return const NodeDexMapEmptyState();
     final nodes = ref.watch(nodesProvider);
     final totalNodes = nodes.length;
 

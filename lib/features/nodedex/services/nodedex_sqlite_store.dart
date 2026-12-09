@@ -66,8 +66,58 @@ class NodeDexSqliteStore {
   /// Initialize the store by opening the database.
   Future<void> init() async {
     await _database.open();
+    await _loadReAddCutoffs();
     AppLogging.storage('NodeDexSqliteStore: Initialized');
   }
+
+  // ---------------------------------------------------------------------------
+  // Clear and forget cutoffs
+  // ---------------------------------------------------------------------------
+
+  // When NodeDex was last cleared and when each node was forgotten. Kept in
+  // sync_state, which survives a clear. A removed node is added again only
+  // if the radio hears it after that time; otherwise the radio's stored node
+  // list would bring every cleared or forgotten node straight back.
+  static const String clearedAtKey = 'nodedex_cleared_at_ms';
+  static const String forgottenKeyPrefix = 'nodedex_forgotten_ms:';
+  DateTime? _clearedAt;
+  final Map<int, DateTime> _forgottenAt = {};
+
+  Future<void> _loadReAddCutoffs() async {
+    _clearedAt = null;
+    _forgottenAt.clear();
+    final rows = await _db.query(
+      NodeDexTables.syncState,
+      where:
+          '${NodeDexTables.colSyncKey} = ? OR ${NodeDexTables.colSyncKey} LIKE ?',
+      whereArgs: [clearedAtKey, '$forgottenKeyPrefix%'],
+    );
+    for (final row in rows) {
+      final key = row[NodeDexTables.colSyncKey] as String;
+      final ms = int.tryParse(row[NodeDexTables.colSyncValue] as String? ?? '');
+      if (ms == null) continue;
+      final at = DateTime.fromMillisecondsSinceEpoch(ms);
+      if (key == clearedAtKey) {
+        _clearedAt = at;
+      } else {
+        final nodeNum = int.tryParse(key.substring(forgottenKeyPrefix.length));
+        if (nodeNum != null) _forgottenAt[nodeNum] = at;
+      }
+    }
+  }
+
+  /// The time after which the radio must have heard [nodeNum] for NodeDex to
+  /// add it again, or null when it was never cleared or forgotten.
+  DateTime? reAddCutoff(int nodeNum) {
+    final forgotten = _forgottenAt[nodeNum];
+    final cleared = _clearedAt;
+    if (forgotten == null) return cleared;
+    if (cleared == null) return forgotten;
+    return forgotten.isAfter(cleared) ? forgotten : cleared;
+  }
+
+  bool _isRemoved(int nodeNum) =>
+      reAddCutoff(nodeNum) != null && !(_cache?.containsKey(nodeNum) ?? true);
 
   /// Whether the database is open and ready.
   bool get isReady => _database.isOpen;
@@ -190,10 +240,11 @@ class NodeDexSqliteStore {
 
   /// Hard delete every NodeDex table in this database: entries and their
   /// history, the presence log, groups and sync bookkeeping.
-  Future<void> clearAll() async {
+  Future<void> clearAll({DateTime? now}) async {
     _cache = {};
     _pendingSaves.clear();
     _cancelPendingSave();
+    final clearedAt = now ?? DateTime.now();
 
     try {
       await _db.transaction((txn) async {
@@ -209,10 +260,101 @@ class NodeDexSqliteStore {
         await txn.delete(NodeDexTables.groups);
         // syncState is kept: the pull watermark stops cloud copies written
         // before this clear from being pulled back into the empty store.
+        await txn.delete(
+          NodeDexTables.syncState,
+          where: '${NodeDexTables.colSyncKey} LIKE ?',
+          whereArgs: ['$forgottenKeyPrefix%'],
+        );
+        await txn.insert(NodeDexTables.syncState, {
+          NodeDexTables.colSyncKey: clearedAtKey,
+          NodeDexTables.colSyncValue: clearedAt.millisecondsSinceEpoch
+              .toString(),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       });
+      _clearedAt = clearedAt;
+      _forgottenAt.clear();
       AppLogging.storage('NodeDexSqliteStore: Cleared all entries');
     } catch (e) {
       AppLogging.storage('NodeDexSqliteStore: Error clearing: $e');
+    }
+  }
+
+  /// Hard delete everything NodeDex recorded about [nodeNum]: the entry, its
+  /// encounters, areas, co-seen links, presence history, identity changes
+  /// and group membership. The caller flushes pending saves first and
+  /// reloads its entries after, so nothing in memory writes them back.
+  Future<void> forgetNode(int nodeNum, {DateTime? now}) async {
+    final forgottenAt = now ?? DateTime.now();
+    _pendingSaves.remove(nodeNum);
+    final byNode = '${NodeDexTables.colNodeNum} = ?';
+    try {
+      await _db.transaction((txn) async {
+        for (final table in [
+          NodeDexTables.encounters,
+          NodeDexTables.seenRegions,
+          NodeDexTables.observedFromRegions,
+          NodeDexTables.identityChanges,
+          NodeDexTables.nodeGroups,
+          NodeDexTables.entries,
+        ]) {
+          await txn.delete(table, where: byNode, whereArgs: [nodeNum]);
+        }
+        await txn.delete(
+          NodeDexTables.presenceTransitions,
+          where: '${NodeDexTables.colPtNodeNum} = ?',
+          whereArgs: [nodeNum],
+        );
+        await txn.delete(
+          NodeDexTables.coSeenEdges,
+          where:
+              '${NodeDexTables.colEdgeA} = ? OR ${NodeDexTables.colEdgeB} = ?',
+          whereArgs: [nodeNum, nodeNum],
+        );
+        await txn.delete(
+          NodeDexTables.syncOutbox,
+          where: '${NodeDexTables.colOutboxEntityId} = ?',
+          whereArgs: ['node:$nodeNum'], // lint-allow: hardcoded-string
+        );
+        await txn.insert(NodeDexTables.syncState, {
+          NodeDexTables.colSyncKey: '$forgottenKeyPrefix$nodeNum',
+          NodeDexTables.colSyncValue: forgottenAt.millisecondsSinceEpoch
+              .toString(),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      });
+      _forgottenAt[nodeNum] = forgottenAt;
+      _cache = null;
+      await loadAll();
+      AppLogging.storage('NodeDexSqliteStore: Forgot node $nodeNum');
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Error forgetting node: $e');
+      rethrow;
+    }
+  }
+
+  /// Delete every saved position and area: encounter coordinates, the areas
+  /// nodes broadcast from and the areas this radio was in. Encounters keep
+  /// their time, signal and distance. The caller flushes pending saves first
+  /// and reloads its entries after.
+  Future<void> clearLocationHistory() async {
+    try {
+      late int positions, regions, observedFrom;
+      await _db.transaction((txn) async {
+        positions = await txn.rawUpdate(
+          'UPDATE $_enc SET $_lat = NULL, $_lon = NULL ' // lint-allow: hardcoded-string
+          'WHERE $_lat IS NOT NULL OR $_lon IS NOT NULL', // lint-allow: hardcoded-string
+        );
+        regions = await txn.delete(NodeDexTables.seenRegions);
+        observedFrom = await txn.delete(NodeDexTables.observedFromRegions);
+      });
+      _cache = null;
+      await loadAll();
+      AppLogging.storage(
+        'NodeDexSqliteStore: Cleared $positions positions and '
+        '${regions + observedFrom} areas',
+      );
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Error clearing locations: $e');
+      rethrow;
     }
   }
 
@@ -1342,6 +1484,7 @@ class NodeDexSqliteStore {
       );
       return;
     }
+    if (_isRemoved(nodeNum)) return;
     await _db.insert(NodeDexTables.presenceTransitions, {
       NodeDexTables.colPtNodeNum: nodeNum,
       NodeDexTables.colPtFromState: fromState,

@@ -15575,6 +15575,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nodedexMapTitle => 'NodeDex-Karte';
 
   @override
+  String get nodedexMapOffTitlePrefix => '';
+
+  @override
+  String get nodedexMapOffTitleKeyword => 'Positionsaufzeichnung';
+
+  @override
+  String get nodedexMapOffTitleSuffix => ' ist aus';
+
+  @override
+  String get nodedexMapOffTagline1 =>
+      'NodeDex speichert Knotenpositionen nur, wenn Sie die Aufzeichnung einschalten.';
+
+  @override
+  String get nodedexMapOffTagline2 =>
+      'Schalten Sie in den NodeDex-Daten „Knotenpositionen aufzeichnen“ ein, um Knoten hier zu sehen.';
+
+  @override
+  String get nodedexMapOpenData => 'NodeDex-Daten öffnen';
+
+  @override
+  String get nodedexMapNoneTitlePrefix => 'Noch keine ';
+
+  @override
+  String get nodedexMapNoneTitleKeyword => 'Knotenpositionen';
+
+  @override
+  String get nodedexMapNoneTitleSuffix => '';
+
+  @override
+  String get nodedexMapNoneTagline =>
+      'Knoten erscheinen hier, wenn Ihr Funkgerät sie mit einer Position hört.';
+
+  @override
   String get nodedexMenuHelp => 'Hilfe';
 
   @override
@@ -31322,11 +31355,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**Gebietsverlauf** listet die Gebiete von etwa 110 km Breite auf, in denen dieser Knoten eine Position gesendet hat, während Ihr Funkgerät ihn live empfing. Nützlich, um mobile Knoten zu verfolgen. Die Verlaufsgrenzen des NodeDex bestimmen, wie lange Gebiete gespeichert werden.';
+      '**Gebietsverlauf** listet die Gebiete von etwa 110 km Breite auf, in denen dieser Knoten eine Position gesendet hat, während Ihr Funkgerät ihn live empfing. Gebiete werden nur aufgezeichnet, solange „Knotenpositionen aufzeichnen“ in den NodeDex-Daten eingeschaltet ist. Nützlich, um mobile Knoten zu verfolgen. Die Verlaufsgrenzen des NodeDex bestimmen, wie lange Gebiete gespeichert werden.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Letzte Begegnungen** ist eine Zeitleiste, wann Ihr Funkgerät diesen Knoten empfangen hat. Jeder Eintrag zeigt Zeit, Signalqualität und Entfernung, und NodeDex speichert auch die vom Knoten gesendete Position, falls vorhanden. Die Verlaufsgrenzen bestimmen, wie lange Positionen gespeichert werden.';
+      '**Letzte Begegnungen** ist eine Zeitleiste, wann Ihr Funkgerät diesen Knoten empfangen hat. Jeder Eintrag zeigt Zeit, Signalqualität und Entfernung. Ist „Knotenpositionen aufzeichnen“ in den NodeDex-Daten eingeschaltet, speichert NodeDex auch die vom Knoten gesendete Position, falls vorhanden. Die Verlaufsgrenzen bestimmen, wie lange Positionen gespeichert werden.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -39393,6 +39426,164 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nodedexHistoryLimitsMenu => 'Verlaufsgrenzen';
+
+  @override
+  String get nodedexDataTitle => 'NodeDex-Daten';
+
+  @override
+  String get nodedexDataRecordingHeading => 'Aufzeichnung';
+
+  @override
+  String get nodedexRecordPositionsTitle => 'Knotenpositionen aufzeichnen';
+
+  @override
+  String get nodedexRecordPositionsSubtitle =>
+      'Speichert, wo sich andere Funkgeräte befanden, als sie gehört wurden, und in welchem Gebiet Ihr Funkgerät war. Die NodeDex-Karte, Gebiete und Bewegungsmerkmale nutzen diese Daten.';
+
+  @override
+  String get nodedexRecordPositionsOn => 'Positionsaufzeichnung aktiviert';
+
+  @override
+  String get nodedexRecordPositionsOff =>
+      'Positionsaufzeichnung deaktiviert. Bereits gespeicherte Positionen bleiben erhalten.';
+
+  @override
+  String get nodedexDataHistoryHeading => 'Verlauf';
+
+  @override
+  String get nodedexHistoryLimitsSubtitle =>
+      'Wie lange Präsenz, Positionen und Gebiete gespeichert bleiben';
+
+  @override
+  String get nodedexForgetNodeMenu => 'Diesen Knoten vergessen';
+
+  @override
+  String nodedexForgetTitle(String name) {
+    return '$name vergessen?';
+  }
+
+  @override
+  String get nodedexForgetIntro =>
+      'Löscht, was NodeDex auf diesem Telefon über diesen Knoten gespeichert hat. Das lässt sich nicht rückgängig machen. Hört Ihr Funkgerät den Knoten erneut, legt NodeDex einen neuen Eintrag an.';
+
+  @override
+  String get nodedexForgetDeletesHistory =>
+      'Begegnungen, Positionen und Gebiete';
+
+  @override
+  String get nodedexForgetDeletesPresence =>
+      'Präsenzverlauf und Identitätswechsel';
+
+  @override
+  String get nodedexForgetDeletesYours =>
+      'Ihre Markierung, Notiz, Ihr Spitzname und Ihre Gruppenzuordnung';
+
+  @override
+  String get nodedexForgetKeeps =>
+      'Nachrichten und der Knoten in Ihrer Knotenliste';
+
+  @override
+  String get nodedexForgetConfirm => 'Knoten vergessen';
+
+  @override
+  String get nodedexForgetDone => 'Knoten wurde vergessen';
+
+  @override
+  String get nodedexForgetFailed =>
+      'Der Knoten konnte nicht vergessen werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get nodedexDataDeleteHeading => 'Löschen';
+
+  @override
+  String get nodedexClearLocationTitle => 'Standortverlauf löschen';
+
+  @override
+  String get nodedexClearLocationSubtitle =>
+      'Entfernt gespeicherte Positionen und Gebiete für das verwendete Funkgerät';
+
+  @override
+  String get nodedexClearLocationConfirmTitle => 'Standortverlauf löschen?';
+
+  @override
+  String get nodedexClearLocationIntro =>
+      'Für das verwendete Funkgerät. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get nodedexClearLocationDeletesPositions =>
+      'Bei jeder Begegnung gespeicherte Positionen';
+
+  @override
+  String get nodedexClearLocationDeletesAreas =>
+      'Gebiete, aus denen Knoten gesendet haben, und Gebiete, in denen Ihr Funkgerät war';
+
+  @override
+  String get nodedexKeepsNodesAndNotes =>
+      'Knoten, Markierungen, Notizen, Spitznamen und Gruppen';
+
+  @override
+  String get nodedexClearLocationKeepsEncounters =>
+      'Zeiten, Signalwerte und Entfernungen der Begegnungen';
+
+  @override
+  String get nodedexKeepsOtherRadios => 'NodeDex für andere Funkgeräte';
+
+  @override
+  String get nodedexClearLocationConfirm => 'Verlauf löschen';
+
+  @override
+  String get nodedexClearLocationDone => 'Standortverlauf gelöscht';
+
+  @override
+  String get nodedexClearLocationFailed =>
+      'Der Standortverlauf konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get nodedexClearTitle => 'NodeDex leeren';
+
+  @override
+  String get nodedexClearSubtitle =>
+      'Löscht jeden Knoten, den NodeDex für das verwendete Funkgerät gespeichert hat';
+
+  @override
+  String get nodedexClearConfirmTitle => 'NodeDex leeren?';
+
+  @override
+  String get nodedexClearIntro =>
+      'Das lässt sich nicht rückgängig machen. Knoten, die Ihr Funkgerät danach hört, erhalten neue Einträge.';
+
+  @override
+  String get nodedexClearDeletesNodes =>
+      'Jeden Knoten mit seinen Begegnungen, Positionen und Gebieten';
+
+  @override
+  String get nodedexClearDeletesYours =>
+      'Ihre Markierungen, Notizen, Spitznamen und Gruppen';
+
+  @override
+  String get nodedexClearDeletesPresence => 'Präsenzverlauf';
+
+  @override
+  String get nodedexClearKeepsOther =>
+      'Nachrichten, die Knotenliste und Einstellungen';
+
+  @override
+  String get nodedexKeepsOtherRadiosUnlessChosen =>
+      'NodeDex für andere Funkgeräte, sofern Sie unten nichts anderes wählen';
+
+  @override
+  String get nodedexClearOtherRadiosOption =>
+      'NodeDex auch für andere Funkgeräte leeren';
+
+  @override
+  String get nodedexClearConfirm => 'NodeDex leeren';
+
+  @override
+  String get nodedexClearDone => 'NodeDex geleert';
+
+  @override
+  String get nodedexClearFailed =>
+      'NodeDex konnte nicht geleert werden. Bitte versuchen Sie es erneut.';
 
   @override
   String get nodedexHistoryLimitsTitle => 'Ihr NodeDex-Verlauf';

@@ -25138,6 +25138,66 @@ abstract class AppLocalizations {
   /// **'NodeDex Map'**
   String get nodedexMapTitle;
 
+  /// NodeDex map empty state while position recording is off: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'Position '**
+  String get nodedexMapOffTitlePrefix;
+
+  /// NodeDex map empty state while position recording is off: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'recording'**
+  String get nodedexMapOffTitleKeyword;
+
+  /// NodeDex map empty state while position recording is off: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' is off'**
+  String get nodedexMapOffTitleSuffix;
+
+  /// NodeDex map empty state tagline while position recording is off
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex saves node positions only when you turn recording on.'**
+  String get nodedexMapOffTagline1;
+
+  /// NodeDex map empty state tagline saying where to turn position recording on
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Record node positions in NodeDex data to see nodes here.'**
+  String get nodedexMapOffTagline2;
+
+  /// Button on the NodeDex map empty state that opens the NodeDex data screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open NodeDex data'**
+  String get nodedexMapOpenData;
+
+  /// NodeDex map empty state while recording is on but nothing is recorded yet: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'No node '**
+  String get nodedexMapNoneTitlePrefix;
+
+  /// NodeDex map empty state while recording is on but nothing is recorded yet: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'positions'**
+  String get nodedexMapNoneTitleKeyword;
+
+  /// NodeDex map empty state while recording is on but nothing is recorded yet: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' yet'**
+  String get nodedexMapNoneTitleSuffix;
+
+  /// NodeDex map empty state tagline while recording is on but nothing is recorded yet
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes appear here when your radio hears them sharing a position.'**
+  String get nodedexMapNoneTagline;
+
   /// Help item in the NodeDex header overflow menu
   ///
   /// In en, this message translates to:
@@ -51941,13 +52001,13 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_regions
   ///
   /// In en, this message translates to:
-  /// **'**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Useful for tracking mobile nodes. NodeDex\'s history limits decide how long areas are kept.'**
+  /// **'**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Areas are recorded only while Record node positions is on in NodeDex data. Useful for tracking mobile nodes. NodeDex\'s history limits decide how long areas are kept.'**
   String get helpNodedexRegionsBubble;
 
   /// Help bubble text for step nodedex_encounters
   ///
   /// In en, this message translates to:
-  /// **'**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance, and NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.'**
+  /// **'**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance. With Record node positions on in NodeDex data, NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.'**
   String get helpNodedexEncountersBubble;
 
   /// Help bubble text for step nodedex_activity_timeline
@@ -65324,6 +65384,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History limits'**
   String get nodedexHistoryLimitsMenu;
+
+  /// Title of the NodeDex data screen and its NodeDex menu item
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex data'**
+  String get nodedexDataTitle;
+
+  /// Section heading on the NodeDex data screen for what NodeDex records
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get nodedexDataRecordingHeading;
+
+  /// Switch on the NodeDex data screen that turns position recording on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Record node positions'**
+  String get nodedexRecordPositionsTitle;
+
+  /// Explains what the Record node positions switch saves and what uses it
+  ///
+  /// In en, this message translates to:
+  /// **'Saves where other radios were when they were heard, and the area your radio was in. The NodeDex map, areas and movement traits use these.'**
+  String get nodedexRecordPositionsSubtitle;
+
+  /// Snackbar after turning position recording on
+  ///
+  /// In en, this message translates to:
+  /// **'Position recording is on'**
+  String get nodedexRecordPositionsOn;
+
+  /// Snackbar after turning position recording off; saved positions stay until cleared
+  ///
+  /// In en, this message translates to:
+  /// **'Position recording is off. Positions already saved are kept.'**
+  String get nodedexRecordPositionsOff;
+
+  /// Section heading on the NodeDex data screen for history retention
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get nodedexDataHistoryHeading;
+
+  /// Subtitle of the History limits row on the NodeDex data screen
+  ///
+  /// In en, this message translates to:
+  /// **'How long presence, positions and areas are kept'**
+  String get nodedexHistoryLimitsSubtitle;
+
+  /// Menu item on a NodeDex node page that forgets the node
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this node'**
+  String get nodedexForgetNodeMenu;
+
+  /// Title of the confirmation for forgetting a NodeDex node. {name} = node name
+  ///
+  /// In en, this message translates to:
+  /// **'Forget {name}?'**
+  String nodedexForgetTitle(String name);
+
+  /// Explains what forgetting a NodeDex node does
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes what NodeDex recorded about this node on this phone. This cannot be undone. If your radio hears the node again, NodeDex starts a new entry.'**
+  String get nodedexForgetIntro;
+
+  /// Forget node confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Encounters, positions and areas'**
+  String get nodedexForgetDeletesHistory;
+
+  /// Forget node confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history and identity changes'**
+  String get nodedexForgetDeletesPresence;
+
+  /// Forget node confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Your tag, note, nickname and group membership'**
+  String get nodedexForgetDeletesYours;
+
+  /// Forget node confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, and the node in your node list'**
+  String get nodedexForgetKeeps;
+
+  /// Confirm button for forgetting a NodeDex node
+  ///
+  /// In en, this message translates to:
+  /// **'Forget node'**
+  String get nodedexForgetConfirm;
+
+  /// Snackbar after a NodeDex node was forgotten
+  ///
+  /// In en, this message translates to:
+  /// **'Node forgotten'**
+  String get nodedexForgetDone;
+
+  /// Snackbar when forgetting a NodeDex node failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not forget this node. Try again.'**
+  String get nodedexForgetFailed;
+
+  /// Section heading on the NodeDex data screen for deleting NodeDex data
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get nodedexDataDeleteHeading;
+
+  /// NodeDex data row that clears saved positions and areas
+  ///
+  /// In en, this message translates to:
+  /// **'Clear location history'**
+  String get nodedexClearLocationTitle;
+
+  /// Subtitle of the Clear location history row
+  ///
+  /// In en, this message translates to:
+  /// **'Removes saved positions and areas for the radio in use'**
+  String get nodedexClearLocationSubtitle;
+
+  /// Title of the Clear location history confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Clear location history?'**
+  String get nodedexClearLocationConfirmTitle;
+
+  /// Intro of the Clear location history confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'For the radio in use. This cannot be undone.'**
+  String get nodedexClearLocationIntro;
+
+  /// Clear location history confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Positions saved with each encounter'**
+  String get nodedexClearLocationDeletesPositions;
+
+  /// Clear location history confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Areas nodes broadcast from, and areas your radio was in'**
+  String get nodedexClearLocationDeletesAreas;
+
+  /// NodeDex deletion confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes, tags, notes, nicknames and groups'**
+  String get nodedexKeepsNodesAndNotes;
+
+  /// Clear location history confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter times, signal readings and distances'**
+  String get nodedexClearLocationKeepsEncounters;
+
+  /// NodeDex deletion confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex for other radios'**
+  String get nodedexKeepsOtherRadios;
+
+  /// Confirm button for clearing location history
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get nodedexClearLocationConfirm;
+
+  /// Snackbar after location history was cleared
+  ///
+  /// In en, this message translates to:
+  /// **'Location history cleared'**
+  String get nodedexClearLocationDone;
+
+  /// Snackbar when clearing location history failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear location history. Try again.'**
+  String get nodedexClearLocationFailed;
+
+  /// NodeDex data row that clears NodeDex
+  ///
+  /// In en, this message translates to:
+  /// **'Clear NodeDex'**
+  String get nodedexClearTitle;
+
+  /// Subtitle of the Clear NodeDex row
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes every node NodeDex recorded for the radio in use'**
+  String get nodedexClearSubtitle;
+
+  /// Title of the Clear NodeDex confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Clear NodeDex?'**
+  String get nodedexClearConfirmTitle;
+
+  /// Intro of the Clear NodeDex confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. Nodes your radio hears after this start new entries.'**
+  String get nodedexClearIntro;
+
+  /// Clear NodeDex confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Every node, with its encounters, positions and areas'**
+  String get nodedexClearDeletesNodes;
+
+  /// Clear NodeDex confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Your tags, notes, nicknames and groups'**
+  String get nodedexClearDeletesYours;
+
+  /// Clear NodeDex confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history'**
+  String get nodedexClearDeletesPresence;
+
+  /// Clear NodeDex confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, the node list and settings'**
+  String get nodedexClearKeepsOther;
+
+  /// Clear NodeDex confirmation: kept item, unless the option below is turned on
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex for other radios, unless you choose below'**
+  String get nodedexKeepsOtherRadiosUnlessChosen;
+
+  /// Option on the Clear NodeDex confirmation, off by default
+  ///
+  /// In en, this message translates to:
+  /// **'Also clear NodeDex for other radios'**
+  String get nodedexClearOtherRadiosOption;
+
+  /// Confirm button for clearing NodeDex
+  ///
+  /// In en, this message translates to:
+  /// **'Clear NodeDex'**
+  String get nodedexClearConfirm;
+
+  /// Snackbar after NodeDex was cleared
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex cleared'**
+  String get nodedexClearDone;
+
+  /// Snackbar when clearing NodeDex failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear NodeDex. Try again.'**
+  String get nodedexClearFailed;
 
   /// Title of the one-time sheet about NodeDex history limits
   ///

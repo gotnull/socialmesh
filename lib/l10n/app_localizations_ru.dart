@@ -15558,6 +15558,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nodedexMapTitle => 'Карта NodeDex';
 
   @override
+  String get nodedexMapOffTitlePrefix => '';
+
+  @override
+  String get nodedexMapOffTitleKeyword => 'Запись';
+
+  @override
+  String get nodedexMapOffTitleSuffix => ' позиций выключена';
+
+  @override
+  String get nodedexMapOffTagline1 =>
+      'NodeDex сохраняет позиции узлов, только если вы включите запись.';
+
+  @override
+  String get nodedexMapOffTagline2 =>
+      'Включите «Записывать позиции узлов» в данных NodeDex, чтобы видеть здесь узлы.';
+
+  @override
+  String get nodedexMapOpenData => 'Открыть данные NodeDex';
+
+  @override
+  String get nodedexMapNoneTitlePrefix => 'Пока нет ';
+
+  @override
+  String get nodedexMapNoneTitleKeyword => 'позиций';
+
+  @override
+  String get nodedexMapNoneTitleSuffix => ' узлов';
+
+  @override
+  String get nodedexMapNoneTagline =>
+      'Узлы появятся здесь, когда ваша радиостанция услышит, как они передают позицию.';
+
+  @override
   String get nodedexMenuHelp => 'Справка';
 
   @override
@@ -31268,11 +31301,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**История регионов** показывает области шириной около 110 км, где этот узел передавал позицию, пока ваша радиостанция принимала его в реальном времени. Полезно для отслеживания мобильных узлов. Сколько хранятся области, определяют ограничения истории NodeDex.';
+      '**История регионов** показывает области шириной около 110 км, где этот узел передавал позицию, пока ваша радиостанция принимала его в реальном времени. Области записываются, только пока в данных NodeDex включено «Записывать позиции узлов». Полезно для отслеживания мобильных узлов. Сколько хранятся области, определяют ограничения истории NodeDex.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Недавние встречи**: хронология того, когда ваша радиостанция принимала этот узел. В каждой записи указаны время, качество сигнала и расстояние, а NodeDex также сохраняет переданную узлом позицию, если он её отправлял. Сколько хранятся позиции, определяют ограничения истории.';
+      '**Недавние встречи**: хронология того, когда ваша радиостанция принимала этот узел. В каждой записи указаны время, качество сигнала и расстояние. Если в данных NodeDex включено «Записывать позиции узлов», NodeDex также сохраняет переданную узлом позицию, если он её отправлял. Сколько хранятся позиции, определяют ограничения истории.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -39313,6 +39346,162 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nodedexHistoryLimitsMenu => 'Ограничения истории';
+
+  @override
+  String get nodedexDataTitle => 'Данные NodeDex';
+
+  @override
+  String get nodedexDataRecordingHeading => 'Запись';
+
+  @override
+  String get nodedexRecordPositionsTitle => 'Записывать позиции узлов';
+
+  @override
+  String get nodedexRecordPositionsSubtitle =>
+      'Сохраняет, где находились другие радиостанции, когда их было слышно, и в какой области была ваша радиостанция. Эти данные используют карта NodeDex, области и черты перемещения.';
+
+  @override
+  String get nodedexRecordPositionsOn => 'Запись позиций включена';
+
+  @override
+  String get nodedexRecordPositionsOff =>
+      'Запись позиций выключена. Уже сохранённые позиции остаются.';
+
+  @override
+  String get nodedexDataHistoryHeading => 'История';
+
+  @override
+  String get nodedexHistoryLimitsSubtitle =>
+      'Как долго хранятся присутствие, позиции и области';
+
+  @override
+  String get nodedexForgetNodeMenu => 'Забыть этот узел';
+
+  @override
+  String nodedexForgetTitle(String name) {
+    return 'Забыть $name?';
+  }
+
+  @override
+  String get nodedexForgetIntro =>
+      'Удаляет всё, что NodeDex сохранил об этом узле на этом телефоне. Отменить это нельзя. Если ваша радиостанция снова услышит узел, NodeDex создаст новую запись.';
+
+  @override
+  String get nodedexForgetDeletesHistory => 'Встречи, позиции и области';
+
+  @override
+  String get nodedexForgetDeletesPresence =>
+      'История присутствия и смены идентичности';
+
+  @override
+  String get nodedexForgetDeletesYours =>
+      'Ваши метка, заметка, псевдоним и участие в группах';
+
+  @override
+  String get nodedexForgetKeeps => 'Сообщения и узел в вашем списке узлов';
+
+  @override
+  String get nodedexForgetConfirm => 'Забыть узел';
+
+  @override
+  String get nodedexForgetDone => 'Узел забыт';
+
+  @override
+  String get nodedexForgetFailed =>
+      'Не удалось забыть этот узел. Попробуйте ещё раз.';
+
+  @override
+  String get nodedexDataDeleteHeading => 'Удаление';
+
+  @override
+  String get nodedexClearLocationTitle => 'Очистить историю местоположений';
+
+  @override
+  String get nodedexClearLocationSubtitle =>
+      'Удаляет сохранённые позиции и области для используемой радиостанции';
+
+  @override
+  String get nodedexClearLocationConfirmTitle =>
+      'Очистить историю местоположений?';
+
+  @override
+  String get nodedexClearLocationIntro =>
+      'Для используемой радиостанции. Отменить это нельзя.';
+
+  @override
+  String get nodedexClearLocationDeletesPositions =>
+      'Позиции, сохранённые при каждой встрече';
+
+  @override
+  String get nodedexClearLocationDeletesAreas =>
+      'Области, откуда передавали узлы, и области, где была ваша радиостанция';
+
+  @override
+  String get nodedexKeepsNodesAndNotes =>
+      'Узлы, метки, заметки, псевдонимы и группы';
+
+  @override
+  String get nodedexClearLocationKeepsEncounters =>
+      'Время, показания сигнала и расстояния встреч';
+
+  @override
+  String get nodedexKeepsOtherRadios => 'NodeDex других радиостанций';
+
+  @override
+  String get nodedexClearLocationConfirm => 'Очистить историю';
+
+  @override
+  String get nodedexClearLocationDone => 'История местоположений очищена';
+
+  @override
+  String get nodedexClearLocationFailed =>
+      'Не удалось очистить историю местоположений. Попробуйте ещё раз.';
+
+  @override
+  String get nodedexClearTitle => 'Очистить NodeDex';
+
+  @override
+  String get nodedexClearSubtitle =>
+      'Удаляет все узлы, сохранённые NodeDex для используемой радиостанции';
+
+  @override
+  String get nodedexClearConfirmTitle => 'Очистить NodeDex?';
+
+  @override
+  String get nodedexClearIntro =>
+      'Отменить это нельзя. Узлы, которые ваша радиостанция услышит после этого, получат новые записи.';
+
+  @override
+  String get nodedexClearDeletesNodes =>
+      'Все узлы со встречами, позициями и областями';
+
+  @override
+  String get nodedexClearDeletesYours =>
+      'Ваши метки, заметки, псевдонимы и группы';
+
+  @override
+  String get nodedexClearDeletesPresence => 'История присутствия';
+
+  @override
+  String get nodedexClearKeepsOther => 'Сообщения, список узлов и настройки';
+
+  @override
+  String get nodedexKeepsOtherRadiosUnlessChosen =>
+      'NodeDex других радиостанций, если вы не выберете иное ниже';
+
+  @override
+  String get nodedexClearOtherRadiosOption =>
+      'Также очистить NodeDex для других радиостанций';
+
+  @override
+  String get nodedexClearConfirm => 'Очистить NodeDex';
+
+  @override
+  String get nodedexClearDone => 'NodeDex очищен';
+
+  @override
+  String get nodedexClearFailed =>
+      'Не удалось очистить NodeDex. Попробуйте ещё раз.';
 
   @override
   String get nodedexHistoryLimitsTitle => 'Ваша история NodeDex';
