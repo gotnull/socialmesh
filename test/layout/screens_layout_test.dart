@@ -4,14 +4,18 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/core/accessibility_theme_adapter.dart';
+import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/features/messaging/messages_container_screen.dart';
 import 'package:socialmesh/features/messaging/messaging_screen.dart';
 import 'package:socialmesh/features/navigation/main_shell.dart';
 import 'package:socialmesh/features/nodes/node_detail_screen.dart';
+import 'package:socialmesh/features/nodes/nodes_screen.dart';
 import 'package:socialmesh/features/onboarding/onboarding_screen.dart';
 import 'package:socialmesh/features/scanner/scanner_screen.dart';
 import 'package:socialmesh/features/settings/settings_screen.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
+import 'package:socialmesh/models/accessibility_preferences.dart';
 
 import '../support/layout_checks.dart';
 import '../support/shell_fixture.dart';
@@ -44,6 +48,7 @@ class _Variant {
     this.textScale, {
     required this.gate,
     this.locale = const Locale('en'),
+    this.accessibility = AccessibilityPreferences.defaults,
   });
 
   final String name;
@@ -51,6 +56,7 @@ class _Variant {
   final double textScale;
   final bool gate;
   final Locale locale;
+  final AccessibilityPreferences accessibility;
 }
 
 const _variants = <_Variant>[
@@ -69,6 +75,36 @@ const _variants = <_Variant>[
     1.3,
     gate: true,
     locale: Locale('de'),
+  ),
+  _Variant(
+    'dark high contrast 1.3',
+    Brightness.dark,
+    1.3,
+    gate: true,
+    accessibility: AccessibilityPreferences(contrastMode: ContrastMode.high),
+  ),
+  _Variant(
+    'light high contrast 1.3',
+    Brightness.light,
+    1.3,
+    gate: true,
+    accessibility: AccessibilityPreferences(contrastMode: ContrastMode.high),
+  ),
+  _Variant(
+    'dark compact 1.0',
+    Brightness.dark,
+    1.0,
+    gate: true,
+    accessibility: AccessibilityPreferences(densityMode: DensityMode.compact),
+  ),
+  _Variant(
+    'dark large touch 1.3',
+    Brightness.dark,
+    1.3,
+    gate: true,
+    accessibility: AccessibilityPreferences(
+      densityMode: DensityMode.largeTouch,
+    ),
   ),
   _Variant('dark 1.6', Brightness.dark, 1.6, gate: false),
   _Variant('dark 2.0', Brightness.dark, 2.0, gate: false),
@@ -91,6 +127,7 @@ final _scenarios = <_Scenario>[
       landingTab: MainShellTab.messages,
       brightness: v.brightness,
       locale: v.locale,
+      accessibility: v.accessibility,
     ),
     () => find.byType(MessagesContainerScreen),
   ),
@@ -100,16 +137,52 @@ final _scenarios = <_Scenario>[
       nodes: fixtureNodes(),
       brightness: v.brightness,
       locale: v.locale,
+      accessibility: v.accessibility,
     );
     await tester.tap(find.text('Fixture Node 11'));
     await _settle(tester);
   }, () => find.byType(NodeDetailScreen)),
+  _Scenario('node detail, full data', (tester, v) async {
+    await pumpMainShell(
+      tester,
+      nodes: fixtureNodes(detailed: true),
+      brightness: v.brightness,
+      locale: v.locale,
+      accessibility: v.accessibility,
+    );
+    // Detailed rows are tall; the long-named node is the first one shown.
+    await tester.tap(find.text('Fixture Node With A Very Long Name 0000'));
+    await _settle(tester);
+  }, () => find.byType(NodeDetailScreen)),
+  _Scenario(
+    'nodes, full data',
+    (tester, v) => pumpMainShell(
+      tester,
+      nodes: fixtureNodes(detailed: true),
+      brightness: v.brightness,
+      locale: v.locale,
+      accessibility: v.accessibility,
+    ),
+    () => find.byType(NodesScreen),
+  ),
+  _Scenario(
+    'nodes, empty and disconnected',
+    (tester, v) => pumpMainShell(
+      tester,
+      connected: false,
+      brightness: v.brightness,
+      locale: v.locale,
+      accessibility: v.accessibility,
+    ),
+    () => find.byType(NodesScreen),
+  ),
   _Scenario('device sheet', (tester, v) async {
     await pumpMainShell(
       tester,
       nodes: fixtureNodes(),
       brightness: v.brightness,
       locale: v.locale,
+      accessibility: v.accessibility,
     );
     await tester.tap(find.byType(DeviceStatusButton).first);
     await _settle(tester);
@@ -120,6 +193,7 @@ final _scenarios = <_Scenario>[
       nodes: fixtureNodes(),
       brightness: v.brightness,
       locale: v.locale,
+      accessibility: v.accessibility,
     );
     final l10n = lookupAppLocalizations(v.locale);
     await tester.tap(find.byTooltip(l10n.navigationMenuTooltip));
@@ -144,6 +218,7 @@ final _scenarios = <_Scenario>[
       ),
       brightness: v.brightness,
       locale: v.locale,
+      accessibility: v.accessibility,
     ),
     () => find.byType(ChatScreen),
   ),
@@ -154,6 +229,7 @@ final _scenarios = <_Scenario>[
       const OnboardingScreen(),
       brightness: v.brightness,
       locale: v.locale,
+      accessibility: v.accessibility,
     ),
     () => find.byType(OnboardingScreen),
   ),
@@ -164,6 +240,7 @@ final _scenarios = <_Scenario>[
       const ScannerScreen(),
       brightness: v.brightness,
       locale: v.locale,
+      accessibility: v.accessibility,
     ),
     () => find.byType(ScannerScreen),
   ),
@@ -202,6 +279,23 @@ void main() {
               scaler.scale(10),
               closeTo(10 * variant.textScale, 0.01),
               reason: 'text scale must apply',
+            );
+            final theme = Theme.of(tester.element(scenario.reached().first));
+            final expected = AccessibilityThemeAdapter.applyPreferences(
+              baseTheme: variant.brightness == Brightness.dark
+                  ? AppTheme.darkTheme(AccentColors.green)
+                  : AppTheme.lightTheme(AccentColors.green),
+              preferences: variant.accessibility,
+            );
+            expect(
+              theme.visualDensity,
+              expected.visualDensity,
+              reason: 'density must apply',
+            );
+            expect(
+              theme.colorScheme,
+              expected.colorScheme,
+              reason: 'contrast must apply',
             );
 
             if (scenario.name == 'device sheet') {

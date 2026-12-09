@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:socialmesh/core/accessibility_theme_adapter.dart';
 import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/core/transport.dart';
 import 'package:socialmesh/features/incidents/providers/mesh_incident_providers.dart';
@@ -12,8 +13,10 @@ import 'package:socialmesh/features/navigation/main_shell.dart';
 import 'package:socialmesh/features/navigation/meshcore_shell.dart';
 import 'package:socialmesh/features/nodedex/providers/node_groups_provider.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
+import 'package:socialmesh/models/accessibility_preferences.dart';
 import 'package:socialmesh/models/mesh_models.dart';
 import 'package:socialmesh/models/subscription_models.dart';
+import 'package:socialmesh/providers/accessibility_providers.dart';
 import 'package:socialmesh/providers/app_providers.dart';
 import 'package:socialmesh/providers/connection_providers.dart';
 import 'package:socialmesh/providers/countdown_providers.dart';
@@ -31,9 +34,12 @@ import 'layout_checks.dart';
 // navigation tests. No real names, positions or keys appear in fixture data.
 
 class _Device extends DeviceConnectionNotifier {
+  _Device(this._state);
+
+  final DevicePairingState _state;
+
   @override
-  DeviceConnectionState2 build() =>
-      const DeviceConnectionState2(state: DevicePairingState.connected);
+  DeviceConnectionState2 build() => DeviceConnectionState2(state: _state);
 }
 
 class _Nodes extends NodesNotifier {
@@ -74,6 +80,13 @@ class _Tab extends MainShellIndexNotifier {
   int build() => _tab;
 }
 
+class _Accessibility extends AccessibilityPreferencesNotifier {
+  _Accessibility(this._preferences);
+  final AccessibilityPreferences _preferences;
+  @override
+  AccessibilityPreferences build() => _preferences;
+}
+
 class _Peers extends NewMeshPeerCountNotifier {
   @override
   int build() => 0;
@@ -82,17 +95,47 @@ class _Peers extends NewMeshPeerCountNotifier {
 /// Synthetic nodes: fixed numbers, invented names (one at the 39-character
 /// long-name limit), no positions and no last-heard time, so every pump
 /// renders the same text.
-Map<int, MeshNode> fixtureNodes({int count = 12}) {
+Map<int, MeshNode> fixtureNodes({int count = 12, bool detailed = false}) {
   final nodes = <int, MeshNode>{};
+  final heard = DateTime(2026, 1, 1, 12);
   for (var i = 0; i < count; i++) {
     final num = 0x10000000 + i;
-    nodes[num] = MeshNode(
-      nodeNum: num,
-      longName: i == 0
-          ? 'Fixture Node With A Very Long Name 0000'
-          : 'Fixture Node $i',
-      shortName: 'FX${i.toString().padLeft(2, '0')}',
-    );
+    final name = i == 0
+        ? 'Fixture Node With A Very Long Name 0000'
+        : 'Fixture Node $i';
+    final shortName = 'FX${i.toString().padLeft(2, '0')}';
+    // Detailed nodes carry every commonly shown field, at synthetic values
+    // (a position in open ocean, a fixed date), so detail screens lay out
+    // their full content.
+    nodes[num] = detailed
+        ? MeshNode(
+            nodeNum: num,
+            longName: name,
+            shortName: shortName,
+            userId: '!${num.toRadixString(16)}',
+            latitude: -10.5 - i / 100,
+            longitude: 160.25 + i / 100,
+            altitude: 120,
+            lastHeard: heard,
+            firstHeard: heard.subtract(const Duration(days: 30)),
+            snr: -7,
+            rssi: -112,
+            batteryLevel: 87,
+            voltage: 4.05,
+            channelUtilization: 18.4,
+            airUtilTx: 3.2,
+            uptimeSeconds: 987654,
+            temperature: 21.5,
+            humidity: 48,
+            barometricPressure: 1013.2,
+            firmwareVersion: '2.7.15.567b8ea',
+            hardwareModel: 'HELTEC_V3',
+            role: 'CLIENT',
+            distance: 4321,
+            hasPublicKey: true,
+            lastHeardChannel: 0,
+          )
+        : MeshNode(nodeNum: num, longName: name, shortName: shortName);
   }
   return nodes;
 }
@@ -119,16 +162,25 @@ Future<SettingsService> _freshSettings() async {
   return settings;
 }
 
-Widget _app(Widget home, Brightness brightness, [Locale? locale]) =>
-    MaterialApp(
-      locale: locale,
-      theme: brightness == Brightness.dark
-          ? AppTheme.darkTheme(AccentColors.green)
-          : AppTheme.lightTheme(AccentColors.green),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    );
+// The theme goes through AccessibilityThemeAdapter as in the app root, so
+// density and contrast preferences reach the screens under test.
+Widget _app(
+  Widget home,
+  Brightness brightness,
+  AccessibilityPreferences accessibility, [
+  Locale? locale,
+]) => MaterialApp(
+  locale: locale,
+  theme: AccessibilityThemeAdapter.applyPreferences(
+    baseTheme: brightness == Brightness.dark
+        ? AppTheme.darkTheme(AccentColors.green)
+        : AppTheme.lightTheme(AccentColors.green),
+    preferences: accessibility,
+  ),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: home,
+);
 
 /// Tabs of MainShell by logical index.
 abstract final class MainShellTab {
@@ -144,7 +196,9 @@ Future<void> pumpMainShell(
   WidgetTester tester, {
   Map<int, MeshNode> nodes = const {},
   int landingTab = MainShellTab.nodes,
+  bool connected = true,
   Brightness brightness = Brightness.dark,
+  AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
 }) async {
   await loadAppFonts();
@@ -154,9 +208,19 @@ Future<void> pumpMainShell(
     overrides: [
       settingsServiceProvider.overrideWith((ref) async => settings),
       connectionStateProvider.overrideWith(
-        (ref) => Stream.value(DeviceConnectionState.connected),
+        (ref) => Stream.value(
+          connected
+              ? DeviceConnectionState.connected
+              : DeviceConnectionState.disconnected,
+        ),
       ),
-      deviceConnectionProvider.overrideWith(_Device.new),
+      deviceConnectionProvider.overrideWith(
+        () => _Device(
+          connected
+              ? DevicePairingState.connected
+              : DevicePairingState.disconnected,
+        ),
+      ),
       needsRegionSetupProvider.overrideWithValue(false),
       firestoreConfigWatcherProvider.overrideWith((ref) => Stream.empty()),
       clientNotificationStreamProvider.overrideWith((ref) => Stream.empty()),
@@ -170,6 +234,9 @@ Future<void> pumpMainShell(
       linkedNodeIdsProvider.overrideWith((ref) => Stream.value([])),
       newMeshPeerCountProvider.overrideWith(_Peers.new),
       purchaseStateProvider.overrideWith(_Purchases.new),
+      accessibilityPreferencesProvider.overrideWith(
+        () => _Accessibility(accessibility),
+      ),
       whatsNewHasUnseenProvider.overrideWithValue(false),
       splashMeshConfigProvider.overrideWith(
         (ref) async => SplashMeshConfig.defaultConfig,
@@ -180,7 +247,7 @@ Future<void> pumpMainShell(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(const MainShell(), brightness, locale),
+      child: _app(const MainShell(), brightness, accessibility, locale),
     ),
   );
   await tester.pump();
@@ -192,6 +259,7 @@ Future<void> pumpMainShell(
 Future<void> pumpMeshCoreShell(
   WidgetTester tester, {
   Brightness brightness = Brightness.dark,
+  AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
 }) async {
   await loadAppFonts();
   final settings = await _freshSettings();
@@ -200,13 +268,16 @@ Future<void> pumpMeshCoreShell(
     overrides: [
       settingsServiceProvider.overrideWith((ref) async => settings),
       purchaseStateProvider.overrideWith(_Purchases.new),
+      accessibilityPreferencesProvider.overrideWith(
+        () => _Accessibility(accessibility),
+      ),
     ],
   );
   _own(container);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(const MeshCoreShell(), brightness),
+      child: _app(const MeshCoreShell(), brightness, accessibility),
     ),
   );
   await tester.pump();
@@ -219,6 +290,7 @@ Future<void> pumpStandaloneScreen(
   WidgetTester tester,
   Widget home, {
   Brightness brightness = Brightness.dark,
+  AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
 }) async {
   await loadAppFonts();
@@ -227,13 +299,16 @@ Future<void> pumpStandaloneScreen(
     overrides: [
       settingsServiceProvider.overrideWith((ref) async => settings),
       purchaseStateProvider.overrideWith(_Purchases.new),
+      accessibilityPreferencesProvider.overrideWith(
+        () => _Accessibility(accessibility),
+      ),
     ],
   );
   _own(container);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(home, brightness, locale),
+      child: _app(home, brightness, accessibility, locale),
     ),
   );
   await tester.pump();

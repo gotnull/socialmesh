@@ -1671,14 +1671,17 @@ class _NodeCard extends ConsumerWidget {
               // Last heard
               if (TimestampValidation.isPlausible(node.lastHeard)) ...[
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.check, size: 14, color: context.accentColor),
                     SizedBox(width: AppTheme.spacing6),
-                    Text(
-                      _formatLastHeard(context, node.lastHeard!),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.textTertiary,
+                    Flexible(
+                      child: Text(
+                        _formatLastHeard(context, node.lastHeard!),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.textTertiary,
+                        ),
                       ),
                     ),
                   ],
@@ -1688,16 +1691,19 @@ class _NodeCard extends ConsumerWidget {
               // Uptime
               if (node.uptimeSeconds != null) ...[
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.timer, size: 14, color: context.textTertiary),
                     SizedBox(width: AppTheme.spacing6),
-                    Text(
-                      context.l10n.nodesScreenUptimeLabel(
-                        formatUptime(node.uptimeSeconds!),
-                      ),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.textTertiary,
+                    Flexible(
+                      child: Text(
+                        context.l10n.nodesScreenUptimeLabel(
+                          formatUptime(node.uptimeSeconds!),
+                        ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.textTertiary,
+                        ),
                       ),
                     ),
                   ],
@@ -1771,14 +1777,17 @@ class _NodeCard extends ConsumerWidget {
               if (node.distance != null) ...[
                 SizedBox(height: AppTheme.spacing4),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.near_me, size: 14, color: context.textTertiary),
                     SizedBox(width: AppTheme.spacing6),
-                    Text(
-                      _formatDistance(context, node.distance, units),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.textTertiary,
+                    Flexible(
+                      child: Text(
+                        _formatDistance(context, node.distance, units),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.textTertiary,
+                        ),
                       ),
                     ),
                   ],

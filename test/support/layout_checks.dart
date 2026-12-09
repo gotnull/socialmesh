@@ -46,10 +46,18 @@ Future<List<FlutterErrorDetails>> captureLayoutErrors(
   return errors;
 }
 
-/// One-line summaries of [errors], for assertion messages and reports.
+/// One-line summaries of [errors], for assertion messages and reports. Each
+/// names the app source line of the widget that caused it, when the error
+/// reports one (overflows do, through their creator chain).
 List<String> summariseErrors(List<FlutterErrorDetails> errors) => [
-  for (final e in errors) e.exceptionAsString().split('\n').first,
+  for (final e in errors)
+    [
+      e.exceptionAsString().split('\n').first,
+      if (_appSource.firstMatch(e.toString()) case final m?) 'at ${m[1]}',
+    ].join(' '),
 ];
+
+final _appSource = RegExp(r'/(lib/[^\s:]+\.dart:\d+:\d+)');
 
 /// Rectangles of the widgets [targets] find, rounded to whole logical pixels
 /// so sub-pixel text-shaping differences between platforms do not count.

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The Cloud Sync card names your actual plan: monthly, yearly, or included with your account.
-- Node details and the scanner no longer cut off longer translations; the labels wrap instead.
+- Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
 - Your profile name stays as you set it after Clear app data or on a newly set up phone; a placeholder such as Guest no longer replaces it in your account.
 
 ## [1.90.0] - 2026-12-09
