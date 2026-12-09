@@ -32,6 +32,13 @@ String keepRealDisplayName(String chosen, String? other) {
   return other;
 }
 
+/// The creation date to keep when one copy of a profile has [chosen] and the
+/// other has [other]. The earlier date wins, so a device whose local profile
+/// was reset cannot move the account's start to the day of the reset.
+@visibleForTesting
+DateTime keepEarliestCreatedAt(DateTime chosen, DateTime? other) =>
+    other != null && other.isBefore(chosen) ? other : chosen;
+
 /// Sanitise an auth-provider display name so it passes Firestore rules.
 ///
 /// Rules require `^[a-zA-Z0-9._]+$`, 2-30 chars, no leading/trailing period,
@@ -215,20 +222,22 @@ class ProfileCloudSyncService {
     }
 
     try {
-      // Update the profile ID to match Firebase user. A placeholder local
-      // name takes the account's own name rather than replacing it.
-      var displayName = localProfile.displayName;
-      if (placeholderDisplayNames.contains(displayName)) {
-        final cloudDoc = await _userDoc(uid).get();
-        displayName = keepRealDisplayName(
-          displayName,
-          cloudDoc.data()?['displayName'] as String?,
-        );
-      }
+      // Update the profile ID to match Firebase user. A reset local profile
+      // keeps the account's own name and creation date rather than
+      // replacing them.
+      final cloud = (await _userDoc(uid).get()).data();
+      final cloudCreatedAt = cloud?['createdAt'];
       final profileForCloud = localProfile.copyWith(
         id: uid,
         isSynced: true,
-        displayName: displayName,
+        displayName: keepRealDisplayName(
+          localProfile.displayName,
+          cloud?['displayName'] as String?,
+        ),
+        createdAt: keepEarliestCreatedAt(
+          localProfile.createdAt,
+          cloudCreatedAt is String ? DateTime.tryParse(cloudCreatedAt) : null,
+        ),
       );
 
       // Convert to Firestore-compatible map
@@ -1294,6 +1303,7 @@ class ProfileCloudSyncService {
       }.toList();
       return cloud.copyWith(
         displayName: keepRealDisplayName(cloud.displayName, local.displayName),
+        createdAt: keepEarliestCreatedAt(cloud.createdAt, local.createdAt),
         // Preserve any local customizations that don't exist in cloud
         bio: cloud.bio ?? local.bio,
         callsign: cloud.callsign ?? local.callsign,
@@ -1316,9 +1326,11 @@ class ProfileCloudSyncService {
       return local.copyWith(
         isSynced: true,
         displayName: keepRealDisplayName(local.displayName, cloud.displayName),
+        createdAt: keepEarliestCreatedAt(local.createdAt, cloud.createdAt),
       );
     }
     final cloudName = keepRealDisplayName(cloud.displayName, local.displayName);
+    final createdAt = keepEarliestCreatedAt(cloud.createdAt, local.createdAt);
     AppLogging.auth('ProfileSync: Cloud is newer, using cloud profile');
     AppLogging.auth(
       'ProfileSync: Cloud accentColorIndex: ${cloud.accentColorIndex}',
@@ -1340,12 +1352,19 @@ class ProfileCloudSyncService {
       );
       return cloud.copyWith(
         displayName: cloudName,
+        createdAt: createdAt,
         avatarUrl: mergedAvatarUrl,
         bannerUrl: mergedBannerUrl,
       );
     }
-    if (cloudName == cloud.displayName) return cloud;
-    return cloud.copyWith(displayName: cloudName, updatedAt: cloud.updatedAt);
+    if (cloudName == cloud.displayName && createdAt == cloud.createdAt) {
+      return cloud;
+    }
+    return cloud.copyWith(
+      displayName: cloudName,
+      createdAt: createdAt,
+      updatedAt: cloud.updatedAt,
+    );
   }
 
   /// Attempt to read the user profile from Firestore's offline cache.

@@ -457,6 +457,20 @@ void main() {
     });
   });
 
+  group('keepEarliestCreatedAt', () {
+    final accountStart = DateTime(2026, 1, 7, 16, 38);
+    final resetDay = DateTime(2026, 12, 9, 22, 37);
+
+    test('a reset device never moves the account start later', () {
+      expect(keepEarliestCreatedAt(resetDay, accountStart), accountStart);
+    });
+
+    test('an earlier date is kept whatever the other copy holds', () {
+      expect(keepEarliestCreatedAt(accountStart, resetDay), accountStart);
+      expect(keepEarliestCreatedAt(accountStart, null), accountStart);
+    });
+  });
+
   group('mergePublicMirrorIntoCloud - drift recovery', () {
     test('returns identical cloud profile when public mirror is empty', () {
       final cloud = _createProfile(
