@@ -12,16 +12,15 @@ import 'node_detail_screen.dart';
 import 'nodes_pane_providers.dart';
 import 'nodes_screen.dart';
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/widgets/list_detail_panes.dart';
 import '../../core/widgets/no_selection_placeholder.dart';
 
 /// The Nodes tab: the node list alone on phones, and the list beside the
 /// picked node's detail when the shell's layout has two panes
 /// (docs/research/adaptive-ui/README.md, C4).
 ///
-/// The list keeps one place in the widget tree in both layouts, so a change
-/// of layout never rebuilds it. When two panes become one while a node is
-/// picked, its detail opens full screen, once this screen's route is on top
-/// again if something covers it.
+/// When two panes become one while a node is picked, its detail opens full
+/// screen, once this screen's route is on top again if something covers it.
 class NodesWorkspace extends ConsumerStatefulWidget {
   const NodesWorkspace({super.key});
 
@@ -31,48 +30,28 @@ class NodesWorkspace extends ConsumerStatefulWidget {
 
 class _NodesWorkspaceState extends ConsumerState<NodesWorkspace>
     with LifecycleSafeMixin<NodesWorkspace> {
-  bool _hadTwoPanes = false;
-  bool _openPickedFullScreen = false;
+  final _collapsed = CollapsedPick<int>();
 
   @override
   Widget build(BuildContext context) {
     final decision = AdaptiveLayoutScope.maybeOf(context);
     final twoPanes = decision?.panes == 2;
     final picked = ref.watch(nodesPaneSelectionProvider);
-
-    if (_hadTwoPanes && !twoPanes && picked != null) {
-      _openPickedFullScreen = true;
-    }
-    if (twoPanes) _openPickedFullScreen = false;
-    _hadTwoPanes = twoPanes;
-    // ModalRoute.of rebuilds this screen when its route becomes current
-    // again, which is when a waiting full-screen open can go ahead.
-    final routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
-    if (_openPickedFullScreen && routeIsCurrent && picked != null) {
-      _openPickedFullScreen = false;
+    final openNow = _collapsed.track(
+      twoPanes: twoPanes,
+      picked: picked,
+      routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true,
+    );
+    if (openNow != null) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _openFullScreen(picked),
+        (_) => _openFullScreen(openNow),
       );
     }
 
-    final dividerColor = Theme.of(context).dividerColor;
-    return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: twoPanes ? decision!.listPaneWidth : constraints.maxWidth,
-            child: const NodesScreen(),
-          ),
-          SizedBox(
-            width: twoPanes ? 1 : 0,
-            child: twoPanes ? ColoredBox(color: dividerColor) : null,
-          ),
-          Expanded(
-            child: twoPanes ? _detailPane(picked) : const SizedBox.shrink(),
-          ),
-        ],
-      ),
+    return ListDetailPanes(
+      listWidth: twoPanes ? decision!.listPaneWidth : null,
+      list: const NodesScreen(),
+      detail: (_) => _detailPane(picked),
     );
   }
 

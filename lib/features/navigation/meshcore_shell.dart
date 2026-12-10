@@ -36,6 +36,7 @@ import '../meshcore/widgets/meshcore_device_sheet.dart';
 import '../meshcore/widgets/meshcore_sync_progress_bar.dart';
 import 'widgets/drawer_menu_tile.dart';
 import 'widgets/drawer_sticky_header.dart';
+import 'widgets/nav_rail.dart';
 import '../settings/ifttt_config_screen.dart';
 import '../settings/ringtone_screen.dart';
 import '../settings/subscription_screen.dart';
@@ -371,9 +372,7 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
         children: [
           SizedBox(
             width: useRail ? AdaptiveLayout.railWidth : 0,
-            child: useRail
-                ? _buildNavRail(context, theme, selectedIndex)
-                : null,
+            child: useRail ? _buildNavRail(context, selectedIndex) : null,
           ),
           Expanded(
             child: Column(
@@ -600,37 +599,12 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
 
   // The navigation rail used on large windows: the bottom bar's tabs
   // stacked down the leading edge.
-  Widget _buildNavRail(BuildContext context, ThemeData theme, int selected) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border(
-          right: BorderSide(
-            color: theme.dividerColor.withValues(
-              alpha: theme.brightness == Brightness.dark ? 0.1 : 0.2,
-            ),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        right: false,
-        child: Padding(
-          // No side padding: rail items are narrow, and each gets the full
-          // rail width for its label.
-          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
-          child: Column(
-            children: [
-              for (var i = 0; i < _navItems(context).length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-                  child: _buildNavTab(context, i, selected, inRail: true),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildNavRail(BuildContext context, int selected) => NavRail(
+    items: [
+      for (var i = 0; i < _navItems(context).length; i++)
+        _buildNavTab(context, i, selected, inRail: true),
+    ],
+  );
 
   Widget _buildDrawer(BuildContext context, ThemeData theme) {
     final currentMode = ref.watch(themeModeProvider);

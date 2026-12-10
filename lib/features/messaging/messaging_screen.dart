@@ -82,6 +82,7 @@ import 'relay_node_label.dart';
 import 'widgets/message_context_menu.dart';
 import 'widgets/tapback_widget.dart';
 import '../../core/widgets/loading_indicator.dart';
+import '../../core/widgets/list_detail_panes.dart';
 import '../../models/subscription_models.dart';
 import '../../providers/subscription_providers.dart';
 import '../../providers/translation_providers.dart';
@@ -776,124 +777,111 @@ class _CompactContactTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.accentColor;
-    return Semantics(
-      selected: isPicked,
-      child: DecoratedBox(
-        decoration: isPicked
-            ? BoxDecoration(
-                color: accent.withValues(alpha: 0.12),
-                border: Border(left: BorderSide(color: accent, width: 3)),
-              )
-            : const BoxDecoration(),
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: AppTheme.spacing8,
-            ),
-            child: Row(
-              children: [
-                Stack(
-                  children: [
-                    NodeAvatar(
-                      text:
-                          contact.shortName ??
-                          safeTruncate(contact.displayName, 2),
-                      color: resolveNodeColor(
-                        nodeNum: contact.nodeNum,
-                        avatarColor: contact.avatarColor,
-                      ),
-                      // The circle follows the user's text size, matching the
-                      // Nodes list so the two surfaces read consistently.
-                      size: NodeAvatar.scaledSize(context, 36),
+    return PickedRow(
+      picked: isPicked,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: AppTheme.spacing8,
+          ),
+          child: Row(
+            children: [
+              Stack(
+                children: [
+                  NodeAvatar(
+                    text:
+                        contact.shortName ??
+                        safeTruncate(contact.displayName, 2),
+                    color: resolveNodeColor(
+                      nodeNum: contact.nodeNum,
+                      avatarColor: contact.avatarColor,
                     ),
-                    if (contact.presence.isActive)
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: AppTheme.successGreen,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: context.card, width: 1.5),
-                          ),
+                    // The circle follows the user's text size, matching the
+                    // Nodes list so the two surfaces read consistently.
+                    size: NodeAvatar.scaledSize(context, 36),
+                  ),
+                  if (contact.presence.isActive)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: AppTheme.successGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: context.card, width: 1.5),
                         ),
                       ),
+                    ),
+                ],
+              ),
+              const SizedBox(width: AppTheme.spacing12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      contact.displayName,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: context.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      contact.lastMessage ??
+                          presenceStatusText(
+                            contact.presence,
+                            contact.lastHeardAge,
+                          ),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: contact.lastMessage != null
+                            ? context.textSecondary
+                            : (contact.presence.isActive
+                                  ? AppTheme.successGreen
+                                  : context.textTertiary),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
-                const SizedBox(width: AppTheme.spacing12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        contact.displayName,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: context.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        contact.lastMessage ??
-                            presenceStatusText(
-                              contact.presence,
-                              contact.lastHeardAge,
-                            ),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: contact.lastMessage != null
-                              ? context.textSecondary
-                              : (contact.presence.isActive
-                                    ? AppTheme.successGreen
-                                    : context.textTertiary),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                if (contact.unreadCount > 0) ...[
-                  const SizedBox(width: AppTheme.spacing8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.accentColor,
-                      borderRadius: BorderRadius.circular(AppTheme.radius10),
-                    ),
-                    child: Text(
-                      context.formatCount(contact.unreadCount),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-                if (contact.isFavorite) ...[
-                  const SizedBox(width: AppTheme.spacing8),
-                  Icon(Icons.star, color: AccentColors.yellow, size: 16),
-                ],
+              ),
+              if (contact.unreadCount > 0) ...[
                 const SizedBox(width: AppTheme.spacing8),
-                Icon(
-                  Icons.chevron_right,
-                  color: context.textTertiary,
-                  size: 16,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.accentColor,
+                    borderRadius: BorderRadius.circular(AppTheme.radius10),
+                  ),
+                  child: Text(
+                    context.formatCount(contact.unreadCount),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ],
-            ),
+              if (contact.isFavorite) ...[
+                const SizedBox(width: AppTheme.spacing8),
+                Icon(Icons.star, color: AccentColors.yellow, size: 16),
+              ],
+              const SizedBox(width: AppTheme.spacing8),
+              Icon(Icons.chevron_right, color: context.textTertiary, size: 16),
+            ],
           ),
         ),
       ),

@@ -93,6 +93,7 @@ import 'widgets/drawer_menu_tile.dart';
 import 'widgets/drawer_node_header.dart';
 import 'widgets/drawer_sticky_header.dart';
 import 'widgets/nav_bar_item.dart';
+import 'widgets/nav_rail.dart';
 
 /// Notifier to expose the main shell's scaffold key for drawer access
 class MainShellScaffoldKeyNotifier extends Notifier<GlobalKey<ScaffoldState>?> {
@@ -761,7 +762,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         children: [
           SizedBox(
             width: useRail ? AdaptiveLayout.railWidth : 0,
-            child: useRail ? _buildNavRail(l10n, theme) : null,
+            child: useRail ? _buildNavRail(l10n) : null,
           ),
           Expanded(
             child: Column(
@@ -1038,46 +1039,23 @@ class _MainShellState extends ConsumerState<MainShell> {
   // The navigation rail used on large windows: the bottom bar's tabs, in the
   // same order and with the same badges, stacked down the leading edge.
   // Reordering stays a bottom-bar gesture.
-  Widget _buildNavRail(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildNavRail(AppLocalizations l10n) {
     final navItemsById = _buildNavItemsById(l10n);
     final resolvedOrder =
         ref.watch(bottomTabOrderProvider).value ?? defaultBottomTabOrder;
     final currentLogicalIndex = ref.watch(mainShellIndexProvider);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border(
-          right: BorderSide(
-            color: theme.dividerColor.withValues(
-              alpha: theme.brightness == Brightness.dark ? 0.1 : 0.2,
-            ),
+    return NavRail(
+      items: [
+        for (var i = 0; i < resolvedOrder.length; i++)
+          _buildNavTab(
+            physicalPosition: i,
+            resolvedOrder: resolvedOrder,
+            navItemsById: navItemsById,
+            editMode: false,
+            currentLogicalIndex: currentLogicalIndex,
+            inRail: true,
           ),
-        ),
-      ),
-      child: SafeArea(
-        right: false,
-        child: Padding(
-          // No side padding: rail items are narrow, and each gets the full
-          // rail width for its label.
-          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
-          child: Column(
-            children: [
-              for (var i = 0; i < resolvedOrder.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-                  child: _buildNavTab(
-                    physicalPosition: i,
-                    resolvedOrder: resolvedOrder,
-                    navItemsById: navItemsById,
-                    editMode: false,
-                    currentLogicalIndex: currentLogicalIndex,
-                    inRail: true,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 
