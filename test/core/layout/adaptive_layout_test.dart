@@ -229,4 +229,22 @@ void main() {
       expect(decision.listPaneWidth, isNull);
     });
   });
+
+  group('columnsFor', () {
+    // Phone-width columns with 16-point gaps and margins.
+    for (final (width, columns) in [
+      (375.0, 1), // iPhone SE: one column, the phone layout
+      (374.0, 1), // never fewer than one
+      (733.0, 1), // one point short of two columns
+      (734.0, 2), // two columns exactly: 2 * 343 + 3 * 16
+      (819.0, 2), // a log beside the menu, 11-inch landscape
+      (1093.0, 3), // three columns exactly: 3 * 343 + 4 * 16
+      (1092.0, 2), // one point short of three
+      (1366.0, 3), // 13-inch landscape, full width
+    ]) {
+      test('$width points hold $columns', () {
+        expect(AdaptiveLayout.columnsFor(width, gap: 16), columns);
+      });
+    }
+  });
 }

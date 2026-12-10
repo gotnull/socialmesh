@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -8,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/layout/adaptive_layout.dart';
 import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/logging.dart';
 import '../../core/safety/lifecycle_mixin.dart';
@@ -340,17 +340,12 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
     );
   }
 
-  // The width a card gets on a 375-point phone, the narrowest supported:
-  // the window less the list's 16-point margins. Cards are known to fit it.
-  static const double _minCardWidth = 343;
-
   // On large windows with the adaptive layout on, the cards flow into as many
-  // columns as fit at that width, so the dashboard uses the window instead of
+  // phone-width columns as fit, so the dashboard uses the window instead of
   // stretching phone-width cards across it. Phones keep one.
   int _columnsFor(BuildContext context, double width) {
     if (AdaptiveLayoutScope.maybeOf(context) == null) return 1;
-    const perColumn = _minCardWidth + AppTheme.spacing16;
-    return math.max(1, ((width - AppTheme.spacing16) / perColumn).floor());
+    return AdaptiveLayout.columnsFor(width, gap: AppTheme.spacing16);
   }
 
   Widget _buildWidgetUpsellCard(int premiumWidgetCount) {

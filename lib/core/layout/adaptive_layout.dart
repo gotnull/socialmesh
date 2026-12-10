@@ -91,6 +91,15 @@ abstract final class AdaptiveLayout {
   /// stay exactly as they are.
   static const double minLayoutHeight = 480;
 
+  /// The width content gets on a 375-point phone, the narrowest supported:
+  /// the window less 16-point margins. Phone cards and charts fit it.
+  static const double phoneContentWidth = 343;
+
+  /// How many columns at least [phoneContentWidth] wide fit across [width],
+  /// with [gap] between columns and at both edges. Never fewer than one.
+  static int columnsFor(double width, {required double gap}) =>
+      math.max(1, ((width - gap) / (phoneContentWidth + gap)).floor());
+
   /// Decides navigation, pane count and split for one window.
   ///
   /// [divisions] are active fold divisions in window coordinates. Only a
