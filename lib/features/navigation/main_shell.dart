@@ -975,6 +975,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     required Map<String, NavItem> navItemsById,
     required bool editMode,
     required int currentLogicalIndex,
+    bool inRail = false,
   }) {
     final tabId = resolvedOrder[physicalPosition];
     final item = navItemsById[tabId];
@@ -1002,6 +1003,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     return NavBarItem(
       icon: isSelected ? item.activeIcon : item.icon,
       label: item.label,
+      fitLabel: inRail,
       isSelected: isSelected,
       badgeCount: badgeCount,
       showWarningBadge: false,
@@ -1055,10 +1057,9 @@ class _MainShellState extends ConsumerState<MainShell> {
       child: SafeArea(
         right: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spacing8,
-            vertical: AppTheme.spacing8,
-          ),
+          // No side padding: rail items are narrow, and each gets the full
+          // rail width for its label.
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
           child: Column(
             children: [
               for (var i = 0; i < resolvedOrder.length; i++)
@@ -1070,6 +1071,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                     navItemsById: navItemsById,
                     editMode: false,
                     currentLogicalIndex: currentLogicalIndex,
+                    inRail: true,
                   ),
                 ),
             ],

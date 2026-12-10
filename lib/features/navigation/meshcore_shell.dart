@@ -568,12 +568,18 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
     );
   }
 
-  Widget _buildNavTab(BuildContext context, int index, int selected) {
+  Widget _buildNavTab(
+    BuildContext context,
+    int index,
+    int selected, {
+    bool inRail = false,
+  }) {
     final item = _navItems(context)[index];
     final isSelected = index == selected;
     return MeshCoreNavBarItem(
       icon: isSelected ? item.activeIcon : item.icon,
       label: item.label,
+      fitLabel: inRail,
       isSelected: isSelected,
       onTap: () {
         // Guard against tap-up events that fire after the
@@ -609,16 +615,15 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
       child: SafeArea(
         right: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spacing8,
-            vertical: AppTheme.spacing8,
-          ),
+          // No side padding: rail items are narrow, and each gets the full
+          // rail width for its label.
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
           child: Column(
             children: [
               for (var i = 0; i < _navItems(context).length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-                  child: _buildNavTab(context, i, selected),
+                  child: _buildNavTab(context, i, selected, inRail: true),
                 ),
             ],
           ),
