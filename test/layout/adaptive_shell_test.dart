@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 import 'package:flutter/material.dart'
-    show BackButton, Drawer, Icons, IndexedStack, Locale;
+    show BackButton, Drawer, Icons, IndexedStack, Locale, Text, TextSelection;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/layout/adaptive_layout.dart';
 import 'package:socialmesh/core/widgets/countdown_banner.dart';
@@ -97,6 +98,41 @@ void main() {
     expect(identical(tester.state(find.byType(NodesScreen)), original), isTrue);
     await unmountShell(tester);
   });
+
+  // Rail items are narrow: a label keeps its words whole in every language,
+  // shrinking to fit instead of breaking mid-word.
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('rail labels stay on one line in ${locale.languageCode}', (
+      tester,
+    ) async {
+      _wide.applyTo(tester);
+      await pumpMainShell(
+        tester,
+        nodes: fixtureNodes(),
+        adaptiveLayout: true,
+        locale: locale,
+      );
+      final labels = find.descendant(
+        of: find.byType(NavBarItem),
+        matching: find.byType(Text),
+      );
+      expect(labels, findsWidgets);
+      for (final label in labels.evaluate()) {
+        final paragraph = label.renderObject! as RenderParagraph;
+        final lines = paragraph
+            .getBoxesForSelection(
+              TextSelection(
+                baseOffset: 0,
+                extentOffset: paragraph.text.toPlainText().length,
+              ),
+            )
+            .map((box) => box.top)
+            .toSet();
+        expect(lines.length, 1, reason: paragraph.text.toPlainText());
+      }
+      await unmountShell(tester);
+    });
+  }
 
   // CB1: the countdown banner shows in both layouts.
   for (final v in [_phone, _wide]) {

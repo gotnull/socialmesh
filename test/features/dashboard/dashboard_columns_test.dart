@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 import 'package:flutter/material.dart' hide Viewport;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:socialmesh/core/layout/adaptive_layout.dart';
 import 'package:socialmesh/features/dashboard/widgets/dashboard_widget.dart';
 
 import '../../support/shell_fixture.dart';
@@ -11,6 +10,9 @@ import '../../support/viewports.dart';
 // The dashboard on large windows (docs/research/adaptive-ui/README.md,
 // K-C36): the cards flow into as many columns as fit at the list pane
 // width; phones keep one column.
+
+// The width cards get on a 375-point phone; the dashboard's column minimum.
+const _minCardWidth = 343.0;
 
 Viewport _viewport(String name) =>
     allViewports.firstWhere((v) => v.name == name);
@@ -43,7 +45,17 @@ void main() {
       isNotEmpty,
     );
     for (final card in cards) {
-      expect(card.width, greaterThanOrEqualTo(AdaptiveLayout.listMinWidth));
+      expect(card.width, greaterThanOrEqualTo(_minCardWidth));
+    }
+    await unmountShell(tester);
+  });
+
+  testWidgets('an 11-inch iPad in portrait gets two columns', (tester) async {
+    final cards = await _cards(tester, _viewport('iPad Air 11 portrait'));
+    final lefts = cards.map((c) => c.left).toSet();
+    expect(lefts.length, 2);
+    for (final card in cards) {
+      expect(card.width, greaterThanOrEqualTo(_minCardWidth));
     }
     await unmountShell(tester);
   });
