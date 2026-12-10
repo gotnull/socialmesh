@@ -12,6 +12,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/l10n/l10n_extension.dart';
 import '../../utils/text_sanitizer.dart';
@@ -315,6 +316,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   bool _showNodeList = false;
+  // Hidden by the user on two-pane windows, where the panel is normally
+  // always shown beside the map.
+  bool _dockedPanelHidden = false;
   bool _showFilters = false;
   bool _measureMode = false;
   bool _showRangeCircles = false;
@@ -1316,6 +1320,180 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final route = ModalRoute.of(context);
     final canPop = route != null ? !route.isFirst : Navigator.canPop(context);
 
+    // On two-pane windows the node list sits beside the map, with the picked
+    // node's card at its top, instead of sliding over the map and closing on
+    // a pick. Maps opened full screen (traceroute, location picking) are
+    // outside the shell's layout scope and keep the phone layout.
+    final layout = AdaptiveLayoutScope.maybeOf(context);
+    final docked =
+        layout != null && layout.panes == 2 && !widget.locationOnlyMode;
+    final dockedPanelVisible = docked && !_dockedPanelHidden;
+
+    final Widget? selectionCard = widget.locationOnlyMode
+        ? null
+        : _selectedNode != null
+        ? NodeInfoCard(
+            node: _selectedNode!,
+            isMyNode: _selectedNode!.nodeNum == myNodeNum,
+            onClose: () => setState(() {
+              _selectedNode = null;
+              _trackNodeNum = null;
+            }),
+            onMessage: () => _openDM(_selectedNode!),
+            distanceFromMe: _getDistanceFromMyNode(
+              _selectedNode!,
+              nodesWithPosition,
+              myNodeNum,
+            ),
+            bearingFromMe: _getBearingFromMyNode(
+              _selectedNode!,
+              nodesWithPosition,
+              myNodeNum,
+            ),
+            onShareLocation: () {
+              final nodeWithPos = nodesWithPosition
+                  .where((n) => n.node.nodeNum == _selectedNode!.nodeNum)
+                  .firstOrNull;
+              if (nodeWithPos != null) {
+                _shareLocation(
+                  LatLng(nodeWithPos.latitude, nodeWithPos.longitude),
+                  label: _selectedNode!.displayName,
+                );
+              }
+            },
+            onCopyCoordinates: () {
+              final nodeWithPos = nodesWithPosition
+                  .where((n) => n.node.nodeNum == _selectedNode!.nodeNum)
+                  .firstOrNull;
+              if (nodeWithPos != null) {
+                _copyCoordinates(
+                  LatLng(nodeWithPos.latitude, nodeWithPos.longitude),
+                );
+              }
+            },
+            onTraceroute: _selectedNode!.nodeNum != myNodeNum
+                ? () => _sendTracerouteFromMap(_selectedNode!)
+                : null,
+            onViewDetails: () {
+              final node = _selectedNode!;
+              showNodeDetails(context, node, node.nodeNum == myNodeNum);
+            },
+            onOpenInNodeDex: () {
+              final node = _selectedNode!;
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
+                ),
+              );
+            },
+            onViewHistory: () {
+              final node = _selectedNode!;
+              TraceRouteLogScreen.open(context, nodeNum: node.nodeNum);
+            },
+            onShowTrack: _selectedNode!.hasPosition
+                ? () {
+                    setState(() {
+                      if (_trackNodeNum == _selectedNode!.nodeNum) {
+                        _trackNodeNum = null;
+                      } else {
+                        _trackNodeNum = _selectedNode!.nodeNum;
+                      }
+                    });
+                  }
+                : null,
+            isTrackVisible: _trackNodeNum == _selectedNode!.nodeNum,
+            onViewPositionLog: () {
+              final node = _selectedNode!;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PositionLogScreen(initialNodeNum: node.nodeNum),
+                ),
+              );
+            },
+          )
+        : _selectedTakEntity != null
+        ? _TakEntityInfoCard(
+            event: _selectedTakEntity!,
+            isTracked: ref
+                .watch(takTrackedUidsProvider)
+                .contains(_selectedTakEntity!.uid),
+            onClose: () => setState(() => _selectedTakEntity = null),
+            onCopyCoordinates: () => _copyCoordinates(
+              LatLng(_selectedTakEntity!.lat, _selectedTakEntity!.lon),
+            ),
+            onTapDetail: () {
+              AppLogging.tak(
+                'Map popup tap-through to detail: '
+                'uid=${_selectedTakEntity!.uid}',
+              );
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      TakEventDetailScreen(event: _selectedTakEntity!),
+                ),
+              );
+            },
+            onToggleTracking: () async {
+              final tracking = ref.read(takTrackingProvider.notifier);
+              await tracking.toggle(_selectedTakEntity!.uid);
+              if (!mounted) return;
+              ref.haptics.toggle();
+            },
+            onNavigateTo: () {
+              AppLogging.tak('Map navigate-to: uid=${_selectedTakEntity!.uid}');
+              ref.haptics.itemSelect();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TakNavigateScreen(
+                    targetUid: _selectedTakEntity!.uid,
+                    initialCallsign: _selectedTakEntity!.displayName,
+                  ),
+                ),
+              );
+            },
+          )
+        : null;
+
+    Widget nodeListPanel({required VoidCallback onClose}) => _NodeListPanel(
+      nodesWithPosition: nodesWithPosition,
+      myNodeNum: myNodeNum,
+      selectedNode: _selectedNode,
+      onNodeSelected: _selectNodeAndCenter,
+      onClose: onClose,
+      calculateDistanceFromMe: (node) =>
+          _getDistanceFromMyNode(node.node, nodesWithPosition, myNodeNum),
+      searchController: _searchController,
+      onSearchChanged: (query) => setState(() => _searchQuery = query),
+      takSearchController: _takSearchController,
+      onTakSearchChanged: (_) => setState(() {}),
+      presenceMap: presenceMap,
+      showTakTab: _showTakLayer && AppFeatureFlags.isTakGatewayEnabled,
+      activeTab: _panelTab,
+      onTabChanged: (tab) => setState(() => _panelTab = tab),
+      takEvents: _showTakLayer && AppFeatureFlags.isTakGatewayEnabled
+          ? ref.watch(filteredTakEventsProvider)
+          : const [],
+      onTakEntitySelected: (event) {
+        setState(() {
+          _selectedTakEntity = event;
+          _selectedNode = null;
+          _showNodeList = false;
+        });
+        _animatedMove(LatLng(event.lat, event.lon), 15.0);
+        HapticFeedback.selectionClick();
+      },
+      onGoToCoordinates: (lat, lng) {
+        final target = safeLatLng(lat, lng);
+        if (target == null) return;
+        setState(() => _showNodeList = false);
+        _animatedMove(target, 15.0);
+        HapticFeedback.selectionClick();
+      },
+      units: _units,
+    );
+
     return HelpTourController(
       topicId: 'map_overview',
       stepKeys: const {},
@@ -1972,992 +2150,878 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 widget.routeOverlay == null &&
                 allNodesWithPosition.isEmpty)
             ? _buildEmptyState()
-            : Stack(
+            : Row(
                 children: [
-                  FlutterMap(
-                    mapController: _mapController,
-                    options: MapOptions(
-                      initialCenter: center,
-                      initialZoom: zoom,
-                      minZoom: MapConfig.liveMapMinZoom,
-                      maxZoom: MapConfig.liveMapMaxZoom,
-                      backgroundColor: context.background,
-                      interactionOptions: InteractionOptions(
-                        flags: _interactionFlags,
-                        pinchZoomThreshold: 0.5,
-                        scrollWheelVelocity: 0.005,
-                      ),
-                      onPositionChanged: (position, hasGesture) {
-                        // Camera-boundary NaN guard (see _lastFiniteCenter).
-                        // Record every finite pose; if a non-finite one lands
-                        // (flutter_map pinch math overflow committed via the
-                        // internal moveRaw), snap back to the last good pose
-                        // on a microtask - which drains before the next frame
-                        // builds, so the crashing tile projection never runs.
-                        if (isFiniteCameraPose(
-                          position.center,
-                          position.zoom,
-                        )) {
-                          _currentZoom = position.zoom;
-                          _lastFiniteCenter = position.center;
-                          _lastFiniteZoom = position.zoom;
-                          // Remember the pose for the app session so returning
-                          // to the Map tab restores it instead of snapping back
-                          // to the computed fallback. Cheap: nothing watches
-                          // this provider, so the set notifies no listeners.
-                          ref
-                              .read(mapCameraStateProvider.notifier)
-                              .save(position.center, position.zoom);
-                        } else if (!_cameraRecoveryScheduled) {
-                          _cameraRecoveryScheduled = true;
-                          final recoverCenter = _lastFiniteCenter;
-                          final recoverZoom = _lastFiniteZoom;
-                          scheduleMicrotask(() {
-                            _cameraRecoveryScheduled = false;
-                            if (!mounted || recoverCenter == null) return;
-                            _mapController.safeMove(recoverCenter, recoverZoom);
-                          });
-                          return;
-                        }
-                        if (hasGesture) {
-                          // A manual two-finger rotate while following the
-                          // device heading hands control back to the user:
-                          // drop to free-rotate and stop driving rotation from
-                          // the compass.
-                          if (_compassMode == MapCompassMode.followHeading) {
-                            final rotDiff =
-                                ((position.rotation - _mapRotation + 540) %
-                                    360) -
-                                180;
-                            if (rotDiff.abs() > 1.0) {
-                              _compassSubscription?.cancel();
-                              _compassSubscription = null;
-                              setState(
-                                () => _compassMode = MapCompassMode.freeRotate,
-                              );
-                            }
-                          }
-                          // No setState: rotation and zoom flow through their
-                          // controls-only notifiers, avoiding a per-frame
-                          // screen rebuild during pan/rotate.
-                          _mapRotation = position.rotation;
-                        }
-                      },
-                      onTap: (tapPos, point) {
-                        if (_measureMode) {
-                          _handleMeasureTap(point);
-                        } else {
-                          if (_selectedTakEntity != null) {
-                            AppLogging.tak('Map entity deselected');
-                          }
-                          setState(() {
-                            _selectedNode = null;
-                            _selectedTakEntity = null;
-                            _showNodeList = false;
-                            _showFilters = false;
-                          });
-                        }
-                      },
-                      onLongPress: (tapPos, point) {
-                        if (!_measureMode) {
-                          _showWaypointMenu(point);
-                        }
-                      },
-                    ),
-                    children: [
-                      // Map tiles. When Mapbox is active the URL switches to
-                      // Mapbox's raster Static Tiles API and the Esri labels
-                      // overlay below is skipped - Mapbox bakes labels into
-                      // satellite-streets-v12 directly.
-                      // No tileBuilder: AnimatedOpacity at constant 1.0
-                      // created unnecessary animation controllers per tile,
-                      // causing visible lag on initial map load.
-                      StyledTileLayer(
-                        style: _mapStyle,
-                        satelliteLabelsOn: _showSatelliteLabels,
-                      ),
-                      // Transparent place-name + boundary overlay above
-                      // satellite imagery. Sits below mesh / node overlays.
-                      // Skipped on the Mapbox path (labels are baked into
-                      // satellite-streets-v12).
-                      if (_mapStyle == MapTileStyle.satellite &&
-                          _showSatelliteLabels &&
-                          !MapConfig.isMapboxActive)
-                        MapConfig.satelliteReferenceLabelsTileLayer(),
-                      // Range circles (theoretical coverage) - hide in location only mode
-                      if (_showRangeCircles && !widget.locationOnlyMode)
-                        CircleLayer(
-                          circles: _rangeCirclesFor(
-                            nodesWithPosition,
-                            geomSig,
-                            myNodeNum,
-                            accentColor,
-                            themeBrightness,
-                          ),
-                        ),
-                      // Heatmap layer - hide in location only mode
-                      if (_showHeatmap && !widget.locationOnlyMode)
-                        CircleLayer(
-                          circles: _heatmapFor(
-                            nodesWithPosition,
-                            geomSig,
-                            accentColor,
-                            themeBrightness,
-                          ),
-                        ),
-                      // Node trails (movement history) - hide in location only mode
-                      if (!widget.locationOnlyMode &&
-                          (_showPositionHistory ||
-                              _trackNodeNum != null ||
-                              _nodeTrails.isNotEmpty))
-                        PolylineLayer(
-                          polylines: _nodeTrailsFor(
-                            nodesWithPosition,
-                            geomSig,
-                            myNodeNum,
-                            positionLogs,
-                            accentColor,
-                            themeBrightness,
-                          ),
-                        ),
-                      // Connection lines (optional) - hide in location only mode
-                      if (_showConnectionLines && !widget.locationOnlyMode)
-                        PolylineLayer(
-                          polylines: _connectionLinesFor(
-                            nodesWithPosition,
-                            geomSig,
-                            myNodeNum,
-                            accentColor,
-                            themeBrightness,
-                          ),
-                        ),
-                      // Measurement line - terrain-colored when available
-                      if (_measureStart != null && _measureEnd != null)
-                        PolylineLayer(
-                          polylines:
-                              _measureTerrainPolylines ??
-                              [
-                                Polyline(
-                                  points: [_measureStart!, _measureEnd!],
-                                  color: AppTheme.warningYellow,
-                                  strokeWidth: 3,
-                                  pattern: const StrokePattern.dotted(
-                                    spacingFactor: 1.5,
+                  SizedBox(
+                    width: dockedPanelVisible ? layout.listPaneWidth : 0,
+                    child: dockedPanelVisible
+                        ? ColoredBox(
+                            // The list panel's own colour, so the picked
+                            // node's card and the list read as one panel.
+                            color: context.card,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (selectionCard != null)
+                                  Padding(
+                                    padding: const EdgeInsets.all(_mapPadding),
+                                    child: selectionCard,
+                                  ),
+                                Expanded(
+                                  child: nodeListPanel(
+                                    onClose: () => setState(
+                                      () => _dockedPanelHidden = true,
+                                    ),
                                   ),
                                 ),
                               ],
-                        ),
-                      // Traceroute route overlay
-                      if (widget.tracerouteLog != null)
-                        PolylineLayer(
-                          polylines: _buildTraceroutePolylines(
-                            widget.tracerouteLog!,
-                            nodes,
-                            myNodeNum,
-                          ),
-                        ),
-                      if (widget.tracerouteLog != null)
-                        MarkerLayer(
-                          rotate: true,
-                          markers: finiteMarkers(
-                            _buildTracerouteMarkers(
-                              widget.tracerouteLog!,
-                              nodes,
-                              myNodeNum,
                             ),
-                          ),
-                        ),
-                      // Route overlay polyline + start/end markers (Routes
-                      // feature). Drawn below waypoints and node markers so
-                      // points of interest stay on top of the ride line.
-                      if (widget.routeOverlay != null) ...[
-                        PolylineLayer(
-                          polylines: [
-                            Polyline(
-                              points: _routeOverlayPoints(),
-                              color: Color(widget.routeOverlay!.color),
-                              strokeWidth: 4,
-                            ),
-                          ],
-                        ),
-                        MarkerLayer(
-                          markers: finiteMarkers(_routeEndpointMarkers()),
-                        ),
-                      ],
-                      // Waypoint markers
-                      if (_showWaypoints)
-                        MarkerLayer(
-                          rotate: true,
-                          markers: finiteMarkers(
-                            localWaypoints.map((w) {
-                              return Marker(
-                                point: w.position,
-                                width: 32,
-                                height: 40,
-                                child: GestureDetector(
-                                  onTap: () => _showWaypointDetails(w),
-                                  child: const LocalWaypointMarker(),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                      // Shared mesh waypoints (WAYPOINT_APP) - orange emoji
-                      // markers, distinct from the local "dropped pin" above.
-                      if (_showMeshWaypoints)
-                        MarkerLayer(
-                          rotate: true,
-                          markers: finiteMarkers(
-                            meshWaypoints.map((w) {
-                              final point = safeLatLng(w.latitude, w.longitude);
-                              if (point == null) return null;
-                              return Marker(
-                                point: point,
-                                width: 40,
-                                height: 40,
-                                child: GestureDetector(
-                                  onTap: () => _showMeshWaypointSheet(w),
-                                  child: MeshWaypointMarker(
-                                    iconCodePoint: w.icon,
-                                    hasIcon: w.hasRenderableIcon,
-                                  ),
-                                ),
-                              );
-                            }).whereType<Marker>(),
-                          ),
-                        ),
-                      // Node markers - hide in location only mode.
-                      // Markers are built once and consumed by either
-                      // the plain MarkerLayer or the
-                      // MarkerClusterLayerWidget depending on the
-                      // user's `clusterMarkers` setting. Each marker
-                      // keys on the nodeNum so the cluster tap-to-list
-                      // sheet can recover the underlying MeshNode.
-                      if (!widget.locationOnlyMode)
-                        Builder(
-                          builder: (context) {
-                            // Deterministic render order: list order for
-                            // peers, own node appended last so it always
-                            // renders on top (the only documented
-                            // ordering invariant). A stable order is
-                            // required for marker-list identity reuse.
-                            final orderedNodes = <_NodeWithPosition>[];
-                            _NodeWithPosition? ownNode;
-                            for (final n in nodesWithPosition) {
-                              if (n.node.nodeNum == myNodeNum) {
-                                ownNode = n;
-                              } else {
-                                orderedNodes.add(n);
-                              }
-                            }
-                            if (ownNode != null) orderedNodes.add(ownNode);
-                            final markers = _markersFor(
-                              orderedNodes,
-                              myNodeNum: myNodeNum,
-                              nodedexPinsByNum: nodedexPinsByNum,
-                            );
-
-                            if (!_clusterMarkers) {
-                              return MarkerLayer(
-                                rotate: true,
-                                markers: markers,
-                              );
-                            }
-                            return _buildClusterLayer(
-                              context: context,
-                              markers: markers,
-                              nodesByNum: {
-                                for (final n in orderedNodes) n.node.nodeNum: n,
-                              },
-                              mapStyle: _mapStyle,
-                            );
-                          },
-                        ),
-                      // TAK movement trails for tracked entities
-                      if (_showTakLayer &&
-                          !widget.locationOnlyMode &&
-                          AppFeatureFlags.isTakGatewayEnabled)
-                        _TakTrailOverlay(),
-                      // TAK entity markers - separate layer from mesh nodes
-                      if (_showTakLayer &&
-                          !widget.locationOnlyMode &&
-                          AppFeatureFlags.isTakGatewayEnabled)
-                        _TakMarkerLayer(
-                          onMarkerTap: (event) {
-                            HapticFeedback.selectionClick();
-                            AppLogging.tak(
-                              'Map entity selected: uid=${event.uid}, '
-                              'callsign=${event.displayName}',
-                            );
-                            setState(() {
-                              _selectedNode = null;
-                              _selectedTakEntity = event;
-                            });
-                          },
-                          onMarkerLongPress: (event) async {
-                            final tracking = ref.read(
-                              takTrackingProvider.notifier,
-                            );
-                            final nowTracked = await tracking.toggle(event.uid);
-                            if (!mounted) return;
-                            ref.haptics.longPress();
-                            AppLogging.tak(
-                              'Map TAK entity '
-                              '${nowTracked ? "tracked" : "untracked"}: '
-                              'uid=${event.uid}, '
-                              'callsign=${event.displayName}',
-                            );
-                          },
-                        ),
-                      // TAK heading vectors - above markers, below popups
-                      if (_showTakLayer &&
-                          !widget.locationOnlyMode &&
-                          AppFeatureFlags.isTakGatewayEnabled)
-                        _TakHeadingVectorOverlay(),
-                      // Measurement markers
-                      if (_measureStart != null &&
-                          isFiniteLatLng(_measureStart))
-                        MarkerLayer(
-                          rotate: true,
-                          markers: finiteMarkers([
-                            Marker(
-                              point: _measureStart!,
-                              width: 20,
-                              height: 20,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: AppTheme.warningYellow,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    context.l10n.mapMeasureMarkerA,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            if (_measureEnd != null)
-                              Marker(
-                                point: _measureEnd!,
-                                width: 20,
-                                height: 20,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.warningYellow,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      context.l10n.mapMeasureMarkerB,
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ]),
-                        ),
-                      // Labels describe visible connection lines, so the
-                      // layer is hidden whenever those lines are off.
-                      if (!widget.locationOnlyMode &&
-                          _showDistanceLabels &&
-                          _showConnectionLines)
-                        MarkerLayer(
-                          rotate: true,
-                          markers: finiteMarkers(
-                            _distanceLabelsFor(
-                              nodesWithPosition,
-                              geomSig,
-                              myNodeNum,
-                              accentColor,
-                              themeBrightness,
-                            ),
-                          ),
-                        ),
-                      // Map attribution (matches world mesh style). Mapbox
-                      // TOS requires the © Mapbox + © OpenStreetMap line and
-                      // a tap-through to about/maps when their tiles are
-                      // active.
-                      Positioned(
-                        left: 8,
-                        bottom: 8,
-                        child: MapAttributionChip(
-                          style: _mapStyle,
-                          satelliteLabelsOn: _showSatelliteLabels,
-                        ),
-                      ),
-                    ],
+                          )
+                        : null,
                   ),
-                  // Traceroute "no GPS data" notice. The Africa-fallback
-                  // fix (Sprint 4) re-centers the camera on the user's
-                  // location when the route has zero valid hops, but
-                  // without this banner the user just sees a blank map
-                  // with no route line and no explanation. The banner
-                  // makes the empty state legible.
-                  if (tracerouteHasNoGps)
-                    Positioned(
-                      left: _mapPadding,
-                      right: _mapPadding + _controlSize + _controlSpacing,
-                      top: _mapPadding,
-                      child: StatusBanner.info(
-                        title: context.l10n.mapTracerouteNoGpsTitle,
-                        subtitle: context.l10n.mapTracerouteNoGpsSubtitle,
-                        icon: Icons.location_off_outlined,
-                      ),
-                    ),
-                  // Filter bar - hide in location only mode
-                  if (_showFilters && !widget.locationOnlyMode)
-                    Positioned(
-                      left: _mapPadding,
-                      right: _mapPadding + _controlSize + _controlSpacing,
-                      top: _mapPadding,
-                      child: _FilterBar(
-                        currentFilter: _nodeFilter,
-                        onFilterChanged: (filter) =>
-                            setState(() => _nodeFilter = filter),
-                        totalCount: allNodesWithPosition.length,
-                        filteredCount: nodesWithPosition.length,
-                      ),
-                    ),
-                  // Measurement card (shown at bottom when measurement complete)
-                  if (_measureMode &&
-                      _measureStart != null &&
-                      _measureEnd != null)
-                    Positioned(
-                      left: _mapPadding,
-                      right: _mapPadding,
-                      bottom: _selectedNode != null ? 220 : _mapPadding,
-                      child: _MeasurementCard(
-                        start: _measureStart!,
-                        end: _measureEnd!,
-                        nodeA: _measureNodeA,
-                        nodeB: _measureNodeB,
-                        hasTerrainSegments:
-                            _measureTerrainPolylines != null &&
-                            _measureTerrainPolylines!.length > 1,
-                        terrainResult: _measureTerrainResult,
-                        onClear: () => setState(() {
-                          _measureStart = null;
-                          _measureEnd = null;
-                          _measureNodeA = null;
-                          _measureNodeB = null;
-                          _measureTerrainPolylines = null;
-                          _measureTerrainResult = null;
-                        }),
-                        onShare: () => _shareLocation(
-                          _measureStart!,
-                          label: context.l10n.mapShareDistanceLabel(
-                            _formatDistance(
-                              _calculateDistance(
-                                _measureStart!.latitude,
-                                _measureStart!.longitude,
-                                _measureEnd!.latitude,
-                                _measureEnd!.longitude,
-                              ),
+                  SizedBox(
+                    width: dockedPanelVisible ? 1 : 0,
+                    child: ColoredBox(color: context.border),
+                  ),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        FlutterMap(
+                          mapController: _mapController,
+                          options: MapOptions(
+                            initialCenter: center,
+                            initialZoom: zoom,
+                            minZoom: MapConfig.liveMapMinZoom,
+                            maxZoom: MapConfig.liveMapMaxZoom,
+                            backgroundColor: context.background,
+                            interactionOptions: InteractionOptions(
+                              flags: _interactionFlags,
+                              pinchZoomThreshold: 0.5,
+                              scrollWheelVelocity: 0.005,
                             ),
-                          ),
-                        ),
-                        onExitMeasureMode: () => setState(() {
-                          _measureMode = false;
-                          _measureStart = null;
-                          _measureEnd = null;
-                          _measureNodeA = null;
-                          _measureNodeB = null;
-                          _measureTerrainPolylines = null;
-                          _measureTerrainResult = null;
-                        }),
-                        onSwap: () {
-                          setState(() {
-                            final tmpStart = _measureStart;
-                            final tmpEnd = _measureEnd;
-                            final tmpNodeA = _measureNodeA;
-                            final tmpNodeB = _measureNodeB;
-                            _measureStart = tmpEnd;
-                            _measureEnd = tmpStart;
-                            _measureNodeA = tmpNodeB;
-                            _measureNodeB = tmpNodeA;
-                            _measureTerrainPolylines = null;
-                            _measureTerrainResult = null;
-                          });
-                          _fetchMeasurementTerrain();
-                        },
-                        onCopyCoordinates: () {
-                          final a = _measureStart!;
-                          final b = _measureEnd!;
-                          Clipboard.setData(
-                            ClipboardData(
-                              text:
-                                  'A: ${a.latitude.toStringAsFixed(6)}, ' // lint-allow: hardcoded-string
-                                  '${a.longitude.toStringAsFixed(6)}\n'
-                                  'B: ${b.latitude.toStringAsFixed(6)}, ' // lint-allow: hardcoded-string
-                                  '${b.longitude.toStringAsFixed(6)}',
-                            ),
-                          );
-                          showSuccessSnackBar(
-                            context,
-                            context.l10n.mapCoordinatesCopied,
-                          );
-                        },
-                        units: _units,
-                      ),
-                    ),
-                  // Mode indicator (centered at top)
-                  if (_measureMode &&
-                      (_measureStart == null || _measureEnd == null))
-                    Positioned(
-                      top: _mapPadding,
-                      left: _mapPadding,
-                      right: _mapPadding + _controlSize + _controlSpacing,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.only(
-                            left: 16,
-                            top: 4,
-                            bottom: 4,
-                            right: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.warningYellow,
-                            borderRadius: BorderRadius.circular(
-                              AppTheme.radius20,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.straighten,
-                                size: 16,
-                                color: Colors.black,
-                              ),
-                              const SizedBox(width: AppTheme.spacing8),
-                              Flexible(
-                                child: Text(
-                                  _measureStart == null
-                                      ? context.l10n.mapMeasureTapPointA
-                                      : context.l10n.mapMeasureTapPointB,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: AppTheme.spacing8),
-                              GestureDetector(
-                                onTap: () => setState(() {
-                                  _measureMode = false;
-                                  _measureStart = null;
-                                  _measureEnd = null;
-                                }),
-                                child: Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.2),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.close,
-                                    size: 16,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  // Node info card - hide in location only mode
-                  if (_selectedNode != null && !widget.locationOnlyMode)
-                    Positioned(
-                      left: _mapPadding,
-                      right: _mapPadding,
-                      bottom: _mapPadding,
-                      child: NodeInfoCard(
-                        node: _selectedNode!,
-                        isMyNode: _selectedNode!.nodeNum == myNodeNum,
-                        onClose: () => setState(() {
-                          _selectedNode = null;
-                          _trackNodeNum = null;
-                        }),
-                        onMessage: () => _openDM(_selectedNode!),
-                        distanceFromMe: _getDistanceFromMyNode(
-                          _selectedNode!,
-                          nodesWithPosition,
-                          myNodeNum,
-                        ),
-                        bearingFromMe: _getBearingFromMyNode(
-                          _selectedNode!,
-                          nodesWithPosition,
-                          myNodeNum,
-                        ),
-                        onShareLocation: () {
-                          final nodeWithPos = nodesWithPosition
-                              .where(
-                                (n) => n.node.nodeNum == _selectedNode!.nodeNum,
-                              )
-                              .firstOrNull;
-                          if (nodeWithPos != null) {
-                            _shareLocation(
-                              LatLng(
-                                nodeWithPos.latitude,
-                                nodeWithPos.longitude,
-                              ),
-                              label: _selectedNode!.displayName,
-                            );
-                          }
-                        },
-                        onCopyCoordinates: () {
-                          final nodeWithPos = nodesWithPosition
-                              .where(
-                                (n) => n.node.nodeNum == _selectedNode!.nodeNum,
-                              )
-                              .firstOrNull;
-                          if (nodeWithPos != null) {
-                            _copyCoordinates(
-                              LatLng(
-                                nodeWithPos.latitude,
-                                nodeWithPos.longitude,
-                              ),
-                            );
-                          }
-                        },
-                        onTraceroute: _selectedNode!.nodeNum != myNodeNum
-                            ? () => _sendTracerouteFromMap(_selectedNode!)
-                            : null,
-                        onViewDetails: () {
-                          final node = _selectedNode!;
-                          showNodeDetails(
-                            context,
-                            node,
-                            node.nodeNum == myNodeNum,
-                          );
-                        },
-                        onOpenInNodeDex: () {
-                          final node = _selectedNode!;
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  NodeDexDetailScreen(nodeNum: node.nodeNum),
-                            ),
-                          );
-                        },
-                        onViewHistory: () {
-                          final node = _selectedNode!;
-                          TraceRouteLogScreen.open(
-                            context,
-                            nodeNum: node.nodeNum,
-                          );
-                        },
-                        onShowTrack: _selectedNode!.hasPosition
-                            ? () {
-                                setState(() {
-                                  if (_trackNodeNum == _selectedNode!.nodeNum) {
-                                    _trackNodeNum = null;
-                                  } else {
-                                    _trackNodeNum = _selectedNode!.nodeNum;
+                            onPositionChanged: (position, hasGesture) {
+                              // Camera-boundary NaN guard (see _lastFiniteCenter).
+                              // Record every finite pose; if a non-finite one lands
+                              // (flutter_map pinch math overflow committed via the
+                              // internal moveRaw), snap back to the last good pose
+                              // on a microtask - which drains before the next frame
+                              // builds, so the crashing tile projection never runs.
+                              if (isFiniteCameraPose(
+                                position.center,
+                                position.zoom,
+                              )) {
+                                _currentZoom = position.zoom;
+                                _lastFiniteCenter = position.center;
+                                _lastFiniteZoom = position.zoom;
+                                // Remember the pose for the app session so returning
+                                // to the Map tab restores it instead of snapping back
+                                // to the computed fallback. Cheap: nothing watches
+                                // this provider, so the set notifies no listeners.
+                                ref
+                                    .read(mapCameraStateProvider.notifier)
+                                    .save(position.center, position.zoom);
+                              } else if (!_cameraRecoveryScheduled) {
+                                _cameraRecoveryScheduled = true;
+                                final recoverCenter = _lastFiniteCenter;
+                                final recoverZoom = _lastFiniteZoom;
+                                scheduleMicrotask(() {
+                                  _cameraRecoveryScheduled = false;
+                                  if (!mounted || recoverCenter == null) return;
+                                  _mapController.safeMove(
+                                    recoverCenter,
+                                    recoverZoom,
+                                  );
+                                });
+                                return;
+                              }
+                              if (hasGesture) {
+                                // A manual two-finger rotate while following the
+                                // device heading hands control back to the user:
+                                // drop to free-rotate and stop driving rotation from
+                                // the compass.
+                                if (_compassMode ==
+                                    MapCompassMode.followHeading) {
+                                  final rotDiff =
+                                      ((position.rotation -
+                                              _mapRotation +
+                                              540) %
+                                          360) -
+                                      180;
+                                  if (rotDiff.abs() > 1.0) {
+                                    _compassSubscription?.cancel();
+                                    _compassSubscription = null;
+                                    setState(
+                                      () => _compassMode =
+                                          MapCompassMode.freeRotate,
+                                    );
                                   }
+                                }
+                                // No setState: rotation and zoom flow through their
+                                // controls-only notifiers, avoiding a per-frame
+                                // screen rebuild during pan/rotate.
+                                _mapRotation = position.rotation;
+                              }
+                            },
+                            onTap: (tapPos, point) {
+                              if (_measureMode) {
+                                _handleMeasureTap(point);
+                              } else {
+                                if (_selectedTakEntity != null) {
+                                  AppLogging.tak('Map entity deselected');
+                                }
+                                setState(() {
+                                  _selectedNode = null;
+                                  _selectedTakEntity = null;
+                                  _showNodeList = false;
+                                  _showFilters = false;
                                 });
                               }
-                            : null,
-                        isTrackVisible: _trackNodeNum == _selectedNode!.nodeNum,
-                        onViewPositionLog: () {
-                          final node = _selectedNode!;
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PositionLogScreen(
-                                initialNodeNum: node.nodeNum,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  // TAK entity info card
-                  if (_selectedTakEntity != null && !widget.locationOnlyMode)
-                    Positioned(
-                      left: _mapPadding,
-                      right: _mapPadding,
-                      bottom: _mapPadding,
-                      child: _TakEntityInfoCard(
-                        event: _selectedTakEntity!,
-                        isTracked: ref
-                            .watch(takTrackedUidsProvider)
-                            .contains(_selectedTakEntity!.uid),
-                        onClose: () =>
-                            setState(() => _selectedTakEntity = null),
-                        onCopyCoordinates: () => _copyCoordinates(
-                          LatLng(
-                            _selectedTakEntity!.lat,
-                            _selectedTakEntity!.lon,
+                            },
+                            onLongPress: (tapPos, point) {
+                              if (!_measureMode) {
+                                _showWaypointMenu(point);
+                              }
+                            },
                           ),
-                        ),
-                        onTapDetail: () {
-                          AppLogging.tak(
-                            'Map popup tap-through to detail: '
-                            'uid=${_selectedTakEntity!.uid}',
-                          );
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => TakEventDetailScreen(
-                                event: _selectedTakEntity!,
-                              ),
+                          children: [
+                            // Map tiles. When Mapbox is active the URL switches to
+                            // Mapbox's raster Static Tiles API and the Esri labels
+                            // overlay below is skipped - Mapbox bakes labels into
+                            // satellite-streets-v12 directly.
+                            // No tileBuilder: AnimatedOpacity at constant 1.0
+                            // created unnecessary animation controllers per tile,
+                            // causing visible lag on initial map load.
+                            StyledTileLayer(
+                              style: _mapStyle,
+                              satelliteLabelsOn: _showSatelliteLabels,
                             ),
-                          );
-                        },
-                        onToggleTracking: () async {
-                          final tracking = ref.read(
-                            takTrackingProvider.notifier,
-                          );
-                          await tracking.toggle(_selectedTakEntity!.uid);
-                          if (!mounted) return;
-                          ref.haptics.toggle();
-                        },
-                        onNavigateTo: () {
-                          AppLogging.tak(
-                            'Map navigate-to: uid=${_selectedTakEntity!.uid}',
-                          );
-                          ref.haptics.itemSelect();
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => TakNavigateScreen(
-                                targetUid: _selectedTakEntity!.uid,
-                                initialCallsign:
-                                    _selectedTakEntity!.displayName,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  // Node list panel - hide in location only mode
-                  if (!widget.locationOnlyMode)
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      left: _showNodeList ? 0 : -300,
-                      top: 0,
-                      bottom: 0,
-                      width: 300,
-                      child: _NodeListPanel(
-                        nodesWithPosition: nodesWithPosition,
-                        myNodeNum: myNodeNum,
-                        selectedNode: _selectedNode,
-                        onNodeSelected: _selectNodeAndCenter,
-                        onClose: () => setState(() => _showNodeList = false),
-                        calculateDistanceFromMe: (node) =>
-                            _getDistanceFromMyNode(
-                              node.node,
-                              nodesWithPosition,
-                              myNodeNum,
-                            ),
-                        searchController: _searchController,
-                        onSearchChanged: (query) =>
-                            setState(() => _searchQuery = query),
-                        takSearchController: _takSearchController,
-                        onTakSearchChanged: (_) => setState(() {}),
-                        presenceMap: presenceMap,
-                        showTakTab:
-                            _showTakLayer &&
-                            AppFeatureFlags.isTakGatewayEnabled,
-                        activeTab: _panelTab,
-                        onTabChanged: (tab) => setState(() => _panelTab = tab),
-                        takEvents:
-                            _showTakLayer && AppFeatureFlags.isTakGatewayEnabled
-                            ? ref.watch(filteredTakEventsProvider)
-                            : const [],
-                        onTakEntitySelected: (event) {
-                          setState(() {
-                            _selectedTakEntity = event;
-                            _selectedNode = null;
-                            _showNodeList = false;
-                          });
-                          _animatedMove(LatLng(event.lat, event.lon), 15.0);
-                          HapticFeedback.selectionClick();
-                        },
-                        onGoToCoordinates: (lat, lng) {
-                          final target = safeLatLng(lat, lng);
-                          if (target == null) return;
-                          setState(() => _showNodeList = false);
-                          _animatedMove(target, 15.0);
-                          HapticFeedback.selectionClick();
-                        },
-                        units: _units,
-                      ),
-                    ),
-                  // Node count indicator - hide in location only mode, measure
-                  // mode, and traceroute mode (in traceroute the count refers
-                  // to the global NodeDB which is unrelated to the route, and
-                  // its top-left position collides with the route banners).
-                  if (!_showNodeList &&
-                      !_showFilters &&
-                      !widget.locationOnlyMode &&
-                      !_measureMode &&
-                      widget.tracerouteLog == null)
-                    Positioned(
-                      left: _mapPadding,
-                      top: _mapPadding,
-                      child: GestureDetector(
-                        onTap: () => setState(() {
-                          _showNodeList = true;
-                          _selectedNode = null;
-                          _selectedTakEntity = null;
-                        }),
-                        child: Builder(
-                          builder: (context) {
-                            final takCount =
-                                _showTakLayer &&
-                                    AppFeatureFlags.isTakGatewayEnabled
-                                ? ref.watch(takActiveEventsProvider).length
-                                : 0;
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: context.card.withValues(alpha: 0.9),
-                                borderRadius: BorderRadius.circular(
-                                  AppTheme.radius20,
-                                ),
-                                border: Border.all(
-                                  color: context.border.withValues(alpha: 0.5),
+                            // Transparent place-name + boundary overlay above
+                            // satellite imagery. Sits below mesh / node overlays.
+                            // Skipped on the Mapbox path (labels are baked into
+                            // satellite-streets-v12).
+                            if (_mapStyle == MapTileStyle.satellite &&
+                                _showSatelliteLabels &&
+                                !MapConfig.isMapboxActive)
+                              MapConfig.satelliteReferenceLabelsTileLayer(),
+                            // Range circles (theoretical coverage) - hide in location only mode
+                            if (_showRangeCircles && !widget.locationOnlyMode)
+                              CircleLayer(
+                                circles: _rangeCirclesFor(
+                                  nodesWithPosition,
+                                  geomSig,
+                                  myNodeNum,
+                                  accentColor,
+                                  themeBrightness,
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    context.l10n.mapNodeCount(
-                                      '${context.formatCount(nodesWithPosition.length)}${nodesWithPosition.length != allNodesWithPosition.length ? '/${context.formatCount(allNodesWithPosition.length)}' : ''}',
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      color: context.textPrimary,
-                                    ),
-                                  ),
-                                  if (takCount > 0) ...[
-                                    const SizedBox(width: AppTheme.spacing6),
-                                    Text(
-                                      context.l10n.mapTakEntityCount(takCount),
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                        color: context.textPrimary,
+                            // Heatmap layer - hide in location only mode
+                            if (_showHeatmap && !widget.locationOnlyMode)
+                              CircleLayer(
+                                circles: _heatmapFor(
+                                  nodesWithPosition,
+                                  geomSig,
+                                  accentColor,
+                                  themeBrightness,
+                                ),
+                              ),
+                            // Node trails (movement history) - hide in location only mode
+                            if (!widget.locationOnlyMode &&
+                                (_showPositionHistory ||
+                                    _trackNodeNum != null ||
+                                    _nodeTrails.isNotEmpty))
+                              PolylineLayer(
+                                polylines: _nodeTrailsFor(
+                                  nodesWithPosition,
+                                  geomSig,
+                                  myNodeNum,
+                                  positionLogs,
+                                  accentColor,
+                                  themeBrightness,
+                                ),
+                              ),
+                            // Connection lines (optional) - hide in location only mode
+                            if (_showConnectionLines &&
+                                !widget.locationOnlyMode)
+                              PolylineLayer(
+                                polylines: _connectionLinesFor(
+                                  nodesWithPosition,
+                                  geomSig,
+                                  myNodeNum,
+                                  accentColor,
+                                  themeBrightness,
+                                ),
+                              ),
+                            // Measurement line - terrain-colored when available
+                            if (_measureStart != null && _measureEnd != null)
+                              PolylineLayer(
+                                polylines:
+                                    _measureTerrainPolylines ??
+                                    [
+                                      Polyline(
+                                        points: [_measureStart!, _measureEnd!],
+                                        color: AppTheme.warningYellow,
+                                        strokeWidth: 3,
+                                        pattern: const StrokePattern.dotted(
+                                          spacingFactor: 1.5,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                  const SizedBox(width: AppTheme.spacing4),
-                                  Icon(
-                                    Icons.chevron_right,
-                                    size: 16,
-                                    color: context.textTertiary,
+                                    ],
+                              ),
+                            // Traceroute route overlay
+                            if (widget.tracerouteLog != null)
+                              PolylineLayer(
+                                polylines: _buildTraceroutePolylines(
+                                  widget.tracerouteLog!,
+                                  nodes,
+                                  myNodeNum,
+                                ),
+                              ),
+                            if (widget.tracerouteLog != null)
+                              MarkerLayer(
+                                rotate: true,
+                                markers: finiteMarkers(
+                                  _buildTracerouteMarkers(
+                                    widget.tracerouteLog!,
+                                    nodes,
+                                    myNodeNum,
+                                  ),
+                                ),
+                              ),
+                            // Route overlay polyline + start/end markers (Routes
+                            // feature). Drawn below waypoints and node markers so
+                            // points of interest stay on top of the ride line.
+                            if (widget.routeOverlay != null) ...[
+                              PolylineLayer(
+                                polylines: [
+                                  Polyline(
+                                    points: _routeOverlayPoints(),
+                                    color: Color(widget.routeOverlay!.color),
+                                    strokeWidth: 4,
                                   ),
                                 ],
                               ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  // Zoom and rotation redraw only the controls subtree,
-                  // without rebuilding the whole map screen.
-                  ValueListenableBuilder<double>(
-                    valueListenable: _mapZoomNotifier,
-                    builder: (context, currentZoom, _) {
-                      return ValueListenableBuilder<double>(
-                        valueListenable: _mapRotationNotifier,
-                        builder: (context, rotation, _) => MapControlsOverlay(
-                          currentZoom: currentZoom,
-                          minZoom: MapConfig.liveMapMinZoom,
-                          maxZoom: MapConfig.liveMapMaxZoom,
-                          mapRotation: rotation,
-                          isHeadingUp: _headingUpMode,
-                          compassMode: _compassMode,
-                          onZoomIn: () {
-                            final newZoom = (currentZoom + 1).clamp(
-                              MapConfig.liveMapMinZoom,
-                              MapConfig.liveMapMaxZoom,
-                            );
-                            _animatedMove(
-                              _mapController.camera.center,
-                              newZoom,
-                            );
-                            HapticFeedback.selectionClick();
-                          },
-                          onZoomOut: () {
-                            final newZoom = (currentZoom - 1).clamp(
-                              MapConfig.liveMapMinZoom,
-                              MapConfig.liveMapMaxZoom,
-                            );
-                            _animatedMove(
-                              _mapController.camera.center,
-                              newZoom,
-                            );
-                            HapticFeedback.selectionClick();
-                          },
-                          onFitAll: () => _fitAllNodes(nodesWithPosition),
-                          onCenterOnMe: () =>
-                              _centerOnMyNode(nodesWithPosition, myNodeNum),
-                          onResetNorth: _onCompassTap,
-                          hasMyLocation: nodesWithPosition.any(
-                            (n) => n.node.nodeNum == myNodeNum,
-                          ),
-                          onLocationUnavailable: () {
-                            final navigator = Navigator.of(context);
-                            showActionSnackBar(
-                              context,
-                              'No position available. Enable GPS on your device or turn on "Provide phone location" in Settings.', // lint-allow: hardcoded-string
-                              actionLabel: context.l10n.actionView,
-                              onAction: () => navigator.push(
-                                MaterialPageRoute(
-                                  builder: (_) => const SettingsScreen(
-                                    initialSearchQuery: 'phone location',
+                              MarkerLayer(
+                                markers: finiteMarkers(_routeEndpointMarkers()),
+                              ),
+                            ],
+                            // Waypoint markers
+                            if (_showWaypoints)
+                              MarkerLayer(
+                                rotate: true,
+                                markers: finiteMarkers(
+                                  localWaypoints.map((w) {
+                                    return Marker(
+                                      point: w.position,
+                                      width: 32,
+                                      height: 40,
+                                      child: GestureDetector(
+                                        onTap: () => _showWaypointDetails(w),
+                                        child: const LocalWaypointMarker(),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                            // Shared mesh waypoints (WAYPOINT_APP) - orange emoji
+                            // markers, distinct from the local "dropped pin" above.
+                            if (_showMeshWaypoints)
+                              MarkerLayer(
+                                rotate: true,
+                                markers: finiteMarkers(
+                                  meshWaypoints.map((w) {
+                                    final point = safeLatLng(
+                                      w.latitude,
+                                      w.longitude,
+                                    );
+                                    if (point == null) return null;
+                                    return Marker(
+                                      point: point,
+                                      width: 40,
+                                      height: 40,
+                                      child: GestureDetector(
+                                        onTap: () => _showMeshWaypointSheet(w),
+                                        child: MeshWaypointMarker(
+                                          iconCodePoint: w.icon,
+                                          hasIcon: w.hasRenderableIcon,
+                                        ),
+                                      ),
+                                    );
+                                  }).whereType<Marker>(),
+                                ),
+                              ),
+                            // Node markers - hide in location only mode.
+                            // Markers are built once and consumed by either
+                            // the plain MarkerLayer or the
+                            // MarkerClusterLayerWidget depending on the
+                            // user's `clusterMarkers` setting. Each marker
+                            // keys on the nodeNum so the cluster tap-to-list
+                            // sheet can recover the underlying MeshNode.
+                            if (!widget.locationOnlyMode)
+                              Builder(
+                                builder: (context) {
+                                  // Deterministic render order: list order for
+                                  // peers, own node appended last so it always
+                                  // renders on top (the only documented
+                                  // ordering invariant). A stable order is
+                                  // required for marker-list identity reuse.
+                                  final orderedNodes = <_NodeWithPosition>[];
+                                  _NodeWithPosition? ownNode;
+                                  for (final n in nodesWithPosition) {
+                                    if (n.node.nodeNum == myNodeNum) {
+                                      ownNode = n;
+                                    } else {
+                                      orderedNodes.add(n);
+                                    }
+                                  }
+                                  if (ownNode != null) {
+                                    orderedNodes.add(ownNode);
+                                  }
+                                  final markers = _markersFor(
+                                    orderedNodes,
+                                    myNodeNum: myNodeNum,
+                                    nodedexPinsByNum: nodedexPinsByNum,
+                                  );
+
+                                  if (!_clusterMarkers) {
+                                    return MarkerLayer(
+                                      rotate: true,
+                                      markers: markers,
+                                    );
+                                  }
+                                  return _buildClusterLayer(
+                                    context: context,
+                                    markers: markers,
+                                    nodesByNum: {
+                                      for (final n in orderedNodes)
+                                        n.node.nodeNum: n,
+                                    },
+                                    mapStyle: _mapStyle,
+                                  );
+                                },
+                              ),
+                            // TAK movement trails for tracked entities
+                            if (_showTakLayer &&
+                                !widget.locationOnlyMode &&
+                                AppFeatureFlags.isTakGatewayEnabled)
+                              _TakTrailOverlay(),
+                            // TAK entity markers - separate layer from mesh nodes
+                            if (_showTakLayer &&
+                                !widget.locationOnlyMode &&
+                                AppFeatureFlags.isTakGatewayEnabled)
+                              _TakMarkerLayer(
+                                onMarkerTap: (event) {
+                                  HapticFeedback.selectionClick();
+                                  AppLogging.tak(
+                                    'Map entity selected: uid=${event.uid}, '
+                                    'callsign=${event.displayName}',
+                                  );
+                                  setState(() {
+                                    _selectedNode = null;
+                                    _selectedTakEntity = event;
+                                  });
+                                },
+                                onMarkerLongPress: (event) async {
+                                  final tracking = ref.read(
+                                    takTrackingProvider.notifier,
+                                  );
+                                  final nowTracked = await tracking.toggle(
+                                    event.uid,
+                                  );
+                                  if (!mounted) return;
+                                  ref.haptics.longPress();
+                                  AppLogging.tak(
+                                    'Map TAK entity '
+                                    '${nowTracked ? "tracked" : "untracked"}: '
+                                    'uid=${event.uid}, '
+                                    'callsign=${event.displayName}',
+                                  );
+                                },
+                              ),
+                            // TAK heading vectors - above markers, below popups
+                            if (_showTakLayer &&
+                                !widget.locationOnlyMode &&
+                                AppFeatureFlags.isTakGatewayEnabled)
+                              _TakHeadingVectorOverlay(),
+                            // Measurement markers
+                            if (_measureStart != null &&
+                                isFiniteLatLng(_measureStart))
+                              MarkerLayer(
+                                rotate: true,
+                                markers: finiteMarkers([
+                                  Marker(
+                                    point: _measureStart!,
+                                    width: 20,
+                                    height: 20,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.warningYellow,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          context.l10n.mapMeasureMarkerA,
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (_measureEnd != null)
+                                    Marker(
+                                      point: _measureEnd!,
+                                      width: 20,
+                                      height: 20,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.warningYellow,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            context.l10n.mapMeasureMarkerB,
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ]),
+                              ),
+                            // Labels describe visible connection lines, so the
+                            // layer is hidden whenever those lines are off.
+                            if (!widget.locationOnlyMode &&
+                                _showDistanceLabels &&
+                                _showConnectionLines)
+                              MarkerLayer(
+                                rotate: true,
+                                markers: finiteMarkers(
+                                  _distanceLabelsFor(
+                                    nodesWithPosition,
+                                    geomSig,
+                                    myNodeNum,
+                                    accentColor,
+                                    themeBrightness,
                                   ),
                                 ),
                               ),
-                              type: SnackBarType.warning,
+                            // Map attribution (matches world mesh style). Mapbox
+                            // TOS requires the © Mapbox + © OpenStreetMap line and
+                            // a tap-through to about/maps when their tiles are
+                            // active.
+                            Positioned(
+                              left: 8,
+                              bottom: 8,
+                              child: MapAttributionChip(
+                                style: _mapStyle,
+                                satelliteLabelsOn: _showSatelliteLabels,
+                              ),
+                            ),
+                          ],
+                        ),
+                        // Traceroute "no GPS data" notice. The Africa-fallback
+                        // fix (Sprint 4) re-centers the camera on the user's
+                        // location when the route has zero valid hops, but
+                        // without this banner the user just sees a blank map
+                        // with no route line and no explanation. The banner
+                        // makes the empty state legible.
+                        if (tracerouteHasNoGps)
+                          Positioned(
+                            left: _mapPadding,
+                            right: _mapPadding + _controlSize + _controlSpacing,
+                            top: _mapPadding,
+                            child: StatusBanner.info(
+                              title: context.l10n.mapTracerouteNoGpsTitle,
+                              subtitle: context.l10n.mapTracerouteNoGpsSubtitle,
+                              icon: Icons.location_off_outlined,
+                            ),
+                          ),
+                        // Filter bar - hide in location only mode
+                        if (_showFilters && !widget.locationOnlyMode)
+                          Positioned(
+                            left: _mapPadding,
+                            right: _mapPadding + _controlSize + _controlSpacing,
+                            top: _mapPadding,
+                            child: _FilterBar(
+                              currentFilter: _nodeFilter,
+                              onFilterChanged: (filter) =>
+                                  setState(() => _nodeFilter = filter),
+                              totalCount: allNodesWithPosition.length,
+                              filteredCount: nodesWithPosition.length,
+                            ),
+                          ),
+                        // Measurement card (shown at bottom when measurement complete)
+                        if (_measureMode &&
+                            _measureStart != null &&
+                            _measureEnd != null)
+                          Positioned(
+                            left: _mapPadding,
+                            right: _mapPadding,
+                            bottom: _selectedNode != null && !dockedPanelVisible
+                                ? 220
+                                : _mapPadding,
+                            child: _MeasurementCard(
+                              start: _measureStart!,
+                              end: _measureEnd!,
+                              nodeA: _measureNodeA,
+                              nodeB: _measureNodeB,
+                              hasTerrainSegments:
+                                  _measureTerrainPolylines != null &&
+                                  _measureTerrainPolylines!.length > 1,
+                              terrainResult: _measureTerrainResult,
+                              onClear: () => setState(() {
+                                _measureStart = null;
+                                _measureEnd = null;
+                                _measureNodeA = null;
+                                _measureNodeB = null;
+                                _measureTerrainPolylines = null;
+                                _measureTerrainResult = null;
+                              }),
+                              onShare: () => _shareLocation(
+                                _measureStart!,
+                                label: context.l10n.mapShareDistanceLabel(
+                                  _formatDistance(
+                                    _calculateDistance(
+                                      _measureStart!.latitude,
+                                      _measureStart!.longitude,
+                                      _measureEnd!.latitude,
+                                      _measureEnd!.longitude,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              onExitMeasureMode: () => setState(() {
+                                _measureMode = false;
+                                _measureStart = null;
+                                _measureEnd = null;
+                                _measureNodeA = null;
+                                _measureNodeB = null;
+                                _measureTerrainPolylines = null;
+                                _measureTerrainResult = null;
+                              }),
+                              onSwap: () {
+                                setState(() {
+                                  final tmpStart = _measureStart;
+                                  final tmpEnd = _measureEnd;
+                                  final tmpNodeA = _measureNodeA;
+                                  final tmpNodeB = _measureNodeB;
+                                  _measureStart = tmpEnd;
+                                  _measureEnd = tmpStart;
+                                  _measureNodeA = tmpNodeB;
+                                  _measureNodeB = tmpNodeA;
+                                  _measureTerrainPolylines = null;
+                                  _measureTerrainResult = null;
+                                });
+                                _fetchMeasurementTerrain();
+                              },
+                              onCopyCoordinates: () {
+                                final a = _measureStart!;
+                                final b = _measureEnd!;
+                                Clipboard.setData(
+                                  ClipboardData(
+                                    text:
+                                        'A: ${a.latitude.toStringAsFixed(6)}, ' // lint-allow: hardcoded-string
+                                        '${a.longitude.toStringAsFixed(6)}\n'
+                                        'B: ${b.latitude.toStringAsFixed(6)}, ' // lint-allow: hardcoded-string
+                                        '${b.longitude.toStringAsFixed(6)}',
+                                  ),
+                                );
+                                showSuccessSnackBar(
+                                  context,
+                                  context.l10n.mapCoordinatesCopied,
+                                );
+                              },
+                              units: _units,
+                            ),
+                          ),
+                        // Mode indicator (centered at top)
+                        if (_measureMode &&
+                            (_measureStart == null || _measureEnd == null))
+                          Positioned(
+                            top: _mapPadding,
+                            left: _mapPadding,
+                            right: _mapPadding + _controlSize + _controlSpacing,
+                            child: Center(
+                              child: Container(
+                                padding: const EdgeInsets.only(
+                                  left: 16,
+                                  top: 4,
+                                  bottom: 4,
+                                  right: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.warningYellow,
+                                  borderRadius: BorderRadius.circular(
+                                    AppTheme.radius20,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.straighten,
+                                      size: 16,
+                                      color: Colors.black,
+                                    ),
+                                    const SizedBox(width: AppTheme.spacing8),
+                                    Flexible(
+                                      child: Text(
+                                        _measureStart == null
+                                            ? context.l10n.mapMeasureTapPointA
+                                            : context.l10n.mapMeasureTapPointB,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppTheme.spacing8),
+                                    GestureDetector(
+                                      onTap: () => setState(() {
+                                        _measureMode = false;
+                                        _measureStart = null;
+                                        _measureEnd = null;
+                                      }),
+                                      child: Container(
+                                        width: 28,
+                                        height: 28,
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.2,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.close,
+                                          size: 16,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        // Picked node or TAK entity card. On two-pane windows it
+                        // sits at the top of the panel beside the map; while that
+                        // panel is hidden it floats at the panel's width instead.
+                        if (selectionCard != null && !dockedPanelVisible)
+                          Positioned(
+                            left: _mapPadding,
+                            right: docked ? null : _mapPadding,
+                            width: docked ? layout.listPaneWidth : null,
+                            bottom: _mapPadding,
+                            child: selectionCard,
+                          ),
+                        // Node list panel over the map on phones; beside the map
+                        // on two-pane windows.
+                        if (!widget.locationOnlyMode && !docked)
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                            left: _showNodeList ? 0 : -300,
+                            top: 0,
+                            bottom: 0,
+                            width: 300,
+                            child: nodeListPanel(
+                              onClose: () =>
+                                  setState(() => _showNodeList = false),
+                            ),
+                          ),
+                        // Node count indicator - hide in location only mode, measure
+                        // mode, and traceroute mode (in traceroute the count refers
+                        // to the global NodeDB which is unrelated to the route, and
+                        // its top-left position collides with the route banners).
+                        if (!(docked ? dockedPanelVisible : _showNodeList) &&
+                            !_showFilters &&
+                            !widget.locationOnlyMode &&
+                            !_measureMode &&
+                            widget.tracerouteLog == null)
+                          Positioned(
+                            left: _mapPadding,
+                            top: _mapPadding,
+                            child: GestureDetector(
+                              onTap: () => setState(() {
+                                if (docked) {
+                                  _dockedPanelHidden = false;
+                                  return;
+                                }
+                                _showNodeList = true;
+                                _selectedNode = null;
+                                _selectedTakEntity = null;
+                              }),
+                              child: Builder(
+                                builder: (context) {
+                                  final takCount =
+                                      _showTakLayer &&
+                                          AppFeatureFlags.isTakGatewayEnabled
+                                      ? ref
+                                            .watch(takActiveEventsProvider)
+                                            .length
+                                      : 0;
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context.card.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        AppTheme.radius20,
+                                      ),
+                                      border: Border.all(
+                                        color: context.border.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          context.l10n.mapNodeCount(
+                                            '${context.formatCount(nodesWithPosition.length)}${nodesWithPosition.length != allNodesWithPosition.length ? '/${context.formatCount(allNodesWithPosition.length)}' : ''}',
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                            color: context.textPrimary,
+                                          ),
+                                        ),
+                                        if (takCount > 0) ...[
+                                          const SizedBox(
+                                            width: AppTheme.spacing6,
+                                          ),
+                                          Text(
+                                            context.l10n.mapTakEntityCount(
+                                              takCount,
+                                            ),
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500,
+                                              color: context.textPrimary,
+                                            ),
+                                          ),
+                                        ],
+                                        const SizedBox(
+                                          width: AppTheme.spacing4,
+                                        ),
+                                        Icon(
+                                          Icons.chevron_right,
+                                          size: 16,
+                                          color: context.textTertiary,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        // Zoom and rotation redraw only the controls subtree,
+                        // without rebuilding the whole map screen.
+                        ValueListenableBuilder<double>(
+                          valueListenable: _mapZoomNotifier,
+                          builder: (context, currentZoom, _) {
+                            return ValueListenableBuilder<double>(
+                              valueListenable: _mapRotationNotifier,
+                              builder: (context, rotation, _) =>
+                                  MapControlsOverlay(
+                                    currentZoom: currentZoom,
+                                    minZoom: MapConfig.liveMapMinZoom,
+                                    maxZoom: MapConfig.liveMapMaxZoom,
+                                    mapRotation: rotation,
+                                    isHeadingUp: _headingUpMode,
+                                    compassMode: _compassMode,
+                                    onZoomIn: () {
+                                      final newZoom = (currentZoom + 1).clamp(
+                                        MapConfig.liveMapMinZoom,
+                                        MapConfig.liveMapMaxZoom,
+                                      );
+                                      _animatedMove(
+                                        _mapController.camera.center,
+                                        newZoom,
+                                      );
+                                      HapticFeedback.selectionClick();
+                                    },
+                                    onZoomOut: () {
+                                      final newZoom = (currentZoom - 1).clamp(
+                                        MapConfig.liveMapMinZoom,
+                                        MapConfig.liveMapMaxZoom,
+                                      );
+                                      _animatedMove(
+                                        _mapController.camera.center,
+                                        newZoom,
+                                      );
+                                      HapticFeedback.selectionClick();
+                                    },
+                                    onFitAll: () =>
+                                        _fitAllNodes(nodesWithPosition),
+                                    onCenterOnMe: () => _centerOnMyNode(
+                                      nodesWithPosition,
+                                      myNodeNum,
+                                    ),
+                                    onResetNorth: _onCompassTap,
+                                    hasMyLocation: nodesWithPosition.any(
+                                      (n) => n.node.nodeNum == myNodeNum,
+                                    ),
+                                    onLocationUnavailable: () {
+                                      final navigator = Navigator.of(context);
+                                      showActionSnackBar(
+                                        context,
+                                        'No position available. Enable GPS on your device or turn on "Provide phone location" in Settings.', // lint-allow: hardcoded-string
+                                        actionLabel: context.l10n.actionView,
+                                        onAction: () => navigator.push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const SettingsScreen(
+                                                  initialSearchQuery:
+                                                      'phone location',
+                                                ),
+                                          ),
+                                        ),
+                                        type: SnackBarType.warning,
+                                      );
+                                    },
+                                    showFitAll: true,
+                                    showNavigation: true,
+                                    showCompass: true,
+                                  ),
                             );
                           },
-                          showFitAll: true,
-                          showNavigation: true,
-                          showCompass: true,
                         ),
-                      );
-                    },
-                  ),
-                  // Incident Mode "Need help" affordance. Self-gates on the
-                  // incident master + help_request subflags; renders nothing
-                  // when disabled. Opens the creation sheet only (no send).
-                  if (!widget.locationOnlyMode && !widget.nodedexMode)
-                    const HelpRequestAffordance(),
-                  // Route-overlay bottom strip (Routes feature): stats + share.
-                  if (widget.routeBottomOverlay != null)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: widget.routeBottomOverlay!,
+                        // Incident Mode "Need help" affordance. Self-gates on the
+                        // incident master + help_request subflags; renders nothing
+                        // when disabled. Opens the creation sheet only (no send).
+                        if (!widget.locationOnlyMode && !widget.nodedexMode)
+                          const HelpRequestAffordance(),
+                        // Route-overlay bottom strip (Routes feature): stats + share.
+                        if (widget.routeBottomOverlay != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: widget.routeBottomOverlay!,
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ),
       ),
