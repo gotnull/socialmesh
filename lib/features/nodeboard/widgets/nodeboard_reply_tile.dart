@@ -154,9 +154,7 @@ class NodeBoardReplyTile extends ConsumerWidget {
 
   void _openNodeDex(BuildContext context, int nodeNum) {
     HapticFeedback.selectionClick();
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => NodeDexDetailScreen(nodeNum: nodeNum)),
-    );
+    Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
   }
 }
 

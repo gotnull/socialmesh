@@ -234,12 +234,7 @@ Future<void> showNodeQuickActionsSheet(
         ),
       );
     case NodeQuickAction.viewInNodeDex:
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-        ),
-      );
+      Navigator.push(context, nodeDexDetailRoute(node.nodeNum));
     case NodeQuickAction.assignGroups:
       await NodeGroupAssignSheet.show(
         context,

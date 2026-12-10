@@ -1380,11 +1380,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
             },
             onOpenInNodeDex: () {
               final node = _selectedNode!;
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-                ),
-              );
+              Navigator.of(context).push(nodeDexDetailRoute(node.nodeNum));
             },
             onViewHistory: () {
               final node = _selectedNode!;

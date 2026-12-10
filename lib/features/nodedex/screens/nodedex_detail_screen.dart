@@ -31,6 +31,7 @@ import '../../../providers/accessibility_providers.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/logging.dart';
+import '../../../core/routing/notification_routes.dart';
 import '../../../utils/snackbar.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
@@ -87,11 +88,26 @@ import '../widgets/trust_indicator.dart';
 /// Shows the complete profile of a discovered node including its
 /// procedural identity, inferred trait, encounter history, and
 /// user-assigned metadata.
+/// The full-screen route for [nodeNum]'s NodeDex page, tagged so the detail
+/// pane beside the NodeDex list never shows the same node underneath.
+Route<void> nodeDexDetailRoute(int nodeNum) => MaterialPageRoute<void>(
+  settings: RouteSettings(name: nodeDexDetailRouteName(nodeNum)),
+  builder: (_) => NodeDexDetailScreen(nodeNum: nodeNum),
+);
+
 class NodeDexDetailScreen extends ConsumerStatefulWidget {
   /// The node number to display.
   final int nodeNum;
 
-  const NodeDexDetailScreen({super.key, required this.nodeNum});
+  /// True when shown in the detail pane beside the NodeDex list rather than
+  /// as its own route: no back button, which would close NodeDex itself.
+  final bool inPane;
+
+  const NodeDexDetailScreen({
+    super.key,
+    required this.nodeNum,
+    this.inPane = false,
+  });
 
   @override
   ConsumerState<NodeDexDetailScreen> createState() =>
@@ -181,6 +197,7 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
     if (entry == null) {
       return GlassScaffold.body(
         title: context.l10n.nodedexTitle,
+        automaticallyImplyLeading: !widget.inPane,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -225,6 +242,7 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
         stepKeys: const {},
         child: GlassScaffold(
           title: displayName,
+          automaticallyImplyLeading: !widget.inPane,
           actions: [
             // Per-node Constellation view is gated behind a feature
             // flag while the UX is iterating; default-off hides the
@@ -797,12 +815,7 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
                   onTap: () {
                     HapticFeedback.selectionClick();
                     navigator.pop();
-                    navigator.push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            NodeDexDetailScreen(nodeNum: coSeen.otherNodeNum),
-                      ),
-                    );
+                    navigator.push(nodeDexDetailRoute(coSeen.otherNodeNum));
                   },
                   borderRadius: BorderRadius.circular(AppTheme.radius10),
                   child: Padding(
@@ -3161,12 +3174,7 @@ class _CoSeenNodesBodyState extends ConsumerState<_CoSeenNodesBody> {
                       toNodeNum: coSeen.otherNodeNum,
                       relationship: relationship,
                       onOpenNodeDetail: (nodeNum) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                NodeDexDetailScreen(nodeNum: nodeNum),
-                          ),
-                        );
+                        Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
                       },
                     );
                   },

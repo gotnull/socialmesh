@@ -24,6 +24,10 @@ int? nodeNumFromDetailRouteName(String? routeName) {
   return int.tryParse(routeName.substring(prefix.length));
 }
 
+/// Stack tag for the NodeDex page of one node.
+String nodeDexDetailRouteName(int nodeNum) =>
+    '$_screenRoutePrefix:nodedex:$nodeNum';
+
 /// Stack tag for the detection-sensor log of one node.
 String detectionLogRouteName(int nodeNum) =>
     '$_screenRoutePrefix:detection:$nodeNum';
