@@ -42214,55 +42214,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Daten auf diesem Gerät wurden gelöscht, aber die NodeDex-Cloud-Kopie konnte nicht gelöscht werden. Versuchen Sie es erneut unter Einstellungen, Konto.';
 
   @override
-  String get nodesPaneEmptyTitlePrefix => 'Wählen Sie einen ';
+  String get windowGuardOpenElsewhere =>
+      'SocialMesh ist in einem anderen Fenster geöffnet.';
 
   @override
-  String get nodesPaneEmptyTitleKeyword => 'Knoten';
+  String get nodesPaneNoSelection => 'Kein Knoten ausgewählt';
 
   @override
-  String get nodesPaneEmptyTitleSuffix => ' aus der Liste';
+  String get messagesPaneNoSelection => 'Keine Unterhaltung ausgewählt';
 
   @override
-  String get nodesPaneEmptyTagline =>
-      'Seine Details erscheinen hier, neben der Liste.';
+  String get settingsPaneNoSelection => 'Keine Einstellung ausgewählt';
 
   @override
-  String get nodesPaneOpenFullScreenTitlePrefix => 'Dieser ';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleKeyword => 'Knoten';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleSuffix => ' ist im Vollbild geöffnet';
-
-  @override
-  String get nodesPaneOpenFullScreenTagline =>
-      'Schließen Sie ihn, um seine Details hier zu sehen.';
-
-  @override
-  String get messagesPaneEmptyTitlePrefix => 'Wählen Sie eine ';
-
-  @override
-  String get messagesPaneEmptyTitleKeyword => 'Unterhaltung';
-
-  @override
-  String get messagesPaneEmptyTitleSuffix => ' aus der Liste';
-
-  @override
-  String get messagesPaneEmptyTagline =>
-      'Sie öffnet sich hier, neben der Liste.';
-
-  @override
-  String get messagesPaneOpenFullScreenTitlePrefix => 'Diese ';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleKeyword => 'Unterhaltung';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleSuffix =>
-      ' ist im Vollbild geöffnet';
-
-  @override
-  String get messagesPaneOpenFullScreenTagline =>
-      'Schließen Sie sie, um sie hier zu sehen.';
+  String get telemetryPaneNoSelection => 'Kein Protokoll ausgewählt';
 }

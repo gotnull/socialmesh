@@ -599,11 +599,7 @@ class _PresenceScreenState extends ConsumerState<PresenceScreen> {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-            ),
-          );
+          Navigator.of(context).push(nodeDexDetailRoute(node.nodeNum));
         },
         leading: Stack(
           children: [

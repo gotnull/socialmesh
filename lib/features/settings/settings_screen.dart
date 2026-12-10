@@ -104,6 +104,8 @@ import 'screens/help_center_screen.dart';
 import '../../core/whats_new/whats_new_sheet.dart';
 import '../../core/widgets/loading_indicator.dart';
 import '../../core/constants.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
+import '../../core/widgets/menu_split_view.dart';
 import '../../providers/reticulum_providers.dart';
 import '../mesh_services/rns_companion_services_screen.dart';
 import '../tak/screens/tak_settings_screen.dart';
@@ -116,7 +118,7 @@ import 'watch_companion_settings_screen.dart';
 import '../map/offline_tiles/offline_storage_location_notifier.dart';
 import '../map/offline_tiles/offline_storage_picker.dart';
 
-class SettingsScreen extends ConsumerStatefulWidget {
+class SettingsScreen extends StatelessWidget {
   /// Optional search query to pre-fill on open, allowing callers to
   /// deep-link directly to a specific setting (e.g. "phone location").
   final String? initialSearchQuery;
@@ -124,11 +126,39 @@ class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key, this.initialSearchQuery});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context) {
+    // Settings opens over the shell, outside its layout scope, so it decides
+    // its own layout from the window.
+    final decision = windowLayout(context);
+    if (decision == null || decision.panes != 2) {
+      return _SettingsMenu(initialSearchQuery: initialSearchQuery);
+    }
+    return MenuSplitView(
+      menuWidth: decision.listPaneWidth!,
+      placeholderLabel: context.l10n.settingsPaneNoSelection,
+      menu: _SettingsMenu(
+        initialSearchQuery: initialSearchQuery,
+        inSplitView: true,
+      ),
+    );
+  }
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen>
-    with LifecycleSafeMixin<SettingsScreen> {
+// The settings menu. In the split view it is the first page of the menu
+// column's navigator, so the pages it opens from its own context go to the
+// page column.
+class _SettingsMenu extends ConsumerStatefulWidget {
+  const _SettingsMenu({this.initialSearchQuery, this.inSplitView = false});
+
+  final String? initialSearchQuery;
+  final bool inSplitView;
+
+  @override
+  ConsumerState<_SettingsMenu> createState() => _SettingsMenuState();
+}
+
+class _SettingsMenuState extends ConsumerState<_SettingsMenu>
+    with LifecycleSafeMixin<_SettingsMenu> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -2526,6 +2556,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             MediaQuery.textScalerOf(context),
           ),
           title: context.l10n.settingsTitle,
+          // Inside the split view the menu is the first page of its own
+          // navigator, so it has no automatic back button; this one closes
+          // Settings.
+          leading: widget.inSplitView ? const BackButton() : null,
           actions: [
             IconButton(
               icon: const Icon(Icons.help_outline),

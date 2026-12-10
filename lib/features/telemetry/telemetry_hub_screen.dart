@@ -3,8 +3,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/glass_scaffold.dart';
+import '../../core/widgets/menu_split_view.dart';
 import '../../core/widgets/settings_primitives.dart';
 import '../routes/routes_screen.dart';
 import 'air_quality_log_screen.dart';
@@ -27,9 +29,33 @@ class TelemetryHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opened over the shell, so it decides its own layout from the window:
+    // the menu beside the open log on two-pane windows.
+    final layout = windowLayout(context);
+    if (layout == null || layout.panes != 2) return const _TelemetryHubMenu();
+    return MenuSplitView(
+      menuWidth: layout.listPaneWidth!,
+      placeholderLabel: context.l10n.telemetryPaneNoSelection,
+      menu: const _TelemetryHubMenu(inSplitView: true),
+    );
+  }
+}
+
+// The telemetry menu. In the split view it is the first page of the menu
+// column's navigator, so the logs it opens land in the page column.
+class _TelemetryHubMenu extends StatelessWidget {
+  const _TelemetryHubMenu({this.inSplitView = false});
+
+  final bool inSplitView;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     return GlassScaffold(
       title: l10n.telemetryHubTitle,
+      // First page of its own navigator in the split view, so it has no
+      // automatic back button; this one closes Telemetry.
+      leading: inSplitView ? const BackButton() : null,
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -48,7 +74,7 @@ class TelemetryHubScreen extends StatelessWidget {
         SliverList.list(
           children: [
             SettingsSectionHeader(title: l10n.settingsSectionTelemetryLogs),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.battery_charging_full,
               title: l10n.settingsTileDeviceMetricsTitle,
               subtitle: l10n.settingsTileDeviceMetricsSubtitle,
@@ -59,7 +85,7 @@ class TelemetryHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.thermostat,
               title: l10n.settingsTileEnvironmentMetricsTitle,
               subtitle: l10n.settingsTileEnvironmentMetricsSubtitle,
@@ -70,7 +96,7 @@ class TelemetryHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.air,
               title: l10n.settingsTileAirQualityTitle,
               subtitle: l10n.settingsTileAirQualitySubtitle,
@@ -81,7 +107,7 @@ class TelemetryHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.bolt,
               title: l10n.settingsTilePowerMetricsTitle,
               subtitle: l10n.settingsTilePowerMetricsSubtitle,
@@ -92,7 +118,7 @@ class TelemetryHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.location_on_outlined,
               title: l10n.settingsTilePositionHistoryTitle,
               subtitle: l10n.settingsTilePositionHistorySubtitle,
@@ -103,13 +129,13 @@ class TelemetryHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.timeline,
               title: l10n.settingsTileTracerouteHistoryTitle,
               subtitle: l10n.settingsTileTracerouteHistorySubtitle,
               onTap: () => TraceRouteLogScreen.open(context),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.people_alt_outlined,
               title: l10n.settingsTilePaxCounterLogsTitle,
               subtitle: l10n.settingsTilePaxCounterLogsSubtitle,
@@ -120,7 +146,7 @@ class TelemetryHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.sensors,
               title: l10n.settingsTileDetectionSensorLogsTitle,
               subtitle: l10n.settingsTileDetectionSensorLogsSubtitle,
@@ -131,7 +157,7 @@ class TelemetryHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.route,
               title: l10n.settingsTileRoutesTitle,
               subtitle: l10n.settingsTileRoutesSubtitle,
@@ -144,73 +170,6 @@ class TelemetryHubScreen extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _TelemetryHubTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _TelemetryHubTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spacing16,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spacing16,
-            vertical: 12,
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: context.textSecondary),
-              const SizedBox(width: AppTheme.spacing16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: context.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spacing2),
-                    Text(
-                      subtitle,
-                      style: context.bodySmallStyle?.copyWith(
-                        color: context.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: context.textTertiary, size: 20),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

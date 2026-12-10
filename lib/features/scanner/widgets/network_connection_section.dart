@@ -608,111 +608,115 @@ class _AddEndpointFormState extends ConsumerState<_AddEndpointForm>
       onTap: () => FocusScope.of(context).unfocus(),
       child: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.networkAddEndpoint,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: context.textPrimary,
-              ),
-            ),
-            if (AppFeatureFlags.isMeshCoreEnabled) ...[
-              const SizedBox(height: AppTheme.spacing16),
-              ChipSelector<NetworkEndpointProtocol>(
-                value: _protocol,
-                onChanged: _saving ? null : _setProtocol,
-                options: [
-                  ChipOption(
-                    value: NetworkEndpointProtocol.meshtastic,
-                    label: l10n.networkProtocolMeshtastic,
-                    icon: Icons.lan,
-                    color: context.accentColor,
-                  ),
-                  ChipOption(
-                    value: NetworkEndpointProtocol.meshcore,
-                    label: l10n.networkProtocolMeshcoreDev,
-                    icon: Icons.developer_mode,
-                    color: AccentColors.cyan,
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: AppTheme.spacing24),
-            TextFormField(
-              controller: _hostController,
-              maxLength: 253,
-              decoration: InputDecoration(
-                labelText: l10n.networkHost,
-                hintText: l10n.networkHostHint,
-                prefixIcon: const Icon(Icons.lan),
-                counterText: '',
-              ),
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.networkHostRequired;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppTheme.spacing16),
-            TextFormField(
-              controller: _portController,
-              maxLength: 5,
-              decoration: InputDecoration(
-                labelText: l10n.networkPort,
-                hintText: kMeshtasticDefaultPort.toString(),
-                prefixIcon: const Icon(Icons.tag),
-                counterText: '',
-              ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) return null;
-                final port = int.tryParse(value.trim());
-                if (port == null || port < 1 || port > 65535) {
-                  return l10n.networkPortInvalid;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppTheme.spacing16),
-            TextFormField(
-              controller: _nameController,
-              maxLength: 64,
-              decoration: InputDecoration(
-                labelText: l10n.networkEndpointName,
-                hintText: l10n.networkEndpointNameHint,
-                prefixIcon: const Icon(Icons.label_outline),
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: AppTheme.spacing24),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppTheme.spacing16,
-                  horizontal: AppTheme.spacing24,
+        // Scrolls when the keyboard leaves less room than the form needs,
+        // as on short, narrow windows.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.networkAddEndpoint,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: context.textPrimary,
                 ),
               ),
-              child: _saving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(l10n.networkAddEndpoint),
-            ),
-          ],
+              if (AppFeatureFlags.isMeshCoreEnabled) ...[
+                const SizedBox(height: AppTheme.spacing16),
+                ChipSelector<NetworkEndpointProtocol>(
+                  value: _protocol,
+                  onChanged: _saving ? null : _setProtocol,
+                  options: [
+                    ChipOption(
+                      value: NetworkEndpointProtocol.meshtastic,
+                      label: l10n.networkProtocolMeshtastic,
+                      icon: Icons.lan,
+                      color: context.accentColor,
+                    ),
+                    ChipOption(
+                      value: NetworkEndpointProtocol.meshcore,
+                      label: l10n.networkProtocolMeshcoreDev,
+                      icon: Icons.developer_mode,
+                      color: AccentColors.cyan,
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: AppTheme.spacing24),
+              TextFormField(
+                controller: _hostController,
+                maxLength: 253,
+                decoration: InputDecoration(
+                  labelText: l10n.networkHost,
+                  hintText: l10n.networkHostHint,
+                  prefixIcon: const Icon(Icons.lan),
+                  counterText: '',
+                ),
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return l10n.networkHostRequired;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppTheme.spacing16),
+              TextFormField(
+                controller: _portController,
+                maxLength: 5,
+                decoration: InputDecoration(
+                  labelText: l10n.networkPort,
+                  hintText: kMeshtasticDefaultPort.toString(),
+                  prefixIcon: const Icon(Icons.tag),
+                  counterText: '',
+                ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) return null;
+                  final port = int.tryParse(value.trim());
+                  if (port == null || port < 1 || port > 65535) {
+                    return l10n.networkPortInvalid;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppTheme.spacing16),
+              TextFormField(
+                controller: _nameController,
+                maxLength: 64,
+                decoration: InputDecoration(
+                  labelText: l10n.networkEndpointName,
+                  hintText: l10n.networkEndpointNameHint,
+                  prefixIcon: const Icon(Icons.label_outline),
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacing24),
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppTheme.spacing16,
+                    horizontal: AppTheme.spacing24,
+                  ),
+                ),
+                child: _saving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(l10n.networkAddEndpoint),
+              ),
+            ],
+          ),
         ),
       ),
     );

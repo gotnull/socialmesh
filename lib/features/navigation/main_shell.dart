@@ -93,6 +93,7 @@ import 'widgets/drawer_menu_tile.dart';
 import 'widgets/drawer_node_header.dart';
 import 'widgets/drawer_sticky_header.dart';
 import 'widgets/nav_bar_item.dart';
+import 'widgets/nav_rail.dart';
 
 /// Notifier to expose the main shell's scaffold key for drawer access
 class MainShellScaffoldKeyNotifier extends Notifier<GlobalKey<ScaffoldState>?> {
@@ -739,14 +740,8 @@ class _MainShellState extends ConsumerState<MainShell> {
     // AdaptiveLayout decides from the window size, never the keyboard. The
     // body keeps one widget structure in every layout, so a change of
     // layout never rebuilds the open tab.
-    final layout = AppFeatureFlags.isAdaptiveLayoutEnabled
-        ? AdaptiveLayout.compute(
-            windowSize: MediaQuery.sizeOf(context),
-            horizontalInsets: MediaQuery.paddingOf(context),
-          )
-        : null;
+    final layout = windowLayout(context);
     final useRail = layout?.nav == AdaptiveNav.rail;
-    final contentMaxWidth = layout?.contentMaxWidth ?? double.infinity;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -767,7 +762,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         children: [
           SizedBox(
             width: useRail ? AdaptiveLayout.railWidth : 0,
-            child: useRail ? _buildNavRail(l10n, theme) : null,
+            child: useRail ? _buildNavRail(l10n) : null,
           ),
           Expanded(
             child: Column(
@@ -871,18 +866,10 @@ class _MainShellState extends ConsumerState<MainShell> {
                               key: ValueKey(
                                 'main_${ref.watch(mainShellIndexProvider)}',
                               ),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: contentMaxWidth,
-                                  ),
-                                  child: AdaptiveLayoutScope(
-                                    decision: layout,
-                                    child: _buildScreen(
-                                      ref.watch(mainShellIndexProvider),
-                                    ),
-                                  ),
+                              child: AdaptiveLayoutScope(
+                                decision: layout,
+                                child: _buildScreen(
+                                  ref.watch(mainShellIndexProvider),
                                 ),
                               ),
                             ),
@@ -989,6 +976,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     required Map<String, NavItem> navItemsById,
     required bool editMode,
     required int currentLogicalIndex,
+    bool inRail = false,
   }) {
     final tabId = resolvedOrder[physicalPosition];
     final item = navItemsById[tabId];
@@ -1016,6 +1004,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     return NavBarItem(
       icon: isSelected ? item.activeIcon : item.icon,
       label: item.label,
+      fitLabel: inRail,
       isSelected: isSelected,
       badgeCount: badgeCount,
       showWarningBadge: false,
@@ -1050,46 +1039,23 @@ class _MainShellState extends ConsumerState<MainShell> {
   // The navigation rail used on large windows: the bottom bar's tabs, in the
   // same order and with the same badges, stacked down the leading edge.
   // Reordering stays a bottom-bar gesture.
-  Widget _buildNavRail(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildNavRail(AppLocalizations l10n) {
     final navItemsById = _buildNavItemsById(l10n);
     final resolvedOrder =
         ref.watch(bottomTabOrderProvider).value ?? defaultBottomTabOrder;
     final currentLogicalIndex = ref.watch(mainShellIndexProvider);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border(
-          right: BorderSide(
-            color: theme.dividerColor.withValues(
-              alpha: theme.brightness == Brightness.dark ? 0.1 : 0.2,
-            ),
+    return NavRail(
+      items: [
+        for (var i = 0; i < resolvedOrder.length; i++)
+          _buildNavTab(
+            physicalPosition: i,
+            resolvedOrder: resolvedOrder,
+            navItemsById: navItemsById,
+            editMode: false,
+            currentLogicalIndex: currentLogicalIndex,
+            inRail: true,
           ),
-        ),
-      ),
-      child: SafeArea(
-        right: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spacing8,
-            vertical: AppTheme.spacing8,
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < resolvedOrder.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-                  child: _buildNavTab(
-                    physicalPosition: i,
-                    resolvedOrder: resolvedOrder,
-                    navItemsById: navItemsById,
-                    editMode: false,
-                    currentLogicalIndex: currentLogicalIndex,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 

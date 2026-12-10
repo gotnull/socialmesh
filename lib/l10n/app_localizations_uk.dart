@@ -42170,54 +42170,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Дані на цьому пристрої видалено, але хмарну копію NodeDex видалити не вдалося. Спробуйте ще раз у розділі Налаштування, Обліковий запис.';
 
   @override
-  String get nodesPaneEmptyTitlePrefix => 'Виберіть ';
+  String get windowGuardOpenElsewhere => 'SocialMesh відкрито в іншому вікні.';
 
   @override
-  String get nodesPaneEmptyTitleKeyword => 'вузол';
+  String get nodesPaneNoSelection => 'Вузол не вибрано';
 
   @override
-  String get nodesPaneEmptyTitleSuffix => ' у списку';
+  String get messagesPaneNoSelection => 'Розмову не вибрано';
 
   @override
-  String get nodesPaneEmptyTagline =>
-      'Його дані відкриються тут, поруч зі списком.';
+  String get settingsPaneNoSelection => 'Налаштування не вибрано';
 
   @override
-  String get nodesPaneOpenFullScreenTitlePrefix => 'Цей ';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleKeyword => 'вузол';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleSuffix => ' відкрито на весь екран';
-
-  @override
-  String get nodesPaneOpenFullScreenTagline =>
-      'Закрийте його, щоб побачити дані тут.';
-
-  @override
-  String get messagesPaneEmptyTitlePrefix => 'Виберіть ';
-
-  @override
-  String get messagesPaneEmptyTitleKeyword => 'розмову';
-
-  @override
-  String get messagesPaneEmptyTitleSuffix => ' у списку';
-
-  @override
-  String get messagesPaneEmptyTagline =>
-      'Вона відкриється тут, поруч зі списком.';
-
-  @override
-  String get messagesPaneOpenFullScreenTitlePrefix => 'Ця ';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleKeyword => 'розмова';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleSuffix => ' відкрита на весь екран';
-
-  @override
-  String get messagesPaneOpenFullScreenTagline =>
-      'Закрийте її, щоб побачити тут.';
+  String get telemetryPaneNoSelection => 'Журнал не вибрано';
 }

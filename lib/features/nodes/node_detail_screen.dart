@@ -1043,12 +1043,7 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
         '[NodeDexPreview] open full NodeDex nodeNum=${node.nodeNum} '
         'hasEntry=${entry != null}',
       );
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-        ),
-      );
+      Navigator.push(context, nodeDexDetailRoute(node.nodeNum));
     }
 
     Future<void> openClassifySheet() async {
@@ -1993,12 +1988,7 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
                   ),
                 );
               case 'nodedex':
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-                  ),
-                );
+                Navigator.push(context, nodeDexDetailRoute(node.nodeNum));
               case 'device_settings':
                 _configureLocally(context);
               case 'traceroute_history':

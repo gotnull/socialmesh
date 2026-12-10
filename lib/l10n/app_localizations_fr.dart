@@ -42362,54 +42362,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les données de cet appareil ont été effacées, mais la copie cloud de NodeDex n\'a pas pu être supprimée. Réessayez depuis Paramètres, Compte.';
 
   @override
-  String get nodesPaneEmptyTitlePrefix => 'Choisissez un ';
+  String get windowGuardOpenElsewhere =>
+      'SocialMesh est ouvert dans une autre fenêtre.';
 
   @override
-  String get nodesPaneEmptyTitleKeyword => 'noeud';
+  String get nodesPaneNoSelection => 'Aucun nœud sélectionné';
 
   @override
-  String get nodesPaneEmptyTitleSuffix => ' dans la liste';
+  String get messagesPaneNoSelection => 'Aucune conversation sélectionnée';
 
   @override
-  String get nodesPaneEmptyTagline =>
-      'Ses détails s\'ouvrent ici, à côté de la liste.';
+  String get settingsPaneNoSelection => 'Aucun paramètre sélectionné';
 
   @override
-  String get nodesPaneOpenFullScreenTitlePrefix => 'Ce ';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleKeyword => 'noeud';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleSuffix => ' est ouvert en plein écran';
-
-  @override
-  String get nodesPaneOpenFullScreenTagline =>
-      'Fermez-le pour voir ses détails ici.';
-
-  @override
-  String get messagesPaneEmptyTitlePrefix => 'Choisissez une ';
-
-  @override
-  String get messagesPaneEmptyTitleKeyword => 'conversation';
-
-  @override
-  String get messagesPaneEmptyTitleSuffix => ' dans la liste';
-
-  @override
-  String get messagesPaneEmptyTagline =>
-      'Elle s\'ouvre ici, à côté de la liste.';
-
-  @override
-  String get messagesPaneOpenFullScreenTitlePrefix => 'Cette ';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleKeyword => 'conversation';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleSuffix =>
-      ' est ouverte en plein écran';
-
-  @override
-  String get messagesPaneOpenFullScreenTagline => 'Fermez-la pour la voir ici.';
+  String get telemetryPaneNoSelection => 'Aucun journal sélectionné';
 }

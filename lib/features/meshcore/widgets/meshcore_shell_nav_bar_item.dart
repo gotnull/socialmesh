@@ -12,13 +12,21 @@ class MeshCoreNavBarItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
+  /// Shrinks a label that does not fit on one line instead of breaking it
+  /// mid-word. Used in the navigation rail, whose items are narrow.
+  final bool fitLabel;
+
   const MeshCoreNavBarItem({
     super.key,
     required this.icon,
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.fitLabel = false,
   });
+
+  Widget _label(Widget label) =>
+      fitLabel ? FittedBox(fit: BoxFit.scaleDown, child: label) : label;
 
   @override
   Widget build(BuildContext context) {
@@ -72,37 +80,39 @@ class MeshCoreNavBarItem extends StatelessWidget {
                   : AnimatedMorphIcon(icon: icon, size: 24, color: iconColor),
             ),
             const SizedBox(height: AppTheme.spacing4),
-            isSelected
-                ? ShaderMask(
-                    shaderCallback: (bounds) {
-                      final gradientColors = AccentColors.gradientFor(
-                        accentColor,
-                      );
-                      return LinearGradient(
-                        colors: [gradientColors[0], gradientColors[1]],
-                      ).createShader(bounds);
-                    },
-                    child: Text(
-                      label,
+            _label(
+              isSelected
+                  ? ShaderMask(
+                      shaderCallback: (bounds) {
+                        final gradientColors = AccentColors.gradientFor(
+                          accentColor,
+                        );
+                        return LinearGradient(
+                          colors: [gradientColors[0], gradientColors[1]],
+                        ).createShader(bounds);
+                      },
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                          fontFamily: AppTheme.fontFamily,
+                        ),
+                      ),
+                    )
+                  : AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 300),
+                      curve: AppCurves.overshoot,
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.normal,
+                        color: labelColor,
                         fontFamily: AppTheme.fontFamily,
                       ),
+                      child: Text(label),
                     ),
-                  )
-                : AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 300),
-                    curve: AppCurves.overshoot,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.normal,
-                      color: labelColor,
-                      fontFamily: AppTheme.fontFamily,
-                    ),
-                    child: Text(label),
-                  ),
+            ),
           ],
         ),
       ),

@@ -36,6 +36,7 @@ import '../meshcore/widgets/meshcore_device_sheet.dart';
 import '../meshcore/widgets/meshcore_sync_progress_bar.dart';
 import 'widgets/drawer_menu_tile.dart';
 import 'widgets/drawer_sticky_header.dart';
+import 'widgets/nav_rail.dart';
 import '../settings/ifttt_config_screen.dart';
 import '../settings/ringtone_screen.dart';
 import '../settings/subscription_screen.dart';
@@ -359,14 +360,8 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
     // Large windows get the navigation rail and readable-width content, as
     // in the main shell. The body keeps one widget structure in every
     // layout, so a change of layout never rebuilds the tabs.
-    final layout = AppFeatureFlags.isAdaptiveLayoutEnabled
-        ? AdaptiveLayout.compute(
-            windowSize: MediaQuery.sizeOf(context),
-            horizontalInsets: MediaQuery.paddingOf(context),
-          )
-        : null;
+    final layout = windowLayout(context);
     final useRail = layout?.nav == AdaptiveNav.rail;
-    final contentMaxWidth = layout?.contentMaxWidth ?? double.infinity;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -377,9 +372,7 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
         children: [
           SizedBox(
             width: useRail ? AdaptiveLayout.railWidth : 0,
-            child: useRail
-                ? _buildNavRail(context, theme, selectedIndex)
-                : null,
+            child: useRail ? _buildNavRail(context, selectedIndex) : null,
           ),
           Expanded(
             child: Column(
@@ -408,19 +401,13 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
                     data: MediaQuery.of(context)
                         .removePadding(removeTop: showReconnectionBanner)
                         .removeViewInsets(removeBottom: true),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: contentMaxWidth),
-                        child: AdaptiveLayoutScope(
-                          decision: layout,
-                          child: IndexedStack(
-                            index: selectedIndex,
-                            children: List.generate(
-                              _navItems(context).length,
-                              (index) => _buildScreen(index),
-                            ),
-                          ),
+                    child: AdaptiveLayoutScope(
+                      decision: layout,
+                      child: IndexedStack(
+                        index: selectedIndex,
+                        children: List.generate(
+                          _navItems(context).length,
+                          (index) => _buildScreen(index),
                         ),
                       ),
                     ),
@@ -580,12 +567,18 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
     );
   }
 
-  Widget _buildNavTab(BuildContext context, int index, int selected) {
+  Widget _buildNavTab(
+    BuildContext context,
+    int index,
+    int selected, {
+    bool inRail = false,
+  }) {
     final item = _navItems(context)[index];
     final isSelected = index == selected;
     return MeshCoreNavBarItem(
       icon: isSelected ? item.activeIcon : item.icon,
       label: item.label,
+      fitLabel: inRail,
       isSelected: isSelected,
       onTap: () {
         // Guard against tap-up events that fire after the
@@ -606,38 +599,12 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
 
   // The navigation rail used on large windows: the bottom bar's tabs
   // stacked down the leading edge.
-  Widget _buildNavRail(BuildContext context, ThemeData theme, int selected) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border(
-          right: BorderSide(
-            color: theme.dividerColor.withValues(
-              alpha: theme.brightness == Brightness.dark ? 0.1 : 0.2,
-            ),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        right: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spacing8,
-            vertical: AppTheme.spacing8,
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < _navItems(context).length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppTheme.spacing8),
-                  child: _buildNavTab(context, i, selected),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildNavRail(BuildContext context, int selected) => NavRail(
+    items: [
+      for (var i = 0; i < _navItems(context).length; i++)
+        _buildNavTab(context, i, selected, inRail: true),
+    ],
+  );
 
   Widget _buildDrawer(BuildContext context, ThemeData theme) {
     final currentMode = ref.watch(themeModeProvider);

@@ -1576,11 +1576,8 @@ class _NodeRow extends StatelessWidget {
           horizontal: AppTheme.spacing16,
           vertical: AppTheme.spacing8,
         ),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-          ),
-        ),
+        onTap: () =>
+            Navigator.of(context).push(nodeDexDetailRoute(node.nodeNum)),
         leading: SigilAvatar(nodeNum: node.nodeNum, size: 40),
         title: Text(
           node.displayName,

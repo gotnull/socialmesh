@@ -262,14 +262,7 @@ Future<void> pumpMainShell(
     UncontrolledProviderScope(
       container: container,
       child: _app(const MainShell(), brightness, accessibility, locale, [
-        // As in the app root: lets the node list's detail pane see which
-        // nodes are open full screen.
-        TaggedRouteObserver(
-          onOpened: (name) =>
-              container.read(openTaggedRoutesProvider.notifier).opened(name),
-          onClosed: (name) =>
-              container.read(openTaggedRoutesProvider.notifier).closed(name),
-        ),
+        _taggedRoutes(container),
       ]),
     ),
   );
@@ -316,9 +309,11 @@ Future<void> pumpStandaloneScreen(
   Brightness brightness = Brightness.dark,
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
+  bool adaptiveLayout = false,
+  List<Override> overrides = const [],
 }) async {
   await loadAppFonts(tester);
-  final settings = await _freshSettings();
+  final settings = await _freshSettings(adaptiveLayout: adaptiveLayout);
   final container = ProviderContainer(
     overrides: [
       settingsServiceProvider.overrideWith((ref) async => settings),
@@ -326,18 +321,31 @@ Future<void> pumpStandaloneScreen(
       accessibilityPreferencesProvider.overrideWith(
         () => _Accessibility(accessibility),
       ),
+      ...overrides,
     ],
   );
   _own(container);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(home, brightness, accessibility, locale),
+      child: _app(home, brightness, accessibility, locale, [
+        _taggedRoutes(container),
+      ]),
     ),
   );
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
 }
+
+// As in the app root: lets a list's detail pane see which items are open
+// full screen.
+TaggedRouteObserver _taggedRoutes(ProviderContainer container) =>
+    TaggedRouteObserver(
+      onOpened: (name) =>
+          container.read(openTaggedRoutesProvider.notifier).opened(name),
+      onClosed: (name) =>
+          container.read(openTaggedRoutesProvider.notifier).closed(name),
+    );
 
 /// Unmounts the widget tree and lets timers started by providers (reconnect
 /// and recovery timers) run out, so no timer is pending when the test ends.

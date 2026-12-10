@@ -35,6 +35,7 @@ import 'core/theme.dart';
 import 'core/transport.dart';
 import 'core/platform/platform_capabilities.dart';
 import 'core/platform/platform_capabilities_provider.dart';
+import 'core/platform/window_guard_channel.dart';
 import 'core/platform/sqflite_init.dart';
 import 'core/radio_scope.dart';
 import 'dev/demo/demo_config.dart';
@@ -760,6 +761,9 @@ class _SocialMeshAppState extends ConsumerState<SocialMeshApp>
         // mark-read) relayed to ProtocolService + the message store via the
         // com.socialmesh/carplay channel.
         ref.read(carPlayIntentServiceProvider).setup();
+        // Answers the iOS window guard's request for the note it shows in
+        // a second app window.
+        WindowGuardChannel.register();
       }
     });
   }

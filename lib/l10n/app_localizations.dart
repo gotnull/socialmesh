@@ -69702,101 +69702,35 @@ abstract class AppLocalizations {
   /// **'Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.'**
   String get settingsClearAllDataCloudFailed;
 
-  /// Detail pane beside the node list on wide screens, before a node is picked: text before the highlighted word
+  /// Shown in a second app window on iPad or iPhone Duo; the app runs in one window at a time
   ///
   /// In en, this message translates to:
-  /// **'Pick a '**
-  String get nodesPaneEmptyTitlePrefix;
+  /// **'SocialMesh is open in another window.'**
+  String get windowGuardOpenElsewhere;
 
-  /// Detail pane beside the node list, before a node is picked: highlighted word
+  /// Detail pane beside the node list on wide screens while no node is selected
   ///
   /// In en, this message translates to:
-  /// **'node'**
-  String get nodesPaneEmptyTitleKeyword;
+  /// **'No node selected'**
+  String get nodesPaneNoSelection;
 
-  /// Detail pane beside the node list, before a node is picked: text after the highlighted word
+  /// Detail pane beside the conversation list on wide screens while no conversation is selected
   ///
   /// In en, this message translates to:
-  /// **' from the list'**
-  String get nodesPaneEmptyTitleSuffix;
+  /// **'No conversation selected'**
+  String get messagesPaneNoSelection;
 
-  /// Detail pane beside the node list, before a node is picked: tagline
+  /// Page column beside the settings menu on wide screens while no page is open
   ///
   /// In en, this message translates to:
-  /// **'Its details open here, beside the list.'**
-  String get nodesPaneEmptyTagline;
+  /// **'No setting selected'**
+  String get settingsPaneNoSelection;
 
-  /// Detail pane beside the node list while the picked node is open full screen on top: text before the highlighted word
+  /// Page column beside the telemetry menu on wide screens while no log is open
   ///
   /// In en, this message translates to:
-  /// **'This '**
-  String get nodesPaneOpenFullScreenTitlePrefix;
-
-  /// Detail pane while the picked node is open full screen: highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **'node'**
-  String get nodesPaneOpenFullScreenTitleKeyword;
-
-  /// Detail pane while the picked node is open full screen: text after the highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **' is open full screen'**
-  String get nodesPaneOpenFullScreenTitleSuffix;
-
-  /// Detail pane while the picked node is open full screen: tagline
-  ///
-  /// In en, this message translates to:
-  /// **'Close it to see its details here.'**
-  String get nodesPaneOpenFullScreenTagline;
-
-  /// Detail pane beside the conversation list on wide screens, before a conversation is picked: text before the highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a '**
-  String get messagesPaneEmptyTitlePrefix;
-
-  /// Detail pane beside the conversation list, before a conversation is picked: highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **'conversation'**
-  String get messagesPaneEmptyTitleKeyword;
-
-  /// Detail pane beside the conversation list, before a conversation is picked: text after the highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **' from the list'**
-  String get messagesPaneEmptyTitleSuffix;
-
-  /// Detail pane beside the conversation list, before a conversation is picked: tagline
-  ///
-  /// In en, this message translates to:
-  /// **'It opens here, beside the list.'**
-  String get messagesPaneEmptyTagline;
-
-  /// Detail pane beside the conversation list while the picked conversation is open full screen on top: text before the highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **'This '**
-  String get messagesPaneOpenFullScreenTitlePrefix;
-
-  /// Detail pane while the picked conversation is open full screen: highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **'conversation'**
-  String get messagesPaneOpenFullScreenTitleKeyword;
-
-  /// Detail pane while the picked conversation is open full screen: text after the highlighted word
-  ///
-  /// In en, this message translates to:
-  /// **' is open full screen'**
-  String get messagesPaneOpenFullScreenTitleSuffix;
-
-  /// Detail pane while the picked conversation is open full screen: tagline
-  ///
-  /// In en, this message translates to:
-  /// **'Close it to see it here.'**
-  String get messagesPaneOpenFullScreenTagline;
+  /// **'No log selected'**
+  String get telemetryPaneNoSelection;
 }
 
 class _AppLocalizationsDelegate

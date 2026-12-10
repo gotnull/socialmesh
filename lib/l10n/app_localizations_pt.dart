@@ -41353,53 +41353,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os dados deste dispositivo foram apagados, mas não foi possível excluir a cópia do NodeDex na nuvem. Tente novamente em Configurações, Conta.';
 
   @override
-  String get nodesPaneEmptyTitlePrefix => 'Escolha um ';
+  String get windowGuardOpenElsewhere =>
+      'O SocialMesh está aberto em outra janela.';
 
   @override
-  String get nodesPaneEmptyTitleKeyword => 'nó';
+  String get nodesPaneNoSelection => 'Nenhum nó selecionado';
 
   @override
-  String get nodesPaneEmptyTitleSuffix => ' da lista';
+  String get messagesPaneNoSelection => 'Nenhuma conversa selecionada';
 
   @override
-  String get nodesPaneEmptyTagline =>
-      'Os detalhes abrem aqui, ao lado da lista.';
+  String get settingsPaneNoSelection => 'Nenhuma configuração selecionada';
 
   @override
-  String get nodesPaneOpenFullScreenTitlePrefix => 'Este ';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleKeyword => 'nó';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleSuffix => ' está aberto em tela cheia';
-
-  @override
-  String get nodesPaneOpenFullScreenTagline =>
-      'Feche-o para ver os detalhes aqui.';
-
-  @override
-  String get messagesPaneEmptyTitlePrefix => 'Escolha uma ';
-
-  @override
-  String get messagesPaneEmptyTitleKeyword => 'conversa';
-
-  @override
-  String get messagesPaneEmptyTitleSuffix => ' da lista';
-
-  @override
-  String get messagesPaneEmptyTagline => 'Ela abre aqui, ao lado da lista.';
-
-  @override
-  String get messagesPaneOpenFullScreenTitlePrefix => 'Esta ';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleKeyword => 'conversa';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleSuffix =>
-      ' está aberta em tela cheia';
-
-  @override
-  String get messagesPaneOpenFullScreenTagline => 'Feche-a para vê-la aqui.';
+  String get telemetryPaneNoSelection => 'Nenhum log selecionado';
 }

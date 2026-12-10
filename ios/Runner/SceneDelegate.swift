@@ -20,7 +20,24 @@ import os
 // A second scene role (CPTemplateApplicationSceneSessionRoleApplication ->
 // CarPlaySceneDelegate) coexists with this one; both are declared in
 // Info.plist under UIApplicationSceneManifest.
+//
+// One engine drives one window. A second app window (iPad, iPhone Duo) would
+// take the engine from the first, and freeing that second controller later
+// tells Dart the app was detached, pausing it while its window is on screen.
+// So only the first window scene gets the engine. Any later one is asked to
+// close; if the system keeps it, it shows a short note and nothing else, and
+// links or activities it was opened for go to the window that has the engine.
 class SceneDelegate: FlutterSceneDelegate {
+    // The scene whose window shows the engine.
+    private static weak var engineOwner: SceneDelegate?
+    // Scenes turned away that the system kept open.
+    private static let turnedAway = NSHashTable<SceneDelegate>.weakObjects()
+
+    private static let guardLog = Logger(
+        subsystem: "com.gotnull.socialmesh",
+        category: "window_guard"
+    )
+
     override func scene(
         _ scene: UIScene,
         willConnectTo session: UISceneSession,
@@ -31,6 +48,46 @@ class SceneDelegate: FlutterSceneDelegate {
         else {
             return
         }
+
+        if let owner = SceneDelegate.engineOwner, owner !== self,
+           let ownerScene = owner.window?.windowScene {
+            turnAway(
+                windowScene,
+                session: session,
+                connectionOptions: connectionOptions,
+                ownerScene: ownerScene,
+                engine: engine
+            )
+            return
+        }
+
+        attachEngine(engine, to: windowScene)
+    }
+
+    override func sceneDidDisconnect(_ scene: UIScene) {
+        // Hand the engine to a kept window before this window's controller is
+        // freed, so the engine always has a controller and Dart never sees the
+        // app detached while a window is still open.
+        if SceneDelegate.engineOwner === self,
+           let engine = (UIApplication.shared.delegate as? AppDelegate)?.flutterEngine,
+           let heir = SceneDelegate.turnedAway.allObjects.first(where: {
+               $0.window?.windowScene != nil
+           }),
+           let heirScene = heir.window?.windowScene {
+            SceneDelegate.turnedAway.remove(heir)
+            SceneDelegate.guardLog.log("engine moves to a kept window")
+            heir.attachEngine(engine, to: heirScene)
+        }
+        super.sceneDidDisconnect(scene)
+    }
+
+    private func attachEngine(_ engine: FlutterEngine, to windowScene: UIWindowScene) {
+        SceneDelegate.engineOwner = self
+        // Links and activities go to this window in preference to any other.
+        windowScene.activationConditions.canActivateForTargetContentIdentifierPredicate =
+            NSPredicate(value: true)
+        windowScene.activationConditions.prefersToActivateForTargetContentIdentifierPredicate =
+            NSPredicate(value: true)
 
         let controller = PhoneFlutterViewController(
             engine: engine,
@@ -50,6 +107,68 @@ class SceneDelegate: FlutterSceneDelegate {
         _ = registerSceneLifeCycle(with: engine)
 
         registerChannels(on: controller)
+    }
+
+    private func turnAway(
+        _ windowScene: UIWindowScene,
+        session: UISceneSession,
+        connectionOptions: UIScene.ConnectionOptions,
+        ownerScene: UIWindowScene,
+        engine: FlutterEngine
+    ) {
+        SceneDelegate.guardLog.log("second window turned away")
+        SceneDelegate.turnedAway.add(self)
+        windowScene.activationConditions.canActivateForTargetContentIdentifierPredicate =
+            NSPredicate(value: false)
+
+        let window = UIWindow(windowScene: windowScene)
+        window.rootViewController = WindowGuardNoteController(
+            messenger: engine.binaryMessenger
+        )
+        self.window = window
+        window.makeKeyAndVisible()
+
+        let ownerDelegate = ownerScene.delegate as? UIWindowSceneDelegate
+        if !connectionOptions.urlContexts.isEmpty {
+            ownerDelegate?.scene?(ownerScene, openURLContexts: connectionOptions.urlContexts)
+        }
+        for activity in connectionOptions.userActivities {
+            ownerDelegate?.scene?(ownerScene, continue: activity)
+        }
+
+        // Close this window once it has finished connecting, and bring the
+        // app's window forward.
+        DispatchQueue.main.async {
+            let options = UIWindowSceneDestructionRequestOptions()
+            options.windowDismissalAnimation = .decline
+            UIApplication.shared.requestSceneSessionDestruction(
+                session,
+                options: options
+            ) { error in
+                SceneDelegate.guardLog.log(
+                    "close refused, note kept: \(error.localizedDescription, privacy: .public)"
+                )
+            }
+            if #available(iOS 17.0, *) {
+                UIApplication.shared.activateSceneSession(
+                    for: UISceneSessionActivationRequest(session: ownerScene.session)
+                ) { error in
+                    SceneDelegate.guardLog.log(
+                        "bring forward failed: \(error.localizedDescription, privacy: .public)"
+                    )
+                }
+            } else {
+                UIApplication.shared.requestSceneSessionActivation(
+                    ownerScene.session,
+                    userActivity: nil,
+                    options: nil
+                ) { error in
+                    SceneDelegate.guardLog.log(
+                        "bring forward failed: \(error.localizedDescription, privacy: .public)"
+                    )
+                }
+            }
+        }
     }
 
     // Registers every native -> Dart method channel the app relies on. Moved
@@ -189,5 +308,48 @@ class PhoneFlutterViewController: FlutterViewController {
         if additionalSafeAreaInsets.top != requiredTop {
             additionalSafeAreaInsets.top = requiredTop
         }
+    }
+}
+
+// The note a kept second window shows: the app is open in another window.
+// The text comes from Dart in the current language; English shows until the
+// answer arrives, or if Dart cannot answer.
+class WindowGuardNoteController: UIViewController {
+    private let messenger: FlutterBinaryMessenger
+    private let label = UILabel()
+
+    init(messenger: FlutterBinaryMessenger) {
+        self.messenger = messenger
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        label.text = "SocialMesh is open in another window."
+        label.font = UIFont.preferredFont(forTextStyle: .title3)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .secondaryLabel
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(label)
+        let margins = view.readableContentGuide
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
+            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+        ])
+
+        FlutterMethodChannel(name: "socialmesh/window_guard", binaryMessenger: messenger)
+            .invokeMethod("noteText", arguments: nil) { [weak self] result in
+                if let text = result as? String, !text.isEmpty {
+                    self?.label.text = text
+                }
+            }
     }
 }

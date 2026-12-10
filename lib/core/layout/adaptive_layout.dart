@@ -11,11 +11,11 @@ import 'package:flutter/painting.dart';
 // window shortened by the keyboard would otherwise turn landscape-shaped and
 // rearrange itself while the user types.
 //
-// Two panes appear only where both panes get real room: in landscape-shaped
-// windows at least 480 tall, or in windows at least 1000 wide, and only when
-// the space beside the rail fits the list and detail minimums. Every other
-// window keeps the phone layout, so no pane decision sits a few points from a
-// common device width.
+// Two panes appear wherever the space beside the rail fits the list and
+// detail minimums, in windows at least 480 tall; that includes an 11-inch
+// iPad in portrait. Every other window keeps the phone layout at its full
+// width. Phones never reach two panes: none is wide enough in portrait, and
+// in landscape they are under 480 tall.
 //
 // Specification and evidence: docs/research/adaptive-ui/README.md (C11 and
 // section 9). The pane minimums come from the content check (PoC-7); the
@@ -32,7 +32,6 @@ class AdaptiveLayoutDecision {
     required this.panes,
     this.splitX,
     this.listPaneWidth,
-    this.contentMaxWidth,
   });
 
   /// Bottom bar (phone layout) or navigation rail.
@@ -49,28 +48,21 @@ class AdaptiveLayoutDecision {
   /// one pane.
   final double? listPaneWidth;
 
-  /// Maximum width for single-pane content on wide windows. Null means the
-  /// content uses the full width, as on phones.
-  final double? contentMaxWidth;
-
   @override
   bool operator ==(Object other) =>
       other is AdaptiveLayoutDecision &&
       other.nav == nav &&
       other.panes == panes &&
       other.splitX == splitX &&
-      other.listPaneWidth == listPaneWidth &&
-      other.contentMaxWidth == contentMaxWidth;
+      other.listPaneWidth == listPaneWidth;
 
   @override
-  int get hashCode =>
-      Object.hash(nav, panes, splitX, listPaneWidth, contentMaxWidth);
+  int get hashCode => Object.hash(nav, panes, splitX, listPaneWidth);
 
   @override
   String toString() =>
       'AdaptiveLayoutDecision(nav: $nav, panes: $panes, '
-      'splitX: $splitX, listPaneWidth: $listPaneWidth, '
-      'contentMaxWidth: $contentMaxWidth)';
+      'splitX: $splitX, listPaneWidth: $listPaneWidth)';
 }
 
 /// Pure layout decisions for the adaptive shell and list-detail hosts.
@@ -95,18 +87,18 @@ abstract final class AdaptiveLayout {
   /// Narrowest space beside the rail that holds two panes.
   static const double twoPaneMinHostWidth = listMinWidth + detailMinWidth;
 
-  /// Windows at least this wide get two panes whatever their shape.
-  static const double wideWindowWidth = 1000;
-
   /// Windows shorter than this keep the phone layout, so phones in landscape
   /// stay exactly as they are.
   static const double minLayoutHeight = 480;
 
-  /// Single-pane windows at least this wide get a readable width.
-  static const double readableWidthFrom = 600;
+  /// The width content gets on a 375-point phone, the narrowest supported:
+  /// the window less 16-point margins. Phone cards and charts fit it.
+  static const double phoneContentWidth = 343;
 
-  /// Readable width for single-pane content on wide windows.
-  static const double readableMaxWidth = 680;
+  /// How many columns at least [phoneContentWidth] wide fit across [width],
+  /// with [gap] between columns and at both edges. Never fewer than one.
+  static int columnsFor(double width, {required double gap}) =>
+      math.max(1, ((width - gap) / (phoneContentWidth + gap)).floor());
 
   /// Decides navigation, pane count and split for one window.
   ///
@@ -120,22 +112,14 @@ abstract final class AdaptiveLayout {
   }) {
     final usableWidth =
         windowSize.width - horizontalInsets.left - horizontalInsets.right;
-    final tallEnough = windowSize.height >= minLayoutHeight;
-    final landscapeShaped = windowSize.width > windowSize.height;
     final hostWidth = usableWidth - railWidth;
 
     final twoPanes =
-        tallEnough &&
-        (landscapeShaped || usableWidth >= wideWindowWidth) &&
+        windowSize.height >= minLayoutHeight &&
         hostWidth >= twoPaneMinHostWidth;
 
     if (!twoPanes) {
-      final readable = tallEnough && usableWidth >= readableWidthFrom;
-      return AdaptiveLayoutDecision(
-        nav: AdaptiveNav.bottomBar,
-        panes: 1,
-        contentMaxWidth: readable ? readableMaxWidth : null,
-      );
+      return const AdaptiveLayoutDecision(nav: AdaptiveNav.bottomBar, panes: 1);
     }
 
     final hostLeft = horizontalInsets.left + railWidth;

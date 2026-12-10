@@ -4,7 +4,7 @@ import 'package:flutter/material.dart' hide Viewport;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/nodes/node_detail_screen.dart';
 import 'package:socialmesh/features/nodes/nodes_screen.dart';
-import 'package:socialmesh/features/nodes/widgets/nodes_pane_empty_state.dart';
+import 'package:socialmesh/core/widgets/no_selection_placeholder.dart';
 
 import '../../support/shell_fixture.dart';
 import '../../support/viewports.dart';
@@ -67,12 +67,7 @@ void main() {
   ) async {
     _wide.applyTo(tester);
     await pumpMainShell(tester, nodes: _nodes, adaptiveLayout: true);
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is NodesPaneEmptyState && !w.openFullScreen,
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('No node selected'), findsOneWidget);
 
     await tester.tap(find.text('Fixture Node 11'));
     await tester.pump();
@@ -135,12 +130,10 @@ void main() {
       _picked,
       const Duration(milliseconds: 600),
     );
+    // The pane shows nothing of its own while the node is open full screen.
     expect(
-      find.byWidgetPredicate(
-        (w) => w is NodesPaneEmptyState && w.openFullScreen,
-        skipOffstage: false,
-      ),
-      findsOneWidget,
+      find.byType(NoSelectionPlaceholder, skipOffstage: false),
+      findsNothing,
     );
 
     _navigator(tester).pop();
