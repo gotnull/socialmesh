@@ -2601,6 +2601,12 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       final protocol = device.detectProtocol().protocolType;
       (groupedDevices[protocol] ??= <DeviceInfo>[]).add(device);
     }
+    // The search banner counts the radios the list shows, never raw scan
+    // results the list filters out.
+    final listedBleCount = groupedDevices.values.fold<int>(
+      0,
+      (count, radios) => count + radios.length,
+    );
 
     return HelpTourController(
       topicId: 'device_connection',
@@ -2991,7 +2997,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                   StatusBanner.accent(
                     title: context.l10n.scannerScanningTitle,
                     subtitle: switch (scannerSearchSubtitle(
-                      deviceCount: _devices.length,
+                      deviceCount: listedBleCount,
                       hasCompletedScan: _hasCompletedScan,
                     )) {
                       ScannerSearchSubtitle.looking => scannerLookingSubtitle(
@@ -3001,7 +3007,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                       ScannerSearchSubtitle.nothingFoundYet =>
                         context.l10n.scannerNoRadiosFoundHint,
                       ScannerSearchSubtitle.devicesFound =>
-                        context.l10n.scannerDevicesFoundCount(_devices.length),
+                        context.l10n.scannerDevicesFoundCount(listedBleCount),
                     },
                     isLoading: true,
                     margin: const EdgeInsets.only(bottom: 16),

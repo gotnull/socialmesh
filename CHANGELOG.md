@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Add Endpoint form scrolls when the keyboard leaves too little room on short screens, so its button can always be reached.
 - Time labels near the right edge of telemetry charts stay inside the chart instead of running off it.
 - MeshCore discovery notifications work on phones set to a language the app is not translated into.
+- The scanner's device count includes only the radios it lists, so it no longer reports a device above an empty list.
 
 ## [1.90.0] - 2026-12-09
 
