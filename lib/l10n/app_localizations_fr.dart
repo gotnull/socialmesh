@@ -42373,4 +42373,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsPaneNoSelection => 'Aucun paramètre sélectionné';
+
+  @override
+  String get telemetryPaneNoSelection => 'Aucun journal sélectionné';
 }

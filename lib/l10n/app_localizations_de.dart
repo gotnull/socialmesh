@@ -42225,4 +42225,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsPaneNoSelection => 'Keine Einstellung ausgewählt';
+
+  @override
+  String get telemetryPaneNoSelection => 'Kein Protokoll ausgewählt';
 }

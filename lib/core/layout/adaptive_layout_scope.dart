@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 import 'package:flutter/widgets.dart';
 
+import '../constants.dart';
 import 'adaptive_layout.dart';
 
 /// Hands the shell's layout decision to the tab content below it, so a tab
@@ -28,3 +29,14 @@ class AdaptiveLayoutScope extends InheritedWidget {
   bool updateShouldNotify(AdaptiveLayoutScope oldWidget) =>
       oldWidget.decision != decision;
 }
+
+/// The layout for the current window, or null while the adaptive layout is
+/// switched off. The shells use it for their tabs; screens opened over the
+/// shell (outside [AdaptiveLayoutScope]) use it to lay themselves out.
+AdaptiveLayoutDecision? windowLayout(BuildContext context) =>
+    AppFeatureFlags.isAdaptiveLayoutEnabled
+    ? AdaptiveLayout.compute(
+        windowSize: MediaQuery.sizeOf(context),
+        horizontalInsets: MediaQuery.paddingOf(context),
+      )
+    : null;

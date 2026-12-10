@@ -3,8 +3,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/glass_scaffold.dart';
+import '../../core/widgets/menu_split_view.dart';
 import '../../core/widgets/settings_primitives.dart';
 import '../routes/routes_screen.dart';
 import 'air_quality_log_screen.dart';
@@ -27,9 +29,33 @@ class TelemetryHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Opened over the shell, so it decides its own layout from the window:
+    // the menu beside the open log on two-pane windows.
+    final layout = windowLayout(context);
+    if (layout == null || layout.panes != 2) return const _TelemetryHubMenu();
+    return MenuSplitView(
+      menuWidth: layout.listPaneWidth!,
+      placeholderLabel: context.l10n.telemetryPaneNoSelection,
+      menu: const _TelemetryHubMenu(inSplitView: true),
+    );
+  }
+}
+
+// The telemetry menu. In the split view it is the first page of the menu
+// column's navigator, so the logs it opens land in the page column.
+class _TelemetryHubMenu extends StatelessWidget {
+  const _TelemetryHubMenu({this.inSplitView = false});
+
+  final bool inSplitView;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     return GlassScaffold(
       title: l10n.telemetryHubTitle,
+      // First page of its own navigator in the split view, so it has no
+      // automatic back button; this one closes Telemetry.
+      leading: inSplitView ? const BackButton() : null,
       slivers: [
         SliverToBoxAdapter(
           child: Padding(

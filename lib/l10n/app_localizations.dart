@@ -69725,6 +69725,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No setting selected'**
   String get settingsPaneNoSelection;
+
+  /// Page column beside the telemetry menu on wide screens while no log is open
+  ///
+  /// In en, this message translates to:
+  /// **'No log selected'**
+  String get telemetryPaneNoSelection;
 }
 
 class _AppLocalizationsDelegate

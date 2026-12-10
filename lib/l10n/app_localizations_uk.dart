@@ -42180,4 +42180,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsPaneNoSelection => 'Налаштування не вибрано';
+
+  @override
+  String get telemetryPaneNoSelection => 'Журнал не вибрано';
 }

@@ -359,12 +359,7 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
     // Large windows get the navigation rail and readable-width content, as
     // in the main shell. The body keeps one widget structure in every
     // layout, so a change of layout never rebuilds the tabs.
-    final layout = AppFeatureFlags.isAdaptiveLayoutEnabled
-        ? AdaptiveLayout.compute(
-            windowSize: MediaQuery.sizeOf(context),
-            horizontalInsets: MediaQuery.paddingOf(context),
-          )
-        : null;
+    final layout = windowLayout(context);
     final useRail = layout?.nav == AdaptiveNav.rail;
 
     return Scaffold(

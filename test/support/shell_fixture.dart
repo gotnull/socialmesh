@@ -316,9 +316,10 @@ Future<void> pumpStandaloneScreen(
   Brightness brightness = Brightness.dark,
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
   Locale? locale,
+  bool adaptiveLayout = false,
 }) async {
   await loadAppFonts(tester);
-  final settings = await _freshSettings();
+  final settings = await _freshSettings(adaptiveLayout: adaptiveLayout);
   final container = ProviderContainer(
     overrides: [
       settingsServiceProvider.overrideWith((ref) async => settings),

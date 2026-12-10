@@ -12315,5 +12315,6 @@
   "windowGuardOpenElsewhere": "SocialMesh открыт в другом окне.",
   "nodesPaneNoSelection": "Узел не выбран",
   "messagesPaneNoSelection": "Разговор не выбран",
-  "settingsPaneNoSelection": "Настройка не выбрана"
+  "settingsPaneNoSelection": "Настройка не выбрана",
+  "telemetryPaneNoSelection": "Журнал не выбран"
 }

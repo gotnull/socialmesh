@@ -1,39 +1,44 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// Settings on two-pane windows: the menu beside the page it opens, as split
-// views work on iPad. The page column has its own navigation stack, as the
+// A menu beside the page it opens, for menu screens on two-pane windows, as
+// split views work on iPad. The page column has its own navigation stack, as the
 // secondary column of a split view does. A full page opened from the menu
 // replaces the page in that column, without the menu's code knowing it is in
 // a split view: the menu sits in a navigator that forwards page routes to the
 // column (UIKit does the same through showDetailViewController). Pages opened
 // from inside a page stack up in the column. Sheets, dialogs and named routes
 // opened from the menu still cover the whole window, and back or close
-// actions from the menu go to the navigator that holds Settings.
+// actions from the menu go to the navigator that holds the screen.
 
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/widgets/no_selection_placeholder.dart';
+import 'no_selection_placeholder.dart';
 
-class SettingsSplitView extends StatefulWidget {
-  const SettingsSplitView({
+class MenuSplitView extends StatefulWidget {
+  const MenuSplitView({
     super.key,
     required this.menuWidth,
     required this.menu,
+    required this.placeholderLabel,
   });
 
   /// Width of the menu column.
   final double menuWidth;
 
-  /// The settings menu. Rebuilt in place whenever this widget rebuilds.
+  /// The menu. Rebuilt in place whenever this widget rebuilds. Pages it
+  /// opens from a context inside it land in the page column.
   final Widget menu;
 
+  /// Shown in the page column while no page is open, for example "No
+  /// setting selected".
+  final String placeholderLabel;
+
   @override
-  State<SettingsSplitView> createState() => _SettingsSplitViewState();
+  State<MenuSplitView> createState() => _MenuSplitViewState();
 }
 
-class _SettingsSplitViewState extends State<SettingsSplitView> {
+class _MenuSplitViewState extends State<MenuSplitView> {
   final _pageColumn = GlobalKey<NavigatorState>();
 
   @override
@@ -51,7 +56,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
               pageColumn: _pageColumn,
               pages: [
                 MaterialPage<void>(
-                  key: const ValueKey('settings-menu'),
+                  key: const ValueKey('menu'),
                   child: widget.menu,
                 ),
               ],
@@ -64,7 +69,10 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
             container: true,
             child: _PageColumnNavigator(
               key: _pageColumn,
-              onGenerateInitialRoutes: (_, _) => [_placeholderRoute()],
+              placeholderLabel: widget.placeholderLabel,
+              onGenerateInitialRoutes: (_, _) => [
+                _placeholderRoute(widget.placeholderLabel),
+              ],
             ),
           ),
         ),
@@ -81,7 +89,7 @@ class _ForwardingNavigator extends Navigator {
   final GlobalKey<NavigatorState> pageColumn;
 
   static void _keepMenu(Page<Object?> page) {
-    assert(false, 'The settings menu page is never removed');
+    assert(false, 'The menu page is never removed');
   }
 
   @override
@@ -89,7 +97,7 @@ class _ForwardingNavigator extends Navigator {
 }
 
 class _ForwardingNavigatorState extends NavigatorState {
-  // The navigator that holds the Settings route. Navigator.of(context) would
+  // The navigator that holds the screen's route. Navigator.of(context) would
   // return this state itself.
   NavigatorState get _outer =>
       context.findAncestorStateOfType<NavigatorState>()!;
@@ -122,13 +130,18 @@ class _ForwardingNavigatorState extends NavigatorState {
       _outer.maybePop<T>(result);
 }
 
-Route<void> _placeholderRoute() => MaterialPageRoute<void>(
-  builder: (context) =>
-      NoSelectionPlaceholder(label: context.l10n.settingsPaneNoSelection),
+Route<void> _placeholderRoute(String label) => MaterialPageRoute<void>(
+  builder: (_) => NoSelectionPlaceholder(label: label),
 );
 
 class _PageColumnNavigator extends Navigator {
-  const _PageColumnNavigator({super.key, super.onGenerateInitialRoutes});
+  const _PageColumnNavigator({
+    super.key,
+    required this.placeholderLabel,
+    super.onGenerateInitialRoutes,
+  });
+
+  final String placeholderLabel;
 
   @override
   NavigatorState createState() => _PageColumnNavigatorState();
@@ -144,6 +157,9 @@ class _PageColumnNavigatorState extends NavigatorState {
       super.pop<T>(result);
       return;
     }
-    pushReplacement<void, T>(_placeholderRoute(), result: result);
+    pushReplacement<void, T>(
+      _placeholderRoute((widget as _PageColumnNavigator).placeholderLabel),
+      result: result,
+    );
   }
 }

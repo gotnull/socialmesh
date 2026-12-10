@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/core/widgets/app_bottom_sheet.dart';
-import 'package:socialmesh/features/settings/widgets/settings_split_view.dart';
+import 'package:socialmesh/core/widgets/menu_split_view.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 
-// The settings menu beside the page it opens (docs/research/adaptive-ui/
+// A menu beside the page it opens (docs/research/adaptive-ui/
 // README.md, K-C36): the menu's ordinary pushes land in the page column,
 // pages opened from a page stack in the column, and sheets and named routes
 // still cover the window.
@@ -84,7 +84,11 @@ Future<void> _pump(WidgetTester tester) async {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routes: {'/named': (_) => const _Page('Named page')},
-      home: const SettingsSplitView(menuWidth: _menuWidth, menu: _Menu()),
+      home: const MenuSplitView(
+        menuWidth: _menuWidth,
+        menu: _Menu(),
+        placeholderLabel: 'No setting selected',
+      ),
     ),
   );
   await tester.pump(const Duration(seconds: 1));

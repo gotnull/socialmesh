@@ -104,8 +104,8 @@ import 'screens/help_center_screen.dart';
 import '../../core/whats_new/whats_new_sheet.dart';
 import '../../core/widgets/loading_indicator.dart';
 import '../../core/constants.dart';
-import '../../core/layout/adaptive_layout.dart';
-import 'widgets/settings_split_view.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
+import '../../core/widgets/menu_split_view.dart';
 import '../../providers/reticulum_providers.dart';
 import '../mesh_services/rns_companion_services_screen.dart';
 import '../tak/screens/tak_settings_screen.dart';
@@ -129,17 +129,13 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Settings opens over the shell, outside its layout scope, so it decides
     // its own layout from the window.
-    final decision = AppFeatureFlags.isAdaptiveLayoutEnabled
-        ? AdaptiveLayout.compute(
-            windowSize: MediaQuery.sizeOf(context),
-            horizontalInsets: MediaQuery.paddingOf(context),
-          )
-        : null;
+    final decision = windowLayout(context);
     if (decision == null || decision.panes != 2) {
       return _SettingsMenu(initialSearchQuery: initialSearchQuery);
     }
-    return SettingsSplitView(
+    return MenuSplitView(
       menuWidth: decision.listPaneWidth!,
+      placeholderLabel: context.l10n.settingsPaneNoSelection,
       menu: _SettingsMenu(
         initialSearchQuery: initialSearchQuery,
         inSplitView: true,

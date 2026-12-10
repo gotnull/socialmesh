@@ -12315,5 +12315,6 @@
   "windowGuardOpenElsewhere": "SocialMesh ist in einem anderen Fenster geöffnet.",
   "nodesPaneNoSelection": "Kein Knoten ausgewählt",
   "messagesPaneNoSelection": "Keine Unterhaltung ausgewählt",
-  "settingsPaneNoSelection": "Keine Einstellung ausgewählt"
+  "settingsPaneNoSelection": "Keine Einstellung ausgewählt",
+  "telemetryPaneNoSelection": "Kein Protokoll ausgewählt"
 }

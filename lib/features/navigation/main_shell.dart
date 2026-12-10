@@ -739,12 +739,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     // AdaptiveLayout decides from the window size, never the keyboard. The
     // body keeps one widget structure in every layout, so a change of
     // layout never rebuilds the open tab.
-    final layout = AppFeatureFlags.isAdaptiveLayoutEnabled
-        ? AdaptiveLayout.compute(
-            windowSize: MediaQuery.sizeOf(context),
-            horizontalInsets: MediaQuery.paddingOf(context),
-          )
-        : null;
+    final layout = windowLayout(context);
     final useRail = layout?.nav == AdaptiveNav.rail;
 
     return Scaffold(

@@ -53462,5 +53462,9 @@
   "settingsPaneNoSelection": "No setting selected",
   "@settingsPaneNoSelection": {
     "description": "Page column beside the settings menu on wide screens while no page is open"
+  },
+  "telemetryPaneNoSelection": "No log selected",
+  "@telemetryPaneNoSelection": {
+    "description": "Page column beside the telemetry menu on wide screens while no log is open"
   }
 }

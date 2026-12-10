@@ -10,7 +10,7 @@ import 'package:socialmesh/features/navigation/widgets/nav_bar_item.dart';
 import 'package:socialmesh/features/nodes/nodes_screen.dart';
 import 'package:socialmesh/features/settings/privacy_settings_screen.dart';
 import 'package:socialmesh/features/settings/settings_screen.dart';
-import 'package:socialmesh/features/settings/widgets/settings_split_view.dart';
+import 'package:socialmesh/core/widgets/menu_split_view.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 
 import '../support/layout_checks.dart';
@@ -180,7 +180,7 @@ void main() {
     _wide.applyTo(tester);
     await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
     await openSettings(tester);
-    expect(find.byType(SettingsSplitView), findsOneWidget);
+    expect(find.byType(MenuSplitView), findsOneWidget);
     expect(tester.getSize(find.byType(SettingsScreen)).width, _wide.size.width);
 
     // A menu row opens its page in the page column, beside the menu.
@@ -198,7 +198,7 @@ void main() {
     await tester.tap(
       find
           .descendant(
-            of: find.byType(SettingsSplitView),
+            of: find.byType(MenuSplitView),
             matching: find.byType(BackButton),
           )
           .first,
@@ -214,7 +214,7 @@ void main() {
     await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
     await openSettings(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.byType(SettingsSplitView), findsNothing);
+    expect(find.byType(MenuSplitView), findsNothing);
     await unmountShell(tester);
   });
 

@@ -41391,4 +41391,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsPaneNoSelection => 'Nessuna impostazione selezionata';
+
+  @override
+  String get telemetryPaneNoSelection => 'Nessun log selezionato';
 }
