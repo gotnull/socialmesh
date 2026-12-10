@@ -746,7 +746,6 @@ class _MainShellState extends ConsumerState<MainShell> {
           )
         : null;
     final useRail = layout?.nav == AdaptiveNav.rail;
-    final contentMaxWidth = layout?.contentMaxWidth ?? double.infinity;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -871,18 +870,10 @@ class _MainShellState extends ConsumerState<MainShell> {
                               key: ValueKey(
                                 'main_${ref.watch(mainShellIndexProvider)}',
                               ),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: contentMaxWidth,
-                                  ),
-                                  child: AdaptiveLayoutScope(
-                                    decision: layout,
-                                    child: _buildScreen(
-                                      ref.watch(mainShellIndexProvider),
-                                    ),
-                                  ),
+                              child: AdaptiveLayoutScope(
+                                decision: layout,
+                                child: _buildScreen(
+                                  ref.watch(mainShellIndexProvider),
                                 ),
                               ),
                             ),

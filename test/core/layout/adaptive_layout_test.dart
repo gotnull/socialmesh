@@ -59,12 +59,13 @@ const _cases = <_Case>[
     panes: 1,
   ),
 
-  // iPads: portrait windows narrower than 1000 stay single pane.
+  // iPads: two panes wherever the list and detail fit beside the rail,
+  // which leaves out only the iPad mini in portrait.
   _Case('iPad mini portrait', Size(756, 1158), panes: 1),
   _Case('iPad mini landscape', Size(1158, 756), panes: 2),
-  _Case('iPad Air 11 portrait', Size(820, 1180), panes: 1),
+  _Case('iPad Air 11 portrait', Size(820, 1180), panes: 2),
   _Case('iPad Air 11 landscape', Size(1180, 820), panes: 2),
-  _Case('iPad Pro 11 portrait', Size(834, 1210), panes: 1),
+  _Case('iPad Pro 11 portrait', Size(834, 1210), panes: 2),
   _Case('iPad Pro 11 landscape', Size(1210, 834), panes: 2),
   _Case('iPad Air 13 portrait', Size(1024, 1366), panes: 2),
   _Case('iPad Air 13 landscape', Size(1366, 1024), panes: 2),
@@ -74,17 +75,17 @@ const _cases = <_Case>[
   _Case('Half Split View, 11-inch landscape', Size(590, 834), panes: 1),
 
   // Android large screens.
-  _Case('Android square foldable', Size(802, 802), panes: 1),
+  _Case('Android square foldable', Size(802, 802), panes: 2),
   _Case('Android tablet landscape', Size(1280, 800), panes: 2),
-  _Case('Android tablet portrait', Size(800, 1280), panes: 1),
+  _Case('Android tablet portrait', Size(800, 1280), panes: 2),
 
   // Boundaries.
   _Case('Wide but short window', Size(1100, 440), panes: 1),
   _Case('Smallest landscape two-pane host', Size(790, 480), panes: 2),
   _Case('Landscape just under the host minimum', Size(789, 480), panes: 1),
   _Case('Landscape just under the height floor', Size(900, 479), panes: 1),
-  _Case('Portrait at the wide-window width', Size(1000, 1300), panes: 2),
-  _Case('Portrait just under the wide-window width', Size(999, 1300), panes: 1),
+  _Case('Smallest portrait two-pane host', Size(790, 1100), panes: 2),
+  _Case('Portrait just under the host minimum', Size(789, 1100), panes: 1),
 ];
 
 AdaptiveLayoutDecision _decide(_Case c) => AdaptiveLayout.compute(
@@ -107,57 +108,25 @@ void main() {
     }
   });
 
-  group('readable width', () {
-    test('compact phones keep their full width', () {
-      final decision = AdaptiveLayout.compute(
-        windowSize: const Size(440, 956),
-        horizontalInsets: EdgeInsets.zero,
-      );
-      expect(decision.contentMaxWidth, isNull);
-    });
-
-    test('phones in landscape keep their full width', () {
-      final decision = AdaptiveLayout.compute(
-        windowSize: const Size(956, 440),
-        horizontalInsets: const EdgeInsets.only(left: 62, right: 62),
-      );
-      expect(decision.contentMaxWidth, isNull);
-    });
-
-    test('single-pane windows from 600 wide get a readable width', () {
-      final decision = AdaptiveLayout.compute(
-        windowSize: const Size(820, 1180),
-        horizontalInsets: EdgeInsets.zero,
-      );
-      expect(decision.contentMaxWidth, AdaptiveLayout.readableMaxWidth);
-    });
-
-    test('two-pane windows leave width to the panes', () {
-      final decision = AdaptiveLayout.compute(
-        windowSize: const Size(1376, 1032),
-        horizontalInsets: EdgeInsets.zero,
-      );
-      expect(decision.contentMaxWidth, isNull);
-    });
-  });
-
   group('keyboard sensitivity', () {
     // The decision takes the window size, never the size left over by the
-    // software keyboard. A portrait iPad window shortened by a tall keyboard
-    // turns landscape-shaped and would flip to two panes, which is why
-    // callers must not subtract viewInsets (T14 in the spec). The keyboard
-    // height here is illustrative until the probe measures it.
-    test('a keyboard-shortened iPad portrait window decides differently', () {
+    // software keyboard. A landscape window shortened by the keyboard drops
+    // under the 480 height floor and would fall back to one pane while the
+    // user types, which is why callers must not subtract viewInsets (T14 in
+    // the spec). The keyboard height here is illustrative until the probe
+    // measures it.
+    test('a keyboard-shortened Duo inner landscape window decides '
+        'differently', () {
       final full = AdaptiveLayout.compute(
-        windowSize: const Size(820, 1180),
+        windowSize: const Size(951, 669),
         horizontalInsets: EdgeInsets.zero,
       );
       final shortened = AdaptiveLayout.compute(
-        windowSize: const Size(820, 1180 - 400),
+        windowSize: const Size(951, 669 - 300),
         horizontalInsets: EdgeInsets.zero,
       );
-      expect(full.panes, 1);
-      expect(shortened.panes, 2);
+      expect(full.panes, 2);
+      expect(shortened.panes, 1);
     });
 
     test('Duo inner portrait is not keyboard-sensitive', () {
@@ -254,7 +223,7 @@ void main() {
 
     test('is null for one pane', () {
       final decision = AdaptiveLayout.compute(
-        windowSize: const Size(820, 1180),
+        windowSize: const Size(756, 1158),
         horizontalInsets: EdgeInsets.zero,
       );
       expect(decision.listPaneWidth, isNull);

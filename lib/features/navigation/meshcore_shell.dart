@@ -366,7 +366,6 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
           )
         : null;
     final useRail = layout?.nav == AdaptiveNav.rail;
-    final contentMaxWidth = layout?.contentMaxWidth ?? double.infinity;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -408,19 +407,13 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
                     data: MediaQuery.of(context)
                         .removePadding(removeTop: showReconnectionBanner)
                         .removeViewInsets(removeBottom: true),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: contentMaxWidth),
-                        child: AdaptiveLayoutScope(
-                          decision: layout,
-                          child: IndexedStack(
-                            index: selectedIndex,
-                            children: List.generate(
-                              _navItems(context).length,
-                              (index) => _buildScreen(index),
-                            ),
-                          ),
+                    child: AdaptiveLayoutScope(
+                      decision: layout,
+                      child: IndexedStack(
+                        index: selectedIndex,
+                        children: List.generate(
+                          _navItems(context).length,
+                          (index) => _buildScreen(index),
                         ),
                       ),
                     ),

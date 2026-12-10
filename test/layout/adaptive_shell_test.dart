@@ -14,14 +14,17 @@ import '../support/viewports.dart';
 
 // MainShell with the adaptive layout switched on (docs/research/adaptive-ui/
 // README.md, C1): the rail on large windows, the bottom bar on phones,
-// readable-width content, and the open tab kept across layout changes.
+// content at the full window width, and the open tab kept across layout
+// changes.
 
 Viewport _viewport(String name) =>
     allViewports.firstWhere((v) => v.name == name);
 
 final _phone = _viewport('iPhone SE portrait');
 final _wide = _viewport('iPad Air 11 landscape');
-final _tall = _viewport('iPad Air 11 portrait');
+final _portrait = _viewport('iPad Air 11 portrait');
+// The narrowest iPad, where the list and detail do not both fit in portrait.
+final _narrowLarge = _viewport('iPad mini portrait');
 
 // Navigation items sit in the rail when every one starts inside the rail's
 // width, and in the bottom bar when every one sits in the window's bottom
@@ -105,15 +108,20 @@ void main() {
     });
   }
 
-  testWidgets('a tall large window caps content at the readable width', (
-    tester,
-  ) async {
-    _tall.applyTo(tester);
+  testWidgets('an 11-inch iPad in portrait shows the rail', (tester) async {
+    _portrait.applyTo(tester);
     await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
-    expect(_inBottomBar(tester, _tall), isTrue);
+    expect(_inRail(tester), isTrue);
+    await unmountShell(tester);
+  });
+
+  testWidgets('a single-pane large window uses the full width', (tester) async {
+    _narrowLarge.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    expect(_inBottomBar(tester, _narrowLarge), isTrue);
     expect(
       tester.getSize(find.byType(NodesScreen)).width,
-      AdaptiveLayout.readableMaxWidth,
+      _narrowLarge.size.width,
     );
     await unmountShell(tester);
   });
@@ -174,14 +182,14 @@ void main() {
       await unmountShell(tester);
     });
 
-    testWidgets('a tall large window caps content at the readable width', (
+    testWidgets('a single-pane large window uses the full width', (
       tester,
     ) async {
-      _tall.applyTo(tester);
+      _narrowLarge.applyTo(tester);
       await pumpMeshCoreShell(tester, adaptiveLayout: true);
       expect(
         tester.getSize(find.byType(IndexedStack)).width,
-        AdaptiveLayout.readableMaxWidth,
+        _narrowLarge.size.width,
       );
       await unmountShell(tester);
     });
