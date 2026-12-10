@@ -74,7 +74,7 @@ class _TelemetryHubMenu extends StatelessWidget {
         SliverList.list(
           children: [
             SettingsSectionHeader(title: l10n.settingsSectionTelemetryLogs),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.battery_charging_full,
               title: l10n.settingsTileDeviceMetricsTitle,
               subtitle: l10n.settingsTileDeviceMetricsSubtitle,
@@ -85,7 +85,7 @@ class _TelemetryHubMenu extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.thermostat,
               title: l10n.settingsTileEnvironmentMetricsTitle,
               subtitle: l10n.settingsTileEnvironmentMetricsSubtitle,
@@ -96,7 +96,7 @@ class _TelemetryHubMenu extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.air,
               title: l10n.settingsTileAirQualityTitle,
               subtitle: l10n.settingsTileAirQualitySubtitle,
@@ -107,7 +107,7 @@ class _TelemetryHubMenu extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.bolt,
               title: l10n.settingsTilePowerMetricsTitle,
               subtitle: l10n.settingsTilePowerMetricsSubtitle,
@@ -118,7 +118,7 @@ class _TelemetryHubMenu extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.location_on_outlined,
               title: l10n.settingsTilePositionHistoryTitle,
               subtitle: l10n.settingsTilePositionHistorySubtitle,
@@ -129,13 +129,13 @@ class _TelemetryHubMenu extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.timeline,
               title: l10n.settingsTileTracerouteHistoryTitle,
               subtitle: l10n.settingsTileTracerouteHistorySubtitle,
               onTap: () => TraceRouteLogScreen.open(context),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.people_alt_outlined,
               title: l10n.settingsTilePaxCounterLogsTitle,
               subtitle: l10n.settingsTilePaxCounterLogsSubtitle,
@@ -146,7 +146,7 @@ class _TelemetryHubMenu extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.sensors,
               title: l10n.settingsTileDetectionSensorLogsTitle,
               subtitle: l10n.settingsTileDetectionSensorLogsSubtitle,
@@ -157,7 +157,7 @@ class _TelemetryHubMenu extends StatelessWidget {
                 ),
               ),
             ),
-            _TelemetryHubTile(
+            SettingsNavTile(
               icon: Icons.route,
               title: l10n.settingsTileRoutesTitle,
               subtitle: l10n.settingsTileRoutesSubtitle,
@@ -170,73 +170,6 @@ class _TelemetryHubMenu extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _TelemetryHubTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _TelemetryHubTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spacing16,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spacing16,
-            vertical: 12,
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: context.textSecondary),
-              const SizedBox(width: AppTheme.spacing16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: context.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spacing2),
-                    Text(
-                      subtitle,
-                      style: context.bodySmallStyle?.copyWith(
-                        color: context.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: context.textTertiary, size: 20),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

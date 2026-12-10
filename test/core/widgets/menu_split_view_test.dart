@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/core/widgets/app_bottom_sheet.dart';
 import 'package:socialmesh/core/widgets/menu_split_view.dart';
+import 'package:socialmesh/core/widgets/settings_primitives.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 
 // A menu beside the page it opens (docs/research/adaptive-ui/
@@ -47,14 +48,16 @@ class _Menu extends StatelessWidget {
     body: ListView(
       children: [
         for (final name in ['Radio', 'Display'])
-          ListTile(
-            title: Text(name),
+          SettingsNavTile(
+            icon: Icons.tune,
+            title: name,
             onTap: () =>
                 Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => _Page(name))),
           ),
-        ListTile(
-          title: const Text('Sheet'),
+        SettingsNavTile(
+          icon: Icons.tune,
+          title: 'Sheet',
           // As in the settings menu: the sheet's own button closes it
           // through the menu's context.
           onTap: () => AppBottomSheet.show<void>(
@@ -117,6 +120,40 @@ void main() {
     await _tap(tester, 'Radio');
     expect(find.bySemanticsLabel('Display'), findsOneWidget);
     expect(find.bySemanticsLabel('open from Radio'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the row whose page is open is marked', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+    await _tap(tester, 'Radio');
+    expect(
+      tester.getSemantics(find.text('Radio').first),
+      containsSemantics(isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Display')),
+      containsSemantics(isSelected: false),
+    );
+
+    // A row that opens a sheet does not take the mark.
+    await _tap(tester, 'Sheet');
+    await _tap(tester, 'close sheet');
+    expect(
+      tester.getSemantics(find.text('Radio').first),
+      containsSemantics(isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Sheet')),
+      containsSemantics(isSelected: false),
+    );
+
+    // The mark goes when the page closes.
+    await _tap(tester, 'close Radio');
+    expect(
+      tester.getSemantics(find.text('Radio').first),
+      containsSemantics(isSelected: false),
+    );
     semantics.dispose();
   });
 

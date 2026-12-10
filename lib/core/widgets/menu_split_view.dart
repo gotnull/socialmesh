@@ -34,12 +34,64 @@ class MenuSplitView extends StatefulWidget {
   /// setting selected".
   final String placeholderLabel;
 
+  /// Whether the menu row [id] opened the page now in the page column.
+  /// False outside a menu split view.
+  static bool isOpen(BuildContext context, Object id) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_MenuSelectionScope>()
+          ?.notifier
+          ?.selected ==
+      id;
+
+  /// Called by a menu row as it is tapped. The row is marked open only if
+  /// the tap opens a page in the page column, not a sheet or a dialog.
+  static void rowTapped(BuildContext context, Object id) => context
+      .getInheritedWidgetOfExactType<_MenuSelectionScope>()
+      ?.notifier
+      ?.propose(id);
+
   @override
   State<MenuSplitView> createState() => _MenuSplitViewState();
 }
 
+// Which menu row opened the page in the column.
+class _MenuSelection extends ChangeNotifier {
+  Object? _proposed;
+  Object? selected;
+
+  void propose(Object id) => _proposed = id;
+
+  void commit() {
+    selected = _proposed;
+    _proposed = null;
+    notifyListeners();
+  }
+
+  void discard() => _proposed = null;
+
+  void clear() {
+    if (selected == null) return;
+    selected = null;
+    notifyListeners();
+  }
+}
+
+class _MenuSelectionScope extends InheritedNotifier<_MenuSelection> {
+  const _MenuSelectionScope({
+    required _MenuSelection selection,
+    required super.child,
+  }) : super(notifier: selection);
+}
+
 class _MenuSplitViewState extends State<MenuSplitView> {
   final _pageColumn = GlobalKey<NavigatorState>();
+  final _selection = _MenuSelection();
+
+  @override
+  void dispose() {
+    _selection.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +106,14 @@ class _MenuSplitViewState extends State<MenuSplitView> {
             container: true,
             child: _ForwardingNavigator(
               pageColumn: _pageColumn,
+              selection: _selection,
               pages: [
                 MaterialPage<void>(
                   key: const ValueKey('menu'),
-                  child: widget.menu,
+                  child: _MenuSelectionScope(
+                    selection: _selection,
+                    child: widget.menu,
+                  ),
                 ),
               ],
             ),
@@ -70,6 +126,7 @@ class _MenuSplitViewState extends State<MenuSplitView> {
             child: _PageColumnNavigator(
               key: _pageColumn,
               placeholderLabel: widget.placeholderLabel,
+              selection: _selection,
               onGenerateInitialRoutes: (_, _) => [
                 _placeholderRoute(widget.placeholderLabel),
               ],
@@ -83,10 +140,14 @@ class _MenuSplitViewState extends State<MenuSplitView> {
 
 class _ForwardingNavigator extends Navigator {
   // The menu is the only page and never leaves, so nothing is removed.
-  const _ForwardingNavigator({required this.pageColumn, required super.pages})
-    : super(onDidRemovePage: _keepMenu);
+  const _ForwardingNavigator({
+    required this.pageColumn,
+    required this.selection,
+    required super.pages,
+  }) : super(onDidRemovePage: _keepMenu);
 
   final GlobalKey<NavigatorState> pageColumn;
+  final _MenuSelection selection;
 
   static void _keepMenu(Page<Object?> page) {
     assert(false, 'The menu page is never removed');
@@ -104,12 +165,15 @@ class _ForwardingNavigatorState extends NavigatorState {
 
   @override
   Future<T?> push<T extends Object?>(Route<T> route) {
-    final column = (widget as _ForwardingNavigator).pageColumn.currentState;
+    final forwarding = widget as _ForwardingNavigator;
+    final column = forwarding.pageColumn.currentState;
     if (route is PageRoute<T> && !route.fullscreenDialog && column != null) {
+      forwarding.selection.commit();
       // The page becomes the column's only route, so it has no back button,
       // as the first page of a split view's secondary column has none.
       return column.pushAndRemoveUntil<T>(route, (_) => false);
     }
+    forwarding.selection.discard();
     return _outer.push<T>(route);
   }
 
@@ -138,10 +202,12 @@ class _PageColumnNavigator extends Navigator {
   const _PageColumnNavigator({
     super.key,
     required this.placeholderLabel,
+    required this.selection,
     super.onGenerateInitialRoutes,
   });
 
   final String placeholderLabel;
+  final _MenuSelection selection;
 
   @override
   NavigatorState createState() => _PageColumnNavigatorState();
@@ -157,8 +223,10 @@ class _PageColumnNavigatorState extends NavigatorState {
       super.pop<T>(result);
       return;
     }
+    final column = widget as _PageColumnNavigator;
+    column.selection.clear();
     pushReplacement<void, T>(
-      _placeholderRoute((widget as _PageColumnNavigator).placeholderLabel),
+      _placeholderRoute(column.placeholderLabel),
       result: result,
     );
   }

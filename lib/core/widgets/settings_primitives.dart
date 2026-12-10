@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'menu_split_view.dart';
+
 import '../theme.dart';
 
 /// Canonical inner-settings section header.
@@ -245,54 +247,70 @@ class SettingsNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      decoration: BoxDecoration(
-        color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
+    // In a menu beside its page (iPad), the row whose page is open is marked
+    // as the picked card in a list is.
+    final open = MenuSplitView.isOpen(context, title);
+    final tap = onTap;
+    return Semantics(
+      selected: open,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        decoration: BoxDecoration(
+          color: context.card,
           borderRadius: BorderRadius.circular(AppTheme.radius12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(icon, color: iconColor ?? context.textSecondary),
-                const SizedBox(width: AppTheme.spacing16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: titleColor ?? context.textPrimary,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: AppTheme.spacing2),
+          border: open
+              ? Border.all(color: context.accentColor, width: 2)
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppTheme.radius12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: tap == null
+                ? null
+                : () {
+                    MenuSplitView.rowTapped(context, title);
+                    tap();
+                  },
+            borderRadius: BorderRadius.circular(AppTheme.radius12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(icon, color: iconColor ?? context.textSecondary),
+                  const SizedBox(width: AppTheme.spacing16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          subtitle!,
-                          style: Theme.of(context).textTheme.bodySmall
+                          title,
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(
-                                color: subtitleColor ?? context.textTertiary,
+                                fontWeight: FontWeight.w500,
+                                color: titleColor ?? context.textPrimary,
                               ),
                         ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: AppTheme.spacing2),
+                          Text(
+                            subtitle!,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: subtitleColor ?? context.textTertiary,
+                                ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (trailing != null)
-                  trailing!
-                else if (onTap != null)
-                  Icon(Icons.chevron_right, color: context.textTertiary),
-              ],
+                  if (trailing != null)
+                    trailing!
+                  else if (onTap != null)
+                    Icon(Icons.chevron_right, color: context.textTertiary),
+                ],
+              ),
             ),
           ),
         ),
