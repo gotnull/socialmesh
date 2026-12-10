@@ -42208,4 +42208,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get messagesPaneOpenFullScreenTagline =>
       'Закройте его, чтобы увидеть здесь.';
+
+  @override
+  String get windowGuardOpenElsewhere => 'SocialMesh открыт в другом окне.';
 }

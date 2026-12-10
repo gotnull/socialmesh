@@ -42265,4 +42265,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get messagesPaneOpenFullScreenTagline =>
       'Schließen Sie sie, um sie hier zu sehen.';
+
+  @override
+  String get windowGuardOpenElsewhere =>
+      'SocialMesh ist in einem anderen Fenster geöffnet.';
 }

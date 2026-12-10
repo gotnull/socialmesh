@@ -38769,5 +38769,6 @@
   "messagesPaneOpenFullScreenTitlePrefix": "Questa ",
   "messagesPaneOpenFullScreenTitleKeyword": "conversazione",
   "messagesPaneOpenFullScreenTitleSuffix": " è aperta a schermo intero",
-  "messagesPaneOpenFullScreenTagline": "Chiudila per vederla qui."
+  "messagesPaneOpenFullScreenTagline": "Chiudila per vederla qui.",
+  "windowGuardOpenElsewhere": "SocialMesh è aperto in un'altra finestra."
 }

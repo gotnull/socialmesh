@@ -53510,5 +53510,9 @@
   "messagesPaneOpenFullScreenTagline": "Close it to see it here.",
   "@messagesPaneOpenFullScreenTagline": {
     "description": "Detail pane while the picked conversation is open full screen: tagline"
+  },
+  "windowGuardOpenElsewhere": "SocialMesh is open in another window.",
+  "@windowGuardOpenElsewhere": {
+    "description": "Shown in a second app window on iPad or iPhone Duo; the app runs in one window at a time"
   }
 }

@@ -41429,4 +41429,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get messagesPaneOpenFullScreenTagline => 'Chiudila per vederla qui.';
+
+  @override
+  String get windowGuardOpenElsewhere =>
+      'SocialMesh è aperto in un\'altra finestra.';
 }

@@ -69797,6 +69797,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close it to see it here.'**
   String get messagesPaneOpenFullScreenTagline;
+
+  /// Shown in a second app window on iPad or iPhone Duo; the app runs in one window at a time
+  ///
+  /// In en, this message translates to:
+  /// **'SocialMesh is open in another window.'**
+  String get windowGuardOpenElsewhere;
 }
 
 class _AppLocalizationsDelegate

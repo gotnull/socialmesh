@@ -42220,4 +42220,7 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get messagesPaneOpenFullScreenTagline =>
       'Закрийте її, щоб побачити тут.';
+
+  @override
+  String get windowGuardOpenElsewhere => 'SocialMesh відкрито в іншому вікні.';
 }

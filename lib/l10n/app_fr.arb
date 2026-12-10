@@ -12327,5 +12327,6 @@
   "messagesPaneOpenFullScreenTitlePrefix": "Cette ",
   "messagesPaneOpenFullScreenTitleKeyword": "conversation",
   "messagesPaneOpenFullScreenTitleSuffix": " est ouverte en plein écran",
-  "messagesPaneOpenFullScreenTagline": "Fermez-la pour la voir ici."
+  "messagesPaneOpenFullScreenTagline": "Fermez-la pour la voir ici.",
+  "windowGuardOpenElsewhere": "SocialMesh est ouvert dans une autre fenêtre."
 }
