@@ -12316,5 +12316,6 @@
   "nodesPaneNoSelection": "Вузол не вибрано",
   "messagesPaneNoSelection": "Розмову не вибрано",
   "settingsPaneNoSelection": "Налаштування не вибрано",
-  "telemetryPaneNoSelection": "Журнал не вибрано"
+  "telemetryPaneNoSelection": "Журнал не вибрано",
+  "nodeGroupsPaneNoSelection": "Групу не вибрано"
 }

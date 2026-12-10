@@ -53466,5 +53466,9 @@
   "telemetryPaneNoSelection": "No log selected",
   "@telemetryPaneNoSelection": {
     "description": "Page column beside the telemetry menu on wide screens while no log is open"
+  },
+  "nodeGroupsPaneNoSelection": "No group selected",
+  "@nodeGroupsPaneNoSelection": {
+    "description": "Detail pane beside the NodeDex groups list on wide screens while no group is picked"
   }
 }

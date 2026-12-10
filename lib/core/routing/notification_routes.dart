@@ -28,6 +28,10 @@ int? nodeNumFromDetailRouteName(String? routeName) {
 String nodeDexDetailRouteName(int nodeNum) =>
     '$_screenRoutePrefix:nodedex:$nodeNum';
 
+/// Stack tag for the page listing the nodes in one NodeDex group.
+String nodeGroupRouteName(String groupId) =>
+    '$_screenRoutePrefix:nodegroup:$groupId';
+
 /// Stack tag for the detection-sensor log of one node.
 String detectionLogRouteName(int nodeNum) =>
     '$_screenRoutePrefix:detection:$nodeNum';

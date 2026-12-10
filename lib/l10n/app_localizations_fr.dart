@@ -42376,4 +42376,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get telemetryPaneNoSelection => 'Aucun journal sélectionné';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'Aucun groupe sélectionné';
 }

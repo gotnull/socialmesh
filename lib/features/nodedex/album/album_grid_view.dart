@@ -11,9 +11,10 @@
 //   - Mystery slots at the end of each group suggesting more to find
 //   - Staggered entrance animations for slots
 //
-// The grid adapts its column count based on screen width (3 on phones,
-// 4 on tablets). Each slot maintains a 5:7 portrait aspect ratio
-// matching the SigilCard dimensions.
+// The grid adapts its column count to the width it is laid out in (3 on
+// phones and in the list pane beside a node's page, 4 on wider tablets).
+// Each slot maintains a 5:7 portrait aspect ratio matching the SigilCard
+// dimensions.
 //
 // This widget returns a List<Widget> of slivers via buildSlivers(),
 // designed to be composed directly inside a parent CustomScrollView
@@ -74,6 +75,7 @@ import 'collection_slot.dart';
 /// [onCardTap] is called when a filled slot is tapped (short press).
 /// [onCardLongPress] is called when a filled slot is long-pressed,
 /// passing the flat index for gallery navigation.
+/// [pickedNodeNum] marks the card whose page is shown beside the album.
 ///
 /// Usage:
 /// ```dart
@@ -94,11 +96,10 @@ List<Widget> buildAlbumSlivers({
   void Function(NodeDexEntry entry, int flatIndex)? onCardTap,
   void Function(NodeDexEntry entry, int flatIndex)? onCardLongPress,
   bool animate = true,
+  int? pickedNodeNum,
 }) {
   final pages = ref.watch(albumPagesProvider);
   final grouping = ref.watch(albumGroupingProvider);
-  final screenWidth = MediaQuery.sizeOf(context).width;
-  final columns = AlbumConstants.columnsFor(screenWidth);
 
   final slivers = <Widget>[
     // Album cover dashboard
@@ -158,48 +159,55 @@ List<Widget> buildAlbumSlivers({
       final currentOffset = flatIndexOffset;
 
       slivers.add(
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AlbumConstants.gridPaddingH,
-            vertical: AlbumConstants.gridPaddingV,
-          ),
-          sliver: SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              childAspectRatio: AlbumConstants.slotAspectRatio,
-              crossAxisSpacing: AlbumConstants.gridSpacingH,
-              mainAxisSpacing: AlbumConstants.gridSpacingV,
+        // Columns follow the album's own width, which is narrower than the
+        // window when the album sits beside a node's page.
+        SliverLayoutBuilder(
+          builder: (context, constraints) => SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AlbumConstants.gridPaddingH,
+              vertical: AlbumConstants.gridPaddingV,
             ),
-            delegate: SliverChildBuilderDelegate((context, index) {
-              if (index < page.filledCount) {
-                // Filled slot
-                final entry = page.entries[index];
-                final flatIndex = currentOffset + index;
+            sliver: SliverGrid(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: AlbumConstants.columnsFor(
+                  constraints.crossAxisExtent,
+                ),
+                childAspectRatio: AlbumConstants.slotAspectRatio,
+                crossAxisSpacing: AlbumConstants.gridSpacingH,
+                mainAxisSpacing: AlbumConstants.gridSpacingV,
+              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                if (index < page.filledCount) {
+                  // Filled slot
+                  final entry = page.entries[index];
+                  final flatIndex = currentOffset + index;
 
-                return _StaggeredSlot(
-                  index: index,
-                  animate: animate,
-                  child: FilledSlot(
-                    entry: entry,
+                  return _StaggeredSlot(
+                    index: index,
                     animate: animate,
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      onCardTap?.call(entry, flatIndex);
-                    },
-                    onLongPress: () {
-                      onCardLongPress?.call(entry, flatIndex);
-                    },
-                  ),
-                );
-              } else {
-                // Mystery slot
-                return _StaggeredSlot(
-                  index: index,
-                  animate: animate,
-                  child: MysterySlot(animate: animate),
-                );
-              }
-            }, childCount: totalSlots),
+                    child: FilledSlot(
+                      entry: entry,
+                      animate: animate,
+                      picked: entry.nodeNum == pickedNodeNum,
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        onCardTap?.call(entry, flatIndex);
+                      },
+                      onLongPress: () {
+                        onCardLongPress?.call(entry, flatIndex);
+                      },
+                    ),
+                  );
+                } else {
+                  // Mystery slot
+                  return _StaggeredSlot(
+                    index: index,
+                    animate: animate,
+                    child: MysterySlot(animate: animate),
+                  );
+                }
+              }, childCount: totalSlots),
+            ),
           ),
         ),
       );

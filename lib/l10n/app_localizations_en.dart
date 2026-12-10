@@ -41668,4 +41668,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telemetryPaneNoSelection => 'No log selected';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'No group selected';
 }

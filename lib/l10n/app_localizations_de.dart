@@ -42228,4 +42228,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get telemetryPaneNoSelection => 'Kein Protokoll ausgewählt';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'Keine Gruppe ausgewählt';
 }

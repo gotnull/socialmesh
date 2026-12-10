@@ -16,3 +16,18 @@ final nodeDexPaneSelectionProvider =
     NotifierProvider.autoDispose<NodeDexPaneSelectionNotifier, int?>(
       NodeDexPaneSelectionNotifier.new,
     );
+
+/// The id of the group whose nodes are shown beside the groups list, on
+/// windows with two panes. Null shows the "No group selected" placeholder.
+/// UI state only, like [nodeDexPaneSelectionProvider].
+class NodeGroupPaneSelectionNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String groupId) => state = groupId;
+}
+
+final nodeGroupPaneSelectionProvider =
+    NotifierProvider.autoDispose<NodeGroupPaneSelectionNotifier, String?>(
+      NodeGroupPaneSelectionNotifier.new,
+    );

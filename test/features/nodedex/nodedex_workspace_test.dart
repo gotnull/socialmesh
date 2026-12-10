@@ -4,10 +4,14 @@ import 'package:flutter/material.dart' hide Viewport;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/widgets/no_selection_placeholder.dart';
 import 'package:socialmesh/features/navigation/widgets/nav_rail.dart';
+import 'package:socialmesh/features/nodedex/album/album_constants.dart';
+import 'package:socialmesh/features/nodedex/album/album_providers.dart';
+import 'package:socialmesh/features/nodedex/album/collection_slot.dart';
 import 'package:socialmesh/features/nodedex/models/node_activity_event.dart';
 import 'package:socialmesh/features/nodedex/models/nodedex_entry.dart';
 import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
 import 'package:socialmesh/features/nodedex/screens/nodedex_detail_screen.dart';
+import 'package:socialmesh/features/nodedex/screens/nodedex_screen.dart';
 import 'package:socialmesh/features/nodedex/screens/nodedex_shell_screen.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_database.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_sqlite_store.dart';
@@ -65,6 +69,15 @@ class _Nodes extends NodesNotifier {
   };
 }
 
+class _AlbumMode extends AlbumViewModeNotifier {
+  @override
+  AlbumViewMode build() => AlbumViewMode.album;
+}
+
+Finder _cardFor(int nodeNum) => find.byWidgetPredicate(
+  (w) => w is FilledSlot && w.entry.nodeNum == nodeNum,
+);
+
 Finder _pageFor(int nodeNum) => find.byWidgetPredicate(
   (w) => w is NodeDexDetailScreen && w.nodeNum == nodeNum,
   skipOffstage: false,
@@ -97,7 +110,11 @@ void main() {
   tearDownAll(NodeDexNotifier.resetTestOverrides);
 
   // Opens NodeDex as a route over a home screen, as the app does.
-  Future<NavigatorState> openNodeDex(WidgetTester tester, Viewport v) async {
+  Future<NavigatorState> openNodeDex(
+    WidgetTester tester,
+    Viewport v, {
+    bool album = false,
+  }) async {
     v.applyTo(tester);
     await pumpStandaloneScreen(
       tester,
@@ -111,6 +128,7 @@ void main() {
           (ref, nodeNum) async => const <NodeActivityEvent>[],
         ),
         reduceMotionEnabledProvider.overrideWithValue(true),
+        if (album) albumViewModeProvider.overrideWith(_AlbumMode.new),
       ],
     );
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
@@ -170,6 +188,31 @@ void main() {
     );
     expect(
       tester.getSemantics(find.text('Dex Fixture B').first),
+      isNot(isSemantics(isSelected: true)),
+    );
+    await unmountShell(tester);
+  });
+
+  testWidgets('album beside the pane: cards sized to the list, the picked '
+      'card marked', (tester) async {
+    await openNodeDex(tester, _wide, album: true);
+    final listWidth = tester.getSize(find.byType(NodeDexScreen)).width;
+    expect(listWidth, lessThan(AlbumConstants.expandedBreakpoint));
+    expect(
+      tester.getSize(_cardFor(_first)).width,
+      greaterThanOrEqualTo(AlbumConstants.minSlotWidth),
+      reason: 'columns follow the list, not the window',
+    );
+
+    await tester.tap(_cardFor(_first));
+    await settle(tester);
+    expect(tester.widget<NodeDexDetailScreen>(_pageFor(_first)).inPane, true);
+    expect(
+      tester.getSemantics(_cardFor(_first)),
+      isSemantics(isSelected: true),
+    );
+    expect(
+      tester.getSemantics(_cardFor(_second)),
       isNot(isSemantics(isSelected: true)),
     );
     await unmountShell(tester);

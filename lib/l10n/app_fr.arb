@@ -12316,5 +12316,6 @@
   "nodesPaneNoSelection": "Aucun nœud sélectionné",
   "messagesPaneNoSelection": "Aucune conversation sélectionnée",
   "settingsPaneNoSelection": "Aucun paramètre sélectionné",
-  "telemetryPaneNoSelection": "Aucun journal sélectionné"
+  "telemetryPaneNoSelection": "Aucun journal sélectionné",
+  "nodeGroupsPaneNoSelection": "Aucun groupe sélectionné"
 }

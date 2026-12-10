@@ -12316,5 +12316,6 @@
   "nodesPaneNoSelection": "Узел не выбран",
   "messagesPaneNoSelection": "Разговор не выбран",
   "settingsPaneNoSelection": "Настройка не выбрана",
-  "telemetryPaneNoSelection": "Журнал не выбран"
+  "telemetryPaneNoSelection": "Журнал не выбран",
+  "nodeGroupsPaneNoSelection": "Группа не выбрана"
 }

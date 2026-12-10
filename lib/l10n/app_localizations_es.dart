@@ -42289,4 +42289,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get telemetryPaneNoSelection => 'Ningún registro seleccionado';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'Ningún grupo seleccionado';
 }

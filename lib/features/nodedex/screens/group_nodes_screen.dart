@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/routing/notification_routes.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/animated_empty_state.dart';
@@ -19,13 +20,24 @@ import '../../nodes/node_display_name_resolver.dart';
 import '../models/node_group.dart';
 import '../providers/node_groups_provider.dart';
 
+/// Opens a group's page full screen, tagged so the pane beside the groups
+/// list never shows the same group underneath it.
+Route<void> groupNodesRoute(NodeGroup group) => MaterialPageRoute<void>(
+  settings: RouteSettings(name: nodeGroupRouteName(group.id)),
+  builder: (_) => GroupNodesScreen(group: group),
+);
+
 /// Lists the nodes assigned to a single group, with tap-to-select multi-select
 /// and a destructive bottom action to remove the selected nodes from the group.
 /// Removing only clears membership; the nodes stay in the user's node list.
 class GroupNodesScreen extends ConsumerStatefulWidget {
   final NodeGroup group;
 
-  const GroupNodesScreen({super.key, required this.group});
+  /// True when shown in the pane beside the groups list rather than as its
+  /// own route: no back button, which would close NodeDex itself.
+  final bool inPane;
+
+  const GroupNodesScreen({super.key, required this.group, this.inPane = false});
 
   @override
   ConsumerState<GroupNodesScreen> createState() => _GroupNodesScreenState();
@@ -85,6 +97,7 @@ class _GroupNodesScreenState extends ConsumerState<GroupNodesScreen>
 
     return GlassScaffold(
       title: group.name,
+      automaticallyImplyLeading: !widget.inPane,
       bottomNavigationBar: selectedCount == 0
           ? null
           : BottomActionBar(

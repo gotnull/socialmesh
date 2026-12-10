@@ -12316,5 +12316,6 @@
   "nodesPaneNoSelection": "Kein Knoten ausgewählt",
   "messagesPaneNoSelection": "Keine Unterhaltung ausgewählt",
   "settingsPaneNoSelection": "Keine Einstellung ausgewählt",
-  "telemetryPaneNoSelection": "Kein Protokoll ausgewählt"
+  "telemetryPaneNoSelection": "Kein Protokoll ausgewählt",
+  "nodeGroupsPaneNoSelection": "Keine Gruppe ausgewählt"
 }
