@@ -15,6 +15,7 @@ import '../../core/meshcore_constants.dart';
 import '../../core/transport.dart';
 import '../../generated/meshtastic/mesh.pb.dart' as pb;
 import '../../utils/text_sanitizer.dart';
+import '../storage/storage_service.dart';
 import 'background_ble_service.dart';
 
 /// Exception thrown when Meshtastic BLE service is not found on a device.
@@ -935,12 +936,19 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
       return;
     }
 
-    // User-level background-connection toggle. Shared with the Android
-    // foreground service; on iOS it gates this pending reconnect, which
-    // is what makes the settings switch truthful on both platforms.
-    if (!await BackgroundBleService.isBackgroundBleEnabled()) {
+    // A pending reconnect is automatic, so it needs both user settings:
+    // auto-reconnect and, since the app is backgrounded here, the
+    // background connection toggle shared with the Android foreground
+    // service.
+    if (!osLevelReconnectPermitted(
+      backgrounded: true,
+      backgroundConnectionEnabled:
+          await BackgroundBleService.isBackgroundBleEnabled(),
+      autoReconnectEnabled: await SettingsService.isAutoReconnectEnabled(),
+    )) {
       AppLogging.ble(
-        'BLE_OS_RECONNECT arm skipped: background connection disabled',
+        'BLE_OS_RECONNECT arm skipped: auto-reconnect or background '
+        'connection disabled',
       );
       return;
     }
@@ -963,6 +971,19 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
     } catch (e) {
       AppLogging.ble('BLE_OS_RECONNECT arm failed: $e');
     }
+  }
+
+  /// Whether the user's settings allow an OS-level reconnect, which
+  /// happens without any tap. Auto-reconnect must be on; in the
+  /// background the background connection toggle must be on as well.
+  @visibleForTesting
+  static bool osLevelReconnectPermitted({
+    required bool backgrounded,
+    required bool backgroundConnectionEnabled,
+    required bool autoReconnectEnabled,
+  }) {
+    if (!autoReconnectEnabled) return false;
+    return !backgrounded || backgroundConnectionEnabled;
   }
 
   /// Whether an unexpected disconnect should arm an OS-level pending
@@ -1017,17 +1038,21 @@ class BleTransport implements DeviceTransport, ReceiveDiagnosticsSupport {
     try {
       AppLogging.ble('BLE_OS_RECONNECT adopting OS-level reconnection...');
 
-      // Honour the background-connection toggle if it was disabled after
-      // the registration was armed: drop the link instead of resurrecting
-      // the session behind the user's back. Foreground reconnects are
-      // always wanted - the toggle only governs background behaviour.
+      // Honour settings changed after the registration was armed: drop
+      // the link instead of resurrecting the session behind the user's
+      // back. The background connection toggle only governs background
+      // behaviour; auto-reconnect governs every OS-level reconnect.
       final backgrounded =
           SchedulerBinding.instance.lifecycleState != AppLifecycleState.resumed;
-      if (backgrounded &&
-          !await BackgroundBleService.isBackgroundBleEnabled()) {
+      if (!osLevelReconnectPermitted(
+        backgrounded: backgrounded,
+        backgroundConnectionEnabled:
+            await BackgroundBleService.isBackgroundBleEnabled(),
+        autoReconnectEnabled: await SettingsService.isAutoReconnectEnabled(),
+      )) {
         AppLogging.ble(
-          'BLE_OS_RECONNECT adoption declined: background connection '
-          'disabled - cancelling registration',
+          'BLE_OS_RECONNECT adoption declined: auto-reconnect or background '
+          'connection disabled - cancelling registration',
         );
         try {
           await device.disconnect();

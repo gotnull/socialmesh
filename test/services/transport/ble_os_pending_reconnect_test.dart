@@ -4,7 +4,9 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/core/transport.dart';
+import 'package:socialmesh/services/storage/storage_service.dart';
 import 'package:socialmesh/services/transport/ble_transport.dart';
 
 // Guard matrix for the iOS OS-level pending reconnect armed after an
@@ -81,6 +83,55 @@ void main() {
           reason: 'unexpected verdict for $state',
         );
       }
+    });
+  });
+
+  group('osLevelReconnectPermitted', () {
+    bool permitted({
+      bool backgrounded = true,
+      bool backgroundConnectionEnabled = true,
+      bool autoReconnectEnabled = true,
+    }) => BleTransport.osLevelReconnectPermitted(
+      backgrounded: backgrounded,
+      backgroundConnectionEnabled: backgroundConnectionEnabled,
+      autoReconnectEnabled: autoReconnectEnabled,
+    );
+
+    test('allowed with both settings on, in either state', () {
+      expect(permitted(), isTrue);
+      expect(permitted(backgrounded: false), isTrue);
+    });
+
+    test('auto-reconnect off blocks it in the background and the '
+        'foreground', () {
+      expect(permitted(autoReconnectEnabled: false), isFalse);
+      expect(
+        permitted(backgrounded: false, autoReconnectEnabled: false),
+        isFalse,
+      );
+    });
+
+    test('background connection off blocks it only in the background', () {
+      expect(permitted(backgroundConnectionEnabled: false), isFalse);
+      expect(
+        permitted(backgrounded: false, backgroundConnectionEnabled: false),
+        isTrue,
+      );
+    });
+  });
+
+  group('SettingsService.isAutoReconnectEnabled', () {
+    test('defaults to on', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(await SettingsService.isAutoReconnectEnabled(), isTrue);
+    });
+
+    test('reads what the settings screen stores', () async {
+      SharedPreferences.setMockInitialValues({});
+      final settings = SettingsService();
+      await settings.init();
+      await settings.setAutoReconnect(false);
+      expect(await SettingsService.isAutoReconnectEnabled(), isFalse);
     });
   });
 }

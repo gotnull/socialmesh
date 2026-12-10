@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MeshCore discovery notifications work on phones set to a language the app is not translated into.
 - The scanner's device count includes only the radios it lists, so it no longer reports a device above an empty list.
 - The NodeDex link sheet marks a node online only when it was heard in the last 2 hours, the same rule as the node list.
+- On iPhone, with Auto-reconnect off, the app no longer reconnects to a Meshtastic radio by itself after the connection drops while the app is in the background.
 
 ## [1.90.0] - 2026-12-09
 
