@@ -53514,5 +53514,21 @@
   "windowGuardOpenElsewhere": "SocialMesh is open in another window.",
   "@windowGuardOpenElsewhere": {
     "description": "Shown in a second app window on iPad or iPhone Duo; the app runs in one window at a time"
+  },
+  "settingsPaneEmptyTitlePrefix": "Pick a ",
+  "@settingsPaneEmptyTitlePrefix": {
+    "description": "Page column beside the settings menu on wide screens, before a page is opened: text before the highlighted word"
+  },
+  "settingsPaneEmptyTitleKeyword": "setting",
+  "@settingsPaneEmptyTitleKeyword": {
+    "description": "Page column beside the settings menu on wide screens, before a page is opened: highlighted word"
+  },
+  "settingsPaneEmptyTitleSuffix": " from the list",
+  "@settingsPaneEmptyTitleSuffix": {
+    "description": "Page column beside the settings menu on wide screens, before a page is opened: text after the highlighted word"
+  },
+  "settingsPaneEmptyTagline": "It opens here, beside the list.",
+  "@settingsPaneEmptyTagline": {
+    "description": "Page column beside the settings menu on wide screens, before a page is opened: tagline"
   }
 }

@@ -42329,4 +42329,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get windowGuardOpenElsewhere =>
       'SocialMesh está abierto en otra ventana.';
+
+  @override
+  String get settingsPaneEmptyTitlePrefix => 'Elija un ';
+
+  @override
+  String get settingsPaneEmptyTitleKeyword => 'ajuste';
+
+  @override
+  String get settingsPaneEmptyTitleSuffix => ' de la lista';
+
+  @override
+  String get settingsPaneEmptyTagline => 'Se abre aquí, junto a la lista.';
 }

@@ -42211,4 +42211,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get windowGuardOpenElsewhere => 'SocialMesh открыт в другом окне.';
+
+  @override
+  String get settingsPaneEmptyTitlePrefix => 'Выберите ';
+
+  @override
+  String get settingsPaneEmptyTitleKeyword => 'настройку';
+
+  @override
+  String get settingsPaneEmptyTitleSuffix => ' в списке';
+
+  @override
+  String get settingsPaneEmptyTagline =>
+      'Она откроется здесь, рядом со списком.';
 }

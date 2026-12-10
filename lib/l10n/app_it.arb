@@ -38770,5 +38770,9 @@
   "messagesPaneOpenFullScreenTitleKeyword": "conversazione",
   "messagesPaneOpenFullScreenTitleSuffix": " è aperta a schermo intero",
   "messagesPaneOpenFullScreenTagline": "Chiudila per vederla qui.",
-  "windowGuardOpenElsewhere": "SocialMesh è aperto in un'altra finestra."
+  "windowGuardOpenElsewhere": "SocialMesh è aperto in un'altra finestra.",
+  "settingsPaneEmptyTitlePrefix": "Scegli un'",
+  "settingsPaneEmptyTitleKeyword": "impostazione",
+  "settingsPaneEmptyTitleSuffix": " dall'elenco",
+  "settingsPaneEmptyTagline": "Si apre qui, accanto all'elenco."
 }

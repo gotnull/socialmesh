@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
-import 'package:flutter/widgets.dart' show IndexedStack;
+import 'package:flutter/material.dart'
+    show BackButton, Drawer, Icons, IndexedStack, Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/layout/adaptive_layout.dart';
 import 'package:socialmesh/core/widgets/countdown_banner.dart';
 import 'package:socialmesh/features/meshcore/widgets/meshcore_shell_nav_bar_item.dart';
 import 'package:socialmesh/features/navigation/widgets/nav_bar_item.dart';
 import 'package:socialmesh/features/nodes/nodes_screen.dart';
+import 'package:socialmesh/features/settings/settings_screen.dart';
+import 'package:socialmesh/features/settings/widgets/settings_split_view.dart';
+import 'package:socialmesh/l10n/app_localizations.dart';
 
 import '../support/layout_checks.dart';
 import '../support/shell_fixture.dart';
@@ -150,6 +154,56 @@ void main() {
       });
     }
   });
+  // Settings opens over the shell from the side menu and lays itself out:
+  // the menu beside the page on two-pane windows (K-C36).
+  Future<void> openSettings(WidgetTester tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.byTooltip(l10n.navigationMenuTooltip).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Drawer),
+        matching: find.byIcon(Icons.settings_outlined),
+      ),
+    );
+    // The drawer closes, then the page is pushed and slides in.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  testWidgets('settings shows its menu beside the page on a large window', (
+    tester,
+  ) async {
+    _wide.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    await openSettings(tester);
+    expect(find.byType(SettingsSplitView), findsOneWidget);
+    expect(tester.getSize(find.byType(SettingsScreen)).width, _wide.size.width);
+
+    // The menu's back button closes Settings.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SettingsSplitView),
+        matching: find.byType(BackButton),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SettingsScreen), findsNothing);
+    await unmountShell(tester);
+  });
+
+  testWidgets('settings on a phone keeps one page', (tester) async {
+    _phone.applyTo(tester);
+    await pumpMainShell(tester, nodes: fixtureNodes(), adaptiveLayout: true);
+    await openSettings(tester);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(SettingsSplitView), findsNothing);
+    await unmountShell(tester);
+  });
+
   group('MeshCoreShell', () {
     testWidgets('a large window shows the rail', (tester) async {
       _wide.applyTo(tester);

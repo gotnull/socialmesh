@@ -12328,5 +12328,9 @@
   "messagesPaneOpenFullScreenTitleKeyword": "разговор",
   "messagesPaneOpenFullScreenTitleSuffix": " открыт на весь экран",
   "messagesPaneOpenFullScreenTagline": "Закройте его, чтобы увидеть здесь.",
-  "windowGuardOpenElsewhere": "SocialMesh открыт в другом окне."
+  "windowGuardOpenElsewhere": "SocialMesh открыт в другом окне.",
+  "settingsPaneEmptyTitlePrefix": "Выберите ",
+  "settingsPaneEmptyTitleKeyword": "настройку",
+  "settingsPaneEmptyTitleSuffix": " в списке",
+  "settingsPaneEmptyTagline": "Она откроется здесь, рядом со списком."
 }

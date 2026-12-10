@@ -104,6 +104,8 @@ import 'screens/help_center_screen.dart';
 import '../../core/whats_new/whats_new_sheet.dart';
 import '../../core/widgets/loading_indicator.dart';
 import '../../core/constants.dart';
+import '../../core/layout/adaptive_layout.dart';
+import 'widgets/settings_split_view.dart';
 import '../../providers/reticulum_providers.dart';
 import '../mesh_services/rns_companion_services_screen.dart';
 import '../tak/screens/tak_settings_screen.dart';
@@ -2513,8 +2515,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   @override
   Widget build(BuildContext context) {
     final settingsServiceAsync = ref.watch(settingsServiceProvider);
+    // Settings opens over the shell, outside its layout scope, so it decides
+    // its own layout from the window.
+    final decision = AppFeatureFlags.isAdaptiveLayoutEnabled
+        ? AdaptiveLayout.compute(
+            windowSize: MediaQuery.sizeOf(context),
+            horizontalInsets: MediaQuery.paddingOf(context),
+          )
+        : null;
+    final layout = decision != null && decision.panes == 2 ? decision : null;
 
-    return GestureDetector(
+    final menu = GestureDetector(
       onTap: _dismissKeyboard,
       child: HelpTourController(
         topicId: 'settings_overview',
@@ -2526,6 +2537,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             MediaQuery.textScalerOf(context),
           ),
           title: context.l10n.settingsTitle,
+          // Inside the split view the menu is the first page of its own
+          // navigator, so it has no automatic back button; this one closes
+          // Settings.
+          leading: layout != null
+              ? BackButton(onPressed: () => Navigator.of(context).maybePop())
+              : null,
           actions: [
             IconButton(
               icon: const Icon(Icons.help_outline),
@@ -4019,6 +4036,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
         ),
       ),
     );
+    if (layout == null) return menu;
+    return SettingsSplitView(menuWidth: layout.listPaneWidth!, menu: menu);
   }
 
   void _showHapticIntensityPicker(

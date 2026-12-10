@@ -12328,5 +12328,9 @@
   "messagesPaneOpenFullScreenTitleKeyword": "Unterhaltung",
   "messagesPaneOpenFullScreenTitleSuffix": " ist im Vollbild geöffnet",
   "messagesPaneOpenFullScreenTagline": "Schließen Sie sie, um sie hier zu sehen.",
-  "windowGuardOpenElsewhere": "SocialMesh ist in einem anderen Fenster geöffnet."
+  "windowGuardOpenElsewhere": "SocialMesh ist in einem anderen Fenster geöffnet.",
+  "settingsPaneEmptyTitlePrefix": "Wählen Sie eine ",
+  "settingsPaneEmptyTitleKeyword": "Einstellung",
+  "settingsPaneEmptyTitleSuffix": " aus der Liste",
+  "settingsPaneEmptyTagline": "Sie öffnet sich hier, neben der Liste."
 }

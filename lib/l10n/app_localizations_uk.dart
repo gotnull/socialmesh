@@ -42223,4 +42223,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get windowGuardOpenElsewhere => 'SocialMesh відкрито в іншому вікні.';
+
+  @override
+  String get settingsPaneEmptyTitlePrefix => 'Виберіть ';
+
+  @override
+  String get settingsPaneEmptyTitleKeyword => 'налаштування';
+
+  @override
+  String get settingsPaneEmptyTitleSuffix => ' у списку';
+
+  @override
+  String get settingsPaneEmptyTagline =>
+      'Воно відкриється тут, поруч зі списком.';
 }

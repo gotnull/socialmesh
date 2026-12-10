@@ -69803,6 +69803,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SocialMesh is open in another window.'**
   String get windowGuardOpenElsewhere;
+
+  /// Page column beside the settings menu on wide screens, before a page is opened: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a '**
+  String get settingsPaneEmptyTitlePrefix;
+
+  /// Page column beside the settings menu on wide screens, before a page is opened: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'setting'**
+  String get settingsPaneEmptyTitleKeyword;
+
+  /// Page column beside the settings menu on wide screens, before a page is opened: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' from the list'**
+  String get settingsPaneEmptyTitleSuffix;
+
+  /// Page column beside the settings menu on wide screens, before a page is opened: tagline
+  ///
+  /// In en, this message translates to:
+  /// **'It opens here, beside the list.'**
+  String get settingsPaneEmptyTagline;
 }
 
 class _AppLocalizationsDelegate
