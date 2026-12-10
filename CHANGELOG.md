@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
 - Automations, custom widgets, NodeDex, tasks, incidents and traceroute history stay on the phone when the app cannot open them at start-up, and load again on the next launch. Only a file that is damaged is replaced, and the old copy is kept.
+- The Add Endpoint form scrolls when the keyboard leaves too little room on short screens, so its button can always be reached.
 
 ## [1.90.0] - 2026-12-09
 
