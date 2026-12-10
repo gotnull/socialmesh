@@ -94,7 +94,7 @@ dependencies:
   device_info_plus: ^13.3.0
 
   # In-App Purchases (RevenueCat)
-  purchases_flutter: ^11.0.4
+  purchases_flutter: ^12.1.0
 
   # Animations
   skeletonizer: ^3.0.0
