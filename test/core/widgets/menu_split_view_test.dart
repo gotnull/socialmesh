@@ -126,11 +126,14 @@ void main() {
   testWidgets('the row whose page is open is marked', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
+    final below = tester.getRect(find.text('Display'));
     await _tap(tester, 'Radio');
     expect(
       tester.getSemantics(find.text('Radio').first),
       containsSemantics(isSelected: true),
     );
+    // The mark does not move the rows around it.
+    expect(tester.getRect(find.text('Display')), below);
     expect(
       tester.getSemantics(find.text('Display')),
       containsSemantics(isSelected: false),

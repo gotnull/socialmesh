@@ -258,10 +258,14 @@ class SettingsNavTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.card,
           borderRadius: BorderRadius.circular(AppTheme.radius12),
-          border: open
-              ? Border.all(color: context.accentColor, width: 2)
-              : null,
         ),
+        // Painted over the row so the mark never shifts the rows around it.
+        foregroundDecoration: open
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(AppTheme.radius12),
+                border: Border.all(color: context.accentColor, width: 2),
+              )
+            : null,
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppTheme.radius12),
