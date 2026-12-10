@@ -23,13 +23,14 @@
 // importance-aware eviction (see PetTimelineRepository).
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/logging.dart';
+import '../../../services/storage/database_migration.dart';
+import '../../../services/storage/database_open_diagnostics.dart';
 
 const int petSchemaVersion = 2;
 
@@ -114,12 +115,15 @@ class PetDatabase {
     final path = _dbPathOverride ?? await _defaultPath();
     try {
       _db = await _attemptOpen(path);
-    } catch (e) {
+    } catch (e, stackTrace) {
       AppLogging.storage('PetDatabase: first open failed: $e');
-      if (!await _attemptRecovery(path)) {
-        AppLogging.storage('PetDatabase: recovery failed');
-        rethrow;
-      }
+      _db = await reopenAfterSettingAsideIfUnusable(
+        path: path,
+        open: () => _attemptOpen(path),
+        error: e,
+        stackTrace: stackTrace,
+        onSetAside: () => recordDatabaseSetAside(path),
+      );
     }
   }
 
@@ -231,20 +235,6 @@ class PetDatabase {
       'PetDatabase: downgrade requested v$oldVersion -> v$newVersion '
       '(ignored)',
     );
-  }
-
-  Future<bool> _attemptRecovery(String path) async {
-    try {
-      if (await File(path).exists()) {
-        await File(path).delete();
-        AppLogging.storage('PetDatabase: deleted corrupted file at $path');
-      }
-      _db = await _attemptOpen(path);
-      return true;
-    } catch (e) {
-      AppLogging.storage('PetDatabase: recovery open failed: $e');
-      return false;
-    }
   }
 
   Future<String> _defaultPath() async {

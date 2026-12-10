@@ -120,21 +120,68 @@ Future<void> migratePlaintextToEncrypted({
   AppLogging.storage('DB migration: encrypted $debugName in place');
 }
 
-/// Recovers from an encrypted database at [path] that the current key cannot
-/// open, after [open] has already failed once with [error].
+/// SQLite primary result codes for a file that is damaged (`SQLITE_CORRUPT`)
+/// or is not a database at all (`SQLITE_NOTADB`).
+const int _sqliteCorrupt = 11;
+const int _sqliteNotADatabase = 26;
+
+/// Whether [error] reports the database file itself as unusable: damaged, or
+/// not a database. Anything else, such as a file the platform withholds until
+/// the phone is first unlocked, a lock, a full disk or an upgrade step that
+/// throws, can pass or is a fault in the code, and the file stays readable by
+/// a later open.
+bool isUnusableDatabaseFileError(Object error) {
+  if (error is! DatabaseException) return false;
+  final code = error.getResultCode();
+  if (code == null) return false;
+  // Android and the FFI factory report extended codes; the low byte is the
+  // primary code on every platform.
+  final primary = code & 0xFF;
+  return primary == _sqliteCorrupt || primary == _sqliteNotADatabase;
+}
+
+/// Recovers a database whose open at [path] failed with [error].
 ///
-/// The file outlived its key (secure storage was cleared, or wiped by the
-/// keystore plugin), so no later launch can read it either, and until it
-/// moves every session would run without persistence. [open] is retried once
-/// after [retryDelay] to rule out a passing lock. If that fails too, the file
-/// and its WAL sidecars are renamed to `<name>.unreadable-<millis>` (kept, not
-/// deleted) and [open] creates a fresh database in their place. If the fresh
-/// open fails as well, the fault is not the file: the new files are removed,
-/// the originals are put back, and [error] is rethrown. [onSetAside] runs
-/// only when a fresh database replaced the original.
+/// Only a file SQLite reports as damaged or not a database is replaced, by
+/// [openAfterSettingAsideUnreadable], which keeps the original aside. Any
+/// other failure is rethrown with the file left exactly as it was, because a
+/// later launch can open it: replacing it then would hide the user's data
+/// behind an empty store.
+Future<Database> reopenAfterSettingAsideIfUnusable({
+  required String path,
+  required Future<Database> Function() open,
+  required Object error,
+  required StackTrace stackTrace,
+  required void Function() onSetAside,
+}) async {
+  if (!isUnusableDatabaseFileError(error)) {
+    Error.throwWithStackTrace(error, stackTrace);
+  }
+  return openAfterSettingAsideUnreadable(
+    path: path,
+    open: open,
+    error: error,
+    stackTrace: stackTrace,
+    onSetAside: onSetAside,
+  );
+}
+
+/// Recovers from a database at [path] that cannot be read, after [open] has
+/// already failed once with [error]: an encrypted file the current key
+/// cannot open, or a file SQLite reports as damaged.
 ///
-/// Call only for a file that exists, is non-empty and is not plaintext; a
-/// file the platform withholds fails that header read before reaching here.
+/// No later launch can read such a file either, and until it moves every
+/// session would run without persistence. [open] is retried once after
+/// [retryDelay] to rule out a passing lock. If that fails too, the file and
+/// its journal and WAL sidecars are renamed to `<name>.unreadable-<millis>`
+/// (kept, not deleted) and [open] creates a fresh database in their place. If
+/// the fresh open fails as well, the fault is not the file: the new files are
+/// removed, the originals are put back, and [error] is rethrown. [onSetAside]
+/// runs only when a fresh database replaced the original.
+///
+/// Call only for a file that exists and is non-empty; for an encrypted store,
+/// one that is not plaintext. A file the platform withholds fails that check
+/// before reaching here.
 Future<Database> openAfterSettingAsideUnreadable({
   required String path,
   required Future<Database> Function() open,
@@ -153,7 +200,7 @@ Future<Database> openAfterSettingAsideUnreadable({
   }
 
   final asidePath = '$path.unreadable-${DateTime.now().millisecondsSinceEpoch}';
-  const sidecars = ['', '-wal', '-shm'];
+  const sidecars = ['', '-journal', '-wal', '-shm'];
   final moved = <String>[];
   for (final suffix in sidecars) {
     final file = File('$path$suffix');
@@ -166,8 +213,8 @@ Future<Database> openAfterSettingAsideUnreadable({
   try {
     final db = await open();
     AppLogging.session(
-      'DB recovery: ${_basename(path)} could not be opened with the current '
-      'key; set aside as ${_basename(asidePath)} and started empty',
+      'DB recovery: ${_basename(path)} could not be read; set aside as '
+      '${_basename(asidePath)} and started empty',
     );
     onSetAside();
     return db;

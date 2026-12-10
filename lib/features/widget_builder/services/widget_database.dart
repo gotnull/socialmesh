@@ -15,13 +15,14 @@
 //   - sync_outbox: queued mutations waiting to be pushed to Firestore
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/logging.dart';
+import '../../../services/storage/database_migration.dart';
+import '../../../services/storage/database_open_diagnostics.dart';
 
 /// Schema version for the Widget SQLite database.
 ///
@@ -116,12 +117,15 @@ class WidgetDatabase {
 
     try {
       _db = await _attemptOpen(path);
-    } catch (e) {
+    } catch (e, stackTrace) {
       AppLogging.storage('WidgetDatabase: First open failed: $e');
-      if (!await _attemptRecovery(path)) {
-        AppLogging.storage('WidgetDatabase: Recovery failed');
-        rethrow;
-      }
+      _db = await reopenAfterSettingAsideIfUnusable(
+        path: path,
+        open: () => _attemptOpen(path),
+        error: e,
+        stackTrace: stackTrace,
+        onSetAside: () => recordDatabaseSetAside(path),
+      );
     }
   }
 
@@ -222,31 +226,6 @@ class WidgetDatabase {
       await db.execute('DROP TABLE IF EXISTS $table');
     }
     await _onCreate(db, newVersion);
-  }
-
-  /// Attempt corruption recovery by deleting and recreating.
-  Future<bool> _attemptRecovery(String path) async {
-    AppLogging.storage('WidgetDatabase: Attempting recovery...');
-    try {
-      await _db?.close();
-      _db = null;
-
-      final dbFile = File(path);
-      if (await dbFile.exists()) {
-        await dbFile.delete();
-      }
-      for (final suffix in ['-journal', '-wal', '-shm']) {
-        final f = File('$path$suffix');
-        if (await f.exists()) await f.delete();
-      }
-
-      _db = await _attemptOpen(path);
-      AppLogging.storage('WidgetDatabase: Recovery succeeded');
-      return true;
-    } catch (e) {
-      AppLogging.storage('WidgetDatabase: Recovery failed: $e');
-      return false;
-    }
   }
 
   /// Close the database.

@@ -19,7 +19,6 @@
 library;
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -32,6 +31,8 @@ import '../../../services/protocol/sip/spp_constants.dart';
 import '../../../services/protocol/sip/spp_types.dart';
 import 'incident_mode_store.dart';
 import 'mesh_incident_service.dart';
+import '../../../services/storage/database_migration.dart';
+import '../../../services/storage/database_open_diagnostics.dart';
 
 /// Schema version for the mesh incidents SQLite database.
 ///
@@ -130,11 +131,15 @@ class MeshIncidentDatabaseImpl
     final path = _dbPathOverride ?? await _defaultPath();
     try {
       _db = await _attemptOpen(path);
-    } catch (e) {
+    } catch (e, stackTrace) {
       AppLogging.incidents('MeshIncidentDatabase: First open failed: $e');
-      if (!await _attemptRecovery(path)) {
-        rethrow;
-      }
+      _db = await reopenAfterSettingAsideIfUnusable(
+        path: path,
+        open: () => _attemptOpen(path),
+        error: e,
+        stackTrace: stackTrace,
+        onSetAside: () => recordDatabaseSetAside(path),
+      );
     }
   }
 
@@ -222,23 +227,6 @@ class MeshIncidentDatabaseImpl
     await db.execute('DROP TABLE IF EXISTS mesh_incident_reports');
     await db.execute('DROP TABLE IF EXISTS incident_mode_events');
     await _onCreate(db, newVersion);
-  }
-
-  Future<bool> _attemptRecovery(String path) async {
-    try {
-      final file = File(path);
-      if (await file.exists()) await file.delete();
-      for (final suffix in ['-journal', '-wal', '-shm']) {
-        final journal = File('$path$suffix');
-        if (await journal.exists()) await journal.delete();
-      }
-      _db = await _attemptOpen(path);
-      AppLogging.incidents('MeshIncidentDatabase: recovered via recreate');
-      return true;
-    } catch (e) {
-      AppLogging.incidents('MeshIncidentDatabase: recovery error: $e');
-      return false;
-    }
   }
 
   Future<String> _defaultPath() async {

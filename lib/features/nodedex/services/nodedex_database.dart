@@ -10,7 +10,6 @@
 // Schema version: 15
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:sqflite/sqflite.dart';
 
@@ -18,6 +17,8 @@ import '../../../core/radio_scope.dart';
 import '../../../services/storage/encrypted_database.dart';
 
 import '../../../core/logging.dart';
+import '../../../services/storage/database_migration.dart';
+import '../../../services/storage/database_open_diagnostics.dart';
 
 /// Schema version for the NodeDex SQLite database.
 ///
@@ -265,12 +266,15 @@ class NodeDexDatabase {
 
     try {
       _db = await _attemptOpen(path);
-    } catch (e) {
+    } catch (e, stackTrace) {
       AppLogging.storage('NodeDexDatabase: First open failed: $e');
-      if (!await _attemptRecovery(path)) {
-        AppLogging.storage('NodeDexDatabase: Recovery failed');
-        rethrow;
-      }
+      _db = await reopenAfterSettingAsideIfUnusable(
+        path: path,
+        open: () => _attemptOpen(path),
+        error: e,
+        stackTrace: stackTrace,
+        onSetAside: () => recordDatabaseSetAside(path),
+      );
     }
   }
 
@@ -527,8 +531,9 @@ class NodeDexDatabase {
   ///
   /// Every block must be idempotent: after a downgrade the on-disk schema
   /// is newer than user_version, so re-upgrading re-runs blocks whose
-  /// columns and tables already exist. A throw here fails the open and
-  /// routes into [_attemptRecovery], which deletes the database file.
+  /// columns and tables already exist. A throw here fails the open; the
+  /// file is kept, and NodeDex has no store until a build that upgrades
+  /// cleanly.
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     AppLogging.storage(
       'NodeDexDatabase: Upgrading v$oldVersion -> v$newVersion',
@@ -882,35 +887,6 @@ class NodeDexDatabase {
       'NodeDexDatabase: Downgrade requested v$oldVersion -> v$newVersion '
       '(schema retained)',
     );
-  }
-
-  /// Attempt corruption recovery by deleting and recreating.
-  ///
-  /// Recovery deletes the database file, so it must never be reachable
-  /// from version-change handling: [_onDowngrade] is a no-op and
-  /// [_onUpgrade] is idempotent for that reason.
-  Future<bool> _attemptRecovery(String path) async {
-    AppLogging.storage('NodeDexDatabase: Attempting recovery...');
-    try {
-      await _db?.close();
-      _db = null;
-
-      final dbFile = File(path);
-      if (await dbFile.exists()) {
-        await dbFile.delete();
-      }
-      for (final suffix in ['-journal', '-wal', '-shm']) {
-        final f = File('$path$suffix');
-        if (await f.exists()) await f.delete();
-      }
-
-      _db = await _attemptOpen(path);
-      AppLogging.storage('NodeDexDatabase: Recovery succeeded');
-      return true;
-    } catch (e) {
-      AppLogging.storage('NodeDexDatabase: Recovery failed: $e');
-      return false;
-    }
   }
 
   /// Close the database.

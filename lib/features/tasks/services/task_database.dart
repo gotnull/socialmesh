@@ -12,7 +12,6 @@
 // Spec: TASK_SYSTEM.md (Sprint 007/W3.1), Sprint 008/W4.1.
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -22,6 +21,8 @@ import '../../../core/logging.dart';
 import '../models/task.dart';
 import '../models/task_transition.dart';
 import 'task_conflict_resolver.dart';
+import '../../../services/storage/database_migration.dart';
+import '../../../services/storage/database_open_diagnostics.dart';
 
 /// Schema version for the tasks SQLite database.
 ///
@@ -89,12 +90,15 @@ class TaskDatabase {
 
     try {
       _db = await _attemptOpen(path);
-    } catch (e) {
+    } catch (e, stackTrace) {
       AppLogging.tasks('TaskDatabase: First open failed: $e');
-      if (!await _attemptRecovery(path)) {
-        AppLogging.tasks('TaskDatabase: Recovery failed');
-        rethrow;
-      }
+      _db = await reopenAfterSettingAsideIfUnusable(
+        path: path,
+        open: () => _attemptOpen(path),
+        error: e,
+        stackTrace: stackTrace,
+        onSetAside: () => recordDatabaseSetAside(path),
+      );
     }
   }
 
@@ -201,27 +205,6 @@ class TaskDatabase {
     await db.execute('DROP TABLE IF EXISTS task_transitions');
     await db.execute('DROP TABLE IF EXISTS tasks');
     await _onCreate(db, newVersion);
-  }
-
-  /// Attempt corruption recovery by deleting and recreating the database.
-  Future<bool> _attemptRecovery(String path) async {
-    try {
-      final file = File(path);
-      if (await file.exists()) await file.delete();
-
-      // Also clean up WAL / SHM journal files.
-      for (final suffix in ['-journal', '-wal', '-shm']) {
-        final journal = File('$path$suffix');
-        if (await journal.exists()) await journal.delete();
-      }
-
-      _db = await _attemptOpen(path);
-      AppLogging.tasks('TaskDatabase: recovered via recreate');
-      return true;
-    } catch (e) {
-      AppLogging.tasks('TaskDatabase: recovery error: $e');
-      return false;
-    }
   }
 
   Future<String> _defaultPath() async {

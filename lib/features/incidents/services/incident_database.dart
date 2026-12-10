@@ -12,7 +12,6 @@
 // Spec: INCIDENT_LIFECYCLE.md (Sprint 007).
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -22,6 +21,8 @@ import '../../../core/logging.dart';
 import '../models/incident.dart';
 import '../models/incident_transition.dart';
 import 'incident_conflict_resolver.dart';
+import '../../../services/storage/database_migration.dart';
+import '../../../services/storage/database_open_diagnostics.dart';
 
 /// Schema version for the incidents SQLite database.
 ///
@@ -90,12 +91,15 @@ class IncidentDatabase {
 
     try {
       _db = await _attemptOpen(path);
-    } catch (e) {
+    } catch (e, stackTrace) {
       AppLogging.incidents('IncidentDatabase: First open failed: $e');
-      if (!await _attemptRecovery(path)) {
-        AppLogging.incidents('IncidentDatabase: Recovery failed');
-        rethrow;
-      }
+      _db = await reopenAfterSettingAsideIfUnusable(
+        path: path,
+        open: () => _attemptOpen(path),
+        error: e,
+        stackTrace: stackTrace,
+        onSetAside: () => recordDatabaseSetAside(path),
+      );
     }
   }
 
@@ -236,27 +240,6 @@ class IncidentDatabase {
     await db.execute('DROP TABLE IF EXISTS incident_transitions');
     await db.execute('DROP TABLE IF EXISTS incidents');
     await _onCreate(db, newVersion);
-  }
-
-  /// Attempt corruption recovery by deleting and recreating the database.
-  Future<bool> _attemptRecovery(String path) async {
-    try {
-      final file = File(path);
-      if (await file.exists()) await file.delete();
-
-      // Also clean up WAL / SHM journal files.
-      for (final suffix in ['-journal', '-wal', '-shm']) {
-        final journal = File('$path$suffix');
-        if (await journal.exists()) await journal.delete();
-      }
-
-      _db = await _attemptOpen(path);
-      AppLogging.incidents('IncidentDatabase: recovered via recreate');
-      return true;
-    } catch (e) {
-      AppLogging.incidents('IncidentDatabase: recovery error: $e');
-      return false;
-    }
   }
 
   Future<String> _defaultPath() async {

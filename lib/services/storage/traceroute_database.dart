@@ -11,12 +11,13 @@
 //   - traceroute_hops: individual hops within a traceroute run
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/logging.dart';
 import '../../core/radio_scope.dart';
+import 'database_migration.dart';
+import 'database_open_diagnostics.dart';
 
 /// Schema version for the Traceroute SQLite database.
 ///
@@ -133,12 +134,15 @@ class TracerouteDatabase {
 
     try {
       _db = await _attemptOpen(path);
-    } catch (e) {
+    } catch (e, stackTrace) {
       AppLogging.storage('TracerouteDatabase: First open failed: $e');
-      if (!await _attemptRecovery(path)) {
-        AppLogging.storage('TracerouteDatabase: Recovery failed');
-        rethrow;
-      }
+      _db = await reopenAfterSettingAsideIfUnusable(
+        path: path,
+        open: () => _attemptOpen(path),
+        error: e,
+        stackTrace: stackTrace,
+        onSetAside: () => recordDatabaseSetAside(path),
+      );
     }
   }
 
@@ -312,31 +316,6 @@ class TracerouteDatabase {
       await db.execute('DROP TABLE IF EXISTS $table');
     }
     await _onCreate(db, newVersion);
-  }
-
-  /// Attempt corruption recovery by deleting and recreating.
-  Future<bool> _attemptRecovery(String path) async {
-    AppLogging.storage('TracerouteDatabase: Attempting recovery...');
-    try {
-      await _db?.close();
-      _db = null;
-
-      final dbFile = File(path);
-      if (await dbFile.exists()) {
-        await dbFile.delete();
-      }
-      for (final suffix in ['-journal', '-wal', '-shm']) {
-        final f = File('$path$suffix');
-        if (await f.exists()) await f.delete();
-      }
-
-      _db = await _attemptOpen(path);
-      AppLogging.storage('TracerouteDatabase: Recovery succeeded');
-      return true;
-    } catch (e) {
-      AppLogging.storage('TracerouteDatabase: Recovery failed: $e');
-      return false;
-    }
   }
 
   /// Close the database.
