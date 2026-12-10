@@ -11,7 +11,8 @@ import '../../providers/open_routes_providers.dart';
 import 'node_detail_screen.dart';
 import 'nodes_pane_providers.dart';
 import 'nodes_screen.dart';
-import 'widgets/nodes_pane_empty_state.dart';
+import '../../core/l10n/l10n_extension.dart';
+import '../../core/widgets/no_selection_placeholder.dart';
 
 /// The Nodes tab: the node list alone on phones, and the list beside the
 /// picked node's detail when the shell's layout has two panes
@@ -77,19 +78,18 @@ class _NodesWorkspaceState extends ConsumerState<NodesWorkspace>
 
   Widget _detailPane(int? picked) {
     if (picked == null) {
-      return const NodesPaneEmptyState(openFullScreen: false);
+      return NoSelectionPlaceholder(label: context.l10n.nodesPaneNoSelection);
     }
     final openFullScreen = ref.watch(
       openTaggedRoutesProvider.select(
         (open) => open.containsKey(nodeDetailRouteName(picked)),
       ),
     );
-    if (openFullScreen) {
-      return const NodesPaneEmptyState(openFullScreen: true);
-    }
+    // Nothing to show while the picked node is open full screen on top.
+    if (openFullScreen) return const SizedBox.shrink();
     final node = ref.watch(nodesProvider.select((nodes) => nodes[picked]));
     if (node == null) {
-      return const NodesPaneEmptyState(openFullScreen: false);
+      return NoSelectionPlaceholder(label: context.l10n.nodesPaneNoSelection);
     }
     return NodeDetailScreen(
       key: ValueKey(picked),

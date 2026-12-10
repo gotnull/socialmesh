@@ -41654,67 +41654,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.';
 
   @override
-  String get nodesPaneEmptyTitlePrefix => 'Pick a ';
-
-  @override
-  String get nodesPaneEmptyTitleKeyword => 'node';
-
-  @override
-  String get nodesPaneEmptyTitleSuffix => ' from the list';
-
-  @override
-  String get nodesPaneEmptyTagline => 'Its details open here, beside the list.';
-
-  @override
-  String get nodesPaneOpenFullScreenTitlePrefix => 'This ';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleKeyword => 'node';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleSuffix => ' is open full screen';
-
-  @override
-  String get nodesPaneOpenFullScreenTagline =>
-      'Close it to see its details here.';
-
-  @override
-  String get messagesPaneEmptyTitlePrefix => 'Pick a ';
-
-  @override
-  String get messagesPaneEmptyTitleKeyword => 'conversation';
-
-  @override
-  String get messagesPaneEmptyTitleSuffix => ' from the list';
-
-  @override
-  String get messagesPaneEmptyTagline => 'It opens here, beside the list.';
-
-  @override
-  String get messagesPaneOpenFullScreenTitlePrefix => 'This ';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleKeyword => 'conversation';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleSuffix => ' is open full screen';
-
-  @override
-  String get messagesPaneOpenFullScreenTagline => 'Close it to see it here.';
-
-  @override
   String get windowGuardOpenElsewhere =>
       'SocialMesh is open in another window.';
 
   @override
-  String get settingsPaneEmptyTitlePrefix => 'Pick a ';
+  String get nodesPaneNoSelection => 'No node selected';
 
   @override
-  String get settingsPaneEmptyTitleKeyword => 'setting';
+  String get messagesPaneNoSelection => 'No conversation selected';
 
   @override
-  String get settingsPaneEmptyTitleSuffix => ' from the list';
-
-  @override
-  String get settingsPaneEmptyTagline => 'It opens here, beside the list.';
+  String get settingsPaneNoSelection => 'No setting selected';
 }

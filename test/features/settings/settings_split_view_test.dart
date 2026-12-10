@@ -97,6 +97,19 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('the placeholder text sits on a Material surface', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(
+      find.ancestor(
+        of: find.text('No setting selected'),
+        matching: find.byType(Material),
+      ),
+      findsWidgets,
+    );
+  });
+
   testWidgets('a page opened from the menu shows beside it', (tester) async {
     await _pump(tester);
     await _tap(tester, 'Radio');
@@ -113,7 +126,7 @@ void main() {
 
     await _tap(tester, 'close Display');
     expect(find.text('open from Radio'), findsNothing);
-    expect(find.text('setting'), findsOneWidget);
+    expect(find.text('No setting selected'), findsOneWidget);
   });
 
   testWidgets('a page opened from a page stacks in the column', (tester) async {

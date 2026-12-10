@@ -9,7 +9,8 @@ import '../../providers/open_routes_providers.dart';
 import 'messages_container_screen.dart';
 import 'messages_pane.dart';
 import 'messaging_screen.dart';
-import 'widgets/messages_pane_empty_state.dart';
+import '../../core/l10n/l10n_extension.dart';
+import '../../core/widgets/no_selection_placeholder.dart';
 
 /// The Messages tab: the conversation lists alone on phones, and the lists
 /// beside the picked conversation when the shell's layout has two panes
@@ -83,16 +84,18 @@ class _MessagesWorkspaceState extends ConsumerState<MessagesWorkspace>
 
   Widget _detailPane(MessagesPaneSelection? picked) {
     if (picked == null) {
-      return const MessagesPaneEmptyState(openFullScreen: false);
+      return NoSelectionPlaceholder(
+        label: context.l10n.messagesPaneNoSelection,
+      );
     }
     final openFullScreen = ref.watch(
       openTaggedRoutesProvider.select(
         (open) => open.containsKey(picked.routeTag),
       ),
     );
-    if (openFullScreen) {
-      return const MessagesPaneEmptyState(openFullScreen: true);
-    }
+    // Nothing to show while the picked conversation is open full screen on
+    // top.
+    if (openFullScreen) return const SizedBox.shrink();
     return ChatScreen(
       key: ValueKey(picked.routeTag),
       type: picked.type,

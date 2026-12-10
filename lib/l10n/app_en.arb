@@ -53447,88 +53447,20 @@
   "@settingsClearAllDataCloudFailed": {
     "description": "Error snackbar after Clear All Data when local data was cleared but the NodeDex cloud copy could not be deleted"
   },
-  "nodesPaneEmptyTitlePrefix": "Pick a ",
-  "@nodesPaneEmptyTitlePrefix": {
-    "description": "Detail pane beside the node list on wide screens, before a node is picked: text before the highlighted word"
-  },
-  "nodesPaneEmptyTitleKeyword": "node",
-  "@nodesPaneEmptyTitleKeyword": {
-    "description": "Detail pane beside the node list, before a node is picked: highlighted word"
-  },
-  "nodesPaneEmptyTitleSuffix": " from the list",
-  "@nodesPaneEmptyTitleSuffix": {
-    "description": "Detail pane beside the node list, before a node is picked: text after the highlighted word"
-  },
-  "nodesPaneEmptyTagline": "Its details open here, beside the list.",
-  "@nodesPaneEmptyTagline": {
-    "description": "Detail pane beside the node list, before a node is picked: tagline"
-  },
-  "nodesPaneOpenFullScreenTitlePrefix": "This ",
-  "@nodesPaneOpenFullScreenTitlePrefix": {
-    "description": "Detail pane beside the node list while the picked node is open full screen on top: text before the highlighted word"
-  },
-  "nodesPaneOpenFullScreenTitleKeyword": "node",
-  "@nodesPaneOpenFullScreenTitleKeyword": {
-    "description": "Detail pane while the picked node is open full screen: highlighted word"
-  },
-  "nodesPaneOpenFullScreenTitleSuffix": " is open full screen",
-  "@nodesPaneOpenFullScreenTitleSuffix": {
-    "description": "Detail pane while the picked node is open full screen: text after the highlighted word"
-  },
-  "nodesPaneOpenFullScreenTagline": "Close it to see its details here.",
-  "@nodesPaneOpenFullScreenTagline": {
-    "description": "Detail pane while the picked node is open full screen: tagline"
-  },
-  "messagesPaneEmptyTitlePrefix": "Pick a ",
-  "@messagesPaneEmptyTitlePrefix": {
-    "description": "Detail pane beside the conversation list on wide screens, before a conversation is picked: text before the highlighted word"
-  },
-  "messagesPaneEmptyTitleKeyword": "conversation",
-  "@messagesPaneEmptyTitleKeyword": {
-    "description": "Detail pane beside the conversation list, before a conversation is picked: highlighted word"
-  },
-  "messagesPaneEmptyTitleSuffix": " from the list",
-  "@messagesPaneEmptyTitleSuffix": {
-    "description": "Detail pane beside the conversation list, before a conversation is picked: text after the highlighted word"
-  },
-  "messagesPaneEmptyTagline": "It opens here, beside the list.",
-  "@messagesPaneEmptyTagline": {
-    "description": "Detail pane beside the conversation list, before a conversation is picked: tagline"
-  },
-  "messagesPaneOpenFullScreenTitlePrefix": "This ",
-  "@messagesPaneOpenFullScreenTitlePrefix": {
-    "description": "Detail pane beside the conversation list while the picked conversation is open full screen on top: text before the highlighted word"
-  },
-  "messagesPaneOpenFullScreenTitleKeyword": "conversation",
-  "@messagesPaneOpenFullScreenTitleKeyword": {
-    "description": "Detail pane while the picked conversation is open full screen: highlighted word"
-  },
-  "messagesPaneOpenFullScreenTitleSuffix": " is open full screen",
-  "@messagesPaneOpenFullScreenTitleSuffix": {
-    "description": "Detail pane while the picked conversation is open full screen: text after the highlighted word"
-  },
-  "messagesPaneOpenFullScreenTagline": "Close it to see it here.",
-  "@messagesPaneOpenFullScreenTagline": {
-    "description": "Detail pane while the picked conversation is open full screen: tagline"
-  },
   "windowGuardOpenElsewhere": "SocialMesh is open in another window.",
   "@windowGuardOpenElsewhere": {
     "description": "Shown in a second app window on iPad or iPhone Duo; the app runs in one window at a time"
   },
-  "settingsPaneEmptyTitlePrefix": "Pick a ",
-  "@settingsPaneEmptyTitlePrefix": {
-    "description": "Page column beside the settings menu on wide screens, before a page is opened: text before the highlighted word"
+  "nodesPaneNoSelection": "No node selected",
+  "@nodesPaneNoSelection": {
+    "description": "Detail pane beside the node list on wide screens while no node is selected"
   },
-  "settingsPaneEmptyTitleKeyword": "setting",
-  "@settingsPaneEmptyTitleKeyword": {
-    "description": "Page column beside the settings menu on wide screens, before a page is opened: highlighted word"
+  "messagesPaneNoSelection": "No conversation selected",
+  "@messagesPaneNoSelection": {
+    "description": "Detail pane beside the conversation list on wide screens while no conversation is selected"
   },
-  "settingsPaneEmptyTitleSuffix": " from the list",
-  "@settingsPaneEmptyTitleSuffix": {
-    "description": "Page column beside the settings menu on wide screens, before a page is opened: text after the highlighted word"
-  },
-  "settingsPaneEmptyTagline": "It opens here, beside the list.",
-  "@settingsPaneEmptyTagline": {
-    "description": "Page column beside the settings menu on wide screens, before a page is opened: tagline"
+  "settingsPaneNoSelection": "No setting selected",
+  "@settingsPaneNoSelection": {
+    "description": "Page column beside the settings menu on wide screens while no page is open"
   }
 }

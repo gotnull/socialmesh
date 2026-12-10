@@ -41380,69 +41380,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'I dati su questo dispositivo sono stati cancellati, ma non è stato possibile eliminare la copia cloud di NodeDex. Riprova da Impostazioni, Account.';
 
   @override
-  String get nodesPaneEmptyTitlePrefix => 'Scegli un ';
-
-  @override
-  String get nodesPaneEmptyTitleKeyword => 'nodo';
-
-  @override
-  String get nodesPaneEmptyTitleSuffix => ' dall\'elenco';
-
-  @override
-  String get nodesPaneEmptyTagline =>
-      'I suoi dettagli si aprono qui, accanto all\'elenco.';
-
-  @override
-  String get nodesPaneOpenFullScreenTitlePrefix => 'Questo ';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleKeyword => 'nodo';
-
-  @override
-  String get nodesPaneOpenFullScreenTitleSuffix => ' è aperto a schermo intero';
-
-  @override
-  String get nodesPaneOpenFullScreenTagline =>
-      'Chiudilo per vederne i dettagli qui.';
-
-  @override
-  String get messagesPaneEmptyTitlePrefix => 'Scegli una ';
-
-  @override
-  String get messagesPaneEmptyTitleKeyword => 'conversazione';
-
-  @override
-  String get messagesPaneEmptyTitleSuffix => ' dall\'elenco';
-
-  @override
-  String get messagesPaneEmptyTagline => 'Si apre qui, accanto all\'elenco.';
-
-  @override
-  String get messagesPaneOpenFullScreenTitlePrefix => 'Questa ';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleKeyword => 'conversazione';
-
-  @override
-  String get messagesPaneOpenFullScreenTitleSuffix =>
-      ' è aperta a schermo intero';
-
-  @override
-  String get messagesPaneOpenFullScreenTagline => 'Chiudila per vederla qui.';
-
-  @override
   String get windowGuardOpenElsewhere =>
       'SocialMesh è aperto in un\'altra finestra.';
 
   @override
-  String get settingsPaneEmptyTitlePrefix => 'Scegli un\'';
+  String get nodesPaneNoSelection => 'Nessun nodo selezionato';
 
   @override
-  String get settingsPaneEmptyTitleKeyword => 'impostazione';
+  String get messagesPaneNoSelection => 'Nessuna conversazione selezionata';
 
   @override
-  String get settingsPaneEmptyTitleSuffix => ' dall\'elenco';
-
-  @override
-  String get settingsPaneEmptyTagline => 'Si apre qui, accanto all\'elenco.';
+  String get settingsPaneNoSelection => 'Nessuna impostazione selezionata';
 }

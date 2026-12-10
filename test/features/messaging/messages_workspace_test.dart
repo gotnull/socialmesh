@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/messaging/messages_pane.dart';
 import 'package:socialmesh/features/messaging/messaging_screen.dart';
-import 'package:socialmesh/features/messaging/widgets/messages_pane_empty_state.dart';
 import 'package:socialmesh/models/mesh_models.dart';
 import 'package:socialmesh/providers/app_providers.dart';
 
@@ -112,12 +111,7 @@ void main() {
     tester,
   ) async {
     await _pumpWide(tester);
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is MessagesPaneEmptyState && !w.openFullScreen,
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('No conversation selected'), findsOneWidget);
     await _pick(tester, _channel);
     expect(tester.widget<ChatScreen>(_chatFor(_channel)).inPane, isTrue);
     expect(_fullScreen(tester, _channel), isEmpty);

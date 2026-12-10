@@ -13,8 +13,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/theme.dart';
-import '../../../core/widgets/animated_empty_state.dart';
+import '../../../core/widgets/no_selection_placeholder.dart';
 
 class SettingsSplitView extends StatefulWidget {
   const SettingsSplitView({
@@ -58,7 +57,9 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
             key: _pageColumn,
             onGenerateInitialRoutes: (_, _) => [
               MaterialPageRoute<void>(
-                builder: (_) => const _SettingsPaneEmptyState(),
+                builder: (context) => NoSelectionPlaceholder(
+                  label: context.l10n.settingsPaneNoSelection,
+                ),
               ),
             ],
           ),
@@ -102,32 +103,4 @@ class _ForwardingNavigatorState extends NavigatorState {
     String routeName, {
     Object? arguments,
   }) => _root.pushNamed<T>(routeName, arguments: arguments);
-}
-
-class _SettingsPaneEmptyState extends StatelessWidget {
-  const _SettingsPaneEmptyState();
-
-  static const _icons = [
-    Icons.settings_outlined,
-    Icons.tune,
-    Icons.radio_outlined,
-    Icons.palette_outlined,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return ColoredBox(
-      color: context.background,
-      child: AnimatedEmptyState(
-        config: AnimatedEmptyStateConfig(
-          icons: _icons,
-          taglines: [l10n.settingsPaneEmptyTagline],
-          titlePrefix: l10n.settingsPaneEmptyTitlePrefix,
-          titleKeyword: l10n.settingsPaneEmptyTitleKeyword,
-          titleSuffix: l10n.settingsPaneEmptyTitleSuffix,
-        ),
-      ),
-    );
-  }
 }
