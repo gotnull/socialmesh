@@ -97,6 +97,20 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('the menu stays visible to accessibility beside the page', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+    expect(find.bySemanticsLabel('Radio'), findsOneWidget);
+    expect(find.bySemanticsLabel('No setting selected'), findsOneWidget);
+
+    await _tap(tester, 'Radio');
+    expect(find.bySemanticsLabel('Display'), findsOneWidget);
+    expect(find.bySemanticsLabel('open from Radio'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('the placeholder text sits on a Material surface', (
     tester,
   ) async {

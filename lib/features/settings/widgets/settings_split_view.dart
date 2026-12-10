@@ -41,27 +41,36 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
       children: [
         SizedBox(
           width: widget.menuWidth,
-          child: _ForwardingNavigator(
-            pageColumn: _pageColumn,
-            pages: [
-              MaterialPage<void>(
-                key: const ValueKey('settings-menu'),
-                child: widget.menu,
-              ),
-            ],
+          // Each column is its own semantics container: a page route's
+          // barrier hides from accessibility everything painted before it in
+          // its container, which would otherwise include the menu.
+          child: Semantics(
+            container: true,
+            child: _ForwardingNavigator(
+              pageColumn: _pageColumn,
+              pages: [
+                MaterialPage<void>(
+                  key: const ValueKey('settings-menu'),
+                  child: widget.menu,
+                ),
+              ],
+            ),
           ),
         ),
         const VerticalDivider(width: 1, thickness: 1),
         Expanded(
-          child: Navigator(
-            key: _pageColumn,
-            onGenerateInitialRoutes: (_, _) => [
-              MaterialPageRoute<void>(
-                builder: (context) => NoSelectionPlaceholder(
-                  label: context.l10n.settingsPaneNoSelection,
+          child: Semantics(
+            container: true,
+            child: Navigator(
+              key: _pageColumn,
+              onGenerateInitialRoutes: (_, _) => [
+                MaterialPageRoute<void>(
+                  builder: (context) => NoSelectionPlaceholder(
+                    label: context.l10n.settingsPaneNoSelection,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
