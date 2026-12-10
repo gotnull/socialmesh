@@ -194,8 +194,7 @@ void main() {
       greaterThan(AdaptiveLayout.listPreferredWidth),
     );
 
-    // The menu's back button (the first; the open page has its own)
-    // closes Settings.
+    // The menu's back button closes Settings.
     await tester.tap(
       find
           .descendant(

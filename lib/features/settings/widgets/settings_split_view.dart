@@ -62,15 +62,9 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
         Expanded(
           child: Semantics(
             container: true,
-            child: Navigator(
+            child: _PageColumnNavigator(
               key: _pageColumn,
-              onGenerateInitialRoutes: (_, _) => [
-                MaterialPageRoute<void>(
-                  builder: (context) => NoSelectionPlaceholder(
-                    label: context.l10n.settingsPaneNoSelection,
-                  ),
-                ),
-              ],
+              onGenerateInitialRoutes: (_, _) => [_placeholderRoute()],
             ),
           ),
         ),
@@ -104,9 +98,9 @@ class _ForwardingNavigatorState extends NavigatorState {
   Future<T?> push<T extends Object?>(Route<T> route) {
     final column = (widget as _ForwardingNavigator).pageColumn.currentState;
     if (route is PageRoute<T> && !route.fullscreenDialog && column != null) {
-      // Keep the placeholder underneath, so a page that closes itself
-      // returns the column to it rather than emptying the column.
-      return column.pushAndRemoveUntil<T>(route, (r) => r.isFirst);
+      // The page becomes the column's only route, so it has no back button,
+      // as the first page of a split view's secondary column has none.
+      return column.pushAndRemoveUntil<T>(route, (_) => false);
     }
     return _outer.push<T>(route);
   }
@@ -126,4 +120,30 @@ class _ForwardingNavigatorState extends NavigatorState {
   @override
   Future<bool> maybePop<T extends Object?>([T? result]) =>
       _outer.maybePop<T>(result);
+}
+
+Route<void> _placeholderRoute() => MaterialPageRoute<void>(
+  builder: (context) =>
+      NoSelectionPlaceholder(label: context.l10n.settingsPaneNoSelection),
+);
+
+class _PageColumnNavigator extends Navigator {
+  const _PageColumnNavigator({super.key, super.onGenerateInitialRoutes});
+
+  @override
+  NavigatorState createState() => _PageColumnNavigatorState();
+}
+
+class _PageColumnNavigatorState extends NavigatorState {
+  // A page opened from the menu is the column's only route. When it closes
+  // itself (after saving, for example) the placeholder takes its place
+  // rather than leaving the column empty.
+  @override
+  void pop<T extends Object?>([T? result]) {
+    if (canPop()) {
+      super.pop<T>(result);
+      return;
+    }
+    pushReplacement<void, T>(_placeholderRoute(), result: result);
+  }
 }

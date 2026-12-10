@@ -133,6 +133,8 @@ void main() {
     await _pump(tester);
     await _tap(tester, 'Radio');
     expect(_rectOf(tester, 'open from Radio').left, greaterThan(_menuWidth));
+    // The first page in the column has no back button, as in split views.
+    expect(find.byType(BackButton), findsNothing);
     expect(_rectOf(tester, 'Display').right, lessThanOrEqualTo(_menuWidth));
   });
 
