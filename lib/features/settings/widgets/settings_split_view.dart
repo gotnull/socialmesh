@@ -8,7 +8,8 @@
 // a split view: the menu sits in a navigator that forwards page routes to the
 // column (UIKit does the same through showDetailViewController). Pages opened
 // from inside a page stack up in the column. Sheets, dialogs and named routes
-// opened from the menu still cover the whole window.
+// opened from the menu still cover the whole window, and back or close
+// actions from the menu go to the navigator that holds Settings.
 
 import 'package:flutter/material.dart';
 
@@ -94,7 +95,10 @@ class _ForwardingNavigator extends Navigator {
 }
 
 class _ForwardingNavigatorState extends NavigatorState {
-  NavigatorState get _root => Navigator.of(context, rootNavigator: true);
+  // The navigator that holds the Settings route. Navigator.of(context) would
+  // return this state itself.
+  NavigatorState get _outer =>
+      context.findAncestorStateOfType<NavigatorState>()!;
 
   @override
   Future<T?> push<T extends Object?>(Route<T> route) {
@@ -104,12 +108,22 @@ class _ForwardingNavigatorState extends NavigatorState {
       // returns the column to it rather than emptying the column.
       return column.pushAndRemoveUntil<T>(route, (r) => r.isFirst);
     }
-    return _root.push<T>(route);
+    return _outer.push<T>(route);
   }
 
   @override
   Future<T?> pushNamed<T extends Object?>(
     String routeName, {
     Object? arguments,
-  }) => _root.pushNamed<T>(routeName, arguments: arguments);
+  }) => _outer.pushNamed<T>(routeName, arguments: arguments);
+
+  // The menu is the only page here, so a pop from the menu's context (its
+  // back button, or closing a sheet it opened) belongs to the outer
+  // navigator.
+  @override
+  void pop<T extends Object?>([T? result]) => _outer.pop<T>(result);
+
+  @override
+  Future<bool> maybePop<T extends Object?>([T? result]) =>
+      _outer.maybePop<T>(result);
 }

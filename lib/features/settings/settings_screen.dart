@@ -118,7 +118,7 @@ import 'watch_companion_settings_screen.dart';
 import '../map/offline_tiles/offline_storage_location_notifier.dart';
 import '../map/offline_tiles/offline_storage_picker.dart';
 
-class SettingsScreen extends ConsumerStatefulWidget {
+class SettingsScreen extends StatelessWidget {
   /// Optional search query to pre-fill on open, allowing callers to
   /// deep-link directly to a specific setting (e.g. "phone location").
   final String? initialSearchQuery;
@@ -126,11 +126,43 @@ class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key, this.initialSearchQuery});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context) {
+    // Settings opens over the shell, outside its layout scope, so it decides
+    // its own layout from the window.
+    final decision = AppFeatureFlags.isAdaptiveLayoutEnabled
+        ? AdaptiveLayout.compute(
+            windowSize: MediaQuery.sizeOf(context),
+            horizontalInsets: MediaQuery.paddingOf(context),
+          )
+        : null;
+    if (decision == null || decision.panes != 2) {
+      return _SettingsMenu(initialSearchQuery: initialSearchQuery);
+    }
+    return SettingsSplitView(
+      menuWidth: decision.listPaneWidth!,
+      menu: _SettingsMenu(
+        initialSearchQuery: initialSearchQuery,
+        inSplitView: true,
+      ),
+    );
+  }
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen>
-    with LifecycleSafeMixin<SettingsScreen> {
+// The settings menu. In the split view it is the first page of the menu
+// column's navigator, so the pages it opens from its own context go to the
+// page column.
+class _SettingsMenu extends ConsumerStatefulWidget {
+  const _SettingsMenu({this.initialSearchQuery, this.inSplitView = false});
+
+  final String? initialSearchQuery;
+  final bool inSplitView;
+
+  @override
+  ConsumerState<_SettingsMenu> createState() => _SettingsMenuState();
+}
+
+class _SettingsMenuState extends ConsumerState<_SettingsMenu>
+    with LifecycleSafeMixin<_SettingsMenu> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -2515,17 +2547,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   @override
   Widget build(BuildContext context) {
     final settingsServiceAsync = ref.watch(settingsServiceProvider);
-    // Settings opens over the shell, outside its layout scope, so it decides
-    // its own layout from the window.
-    final decision = AppFeatureFlags.isAdaptiveLayoutEnabled
-        ? AdaptiveLayout.compute(
-            windowSize: MediaQuery.sizeOf(context),
-            horizontalInsets: MediaQuery.paddingOf(context),
-          )
-        : null;
-    final layout = decision != null && decision.panes == 2 ? decision : null;
 
-    final menu = GestureDetector(
+    return GestureDetector(
       onTap: _dismissKeyboard,
       child: HelpTourController(
         topicId: 'settings_overview',
@@ -2540,9 +2563,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           // Inside the split view the menu is the first page of its own
           // navigator, so it has no automatic back button; this one closes
           // Settings.
-          leading: layout != null
-              ? BackButton(onPressed: () => Navigator.of(context).maybePop())
-              : null,
+          leading: widget.inSplitView ? const BackButton() : null,
           actions: [
             IconButton(
               icon: const Icon(Icons.help_outline),
@@ -4036,8 +4057,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
         ),
       ),
     );
-    if (layout == null) return menu;
-    return SettingsSplitView(menuWidth: layout.listPaneWidth!, menu: menu);
   }
 
   void _showHapticIntensityPicker(

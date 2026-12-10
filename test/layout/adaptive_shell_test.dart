@@ -8,6 +8,7 @@ import 'package:socialmesh/core/widgets/countdown_banner.dart';
 import 'package:socialmesh/features/meshcore/widgets/meshcore_shell_nav_bar_item.dart';
 import 'package:socialmesh/features/navigation/widgets/nav_bar_item.dart';
 import 'package:socialmesh/features/nodes/nodes_screen.dart';
+import 'package:socialmesh/features/settings/privacy_settings_screen.dart';
 import 'package:socialmesh/features/settings/settings_screen.dart';
 import 'package:socialmesh/features/settings/widgets/settings_split_view.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
@@ -182,12 +183,26 @@ void main() {
     expect(find.byType(SettingsSplitView), findsOneWidget);
     expect(tester.getSize(find.byType(SettingsScreen)).width, _wide.size.width);
 
-    // The menu's back button closes Settings.
+    // A menu row opens its page in the page column, beside the menu.
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.text(l10n.settingsTilePrivacyTitle).first);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(
+      tester.getRect(find.byType(PrivacySettingsScreen)).left,
+      greaterThan(AdaptiveLayout.listPreferredWidth),
+    );
+
+    // The menu's back button (the first; the open page has its own)
+    // closes Settings.
     await tester.tap(
-      find.descendant(
-        of: find.byType(SettingsSplitView),
-        matching: find.byType(BackButton),
-      ),
+      find
+          .descendant(
+            of: find.byType(SettingsSplitView),
+            matching: find.byType(BackButton),
+          )
+          .first,
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

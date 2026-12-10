@@ -55,9 +55,14 @@ class _Menu extends StatelessWidget {
           ),
         ListTile(
           title: const Text('Sheet'),
+          // As in the settings menu: the sheet's own button closes it
+          // through the menu's context.
           onTap: () => AppBottomSheet.show<void>(
             context: context,
-            child: const Text('sheet'),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('close sheet'),
+            ),
           ),
         ),
         ListTile(
@@ -161,6 +166,10 @@ void main() {
     await _tap(tester, 'Sheet');
     final sheet = tester.getRect(find.byType(AppBottomSheet));
     expect(sheet.width, greaterThan(_menuWidth));
+
+    await _tap(tester, 'close sheet');
+    expect(find.byType(AppBottomSheet), findsNothing);
+    expect(find.text('Display'), findsOneWidget);
   });
 
   testWidgets('a named route from the menu covers the window', (tester) async {
