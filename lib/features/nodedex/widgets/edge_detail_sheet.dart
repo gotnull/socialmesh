@@ -30,6 +30,7 @@ import '../../../core/logging.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../models/mesh_models.dart';
+import '../../../models/presence_confidence.dart';
 import '../../../providers/app_providers.dart';
 import '../models/nodedex_entry.dart';
 import '../providers/nodedex_providers.dart';
@@ -291,7 +292,10 @@ class EdgeDetailSheet extends ConsumerWidget {
               nodeNum: fromNodeNum,
               name: fromName,
               trait: fromTrait,
-              isOnline: fromNode != null,
+              isOnline: PresenceCalculator.isOnline(
+                fromNode?.lastHeard,
+                now: DateTime.now(),
+              ),
               onTap: onOpenNodeDetail != null
                   ? () {
                       Navigator.of(context).pop();
@@ -340,7 +344,10 @@ class EdgeDetailSheet extends ConsumerWidget {
               nodeNum: toNodeNum,
               name: toName,
               trait: toTrait,
-              isOnline: toNode != null,
+              isOnline: PresenceCalculator.isOnline(
+                toNode?.lastHeard,
+                now: DateTime.now(),
+              ),
               onTap: onOpenNodeDetail != null
                   ? () {
                       Navigator.of(context).pop();
