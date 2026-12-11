@@ -72,6 +72,17 @@ class _Menu extends StatelessWidget {
           title: const Text('Named'),
           onTap: () => Navigator.pushNamed(context, '/named'),
         ),
+        // A row with its own layout, as the premium and profile rows have.
+        SettingsRowCard(
+          id: 'Custom',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const _Page('Custom')),
+          ),
+          child: const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('Custom row'),
+          ),
+        ),
       ],
     ),
   );
@@ -155,6 +166,23 @@ void main() {
     await _tap(tester, 'close Radio');
     expect(
       tester.getSemantics(find.text('Radio').first),
+      containsSemantics(isSelected: false),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('a row with its own layout is marked like the others', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+    await _tap(tester, 'Custom row');
+    expect(
+      tester.getSemantics(find.text('Custom row')),
+      containsSemantics(isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Radio')),
       containsSemantics(isSelected: false),
     );
     semantics.dispose();

@@ -247,9 +247,74 @@ class SettingsNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // In a menu beside its page (iPad), the row whose page is open is marked
-    // as the picked card in a list is.
-    final open = MenuSplitView.isOpen(context, title);
+    return SettingsRowCard(
+      id: title,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(icon, color: iconColor ?? context.textSecondary),
+            const SizedBox(width: AppTheme.spacing16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: titleColor ?? context.textPrimary,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: AppTheme.spacing2),
+                    Text(
+                      subtitle!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: subtitleColor ?? context.textTertiary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null)
+              trailing!
+            else if (onTap != null)
+              Icon(Icons.chevron_right, color: context.textTertiary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The card a Settings menu row sits in. In a menu beside its page (iPad),
+/// the row whose page is open is marked as the picked card in a list is:
+/// an accent outline painted over the row, so the rows around it never
+/// shift, and selected for VoiceOver. [id] names the row to the menu
+/// split view; a tap that opens a sheet or dialog rather than a page
+/// leaves it unmarked.
+class SettingsRowCard extends StatelessWidget {
+  const SettingsRowCard({
+    super.key,
+    required this.id,
+    required this.onTap,
+    required this.child,
+    this.border,
+  });
+
+  final Object id;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  /// The card's resting border, if it has one.
+  final BoxBorder? border;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = MenuSplitView.isOpen(context, id);
     final tap = onTap;
     return Semantics(
       selected: open,
@@ -258,8 +323,8 @@ class SettingsNavTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.card,
           borderRadius: BorderRadius.circular(AppTheme.radius12),
+          border: border,
         ),
-        // Painted over the row so the mark never shifts the rows around it.
         foregroundDecoration: open
             ? BoxDecoration(
                 borderRadius: BorderRadius.circular(AppTheme.radius12),
@@ -274,48 +339,11 @@ class SettingsNavTile extends StatelessWidget {
             onTap: tap == null
                 ? null
                 : () {
-                    MenuSplitView.rowTapped(context, title);
+                    MenuSplitView.rowTapped(context, id);
                     tap();
                   },
             borderRadius: BorderRadius.circular(AppTheme.radius12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(icon, color: iconColor ?? context.textSecondary),
-                  const SizedBox(width: AppTheme.spacing16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: titleColor ?? context.textPrimary,
-                              ),
-                        ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: AppTheme.spacing2),
-                          Text(
-                            subtitle!,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: subtitleColor ?? context.textTertiary,
-                                ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (trailing != null)
-                    trailing!
-                  else if (onTap != null)
-                    Icon(Icons.chevron_right, color: context.textTertiary),
-                ],
-              ),
-            ),
+            child: child,
           ),
         ),
       ),

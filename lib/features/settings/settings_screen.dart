@@ -4663,105 +4663,86 @@ class _PremiumFeatureTile extends ConsumerWidget {
     // When upsell is enabled, non-owned features should look explorable (not locked)
     final isExplorable = hasFeature || upsellEnabled;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      decoration: BoxDecoration(
-        color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTheme.radius12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  color: isExplorable
-                      ? (iconColor ?? accentColor)
-                      : context.textTertiary,
-                ),
-                SizedBox(width: AppTheme.spacing16),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: context.bodySecondaryStyle!.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: isExplorable
-                          ? context.textPrimary
-                          : context.textSecondary,
-                    ),
-                  ),
-                ),
-                // Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: hasFeature
-                        ? accentColor.withValues(alpha: 0.2)
-                        : upsellEnabled
-                        ? AppTheme.warningYellow.withValues(alpha: 0.2)
-                        : context.textTertiary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(AppTheme.radius12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!hasFeature && !upsellEnabled) ...[
-                        // Show locked badge when upsell is disabled (not owned)
-                        Icon(Icons.lock, size: 12, color: context.textTertiary),
-                        SizedBox(width: AppTheme.spacing4),
-                        Text(
-                          priceLabel ?? context.l10n.settingsPremiumBadgeLocked,
-                          style: context.captionStyle!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: context.textTertiary,
-                          ),
-                        ),
-                      ] else if (!hasFeature && upsellEnabled) ...[
-                        // Show "TRY IT" badge when upsell is enabled but not owned
-                        Icon(
-                          Icons.star,
-                          size: 12,
-                          color: AppTheme.warningYellow,
-                        ),
-                        SizedBox(width: AppTheme.spacing4),
-                        Text(
-                          context.l10n.settingsPremiumBadgeTry,
-                          style: context.captionStyle!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.warningYellow,
-                          ),
-                        ),
-                      ] else ...[
-                        // Show OWNED badge when user has the feature
-                        Text(
-                          context.l10n.settingsPremiumBadgeOwned,
-                          style: context.captionStyle!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: accentColor,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                SizedBox(width: AppTheme.spacing8),
-                Icon(
-                  Icons.chevron_right,
-                  color: isExplorable ? accentColor : context.textTertiary,
-                ),
-              ],
+    return SettingsRowCard(
+      id: title,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: isExplorable
+                  ? (iconColor ?? accentColor)
+                  : context.textTertiary,
             ),
-          ),
+            SizedBox(width: AppTheme.spacing16),
+            Expanded(
+              child: Text(
+                title,
+                style: context.bodySecondaryStyle!.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: isExplorable
+                      ? context.textPrimary
+                      : context.textSecondary,
+                ),
+              ),
+            ),
+            // Badge
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: hasFeature
+                    ? accentColor.withValues(alpha: 0.2)
+                    : upsellEnabled
+                    ? AppTheme.warningYellow.withValues(alpha: 0.2)
+                    : context.textTertiary.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppTheme.radius12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!hasFeature && !upsellEnabled) ...[
+                    // Show locked badge when upsell is disabled (not owned)
+                    Icon(Icons.lock, size: 12, color: context.textTertiary),
+                    SizedBox(width: AppTheme.spacing4),
+                    Text(
+                      priceLabel ?? context.l10n.settingsPremiumBadgeLocked,
+                      style: context.captionStyle!.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: context.textTertiary,
+                      ),
+                    ),
+                  ] else if (!hasFeature && upsellEnabled) ...[
+                    // Show "TRY IT" badge when upsell is enabled but not owned
+                    Icon(Icons.star, size: 12, color: AppTheme.warningYellow),
+                    SizedBox(width: AppTheme.spacing4),
+                    Text(
+                      context.l10n.settingsPremiumBadgeTry,
+                      style: context.captionStyle!.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.warningYellow,
+                      ),
+                    ),
+                  ] else ...[
+                    // Show OWNED badge when user has the feature
+                    Text(
+                      context.l10n.settingsPremiumBadgeOwned,
+                      style: context.captionStyle!.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: accentColor,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            SizedBox(width: AppTheme.spacing8),
+            Icon(
+              Icons.chevron_right,
+              color: isExplorable ? accentColor : context.textTertiary,
+            ),
+          ],
         ),
       ),
     );
@@ -4792,128 +4773,116 @@ class _ProfileTile extends ConsumerWidget {
           );
         }
 
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          decoration: BoxDecoration(
-            color: context.card,
-            borderRadius: BorderRadius.circular(AppTheme.radius12),
-            border: Border.all(color: context.border.withValues(alpha: 0.3)),
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(AppTheme.radius12),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(AppTheme.radius12),
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.spacing12),
-                child: Row(
-                  children: [
-                    // Avatar
-                    UserAvatar(
-                      imageUrl: profile.avatarUrl,
-                      initials: profile.initials,
-                      size: 48,
-                      borderWidth: 2,
-                      borderColor: accentColor.withValues(alpha: 0.5),
-                      foregroundColor: accentColor,
-                      backgroundColor: context.surface,
-                    ),
-                    SizedBox(width: AppTheme.spacing12),
-                    // Info
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+        return SettingsRowCard(
+          id: context.l10n.settingsProfileTitle,
+          onTap: onTap,
+          border: Border.all(color: context.border.withValues(alpha: 0.3)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppTheme.spacing12),
+            child: Row(
+              children: [
+                // Avatar
+                UserAvatar(
+                  imageUrl: profile.avatarUrl,
+                  initials: profile.initials,
+                  size: 48,
+                  borderWidth: 2,
+                  borderColor: accentColor.withValues(alpha: 0.5),
+                  foregroundColor: accentColor,
+                  backgroundColor: context.surface,
+                ),
+                SizedBox(width: AppTheme.spacing12),
+                // Info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  profile.displayName,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: context.textPrimary,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                          Flexible(
+                            child: Text(
+                              profile.displayName,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: context.textPrimary,
                               ),
-                              if (profile.callsign != null) ...[
-                                const SizedBox(width: AppTheme.spacing8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: accentColor.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(
-                                      AppTheme.radius8,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    profile.callsign!,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      color: accentColor,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          const SizedBox(height: AppTheme.spacing4),
-                          Row(
-                            children: [
-                              Icon(
-                                isSignedIn ? Icons.cloud_done : Icons.cloud_off,
-                                size: 12,
-                                color: isSignedIn
-                                    ? AccentColors.green
-                                    : context.textTertiary,
+                          if (profile.callsign != null) ...[
+                            const SizedBox(width: AppTheme.spacing8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
                               ),
-                              SizedBox(width: AppTheme.spacing4),
-                              Text(
-                                isSignedIn
-                                    ? context.l10n.settingsProfileSynced
-                                    : context.l10n.settingsProfileLocalOnly,
+                              decoration: BoxDecoration(
+                                color: accentColor.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.radius8,
+                                ),
+                              ),
+                              child: Text(
+                                profile.callsign!,
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  color: context.textSecondary,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: accentColor,
                                 ),
                               ),
-                              if (profile.bio != null &&
-                                  profile.bio!.isNotEmpty) ...[
-                                Text(
-                                  ' • ',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: context.textTertiary,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    profile.bio!,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: context.textTertiary,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                            ),
+                          ],
                         ],
                       ),
-                    ),
-                    Icon(Icons.chevron_right, color: context.textTertiary),
-                  ],
+                      const SizedBox(height: AppTheme.spacing4),
+                      Row(
+                        children: [
+                          Icon(
+                            isSignedIn ? Icons.cloud_done : Icons.cloud_off,
+                            size: 12,
+                            color: isSignedIn
+                                ? AccentColors.green
+                                : context.textTertiary,
+                          ),
+                          SizedBox(width: AppTheme.spacing4),
+                          Text(
+                            isSignedIn
+                                ? context.l10n.settingsProfileSynced
+                                : context.l10n.settingsProfileLocalOnly,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.textSecondary,
+                            ),
+                          ),
+                          if (profile.bio != null &&
+                              profile.bio!.isNotEmpty) ...[
+                            Text(
+                              ' • ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.textTertiary,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                profile.bio!,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: context.textTertiary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                Icon(Icons.chevron_right, color: context.textTertiary),
+              ],
             ),
           ),
         );
