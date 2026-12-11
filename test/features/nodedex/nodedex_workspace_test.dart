@@ -203,6 +203,12 @@ void main() {
       greaterThanOrEqualTo(AlbumConstants.minSlotWidth),
       reason: 'columns follow the list, not the window',
     );
+    Size label(String text) => tester.getSize(find.text(text));
+    expect(
+      label('ENCOUNTERS').height,
+      lessThanOrEqualTo(label('NODES').height),
+      reason: 'cover label on one line, not broken inside the word',
+    );
 
     await tester.tap(_cardFor(_first));
     await settle(tester);

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automations, custom widgets, NodeDex, tasks, incidents and traceroute history stay on the phone when the app cannot open them at start-up, and load again on the next launch. Only a file that is damaged is replaced, and the old copy is kept.
 - The Add Endpoint form scrolls when the keyboard leaves too little room on short screens, so its button can always be reached.
 - Time labels near the right edge of telemetry charts stay inside the chart instead of running off it.
+- A one-word label too long for its space, such as "Classification" in NodeDex details or "Encounters" on the NodeDex album cover, shrinks to fit instead of breaking in the middle of the word.
 
 ## [1.90.0] - 2026-12-09
 
