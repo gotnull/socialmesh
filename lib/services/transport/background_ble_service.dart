@@ -491,7 +491,7 @@ class BackgroundReconnectManager {
         'BackgroundReconnectManager: disconnect detected but auto-reconnect '
         'is off, skipping reconnect',
       );
-      cancel();
+      _stopWithoutReconnect();
       return;
     }
 
@@ -583,7 +583,7 @@ class BackgroundReconnectManager {
         'BackgroundReconnectManager: auto-reconnect turned off during '
         'backoff, aborting',
       );
-      cancel();
+      _stopWithoutReconnect();
       return;
     }
 
@@ -609,6 +609,14 @@ class BackgroundReconnectManager {
       _attempt++;
       _scheduleNextAttempt();
     }
+  }
+
+  /// Ends the cycle for a radio that will not be reconnected and stops the
+  /// foreground service, whose notification would otherwise still claim a
+  /// connection. The next connect starts the service again.
+  void _stopWithoutReconnect() {
+    cancel();
+    unawaited(BackgroundBleService.instance.stop());
   }
 
   /// Cancel any in-progress reconnect cycle and stop observing.

@@ -118,7 +118,7 @@ dependencies:
   sign_in_with_apple: ^8.2.0
   crypto: ^3.0.8
   flutter_box_transform: ^0.4.7
-  flutter_inappwebview: ^6.1.5
+  webview_flutter: ^4.14.1
   vector_math: ^2.4.4
   cryptography: ^2.9.0
   pointycastle: ^4.0.0
