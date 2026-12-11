@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- SocialMesh runs on iPad as a native iPad app. Navigation moves to a rail at the side, and on larger windows each list sits beside what you pick from it: nodes and their details, conversations and the chat, NodeDex and a node's page, NodeDex groups and their nodes, Settings and Telemetry menus beside the open page. The map keeps its node list beside it, the dashboard and telemetry charts fill the width in columns, and both Meshtastic and MeshCore radios are covered. Narrowing the window, such as in Split View, opens what you picked full screen with your unsent message kept.
+- On iPad, SocialMesh runs in one window at a time; a second window explains that the app is open in another.
+
 ### Fixed
 
 - Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
