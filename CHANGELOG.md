@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Add Endpoint form scrolls when the keyboard leaves too little room on short screens, so its button can always be reached.
 - Time labels near the right edge of telemetry charts stay inside the chart instead of running off it.
 - A one-word label too long for its space, such as "Classification" in NodeDex details or "Encounters" on the NodeDex album cover, shrinks to fit instead of breaking in the middle of the word.
+- A MeshCore direct message shows as delivered only when the person you sent it to confirms that message. Before, a confirmation could mark a different message delivered, and a message sent just before leaving the chat could keep its old status.
 - MeshCore discovery notifications work on phones set to a language the app is not translated into.
 - The scanner's device count includes only the radios it lists, so it no longer reports a device above an empty list.
 - The NodeDex link sheet marks a node online only when it was heard in the last 2 hours, the same rule as the node list.
