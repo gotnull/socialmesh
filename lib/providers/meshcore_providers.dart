@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/radio_scope.dart';
 import '../core/logging.dart';
-import '../l10n/app_localizations.dart';
+import '../l10n/l10n_utils.dart';
 import '../core/meshcore_constants.dart';
 import '../core/transport.dart';
 import '../models/mesh_device.dart';
@@ -2906,11 +2906,10 @@ class MeshCoreDiscoveredAdvertsNotifier extends Notifier<List<HeardAdvert>> {
   }
 
   String? _advTypeLabelForNotification(int advType) {
-    // The notifier doesn't carry a BuildContext, so resolve to a
-    // locale-derived label via lookupAppLocalizations off the platform
-    // dispatcher. Acceptable for a notification body; the chat UI uses
-    // contact_l10n.dart for in-app type rendering.
-    final l10n = lookupAppLocalizations(PlatformDispatcher.instance.locale);
+    // The notifier doesn't carry a BuildContext. safeL10n follows the
+    // in-app language choice and falls back to English for a locale the app
+    // does not ship; the chat UI uses contact_l10n.dart instead.
+    final l10n = safeL10n();
     switch (advType) {
       case MeshCoreAdvType.chat:
         return l10n.meshcoreChatNode;

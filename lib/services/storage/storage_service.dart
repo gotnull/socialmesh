@@ -232,11 +232,20 @@ class SettingsService {
   }
 
   // Auto-reconnect
+  static const String _autoReconnectKey = 'auto_reconnect';
+
   Future<void> setAutoReconnect(bool enabled) async {
-    await _preferences.setBool('auto_reconnect', enabled);
+    await _preferences.setBool(_autoReconnectKey, enabled);
   }
 
-  bool get autoReconnect => _preferences.getBool('auto_reconnect') ?? true;
+  bool get autoReconnect => _preferences.getBool(_autoReconnectKey) ?? true;
+
+  /// The stored auto-reconnect setting, for code below the provider layer
+  /// (the BLE transport) that has no [SettingsService] instance.
+  static Future<bool> isAutoReconnectEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_autoReconnectKey) ?? true;
+  }
 
   // SIP auto-scan
   Future<void> setSipAutoScanEnabled(bool enabled) async {
