@@ -201,7 +201,7 @@ class MeshCoreContactCard extends ConsumerWidget {
                             const SizedBox(height: AppTheme.spacing2),
                             Text(
                               lastMessageText,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: unreadCount > 0

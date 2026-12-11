@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MeshCore discovery notifications work on phones set to a language the app is not translated into.
 - The scanner's device count includes only the radios it lists, so it no longer reports a device above an empty list.
 - The NodeDex link sheet marks a node online only when it was heard in the last 2 hours, the same rule as the node list.
+- In the Messages contact list, the last message shows on up to two lines instead of one, for Meshtastic and MeshCore contacts.
 - On iPhone, with Auto-reconnect off, the app no longer reconnects to a Meshtastic radio by itself after the connection drops, whether the app is open or in the background.
 - On Android, with Auto-reconnect off, the app no longer keeps retrying a Meshtastic radio after the connection drops, and turning Auto-reconnect off stops retries already under way. The background connection notification is removed when the link drops instead of still reading "Connected".
 
