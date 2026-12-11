@@ -20,6 +20,22 @@ import 'dart:typed_data';
 import '../../../core/meshcore_constants.dart';
 import '../protocol/meshcore_frame.dart';
 
+/// The ack hash a `PUSH_CODE_SEND_CONFIRMED 0x82` will carry for a send,
+/// and the radio's estimate of when it is due, read from the send's
+/// sync `RESP_CODE_SENT 0x06` payload:
+///   payload[0]     = is_flood (u8)
+///   payload[1..5]  = expected_ack_hash (u32 LE)
+///   payload[5..9]  = est_timeout_ms (u32 LE)
+/// Null when the payload is shorter than that.
+({int ackHash, Duration estimatedTimeout})? meshCoreSentAck(Uint8List payload) {
+  if (payload.length < 9) return null;
+  final bd = ByteData.sublistView(payload);
+  return (
+    ackHash: bd.getUint32(1, Endian.little),
+    estimatedTimeout: Duration(milliseconds: bd.getUint32(5, Endian.little)),
+  );
+}
+
 /// D48-A2: outcome of a single delivery wait.
 class MeshCoreSendConfirmationOutcome {
   /// `true` if a matching 0x82 arrived within the timeout.

@@ -26,6 +26,7 @@ import '../services/meshcore/protocol/meshcore_chat_meta_envelope.dart';
 import '../services/meshcore/protocol/meshcore_frame.dart';
 import '../services/meshcore/protocol/meshcore_messages.dart' as msgs;
 import '../services/meshcore/protocol/meshcore_session.dart';
+import '../services/meshcore/routing/meshcore_send_confirmation_router.dart';
 import '../services/meshcore/storage/meshcore_message_store.dart';
 import '../services/meshcore/storage/meshcore_contact_store.dart';
 import '../services/notifications/meshcore_backlog_notifications.dart';
@@ -258,6 +259,30 @@ class MeshCoreMessage {
 
 /// Message delivery status.
 enum MeshCoreMessageDeliveryStatus { pending, sent, delivered, failed }
+
+/// Whether an outgoing message may move from [from] to [to].
+///
+/// Status only moves forward: pending to sent or failed when the radio
+/// answers the send, and pending or sent to delivered when the peer's
+/// confirmation arrives. A late timeout never undoes a send the radio or
+/// the peer confirmed, and a failure the user has been shown is not
+/// silently reversed. Moving a failed message back to pending is the
+/// retry path's own step, not a move.
+bool meshCoreOutgoingStatusMayMove(
+  MeshCoreMessageDeliveryStatus from,
+  MeshCoreMessageDeliveryStatus to,
+) {
+  switch (to) {
+    case MeshCoreMessageDeliveryStatus.pending:
+      return false;
+    case MeshCoreMessageDeliveryStatus.sent:
+    case MeshCoreMessageDeliveryStatus.failed:
+      return from == MeshCoreMessageDeliveryStatus.pending;
+    case MeshCoreMessageDeliveryStatus.delivered:
+      return from == MeshCoreMessageDeliveryStatus.pending ||
+          from == MeshCoreMessageDeliveryStatus.sent;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // D22 - Drain coordination (heartbeat + manual + auto-tickle non-overlap)
@@ -1587,12 +1612,13 @@ class MeshCoreConversationsNotifier
     );
   }
 
+  // Logged for diagnostics only. The confirmation is matched to its
+  // message by ack hash in MeshCoreChatHistoryNotifier.trackDelivery.
   void _handleSendConfirmed(MeshCoreFrame frame) {
     AppLogging.meshcore(
       'event=push.observed scope=conversations code=0x82 '
       'name=send_confirmed',
     );
-    _markPendingAsDelivered();
   }
 
   void _handleAdvertPush(MeshCoreFrame frame) {
@@ -1917,11 +1943,6 @@ class MeshCoreConversationsNotifier
         }
       });
     }
-  }
-
-  void _markPendingAsDelivered() {
-    // Mark the most recent pending outgoing message as delivered
-    // Full implementation would use message IDs to match specific messages
   }
 
   /// Clear unread count for a conversation. D20.A propagates the
@@ -2263,6 +2284,94 @@ class MeshCoreChatHistoryNotifier extends Notifier<MeshCoreChatHistoryState> {
     final next = [...state.messages];
     next[idx] = m;
     state = state.copyWith(messages: next);
+  }
+
+  /// Moves outgoing message [id] to [status], in the loaded window and on
+  /// disk, when [meshCoreOutgoingStatusMayMove] allows it.
+  ///
+  /// The conversation's history outlives the chat screen, so a send's
+  /// outcome is recorded even when the screen that started it has closed
+  /// or moved between a pane and a full-screen route.
+  Future<void> moveOutgoingStatus(
+    String id,
+    MeshCoreMessageDeliveryStatus status,
+  ) async {
+    final idx = state.messages.indexWhere((m) => m.id == id);
+    if (idx >= 0 &&
+        meshCoreOutgoingStatusMayMove(state.messages[idx].status, status)) {
+      updateMessageStatus(id, status);
+    }
+    final stored = MeshCoreMessageStatus.values.byName(status.name);
+    bool allow(MeshCoreMessageStatus current) => meshCoreOutgoingStatusMayMove(
+      MeshCoreMessageDeliveryStatus.values.byName(current.name),
+      status,
+    );
+    try {
+      switch (key) {
+        case MeshCoreChatContactKey(:final pubKeyHex):
+          await _store.updateContactMessageStatus(
+            pubKeyHex,
+            id,
+            stored,
+            allow: allow,
+          );
+        case MeshCoreChatChannelKey(:final channelIndex):
+          await _store.updateChannelMessageStatus(
+            channelIndex,
+            id,
+            stored,
+            allow: allow,
+          );
+      }
+    } catch (e) {
+      AppLogging.meshcore(
+        'event=provider.error scope=chat_history.move_status '
+        'reason=${e.runtimeType}',
+        error: true,
+      );
+    }
+  }
+
+  /// Waits for the peer's confirmation of contact message [id] and marks
+  /// that message delivered. No other message is touched.
+  ///
+  /// [sentReply] is the payload of the radio's `RESP_CODE_SENT` for the
+  /// send. It carries the ack hash the confirmation will echo, and the
+  /// radio's estimate of when it is due; past that the message stays sent.
+  Future<void> trackDelivery({
+    required String id,
+    required Uint8List sentReply,
+  }) async {
+    final ack = meshCoreSentAck(sentReply);
+    final router = ref.read(meshCoreSendConfirmationRouterProvider);
+    if (ack == null || router == null) {
+      AppLogging.meshcore(
+        'event=message.delivery.untracked '
+        'reason=${ack == null ? 'short_sent_reply' : 'no_session'}',
+        error: ack == null,
+      );
+      return;
+    }
+    final ackHash = ack.ackHash;
+    final timeout = ack.estimatedTimeout;
+    final outcome = await router.waitForDelivery(
+      ackHash: ackHash,
+      timeout: timeout,
+    );
+    if (!outcome.delivered) {
+      AppLogging.meshcore(
+        'event=message.delivery.unconfirmed '
+        'ack=${ackHash.toRadixString(16).padLeft(8, '0')} '
+        'waited_ms=${timeout.inMilliseconds}',
+      );
+      return;
+    }
+    AppLogging.meshcore(
+      'event=message.delivery.confirmed '
+      'ack=${ackHash.toRadixString(16).padLeft(8, '0')} '
+      'trip_ms=${outcome.tripTime?.inMilliseconds}',
+    );
+    await moveOutgoingStatus(id, MeshCoreMessageDeliveryStatus.delivered);
   }
 
   /// Remove a message from the loaded window. No-op if absent.

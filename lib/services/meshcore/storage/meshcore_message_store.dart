@@ -787,6 +787,46 @@ class MeshCoreMessageStore {
     await saveChannelMessages(channelIndex, messages);
   }
 
+  /// Set the status of one contact message when [allow] accepts its
+  /// current status. Every other field is kept. No-op when the message
+  /// is absent.
+  Future<void> updateContactMessageStatus(
+    String contactKeyHex,
+    String messageId,
+    MeshCoreMessageStatus status, {
+    required bool Function(MeshCoreMessageStatus current) allow,
+  }) async {
+    final messages = await loadContactMessages(contactKeyHex);
+    if (!_setStatus(messages, messageId, status, allow)) return;
+    await saveContactMessages(contactKeyHex, messages);
+  }
+
+  /// Set the status of one channel message when [allow] accepts its
+  /// current status. Every other field is kept. No-op when the message
+  /// is absent.
+  Future<void> updateChannelMessageStatus(
+    int channelIndex,
+    String messageId,
+    MeshCoreMessageStatus status, {
+    required bool Function(MeshCoreMessageStatus current) allow,
+  }) async {
+    final messages = await loadChannelMessages(channelIndex);
+    if (!_setStatus(messages, messageId, status, allow)) return;
+    await saveChannelMessages(channelIndex, messages);
+  }
+
+  static bool _setStatus(
+    List<MeshCoreStoredMessage> messages,
+    String messageId,
+    MeshCoreMessageStatus status,
+    bool Function(MeshCoreMessageStatus current) allow,
+  ) {
+    final index = messages.indexWhere((m) => m.id == messageId);
+    if (index < 0 || !allow(messages[index].status)) return false;
+    messages[index] = messages[index].copyWith(status: status);
+    return true;
+  }
+
   /// Delete a single message from a contact conversation by id.
   /// No-op when [messageId] is not present. Used by the D30 long-press
   /// "Delete locally" action; emits no wire frame.

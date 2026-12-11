@@ -70,28 +70,6 @@ int meshCoreExpectedSendResponseCode(MeshCoreChatType chatType) {
   }
 }
 
-/// True when [status] represents a successful delivery state that must
-/// not be downgraded by a late timeout. Used to make `_markMessageFailed`
-/// idempotent so a 5s timeout firing AFTER a routed-ack already flipped
-/// the bubble to `delivered` (or after firmware-OK flipped it to `sent`)
-/// does not stomp the success state. Pre-D14 the failure path was
-/// unconditional and clobbered confirmed deliveries.
-@visibleForTesting
-bool meshCoreIsTerminalDeliveryStatus(MeshCoreMessageDeliveryStatus status) {
-  return status == MeshCoreMessageDeliveryStatus.sent ||
-      status == MeshCoreMessageDeliveryStatus.delivered;
-}
-
-/// True when [status] is an outgoing-message state that a routed-ack
-/// 0x82 is allowed to flip to `delivered`. Pre-D14 only `pending`
-/// matched, which silently dropped routed-acks for any contact message
-/// that had already transitioned `pending` -> `sent` on RESP_CODE_SENT.
-@visibleForTesting
-bool meshCoreIsUnconfirmedOutgoingStatus(MeshCoreMessageDeliveryStatus status) {
-  return status == MeshCoreMessageDeliveryStatus.pending ||
-      status == MeshCoreMessageDeliveryStatus.sent;
-}
-
 /// MeshCore Chat Screen - for messaging contacts or channels.
 class MeshCoreChatScreen extends ConsumerStatefulWidget {
   final MeshCoreChatType chatType;
@@ -396,14 +374,12 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       }
     }
 
-    // Push-code visibility. We don't fully wire send-confirmed routing
-    // here yet (channel messages never produce one; contact ACK
-    // tracking is a separate slice), but at minimum log when the
-    // firmware tickles us so the diag bundle proves the radio is alive
-    // and the BLE/TCP transport is delivering pushes.
+    // Push-code visibility for the diag bundle: proves the radio is
+    // alive and the transport is delivering pushes. A send confirmation
+    // is matched to its message by ack hash in the conversation's
+    // history (MeshCoreChatHistoryNotifier.trackDelivery), not here.
     if (frame.command == MeshCorePushCodes.sendConfirmed) {
       AppLogging.meshcore('event=push.observed code=0x82 name=send_confirmed');
-      _handleDeliveryConfirmation(frame);
     } else if (frame.command == MeshCorePushCodes.msgWaiting) {
       AppLogging.meshcore('event=push.observed code=0x83 name=msg_waiting');
     }
@@ -590,31 +566,6 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
     AppLogging.meshcore(
       'event=message.received type=channel slot=${parsed.channelIndex} '
       'size=${parsed.text.length}',
-    );
-  }
-
-  void _handleDeliveryConfirmation(MeshCoreFrame frame) {
-    // Mark the most recent unacknowledged outgoing message as delivered.
-    //
-    // After D14, contact sends transition pending -> sent on
-    // RESP_CODE_SENT (0x06) before the routed-ack 0x82 arrives, so the
-    // confirm handler must accept BOTH `pending` and `sent`. Pre-D14
-    // this only matched `pending` and silently dropped routed-acks for
-    // any message that had already flipped to `sent`.
-    if (!mounted) return;
-    final state = _historyState;
-    if (state.messages.isEmpty) return;
-    final lastUnconfirmed = state.messages.lastIndexWhere(
-      (m) => m.isOutgoing && meshCoreIsUnconfirmedOutgoingStatus(m.status),
-    );
-    if (lastUnconfirmed < 0) return;
-    final target = state.messages[lastUnconfirmed];
-    _historyNotifier.updateMessageStatus(
-      target.id,
-      MeshCoreMessageDeliveryStatus.delivered,
-    );
-    _persistMessage(
-      target.copyWith(status: MeshCoreMessageDeliveryStatus.delivered),
     );
   }
 
@@ -998,8 +949,15 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
   }) async {
     if (_isSending) return;
 
-    // Capture providers before any await.
+    // Capture providers before any await. Status changes go through the
+    // conversation's history, which outlives this screen, so the send's
+    // outcome is recorded even if the screen closes while it is in flight.
     final coordinator = ref.read(connectionCoordinatorProvider);
+    final history = _historyNotifier;
+    Future<void> fail() => history.moveOutgoingStatus(
+      message.id,
+      MeshCoreMessageDeliveryStatus.failed,
+    );
 
     setState(() {
       _isSending = true;
@@ -1025,7 +983,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       final adapter = coordinator.meshCoreAdapter;
 
       if (adapter == null) {
-        _markMessageFailed(message.id);
+        await fail();
         AppLogging.meshcore(
           'event=message.send.failed type=$chatTypeTag reason=no_adapter',
           error: true,
@@ -1038,7 +996,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
 
       final session = adapter.session;
       if (session == null || !session.isActive) {
-        _markMessageFailed(message.id);
+        await fail();
         AppLogging.meshcore(
           'event=message.send.failed type=$chatTypeTag reason=session_inactive',
           error: true,
@@ -1144,18 +1102,12 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
           sendKind: sendKind,
         );
         if (outcome.delivered) {
-          if (mounted) {
-            _historyNotifier.updateMessageStatus(
-              message.id,
-              MeshCoreMessageDeliveryStatus.sent,
-            );
-            final updated = _historyState.messages.firstWhere(
-              (m) => m.id == message.id,
-              orElse: () =>
-                  message.copyWith(status: MeshCoreMessageDeliveryStatus.sent),
-            );
-            _persistMessage(updated);
-          }
+          // The orchestrator only reports delivered on the peer's own
+          // confirmation of one of this message's attempts.
+          await history.moveOutgoingStatus(
+            message.id,
+            MeshCoreMessageDeliveryStatus.delivered,
+          );
           AppLogging.meshcore(
             'event=auto_route.message.delivered '
             'attempts=${outcome.attempts} '
@@ -1163,7 +1115,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
           );
           return;
         }
-        _markMessageFailed(message.id);
+        await fail();
         AppLogging.meshcore(
           'event=auto_route.message.failed '
           'attempts=${outcome.attempts} '
@@ -1196,7 +1148,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       );
 
       if (result.rateLimited) {
-        _markMessageFailed(message.id);
+        await fail();
         AppLogging.meshcore(
           'event=message.send.rate_limited type=$chatTypeTag '
           'size=${message.text.length} '
@@ -1219,7 +1171,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       }
 
       if (result.firmwareTimeout) {
-        _markMessageFailed(message.id);
+        await fail();
         AppLogging.protocol(
           'MeshCore Chat: Send timeout / error for $_title: ${message.text}',
         );
@@ -1234,17 +1186,18 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
         return;
       }
 
-      if (mounted) {
-        _historyNotifier.updateMessageStatus(
-          message.id,
-          MeshCoreMessageDeliveryStatus.sent,
+      await history.moveOutgoingStatus(
+        message.id,
+        MeshCoreMessageDeliveryStatus.sent,
+      );
+      // Channel sends are flooded and never confirmed.
+      if (isContact) {
+        unawaited(
+          history.trackDelivery(
+            id: message.id,
+            sentReply: result.response!.payload,
+          ),
         );
-        final updated = _historyState.messages.firstWhere(
-          (m) => m.id == message.id,
-          orElse: () =>
-              message.copyWith(status: MeshCoreMessageDeliveryStatus.sent),
-        );
-        _persistMessage(updated);
       }
 
       AppLogging.protocol(
@@ -1260,7 +1213,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
         'event=message.send.failed type=$chatTypeTag reason=${e.runtimeType}',
         error: true,
       );
-      _markMessageFailed(message.id);
+      await fail();
       if (mounted) {
         showErrorSnackBar(context, context.l10n.meshcoreFailedToSendMessage);
       }
@@ -1271,26 +1224,6 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
         });
       }
     }
-  }
-
-  void _markMessageFailed(String messageId) {
-    if (!mounted) return;
-    final messages = _historyState.messages;
-    final index = messages.indexWhere((m) => m.id == messageId);
-    if (index < 0) return;
-    // Idempotent: only flip messages that have not yet reached a
-    // success state. Otherwise a late timeout would stomp a bubble
-    // that already flipped to `sent` (firmware OK landed) or
-    // `delivered` (routed-ack 0x82 landed) just before the 5s
-    // timeout fired. Pre-D14 this clobbered confirmed deliveries.
-    if (meshCoreIsTerminalDeliveryStatus(messages[index].status)) {
-      return;
-    }
-    final failed = messages[index].copyWith(
-      status: MeshCoreMessageDeliveryStatus.failed,
-    );
-    _historyNotifier.replaceMessage(failed);
-    _persistMessage(failed);
   }
 
   @override
