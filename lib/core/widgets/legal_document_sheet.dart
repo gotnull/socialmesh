@@ -2,9 +2,10 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 // lint-allow: scaffold - WebView browser with solid background, no glass blur
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../constants.dart';
+import '../net/web_page_load_error.dart';
 import '../l10n/l10n_extension.dart';
 import '../theme.dart';
 import '../logging.dart';
@@ -114,7 +115,7 @@ class _LegalWebViewScreen extends StatefulWidget {
 class _LegalWebViewScreenState extends State<_LegalWebViewScreen> {
   double _progress = 0;
   String _title = '';
-  InAppWebViewController? _webViewController;
+  late final WebViewController _webViewController;
   bool _canGoBack = false;
   bool _hasLoadError = false;
   String _errorDescription = '';
@@ -123,6 +124,43 @@ class _LegalWebViewScreenState extends State<_LegalWebViewScreen> {
   void initState() {
     super.initState();
     _title = widget.title;
+    _webViewController = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.transparent)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            if (mounted) {
+              setState(() {
+                _progress = 0;
+                _hasLoadError = false;
+                _errorDescription = '';
+              });
+            }
+          },
+          onProgress: (progress) {
+            if (mounted) setState(() => _progress = progress / 100);
+          },
+          onPageFinished: (_) async {
+            if (mounted) setState(() => _progress = 1.0);
+            final canGoBack = await _webViewController.canGoBack();
+            if (mounted) setState(() => _canGoBack = canGoBack);
+          },
+          onWebResourceError: (error) {
+            AppLogging.app(
+              'LegalWebView error: type=${error.errorType}, '
+              'description=${error.description}, url=${error.url}',
+            );
+            if (isPageLoadFailure(error) && mounted) {
+              setState(() {
+                _hasLoadError = true;
+                _errorDescription = error.description;
+              });
+            }
+          },
+        ),
+      )
+      ..loadRequest(Uri.parse(widget.url));
   }
 
   void _retry() {
@@ -132,9 +170,7 @@ class _LegalWebViewScreenState extends State<_LegalWebViewScreen> {
       _errorDescription = '';
       _progress = 0;
     });
-    _webViewController?.loadUrl(
-      urlRequest: URLRequest(url: WebUri(widget.url)),
-    );
+    _webViewController.loadRequest(Uri.parse(widget.url));
   }
 
   Widget _buildOfflinePlaceholder(BuildContext context) {
@@ -220,14 +256,14 @@ class _LegalWebViewScreenState extends State<_LegalWebViewScreen> {
           if (_canGoBack)
             IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => _webViewController?.goBack(),
+              onPressed: () => _webViewController.goBack(),
               tooltip: context.l10n.legalDocumentGoBack,
             ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _hasLoadError
                 ? _retry
-                : () => _webViewController?.reload(),
+                : () => _webViewController.reload(),
             tooltip: context.l10n.legalDocumentRefresh,
           ),
         ],
@@ -242,78 +278,21 @@ class _LegalWebViewScreenState extends State<_LegalWebViewScreen> {
               valueColor: AlwaysStoppedAnimation<Color>(accentColor),
               minHeight: 2,
             ),
-          // Content: either the WebView or the offline placeholder
+          // The web view stays mounted so a retry reuses its controller;
+          // the offline placeholder covers it while the load has failed.
           Expanded(
-            child: _hasLoadError
-                ? _buildOfflinePlaceholder(context)
-                : InAppWebView(
-                    initialUrlRequest: URLRequest(url: WebUri(widget.url)),
-                    initialSettings: InAppWebViewSettings(
-                      transparentBackground: true,
-                      javaScriptEnabled: true,
-                      useShouldOverrideUrlLoading: false,
-                      mediaPlaybackRequiresUserGesture: false,
-                      allowsInlineMediaPlayback: true,
-                      iframeAllowFullscreen: true,
+            child: Stack(
+              children: [
+                WebViewWidget(controller: _webViewController),
+                if (_hasLoadError)
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: context.background,
+                      child: _buildOfflinePlaceholder(context),
                     ),
-                    onWebViewCreated: (controller) {
-                      _webViewController = controller;
-                    },
-                    onLoadStart: (controller, url) {
-                      if (mounted) {
-                        setState(() {
-                          _progress = 0;
-                          _hasLoadError = false;
-                          _errorDescription = '';
-                        });
-                      }
-                    },
-                    onProgressChanged: (controller, progress) {
-                      if (mounted) setState(() => _progress = progress / 100);
-                    },
-                    onLoadStop: (controller, url) async {
-                      setState(() => _progress = 1.0);
-                      final canGoBack = await controller.canGoBack();
-                      if (mounted) setState(() => _canGoBack = canGoBack);
-                    },
-                    onTitleChanged: (controller, title) {
-                      if (mounted && title != null && title.isNotEmpty) {
-                        // Keep our custom title, don't update from page
-                      }
-                    },
-                    onReceivedError: (controller, request, error) {
-                      AppLogging.app(
-                        'LegalWebView error: type=${error.type}, '
-                        'description=${error.description}, '
-                        'url=${request.url}',
-                      );
-
-                      // Only show offline placeholder for main frame
-                      // navigation errors (not sub-resource failures like
-                      // images or scripts).
-                      final isMainFrame = request.url.toString() == widget.url;
-
-                      // Common offline / unreachable error types
-                      final isConnectivityError =
-                          error.type == WebResourceErrorType.HOST_LOOKUP ||
-                          error.type ==
-                              WebResourceErrorType.CANNOT_CONNECT_TO_HOST ||
-                          error.type ==
-                              WebResourceErrorType.NOT_CONNECTED_TO_INTERNET ||
-                          error.type == WebResourceErrorType.TIMEOUT ||
-                          error.type ==
-                              WebResourceErrorType.NETWORK_CONNECTION_LOST;
-
-                      if (isMainFrame || isConnectivityError) {
-                        if (mounted) {
-                          setState(() {
-                            _hasLoadError = true;
-                            _errorDescription = error.description;
-                          });
-                        }
-                      }
-                    },
                   ),
+              ],
+            ),
           ),
         ],
       ),

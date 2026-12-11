@@ -13,7 +13,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   firebase_auth
   firebase_storage
   flutter_blue_plus_winrt
-  flutter_inappwebview_windows
   flutter_secure_storage_windows
   flutter_tts
   geolocator_windows

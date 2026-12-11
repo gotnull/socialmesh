@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
-// lint-allow: scaffold - InAppWebView browser, glass blur would obscure web content
+// lint-allow: scaffold - WebView browser, glass blur would obscure web content
 import '../feedback/my_bug_reports_tile.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/l10n/l10n_extension.dart';
 import '../../core/logging.dart';
+import '../../core/net/web_page_load_error.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../config/revenuecat_config.dart';
 import '../../core/transport.dart' show DeviceConnectionState;
@@ -5011,12 +5012,56 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
     with StatefulLifecycleSafeMixin<MeshtasticWebViewScreen> {
   double _progress = 0;
   String _title = '';
-  InAppWebViewController? _webViewController;
+  late final WebViewController _webViewController;
   bool _canGoBack = false;
   bool _hasLoadError = false;
   String _errorDescription = '';
 
   static const _initialUrl = 'https://meshtastic.org';
+
+  @override
+  void initState() {
+    super.initState();
+    _webViewController = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.transparent)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            safeSetState(() {
+              _progress = 0;
+              _hasLoadError = false;
+              _errorDescription = '';
+            });
+          },
+          onProgress: (progress) {
+            safeSetState(() => _progress = progress / 100);
+          },
+          onPageFinished: (_) async {
+            safeSetState(() => _progress = 1.0);
+            final canGoBack = await _webViewController.canGoBack();
+            final title = await _webViewController.getTitle();
+            safeSetState(() {
+              _canGoBack = canGoBack;
+              if (title != null && title.isNotEmpty) _title = title;
+            });
+          },
+          onWebResourceError: (error) {
+            AppLogging.settings(
+              'MeshtasticWebView error: type=${error.errorType}, '
+              'description=${error.description}, url=${error.url}',
+            );
+            if (isPageLoadFailure(error)) {
+              safeSetState(() {
+                _hasLoadError = true;
+                _errorDescription = error.description;
+              });
+            }
+          },
+        ),
+      )
+      ..loadRequest(Uri.parse(_initialUrl));
+  }
 
   void _retry() {
     safeSetState(() {
@@ -5024,9 +5069,7 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
       _errorDescription = '';
       _progress = 0;
     });
-    _webViewController?.loadUrl(
-      urlRequest: URLRequest(url: WebUri(_initialUrl)),
-    );
+    _webViewController.loadRequest(Uri.parse(_initialUrl));
   }
 
   Widget _buildOfflinePlaceholder(BuildContext context) {
@@ -5112,14 +5155,14 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
           if (_canGoBack)
             IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => _webViewController?.goBack(),
+              onPressed: () => _webViewController.goBack(),
               tooltip: context.l10n.settingsMeshtasticGoBack,
             ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _hasLoadError
                 ? _retry
-                : () => _webViewController?.reload(),
+                : () => _webViewController.reload(),
             tooltip: context.l10n.settingsMeshtasticRefresh,
           ),
         ],
@@ -5134,74 +5177,21 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
               valueColor: AlwaysStoppedAnimation<Color>(accentColor),
               minHeight: 2,
             ),
-          // Content: either the WebView or the offline placeholder
+          // The web view stays mounted so a retry reuses its controller;
+          // the offline placeholder covers it while the load has failed.
           Expanded(
-            child: _hasLoadError
-                ? _buildOfflinePlaceholder(context)
-                : InAppWebView(
-                    initialUrlRequest: URLRequest(url: WebUri(_initialUrl)),
-                    initialSettings: InAppWebViewSettings(
-                      transparentBackground: true,
-                      javaScriptEnabled: true,
-                      useShouldOverrideUrlLoading: false,
-                      mediaPlaybackRequiresUserGesture: false,
-                      allowsInlineMediaPlayback: true,
-                      iframeAllowFullscreen: true,
+            child: Stack(
+              children: [
+                WebViewWidget(controller: _webViewController),
+                if (_hasLoadError)
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: context.background,
+                      child: _buildOfflinePlaceholder(context),
                     ),
-                    onWebViewCreated: (controller) {
-                      _webViewController = controller;
-                    },
-                    onLoadStart: (controller, url) {
-                      if (mounted) {
-                        safeSetState(() {
-                          _progress = 0;
-                          _hasLoadError = false;
-                          _errorDescription = '';
-                        });
-                      }
-                    },
-                    onProgressChanged: (controller, progress) {
-                      safeSetState(() => _progress = progress / 100);
-                    },
-                    onLoadStop: (controller, url) async {
-                      safeSetState(() => _progress = 1.0);
-                      final canGoBack = await controller.canGoBack();
-                      safeSetState(() => _canGoBack = canGoBack);
-                    },
-                    onTitleChanged: (controller, title) {
-                      if (title != null && title.isNotEmpty) {
-                        safeSetState(() => _title = title);
-                      }
-                    },
-                    onReceivedError: (controller, request, error) {
-                      AppLogging.settings(
-                        'MeshtasticWebView error: type=${error.type}, '
-                        'description=${error.description}, '
-                        'url=${request.url}',
-                      );
-
-                      final isMainFrame = request.url.toString() == _initialUrl;
-
-                      final isConnectivityError =
-                          error.type == WebResourceErrorType.HOST_LOOKUP ||
-                          error.type ==
-                              WebResourceErrorType.CANNOT_CONNECT_TO_HOST ||
-                          error.type ==
-                              WebResourceErrorType.NOT_CONNECTED_TO_INTERNET ||
-                          error.type == WebResourceErrorType.TIMEOUT ||
-                          error.type ==
-                              WebResourceErrorType.NETWORK_CONNECTION_LOST;
-
-                      if (isMainFrame || isConnectivityError) {
-                        if (mounted) {
-                          safeSetState(() {
-                            _hasLoadError = true;
-                            _errorDescription = error.description;
-                          });
-                        }
-                      }
-                    },
                   ),
+              ],
+            ),
           ),
         ],
       ),
