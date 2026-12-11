@@ -368,6 +368,10 @@ typedef ReconnectCallback = Future<bool> Function();
 /// Callback that checks whether the user explicitly disconnected.
 typedef UserDisconnectedCheck = bool Function();
 
+/// Callback that reads the user's auto-reconnect setting. When it returns
+/// `false` the manager never starts or continues a reconnect cycle.
+typedef AutoReconnectCheck = bool Function();
+
 /// Callback that checks whether a device reboot is currently expected (e.g.
 /// the app just wrote a config change to the local node and the radio is
 /// rebooting). Drives tighter retry timing in the post-reboot reconnect
@@ -378,8 +382,8 @@ typedef RebootExpectedCheck = bool Function();
 /// drops while the app is backgrounded.
 ///
 /// The manager is Riverpod-free. The [ReconnectCallback],
-/// [UserDisconnectedCheck], and [RebootExpectedCheck] are injected by the
-/// provider layer when the foreground service starts.
+/// [UserDisconnectedCheck], [AutoReconnectCheck] and [RebootExpectedCheck]
+/// are injected by the provider layer when the foreground service starts.
 class BackgroundReconnectManager {
   Timer? _retryTimer;
   int _attempt = 0;
@@ -426,6 +430,7 @@ class BackgroundReconnectManager {
   StreamSubscription<DeviceConnectionState>? _stateSubscription;
   ReconnectCallback? _reconnect;
   UserDisconnectedCheck? _isUserDisconnected;
+  AutoReconnectCheck? _isAutoReconnectEnabled;
   RebootExpectedCheck? _isRebootExpected;
   String _deviceName = '';
 
@@ -433,6 +438,8 @@ class BackgroundReconnectManager {
   ///
   /// When a disconnect is detected (and the user did not manually disconnect),
   /// the manager will attempt reconnection with exponential backoff.
+  /// [isAutoReconnectEnabled] is read on every disconnect and before every
+  /// attempt, so turning auto-reconnect off also ends a cycle in progress.
   ///
   /// [isRebootExpected] selects the tighter backoff schedule when the
   /// disconnect was triggered by a known impending device reboot (region
@@ -444,6 +451,7 @@ class BackgroundReconnectManager {
     required Stream<DeviceConnectionState> transportStateStream,
     required ReconnectCallback reconnect,
     required UserDisconnectedCheck isUserDisconnected,
+    required AutoReconnectCheck isAutoReconnectEnabled,
     required String deviceName,
     RebootExpectedCheck? isRebootExpected,
   }) {
@@ -451,6 +459,7 @@ class BackgroundReconnectManager {
     _stateSubscription?.cancel();
     _reconnect = reconnect;
     _isUserDisconnected = isUserDisconnected;
+    _isAutoReconnectEnabled = isAutoReconnectEnabled;
     _isRebootExpected = isRebootExpected;
     _deviceName = deviceName;
 
@@ -474,6 +483,15 @@ class BackgroundReconnectManager {
         'BackgroundReconnectManager: disconnect detected but user-initiated, '
         'skipping reconnect',
       );
+      return;
+    }
+
+    if (!(_isAutoReconnectEnabled?.call() ?? true)) {
+      AppLogging.ble(
+        'BackgroundReconnectManager: disconnect detected but auto-reconnect '
+        'is off, skipping reconnect',
+      );
+      cancel();
       return;
     }
 
@@ -560,6 +578,14 @@ class BackgroundReconnectManager {
       cancel();
       return;
     }
+    if (!(_isAutoReconnectEnabled?.call() ?? true)) {
+      AppLogging.ble(
+        'BackgroundReconnectManager: auto-reconnect turned off during '
+        'backoff, aborting',
+      );
+      cancel();
+      return;
+    }
 
     AppLogging.ble(
       'BackgroundReconnectManager: attempting reconnect '
@@ -599,6 +625,7 @@ class BackgroundReconnectManager {
     _stateSubscription = null;
     _reconnect = null;
     _isUserDisconnected = null;
+    _isAutoReconnectEnabled = null;
   }
 }
 

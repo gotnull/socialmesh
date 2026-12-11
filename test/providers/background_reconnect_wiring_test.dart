@@ -56,6 +56,38 @@ void main() {
     );
   });
 
+  test('the manager is wired only for BLE with a foreground service', () {
+    final wiring = _body(
+      connection,
+      'void observeBackgroundReconnect(DeviceInfo device)',
+    );
+    final guard = wiring.indexOf('supportsForegroundService');
+    final observe = wiring.indexOf('reconnectManager.observe(');
+    expect(wiring, contains('transport.type != TransportType.ble'));
+    expect(guard, isNonNegative);
+    expect(guard, lessThan(observe));
+  });
+
+  test('the manager reads the auto-reconnect setting', () {
+    expect(
+      _body(connection, 'void observeBackgroundReconnect(DeviceInfo device)'),
+      contains('isAutoReconnectEnabled: () =>'),
+    );
+  });
+
+  test('callers rely on the guard inside the wiring', () {
+    // Every call site goes through the single check, so no connect path can
+    // wire the manager on a platform without a foreground service.
+    expect(
+      _body(connection, 'void markAsPaired('),
+      isNot(contains('supportsForegroundService')),
+    );
+    expect(
+      _body(connection, 'Future<void> _connectToDevice('),
+      isNot(contains('supportsForegroundService')),
+    );
+  });
+
   test('cleanup inside connect keeps the foreground service', () {
     final connect = _body(ble, 'Future<void> connect(DeviceInfo device)');
     expect(connect, isNot(contains('await disconnect();')));
