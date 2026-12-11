@@ -186,6 +186,26 @@ void main() {
       );
     });
 
+    test('adaptive layout defaults to off', () {
+      dotenv.loadFromString(envString: 'TEST_MODE=true');
+      expect(AppFeatureFlags.isAdaptiveLayoutEnabled, isFalse);
+    });
+
+    test('adaptive layout can be switched off remotely', () {
+      expect(
+        RemoteFlagOverridesService.allowedKeys,
+        contains('ADAPTIVE_LAYOUT_ENABLED'),
+      );
+      dotenv.loadFromString(
+        envString: 'TEST_MODE=true\nADAPTIVE_LAYOUT_ENABLED=true',
+      );
+      expect(AppFeatureFlags.isAdaptiveLayoutEnabled, isTrue);
+      // The override service writes its value into dotenv.env, and the
+      // getter reads it on every call.
+      dotenv.env['ADAPTIVE_LAYOUT_ENABLED'] = 'false';
+      expect(AppFeatureFlags.isAdaptiveLayoutEnabled, isFalse);
+    });
+
     test('message timeline defaults to disabled', () {
       dotenv.loadFromString(envString: 'TEST_MODE=true');
       expect(AppFeatureFlags.isMessageTimelineEnabled, isFalse);
