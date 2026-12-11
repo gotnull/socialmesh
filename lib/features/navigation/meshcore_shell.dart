@@ -27,6 +27,8 @@ import '../../providers/subscription_providers.dart';
 import '../automations/automations_screen.dart';
 import '../meshcore/dashboard/meshcore_dashboard_screen.dart';
 import '../meshcore/screens/meshcore_nodes_screen.dart';
+import '../meshcore/meshcore_messages_pane.dart';
+import '../meshcore/screens/meshcore_messages_container_screen.dart';
 import '../meshcore/screens/meshcore_messages_workspace.dart';
 import '../meshcore/screens/meshcore_tools_screen.dart';
 import '../meshcore/screens/meshcore_map_screen.dart';
@@ -294,18 +296,28 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
   // Channels in sub-tabs; the Nodes tab is the standalone contact
   // roster (full discovered-peer list) - same shape as Meshtastic's
   // MessagesContainerScreen + NodesScreen split.
+  static final Widget _messagesWorkspace = MeshCoreChatWorkspace(
+    list: const MeshCoreMessagesContainerScreen(),
+    selection: meshCoreMessagesPaneSelectionProvider,
+    emptyLabel: (context) => context.l10n.messagesPaneNoSelection,
+  );
+
   Widget _buildScreen(int index) {
     switch (index) {
       case 0:
-        return const MeshCoreMessagesWorkspace();
+        return _messagesWorkspace;
       case 1:
         return const MeshCoreMapScreen();
       case 2:
-        return const MeshCoreNodesScreen();
+        return MeshCoreChatWorkspace(
+          list: const MeshCoreNodesScreen(),
+          selection: meshCoreNodesPaneSelectionProvider,
+          emptyLabel: (context) => context.l10n.nodesPaneNoSelection,
+        );
       case 3:
         return const MeshCoreDashboardScreen();
       default:
-        return const MeshCoreMessagesWorkspace();
+        return _messagesWorkspace;
     }
   }
 

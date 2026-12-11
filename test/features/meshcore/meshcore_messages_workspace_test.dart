@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/routing/conversation_routes.dart';
 import 'package:socialmesh/features/meshcore/meshcore_messages_pane.dart';
 import 'package:socialmesh/features/meshcore/screens/meshcore_chat_screen.dart';
+import 'package:socialmesh/features/meshcore/widgets/meshcore_contact_card.dart';
 import 'package:socialmesh/models/meshcore_channel.dart';
 import 'package:socialmesh/models/meshcore_contact.dart';
 import 'package:socialmesh/providers/app_providers.dart';
@@ -233,6 +234,46 @@ void main() {
     await tester.tap(find.text('Messages').last);
     await _settle(tester);
     expect(_fullScreen(tester, _pickChannel), hasLength(1));
+    await unmountShell(tester);
+  });
+
+  testWidgets('Nodes: a tap shows the node\'s chat beside the list and '
+      'marks it', (tester) async {
+    await _pumpWide(tester);
+    await tester.tap(find.text('Nodes').last);
+    await _settle(tester);
+    expect(find.text('No node selected'), findsOneWidget);
+
+    await tester.tap(find.text('Contact Fixture').last);
+    await _settle(tester);
+    expect(
+      fixtureContainer.read(meshCoreNodesPaneSelectionProvider),
+      _pickContact,
+    );
+    final chats = tester
+        .widgetList<MeshCoreChatScreen>(_chatFor(_pickContact))
+        .toList();
+    expect(chats, hasLength(1));
+    expect(chats.single.inPane, isTrue);
+    // The card on screen, not the chat title beside it or the Messages
+    // tab's hidden card.
+    final card = find
+        .widgetWithText(MeshCoreContactCard, 'Contact Fixture')
+        .hitTestable();
+    expect(tester.getSemantics(card), isSemantics(isSelected: true));
+    await unmountShell(tester);
+  });
+
+  testWidgets('the same contact picked in Messages and Nodes is held only '
+      'by the tab showing', (tester) async {
+    await _pumpWide(tester);
+    await _pick(tester, _pickContact);
+    fixtureContainer
+        .read(meshCoreNodesPaneSelectionProvider.notifier)
+        .select(_pickContact);
+    await tester.tap(find.text('Nodes').last);
+    await _settle(tester);
+    expect(_chatFor(_pickContact), findsOneWidget);
     await unmountShell(tester);
   });
 

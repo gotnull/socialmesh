@@ -51,6 +51,14 @@ final meshCoreMessagesPaneSelectionProvider =
       MeshCoreMessagesPaneSelection?
     >(MeshCoreMessagesPaneSelectionNotifier.new);
 
+/// The contact whose chat is shown beside the Nodes list; the Nodes tab's
+/// own pick, separate from the Messages tab's.
+final meshCoreNodesPaneSelectionProvider =
+    NotifierProvider<
+      MeshCoreMessagesPaneSelectionNotifier,
+      MeshCoreMessagesPaneSelection?
+    >(MeshCoreMessagesPaneSelectionNotifier.new);
+
 /// What a MeshCore chat in the detail pane hands to its full-screen
 /// successor when two panes become one: the draft with its cursor, the
 /// reply target, and whether the composer had focus. The chat always

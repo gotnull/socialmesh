@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/layout/adaptive_layout_scope.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/widgets/list_detail_panes.dart';
@@ -12,26 +11,44 @@ import '../../../providers/meshcore_providers.dart';
 import '../../../providers/open_routes_providers.dart';
 import '../meshcore_messages_pane.dart';
 import 'meshcore_chat_screen.dart';
-import 'meshcore_messages_container_screen.dart';
 
-/// The MeshCore Messages tab: the conversation lists alone on phones, and
-/// the lists beside the picked conversation when the shell's layout has two
-/// panes, as on the Meshtastic side.
+/// A MeshCore tab whose list opens chats: the list alone on phones, and
+/// the list beside the picked conversation when the shell's layout has two
+/// panes, as on the Meshtastic side. Used by the Messages tab (contacts and
+/// channels) and the Nodes tab (a node opens its chat).
 ///
 /// When two panes become one while a conversation is picked, it opens full
-/// screen with the pane chat's draft, reply and focus, once this tab's
-/// route is on top again if something covers it.
-class MeshCoreMessagesWorkspace extends ConsumerStatefulWidget {
-  const MeshCoreMessagesWorkspace({super.key});
+/// screen with the pane chat's draft, reply and focus, once this tab is
+/// showing again if another tab or a route covers it. The MeshCore shell
+/// keeps hidden tabs alive, so the pane chat is built only while its tab
+/// shows: two tabs never hold the same chat.
+class MeshCoreChatWorkspace extends ConsumerStatefulWidget {
+  const MeshCoreChatWorkspace({
+    super.key,
+    required this.list,
+    required this.selection,
+    required this.emptyLabel,
+  });
+
+  final Widget list;
+
+  /// The conversation picked in this tab.
+  final NotifierProvider<
+    MeshCoreMessagesPaneSelectionNotifier,
+    MeshCoreMessagesPaneSelection?
+  >
+  selection;
+
+  /// The detail pane's text before anything is picked.
+  final String Function(BuildContext context) emptyLabel;
 
   @override
-  ConsumerState<MeshCoreMessagesWorkspace> createState() =>
-      _MeshCoreMessagesWorkspaceState();
+  ConsumerState<MeshCoreChatWorkspace> createState() =>
+      _MeshCoreChatWorkspaceState();
 }
 
-class _MeshCoreMessagesWorkspaceState
-    extends ConsumerState<MeshCoreMessagesWorkspace>
-    with LifecycleSafeMixin<MeshCoreMessagesWorkspace> {
+class _MeshCoreChatWorkspaceState extends ConsumerState<MeshCoreChatWorkspace>
+    with LifecycleSafeMixin<MeshCoreChatWorkspace> {
   final _collapsed = CollapsedPick<MeshCoreMessagesPaneSelection>();
   MeshCoreChatHandoff? _handoff;
 
@@ -39,7 +56,7 @@ class _MeshCoreMessagesWorkspaceState
   Widget build(BuildContext context) {
     final decision = AdaptiveLayoutScope.maybeOf(context);
     final twoPanes = decision?.panes == 2;
-    final picked = ref.watch(meshCoreMessagesPaneSelectionProvider);
+    final picked = ref.watch(widget.selection);
     if (twoPanes) _handoff = null;
     final openNow = _collapsed.track(
       twoPanes: twoPanes,
@@ -59,7 +76,7 @@ class _MeshCoreMessagesWorkspaceState
 
     return ListDetailPanes(
       listWidth: twoPanes ? decision!.listPaneWidth : null,
-      list: const MeshCoreMessagesContainerScreen(),
+      list: widget.list,
       detail: (_) => _detailPane(picked),
     );
   }
@@ -67,10 +84,11 @@ class _MeshCoreMessagesWorkspaceState
   Widget _detailPane(MeshCoreMessagesPaneSelection? picked) {
     final chat = picked == null ? null : _chatFor(picked, watch: true);
     if (picked == null || chat == null) {
-      return NoSelectionPlaceholder(
-        label: context.l10n.messagesPaneNoSelection,
-      );
+      return NoSelectionPlaceholder(label: widget.emptyLabel(context));
     }
+    // A hidden tab drops its pane chat, so the tab on screen is the only
+    // one holding this conversation.
+    if (!Visibility.of(context)) return const SizedBox.shrink();
     final openFullScreen = ref.watch(
       openTaggedRoutesProvider.select(
         (open) => open.containsKey(picked.routeTag),
