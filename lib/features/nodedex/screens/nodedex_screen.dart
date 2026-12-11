@@ -328,6 +328,7 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen>
       context: context,
       ref: ref,
       animate: !reduceMotion,
+      pickedNodeNum: _paneNodeNum,
       onCardTap: (entry, flatIndex) {
         _openDetailFromEntry(entry);
       },

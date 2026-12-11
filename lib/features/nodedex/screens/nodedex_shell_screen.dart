@@ -26,7 +26,7 @@ import '../../../services/haptic_service.dart';
 import '../../map/map_screen.dart';
 import '../../navigation/widgets/nav_bar_item.dart';
 import '../../navigation/widgets/nav_rail.dart';
-import 'manage_node_groups_screen.dart';
+import 'node_groups_workspace.dart';
 import 'nodedex_workspace.dart';
 
 /// The views NodeDex's bottom bar switches between, in bar order.
@@ -64,7 +64,7 @@ class _NodeDexShellScreenState extends ConsumerState<NodeDexShellScreen> {
       case NodeDexTab.map:
         return const MapScreen(nodedexMode: true);
       case NodeDexTab.groups:
-        return const ManageNodeGroupsScreen();
+        return const NodeGroupsWorkspace();
     }
   }
 

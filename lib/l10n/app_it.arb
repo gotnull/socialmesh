@@ -38758,5 +38758,6 @@
   "nodesPaneNoSelection": "Nessun nodo selezionato",
   "messagesPaneNoSelection": "Nessuna conversazione selezionata",
   "settingsPaneNoSelection": "Nessuna impostazione selezionata",
-  "telemetryPaneNoSelection": "Nessun log selezionato"
+  "telemetryPaneNoSelection": "Nessun log selezionato",
+  "nodeGroupsPaneNoSelection": "Nessun gruppo selezionato"
 }

@@ -42183,4 +42183,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get telemetryPaneNoSelection => 'Журнал не вибрано';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'Групу не вибрано';
 }

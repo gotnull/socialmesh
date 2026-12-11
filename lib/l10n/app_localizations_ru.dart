@@ -42171,4 +42171,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get telemetryPaneNoSelection => 'Журнал не выбран';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'Группа не выбрана';
 }

@@ -69731,6 +69731,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No log selected'**
   String get telemetryPaneNoSelection;
+
+  /// Detail pane beside the NodeDex groups list on wide screens while no group is picked
+  ///
+  /// In en, this message translates to:
+  /// **'No group selected'**
+  String get nodeGroupsPaneNoSelection;
 }
 
 class _AppLocalizationsDelegate
