@@ -39,8 +39,12 @@ import 'diagnostics/meshcore_ble_debug_log_store.dart';
 ///
 /// - iOS only: Android keeps the Dart isolate alive, so the immediate
 ///   dispatch path works there.
-/// - Background only: in the foreground the existing direct-connect and
-///   scan strategies own recovery, with UI feedback.
+/// - In the foreground, only once [afterFailedAttempt]: the direct-connect
+///   and scan strategies own recovery first, with UI feedback, but when
+///   they fail because the radio is off or out of range nothing else
+///   watches for it, so the OS registration brings the link back as soon
+///   as the radio advertises again.
+/// - In the background, only with background BLE enabled.
 /// - BLE only: TCP peers have no OS-level pending connect; they recover
 ///   on the next foreground transition.
 /// - Skipped while the coordinator is connected or connecting, or when a
@@ -48,6 +52,7 @@ import 'diagnostics/meshcore_ble_debug_log_store.dart';
 bool shouldArmMeshCoreOsReconnect({
   required TargetPlatform platform,
   required bool isForeground,
+  required bool afterFailedAttempt,
   required bool isTcpDevice,
   required bool coordinatorConnected,
   required bool coordinatorConnecting,
@@ -55,10 +60,10 @@ bool shouldArmMeshCoreOsReconnect({
   required bool backgroundBleEnabled,
 }) {
   if (platform != TargetPlatform.iOS) return false;
-  if (isForeground) return false;
   if (isTcpDevice) return false;
   if (coordinatorConnected || coordinatorConnecting) return false;
   if (alreadyArmed) return false;
+  if (isForeground) return afterFailedAttempt;
   return backgroundBleEnabled;
 }
 

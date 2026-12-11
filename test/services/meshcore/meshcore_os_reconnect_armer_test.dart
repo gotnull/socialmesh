@@ -27,6 +27,7 @@ import 'package:socialmesh/services/meshcore/meshcore_os_reconnect_armer.dart';
 bool _shouldArm({
   TargetPlatform platform = TargetPlatform.iOS,
   bool isForeground = false,
+  bool afterFailedAttempt = false,
   bool isTcpDevice = false,
   bool coordinatorConnected = false,
   bool coordinatorConnecting = false,
@@ -35,6 +36,7 @@ bool _shouldArm({
 }) => shouldArmMeshCoreOsReconnect(
   platform: platform,
   isForeground: isForeground,
+  afterFailedAttempt: afterFailedAttempt,
   isTcpDevice: isTcpDevice,
   coordinatorConnected: coordinatorConnected,
   coordinatorConnecting: coordinatorConnecting,
@@ -100,8 +102,38 @@ void main() {
       expect(_shouldArm(platform: TargetPlatform.android), isFalse);
     });
 
-    test('skips in the foreground', () {
+    test('skips in the foreground while the direct attempt owns recovery', () {
       expect(_shouldArm(isForeground: true), isFalse);
+    });
+
+    test('arms in the foreground once a reconnect attempt has failed, so '
+        'the radio is picked up when it returns', () {
+      expect(
+        _shouldArm(
+          isForeground: true,
+          afterFailedAttempt: true,
+          backgroundBleEnabled: false,
+        ),
+        isTrue,
+      );
+    });
+
+    test('after a failed attempt still skips TCP, a busy coordinator and '
+        'a second registration', () {
+      bool failed({
+        bool tcp = false,
+        bool connecting = false,
+        bool armed = false,
+      }) => _shouldArm(
+        isForeground: true,
+        afterFailedAttempt: true,
+        isTcpDevice: tcp,
+        coordinatorConnecting: connecting,
+        alreadyArmed: armed,
+      );
+      expect(failed(tcp: true), isFalse);
+      expect(failed(connecting: true), isFalse);
+      expect(failed(armed: true), isFalse);
     });
 
     test('skips for TCP peers', () {

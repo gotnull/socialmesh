@@ -930,19 +930,9 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
     AppLogging.connection(
       'event=shell.banner.action action=reconnect protocol=meshcore',
     );
-    final settings = ref.read(settingsServiceProvider).asData?.value;
-    final deviceId = settings?.lastDeviceId;
-    if (deviceId == null) {
+    if (!reconnectSavedMeshCoreRadio(ref)) {
       showErrorSnackBar(context, context.l10n.meshcoreShellNoSavedDevice);
-      return;
     }
-    // Clear any prior user-disconnected flag so the banner Retry tap
-    // re-arms the auto-reconnect manager.
-    ref.read(userDisconnectedProvider.notifier).setUserDisconnected(false);
-    ref
-        .read(autoReconnectStateProvider.notifier)
-        .setState(AutoReconnectState.scanning);
-    dispatchReconnectMeshCoreAwareForWidget(ref, deviceId);
   }
 
   /// Shared route-replace into the Scanner via the declarative

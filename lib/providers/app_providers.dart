@@ -2196,6 +2196,21 @@ void dispatchReconnectMeshCoreAware(Ref ref, String deviceId) {
   _dispatchReconnect(ref, deviceId);
 }
 
+/// Reconnects to the saved MeshCore radio at the user's request, from the
+/// shell banner or the device sheet: clears an earlier user disconnect so
+/// recovery may run again, then dispatches the reconnect. Returns false
+/// when no radio is saved.
+bool reconnectSavedMeshCoreRadio(WidgetRef ref) {
+  final deviceId = ref.read(settingsServiceProvider).asData?.value.lastDeviceId;
+  if (deviceId == null) return false;
+  ref.read(userDisconnectedProvider.notifier).setUserDisconnected(false);
+  ref
+      .read(autoReconnectStateProvider.notifier)
+      .setState(AutoReconnectState.scanning);
+  dispatchReconnectMeshCoreAwareForWidget(ref, deviceId);
+  return true;
+}
+
 /// WidgetRef variant of [dispatchReconnectMeshCoreAware]. Mirrors the
 /// `prepareForDeviceTransition` pattern: a thin wrapper for widget-layer
 /// callers (banner Reconnect tap, etc.) that re-uses the same routing

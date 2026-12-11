@@ -98,6 +98,16 @@ MeshCoreReconnectGateOutcome evaluateMeshCoreReconnectGate({
   return MeshCoreReconnectGateOutcome.proceed();
 }
 
+/// The single OS-level pending-reconnect registration for MeshCore BLE
+/// peers, owned for the app's lifetime by [meshCoreLifecycleProvider].
+final meshCoreOsReconnectArmerProvider = Provider<MeshCoreOsReconnectArmer>((
+  ref,
+) {
+  final armer = MeshCoreOsReconnectArmer();
+  ref.onDispose(armer.dispose);
+  return armer;
+});
+
 /// `Provider<void>` wired into the app root via `ref.watch` so it survives
 /// for the entire app lifetime regardless of which shell is mounted.
 ///
@@ -110,8 +120,7 @@ final meshCoreLifecycleProvider = Provider<void>((ref) {
   // registration lives here. Armed instead of the immediate dispatch when
   // a BLE peer drops while the app is backgrounded; its callback routes
   // straight back into the canonical coordinator reconnect below.
-  final osReconnectArmer = MeshCoreOsReconnectArmer();
-  ref.onDispose(osReconnectArmer.dispose);
+  final osReconnectArmer = ref.watch(meshCoreOsReconnectArmerProvider);
 
   // Tracks whether we recently fired a reconnect attempt so the foreground
   // and stream listeners can't double-arm in the same window.
@@ -122,6 +131,31 @@ final meshCoreLifecycleProvider = Provider<void>((ref) {
     final last = lastDispatchAt;
     if (last == null) return false;
     return DateTime.now().difference(last) < dispatchCooldown;
+  }
+
+  // Registers the OS-level pending reconnect for [deviceId]. When iOS
+  // brings the link back, the canonical reconnect path rebuilds the
+  // session.
+  Future<void> armOsReconnect(String deviceId, String trigger) async {
+    lastDispatchAt = DateTime.now();
+    AppLogging.meshcore(
+      'event=reconnect.route route=os_pending_reconnect trigger=$trigger',
+    );
+    await osReconnectArmer.arm(
+      deviceId: deviceId,
+      onLinkReestablished: (deviceId) async {
+        if (!ref.mounted) return;
+        lastDispatchAt = DateTime.now();
+        AppLogging.meshcore(
+          'event=reconnect.started trigger=os_pending_reconnect '
+          'transport=ble',
+        );
+        ref
+            .read(autoReconnectStateProvider.notifier)
+            .setState(AutoReconnectState.scanning);
+        dispatchReconnectMeshCoreAware(ref, deviceId);
+      },
+    );
   }
 
   Future<void> maybeReconnect(String trigger) async {
@@ -166,31 +200,14 @@ final meshCoreLifecycleProvider = Provider<void>((ref) {
     if (shouldArmMeshCoreOsReconnect(
       platform: defaultTargetPlatform,
       isForeground: isForeground,
+      afterFailedAttempt: false,
       isTcpDevice: isTcp,
       coordinatorConnected: coordinator.isConnected,
       coordinatorConnecting: coordinator.isConnecting,
       alreadyArmed: osReconnectArmer.isArmed,
       backgroundBleEnabled: backgroundBleEnabled,
     )) {
-      lastDispatchAt = DateTime.now();
-      AppLogging.meshcore(
-        'event=reconnect.route route=os_pending_reconnect trigger=$trigger',
-      );
-      await osReconnectArmer.arm(
-        deviceId: lastDeviceId,
-        onLinkReestablished: (deviceId) async {
-          if (!ref.mounted) return;
-          lastDispatchAt = DateTime.now();
-          AppLogging.meshcore(
-            'event=reconnect.started trigger=os_pending_reconnect '
-            'transport=ble',
-          );
-          ref
-              .read(autoReconnectStateProvider.notifier)
-              .setState(AutoReconnectState.scanning);
-          dispatchReconnectMeshCoreAware(ref, deviceId);
-        },
-      );
+      await armOsReconnect(lastDeviceId, trigger);
       return;
     }
 
@@ -204,6 +221,45 @@ final meshCoreLifecycleProvider = Provider<void>((ref) {
         .setState(AutoReconnectState.scanning);
     dispatchReconnectMeshCoreAware(ref, lastDeviceId);
   }
+
+  // A reconnect attempt that fails in the foreground (radio off or out of
+  // range) leaves nothing watching for the radio. Register the OS pending
+  // reconnect so the link returns as soon as the radio advertises again.
+  Future<void> watchForRadioAfterFailure() async {
+    final settings = await ref.read(settingsServiceProvider.future);
+    if (!ref.mounted) return;
+    final coordinator = ref.read(connectionCoordinatorProvider);
+    final gate = evaluateMeshCoreReconnectGate(
+      withinCooldown: false,
+      lastDeviceProtocol: settings.lastDeviceProtocol,
+      lastDeviceId: settings.lastDeviceId,
+      autoReconnectEnabled: settings.autoReconnect,
+      userDisconnected: ref.read(userDisconnectedProvider),
+      coordinatorConnected: coordinator.isConnected,
+      coordinatorConnecting: coordinator.isConnecting,
+      autoReconnectInProgress: false,
+    );
+    if (!gate.proceed) return;
+    final deviceId = settings.lastDeviceId!;
+    if (!shouldArmMeshCoreOsReconnect(
+      platform: defaultTargetPlatform,
+      isForeground: ref.read(appLifecycleProvider),
+      afterFailedAttempt: true,
+      isTcpDevice: MeshCoreTcpDeviceId.tryParse(deviceId) != null,
+      coordinatorConnected: coordinator.isConnected,
+      coordinatorConnecting: coordinator.isConnecting,
+      alreadyArmed: osReconnectArmer.isArmed,
+      backgroundBleEnabled: false,
+    )) {
+      return;
+    }
+    await armOsReconnect(deviceId, 'reconnect_failed');
+  }
+
+  ref.listen<AutoReconnectState>(autoReconnectStateProvider, (previous, next) {
+    if (next != AutoReconnectState.failed) return;
+    unawaited(watchForRadioAfterFailure());
+  });
 
   // Foreground transitions trigger a check.
   ref.listen<bool>(appLifecycleProvider, (previous, isForeground) {
