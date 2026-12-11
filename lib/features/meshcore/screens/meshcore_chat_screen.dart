@@ -15,6 +15,7 @@ import '../../../core/constants.dart';
 import '../../../core/logging.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/meshcore_constants.dart';
+import '../../../core/routing/conversation_routes.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/animated_empty_state.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
@@ -45,6 +46,7 @@ import '../../../providers/meshcore_chat_text_scale_provider.dart';
 import '../../../services/meshcore/storage/meshcore_chat_text_scale_store.dart';
 import '../../../services/meshcore/storage/meshcore_contact_store.dart';
 import '../../../utils/snackbar.dart';
+import '../meshcore_messages_pane.dart';
 import '../widgets/meshcore_chat_unread_divider.dart';
 import '../widgets/meshcore_sigil_avatar.dart';
 
@@ -78,9 +80,19 @@ class MeshCoreChatScreen extends ConsumerStatefulWidget {
   @visibleForTesting
   final List<MeshCoreMessage> initialMessages;
 
+  /// True when shown in the pane beside the conversation lists rather than
+  /// as its own route: no back button, and the draft is handed on when two
+  /// panes become one.
+  final bool inPane;
+
+  /// State from the pane chat this full-screen chat replaces.
+  final MeshCoreChatHandoff? handoff;
+
   const MeshCoreChatScreen.contact({
     super.key,
     required MeshCoreContact this.contact,
+    this.inPane = false,
+    this.handoff,
     @visibleForTesting this.initialMessages = const [],
   }) : chatType = MeshCoreChatType.contact,
        channel = null;
@@ -88,9 +100,17 @@ class MeshCoreChatScreen extends ConsumerStatefulWidget {
   const MeshCoreChatScreen.channel({
     super.key,
     required MeshCoreChannel this.channel,
+    this.inPane = false,
+    this.handoff,
     @visibleForTesting this.initialMessages = const [],
   }) : chatType = MeshCoreChatType.channel,
        contact = null;
+
+  /// The conversation's route tag, the same one its full-screen route
+  /// carries.
+  String get routeTag => chatType == MeshCoreChatType.contact
+      ? meshCoreContactRouteName(contact!.publicKeyHex)
+      : meshCoreChannelRouteName(channel!.index);
 
   @override
   ConsumerState<MeshCoreChatScreen> createState() => _MeshCoreChatScreenState();
@@ -223,6 +243,44 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       _loadMessages();
     }
     _subscribeToIncomingMessages();
+    _restoreHandoff();
+  }
+
+  void _restoreHandoff() {
+    final handoff = widget.handoff;
+    if (handoff == null) return;
+    _messageController.value = handoff.draft;
+    final replyId = handoff.replyToMessageId;
+    if (replyId != null) {
+      _replyingTo = _historyState.messages
+          .where((m) => m.id == replyId)
+          .firstOrNull;
+    }
+    if (handoff.composerFocused) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusNode.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void deactivate() {
+    // A pane chat leaving the tree hands its state to a successor, which
+    // the messages workspace opens full screen when two panes become one.
+    // Focus is read here, before the focus tree is torn down.
+    if (widget.inPane) {
+      ref
+          .read(meshCoreChatHandoffSlotProvider)
+          .put(
+            widget.routeTag,
+            MeshCoreChatHandoff(
+              draft: _messageController.value,
+              replyToMessageId: _replyingTo?.id,
+              composerFocused: _focusNode.hasFocus,
+            ),
+          );
+    }
+    super.deactivate();
   }
 
   @override
@@ -1248,6 +1306,9 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       onTap: _dismissKeyboard,
       child: GlassScaffold.body(
         hasScrollBody: true,
+        // In the pane there is no route to leave; a back button would
+        // close the whole Messages tab's route.
+        automaticallyImplyLeading: !widget.inPane,
         titleWidget: _buildTitleWidget(),
         actions: [
           IconButton(

@@ -277,6 +277,7 @@ Future<void> pumpMeshCoreShell(
   bool adaptiveLayout = false,
   Brightness brightness = Brightness.dark,
   AccessibilityPreferences accessibility = AccessibilityPreferences.defaults,
+  List<Override> overrides = const [],
 }) async {
   await loadAppFonts(tester);
   final settings = await _freshSettings(adaptiveLayout: adaptiveLayout);
@@ -288,13 +289,16 @@ Future<void> pumpMeshCoreShell(
       accessibilityPreferencesProvider.overrideWith(
         () => _Accessibility(accessibility),
       ),
+      ...overrides,
     ],
   );
   _own(container);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: _app(const MeshCoreShell(), brightness, accessibility),
+      child: _app(const MeshCoreShell(), brightness, accessibility, null, [
+        _taggedRoutes(container),
+      ]),
     ),
   );
   await tester.pump();

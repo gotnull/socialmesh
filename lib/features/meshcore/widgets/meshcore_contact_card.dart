@@ -25,11 +25,16 @@ class MeshCoreContactCard extends ConsumerWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
+  /// Shown in the detail pane beside the list: a heavier accent border,
+  /// not colour alone, and selected for VoiceOver.
+  final bool isPicked;
+
   const MeshCoreContactCard({
     super.key,
     required this.contact,
     required this.onTap,
     required this.onLongPress,
+    this.isPicked = false,
   });
 
   // Stable color picked from the public-key hash so a contact's tile
@@ -97,7 +102,7 @@ class MeshCoreContactCard extends ConsumerWidget {
 
     final borderColor = _borderColor();
 
-    return BouncyTap(
+    final card = BouncyTap(
       onTap: onTap,
       onLongPress: onLongPress,
       scaleFactor: 0.98,
@@ -139,7 +144,9 @@ class MeshCoreContactCard extends ConsumerWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppTheme.radius12),
-                      border: Border.all(color: borderColor),
+                      border: isPicked
+                          ? Border.all(color: context.accentColor, width: 2)
+                          : Border.all(color: borderColor),
                     ),
                   ),
                 ),
@@ -289,6 +296,7 @@ class MeshCoreContactCard extends ConsumerWidget {
         ),
       ),
     );
+    return Semantics(selected: isPicked, child: card);
   }
 }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../theme.dart';
 
@@ -73,6 +74,36 @@ class CollapsedPick<T extends Object> {
     _waiting = null;
     return target;
   }
+}
+
+/// Holds what a detail in the pane hands to its full-screen successor
+/// (a chat's draft, for example) between the pane's `deactivate` and the
+/// list's screen taking it in the same frame's post-frame callback. An
+/// entry nobody takes is discarded at the end of the next frame, so it
+/// never outlives the layout change it was made for.
+///
+/// Written during the widget tree's build, so it is a plain object rather
+/// than provider state.
+class PaneHandoffSlot<T extends Object> {
+  final Map<String, T> _entries = {};
+
+  void put(String routeTag, T handoff) {
+    _entries[routeTag] = handoff;
+    final scheduler = SchedulerBinding.instance;
+    scheduler.addPostFrameCallback((_) {
+      scheduler.addPostFrameCallback((_) {
+        if (identical(_entries[routeTag], handoff)) _entries.remove(routeTag);
+      });
+      scheduler.scheduleFrame();
+    });
+  }
+
+  /// Removes and returns the hand-off for [routeTag], if one is waiting.
+  T? take(String routeTag) => _entries.remove(routeTag);
+
+  /// Whether any hand-off is waiting.
+  @visibleForTesting
+  bool get isEmpty => _entries.isEmpty;
 }
 
 /// A list row marked as the one whose detail is shown beside the list: an
