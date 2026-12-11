@@ -38,7 +38,7 @@ class _NodeDexWorkspaceState extends ConsumerState<NodeDexWorkspace>
     final openNow = _collapsed.track(
       twoPanes: twoPanes,
       picked: picked,
-      routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true,
+      routeIsCurrent: listScreenShowing(context),
     );
     if (openNow != null) {
       WidgetsBinding.instance.addPostFrameCallback(

@@ -41,7 +41,7 @@ class _MessagesWorkspaceState extends ConsumerState<MessagesWorkspace>
     final openNow = _collapsed.track(
       twoPanes: twoPanes,
       picked: picked,
-      routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true,
+      routeIsCurrent: listScreenShowing(context),
       // The pane chat hands off in deactivate, during this frame; take it
       // before the slot discards it.
       onCollapse: (picked) => WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -217,6 +217,25 @@ void main() {
     await unmountShell(tester);
   });
 
+  // The MeshCore shell keeps every tab alive; a hidden Messages tab must not
+  // open its picked chat over the tab on screen.
+  testWidgets('narrowing while another tab shows waits for the Messages '
+      'tab', (tester) async {
+    await _pumpWide(tester);
+    await _pick(tester, _pickChannel);
+    await tester.tap(find.text('Map').last);
+    await _settle(tester);
+
+    _phone.applyTo(tester);
+    await _settle(tester);
+    expect(_fullScreen(tester, _pickChannel), isEmpty);
+
+    await tester.tap(find.text('Messages').last);
+    await _settle(tester);
+    expect(_fullScreen(tester, _pickChannel), hasLength(1));
+    await unmountShell(tester);
+  });
+
   testWidgets('a tap in the contact list picks and marks the contact', (
     tester,
   ) async {

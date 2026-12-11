@@ -45,12 +45,19 @@ class ListDetailPanes extends StatelessWidget {
   }
 }
 
+/// Whether the screen holding a list-detail layout is the one showing: its
+/// route is on top and, in a shell that keeps hidden tabs alive in an
+/// IndexedStack, its tab is the visible one. Depending on both makes the
+/// screen rebuild when either changes.
+bool listScreenShowing(BuildContext context) =>
+    (ModalRoute.of(context)?.isCurrent ?? true) && Visibility.of(context);
+
 /// Remembers the item picked beside a list when two panes become one, so
-/// the item can open full screen once the list's route is on top again.
+/// the item can open full screen once the list's screen is showing again.
 ///
 /// Call [track] once per build of the screen that holds [ListDetailPanes],
-/// with `ModalRoute.of(context)?.isCurrent`: depending on the route makes
-/// the screen rebuild when its route becomes current again.
+/// with [listScreenShowing]: a hidden tab or a covered route waits rather
+/// than opening its item over whatever is on screen.
 class CollapsedPick<T extends Object> {
   bool _hadTwoPanes = false;
   T? _waiting;
