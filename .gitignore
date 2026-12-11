@@ -35,9 +35,10 @@ AGENTS.md
 /.agent-tasks/
 /assets/screenshots/
 
-# Native codec2 builds (large, can be re-generated from source, and contain build artifacts)
-/ios/codec2/
-/macos/codec2/
+# Native codec2 builds (large, can be re-generated from source, and contain build artifacts).
+# No trailing slash, so a worktree's symlink to the main checkout's build is ignored too.
+/ios/codec2
+/macos/codec2
 /android/app/src/main/jni/
 
 # Backend services (proprietary, not part of public repo)
