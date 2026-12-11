@@ -68,6 +68,13 @@ void main() {
     expect(guard, lessThan(observe));
   });
 
+  test('the manager reads the auto-reconnect setting', () {
+    expect(
+      _body(connection, 'void observeBackgroundReconnect(DeviceInfo device)'),
+      contains('isAutoReconnectEnabled: () =>'),
+    );
+  });
+
   test('callers rely on the guard inside the wiring', () {
     // Every call site goes through the single check, so no connect path can
     // wire the manager on a platform without a foreground service.

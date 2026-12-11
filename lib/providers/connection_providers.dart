@@ -3111,6 +3111,8 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
         }
       },
       isUserDisconnected: () => _userDisconnected,
+      isAutoReconnectEnabled: () =>
+          ref.read(settingsServiceProvider).value?.autoReconnect ?? true,
       isRebootExpected: () => ref.read(rebootExpectedProvider),
       deviceName: device.name,
     );
