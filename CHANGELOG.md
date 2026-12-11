@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- SocialMesh runs on iPad as a native iPad app. Navigation moves to a rail at the side, and on larger windows each list sits beside what you pick from it: nodes and their details, conversations and the chat, NodeDex and a node's page, NodeDex groups and their nodes, Settings and Telemetry menus beside the open page. The map keeps its node list beside it, the dashboard and telemetry charts fill the width in columns, and both Meshtastic and MeshCore radios are covered. Narrowing the window, such as in Split View, opens what you picked full screen with your unsent message kept.
+- On iPad, SocialMesh runs in one window at a time; a second window explains that the app is open in another.
+
 ### Fixed
 
 - Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
@@ -19,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MeshCore discovery notifications work on phones set to a language the app is not translated into.
 - The scanner's device count includes only the radios it lists, so it no longer reports a device above an empty list.
 - The NodeDex link sheet marks a node online only when it was heard in the last 2 hours, the same rule as the node list.
+- In the Messages contact list, the last message shows on up to two lines instead of one, for Meshtastic and MeshCore contacts.
 - On iPhone, with Auto-reconnect off, the app no longer reconnects to a Meshtastic radio by itself after the connection drops, whether the app is open or in the background.
 - On Android, with Auto-reconnect off, the app no longer keeps retrying a Meshtastic radio after the connection drops, and turning Auto-reconnect off stops retries already under way. The background connection notification is removed when the link drops instead of still reading "Connected".
 

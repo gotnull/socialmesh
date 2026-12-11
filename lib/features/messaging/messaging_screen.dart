@@ -1015,7 +1015,7 @@ class _ContactTile extends StatelessWidget {
                               ? AppTheme.successGreen
                               : context.textTertiary),
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],

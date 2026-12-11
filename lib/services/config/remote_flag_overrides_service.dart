@@ -67,6 +67,7 @@ class RemoteFlagOverridesService {
     'BMC_PURCHASE_ENABLED',
     'LICENSE_ORG_FLEET_ENABLED',
     'TEAMS_ENABLED',
+    'ADAPTIVE_LAYOUT_ENABLED',
     // AppLogging (lib/core/logging.dart)
     'BLE_LOGGING_ENABLED',
     'MAP_LOGGING_ENABLED',
