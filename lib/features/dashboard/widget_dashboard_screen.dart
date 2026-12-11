@@ -7,13 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n_extension.dart';
-import '../../core/layout/adaptive_layout.dart';
-import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/logging.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_bar_overflow_menu.dart';
 import '../../core/widgets/app_scrollbar.dart';
+import '../../core/widgets/card_columns.dart';
 import '../../core/widgets/gradient_border_container.dart';
 import '../../core/widgets/glass_scaffold.dart';
 import '../../core/widgets/ico_help_system.dart';
@@ -267,14 +266,17 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
           // the scroll bar wraps the list.
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final columns = _columnsFor(context, constraints.maxWidth);
+              final columns = CardColumns.columnsFor(
+                context,
+                constraints.maxWidth,
+              );
               if (columns > 1 && !_editMode) {
                 return AppScrollbar(
                   controller: _scrollController,
                   child: SingleChildScrollView(
                     controller: _scrollController,
                     padding: listPadding,
-                    child: _CardColumns(
+                    child: CardColumns(
                       columns: columns,
                       children: [
                         for (var i = 0; i < enabledWidgets.length; i++) card(i),
@@ -338,14 +340,6 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
           _buildPackOwnerDiscoveryCard(context, unusedPremiumCount),
       ],
     );
-  }
-
-  // On large windows with the adaptive layout on, the cards flow into as many
-  // phone-width columns as fit, so the dashboard uses the window instead of
-  // stretching phone-width cards across it. Phones keep one.
-  int _columnsFor(BuildContext context, double width) {
-    if (AdaptiveLayoutScope.maybeOf(context) == null) return 1;
-    return AdaptiveLayout.columnsFor(width, gap: AppTheme.spacing16);
   }
 
   Widget _buildWidgetUpsellCard(int premiumWidgetCount) {
@@ -1402,38 +1396,6 @@ class _WidgetOption extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-// Cards dealt across columns in reading order: card i goes to column
-// i % columns, so the first row reads left to right.
-class _CardColumns extends StatelessWidget {
-  const _CardColumns({required this.columns, required this.children});
-
-  final int columns;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var c = 0; c < columns; c++) ...[
-          if (c > 0) const SizedBox(width: AppTheme.spacing16),
-          Expanded(
-            child: Column(
-              children: [
-                for (var i = c; i < children.length; i += columns)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppTheme.spacing16),
-                    child: children[i],
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
