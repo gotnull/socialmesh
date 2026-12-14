@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Devices screen shows each radio on one row, with its signal reading beside the bars, instead of a details table under every radio. The list no longer moves while you pick a radio: the search banner stays in place between scans, radios keep the order in which they were found, and the radio you last used stays at the top.
 - A MeshCore radio keeps receiving after Radio Settings moves it to a frequency far from its old one, such as another region. Before, it heard nothing until it next sent something. On companion firmware older than 1.18 the radio restarts after such a change.
 - Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
 - Automations, custom widgets, NodeDex, tasks, incidents and traceroute history stay on the phone when the app cannot open them at start-up, and load again on the next launch. Only a file that is damaged is replaced, and the old copy is kept.

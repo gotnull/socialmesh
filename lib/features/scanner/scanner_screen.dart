@@ -94,6 +94,22 @@ void pruneUnseenScannerDevices(
   });
 }
 
+/// Orders two radios of the same protocol by when each was first heard
+/// ([order]); a radio missing from [order] sorts after the others, by id.
+@visibleForTesting
+int scannerCompareFirstHeard(
+  DeviceInfo a,
+  DeviceInfo b,
+  Map<DeviceInfo, int> order,
+) {
+  final first = order[a];
+  final second = order[b];
+  if (first != null && second != null) return first.compareTo(second);
+  if (first != null) return -1;
+  if (second != null) return 1;
+  return a.id.compareTo(b.id);
+}
+
 /// Whether the saved radio's placeholder row is listed. It stands in for
 /// the radio while the first scan cycle looks for it, and through an
 /// auto-reconnect attempt. Once a cycle has completed without it, the
@@ -234,6 +250,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
   // Scan cycle that last reported each listed device, and the number of
   // the last cycle that completed.
   final Map<DeviceInfo, int> _deviceLastSeenCycle = {};
+  // The order in which each radio was first heard since the last fresh
+  // scan. Rows keep this order, so a radio heard later never lands above
+  // the one being tapped, and one that drops out returns to its place.
+  final Map<DeviceInfo, int> _firstHeardOrder = {};
   int _scanCycle = 0;
   bool _scanning = false;
   bool _connecting = false;
@@ -1241,6 +1261,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       if (!isRescan) {
         _devices.clear();
         _deviceLastSeenCycle.clear();
+        _firstHeardOrder.clear();
         _hasCompletedScan = false;
         AppLogging.connection('BLE_SCAN_CLEARED reason=fresh_scan');
       }
@@ -1447,6 +1468,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
           } else {
             _devices.add(device);
           }
+          _firstHeardOrder.putIfAbsent(device, () => _firstHeardOrder.length);
           _deviceLastSeenCycle[device] = cycle;
         });
       }
@@ -1656,8 +1678,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
   /// in `.env`. All scanned devices, including name-only and unknown ones, are
   /// shown only when "Show all BLE devices" dev mode is enabled. Within the
   /// result, devices are grouped by protocol
-  /// (Meshtastic → MeshCore → unknown) and sorted by id within each
-  /// group so a new arrival or drop doesn't shuffle unrelated devices.
+  /// (Meshtastic → MeshCore → unknown) and kept in first-heard order within
+  /// each group so a new arrival or drop doesn't shuffle the others.
   List<DeviceInfo> _buildDisplayDevices({bool showAllDevices = false}) {
     final meshCoreEnabled = AppFeatureFlags.isMeshCoreEnabled;
     List<DeviceInfo> devices;
@@ -1689,7 +1711,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       final byProtocol = protocolRank(a.detectProtocol().protocolType)
           .compareTo(protocolRank(b.detectProtocol().protocolType));
       if (byProtocol != 0) return byProtocol;
-      return a.id.compareTo(b.id);
+      return scannerCompareFirstHeard(a, b, _firstHeardOrder);
     });
 
     // Add saved device placeholder if scanning and not found.
@@ -1822,7 +1844,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
             }
           },
         ),
-        if (device.rssi != null)
+        // Advertisement data for the debug-only show-all mode. Everything
+        // else a user needs is in the row.
+        if (showAllDevices && device.rssi != null)
           _DeviceDetailsTable(
             device: device,
             showAdvertisementData: showAllDevices,
@@ -2592,9 +2616,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     DeviceInfo? placeholder;
     final groupedDevices = <MeshProtocolType, List<DeviceInfo>>{};
     for (final device in filteredDevices) {
+      // The saved radio keeps the top row once it is heard, instead of
+      // moving from the placeholder slot into its group.
       if (placeholder == null &&
           device.id == _savedDeviceId &&
-          device.rssi == null) {
+          device.type == TransportType.ble) {
         placeholder = device;
         continue;
       }
@@ -2604,7 +2630,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     // The search banner counts the radios the list shows, never raw scan
     // results the list filters out.
     final listedBleCount = groupedDevices.values.fold<int>(
-      0,
+      placeholder?.rssi != null ? 1 : 0,
       (count, radios) => count + radios.length,
     );
 
@@ -2986,9 +3012,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                   ),
 
                 if (scannerShowsBleSearchBanner(
-                  scanning: _scanning,
+                  // The pause between automatic rescans counts as
+                  // searching, so the banner does not vanish and return
+                  // with every cycle and move the list. A failing scan
+                  // backs off instead, and its error card stands alone.
+                  scanning:
+                      _scanning ||
+                      (_scanFailureStreak == 0 &&
+                          (_rescanTimer?.isActive ?? false)),
                   supportsBle: caps.supportsBle,
-                  hasListedRadios: groupedDevices.isNotEmpty,
+                  hasListedRadios: listedBleCount > 0,
                   scanRefused:
                       _scanStackFailureKind != null ||
                       _errorMessage != null ||
@@ -3384,23 +3417,42 @@ class _DeviceCard extends StatelessWidget {
                   ),
                 ),
                 if (device.rssi != null)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      for (int i = 0; i < 4; i++)
-                        Container(
-                          width: 4,
-                          height: 4 + (i * 4).toDouble(),
-                          margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                          decoration: BoxDecoration(
-                            color: i < signalBars
-                                ? context.accentColor
-                                : context.textTertiary.withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(
-                              AppTheme.radius1,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          for (int i = 0; i < 4; i++)
+                            Container(
+                              width: 4,
+                              height: 4 + (i * 4).toDouble(),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 1.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: i < signalBars
+                                    ? context.accentColor
+                                    : context.textTertiary.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.radius1,
+                                ),
+                              ),
                             ),
-                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTheme.spacing4),
+                      Text(
+                        context.l10n.deviceSheetSignalStrengthValue(
+                          '${device.rssi}',
                         ),
+                        style: context.bodySmallStyle?.copyWith(
+                          color: context.textTertiary,
+                        ),
+                      ),
                     ],
                   ),
                 SizedBox(width: AppTheme.spacing4),
