@@ -18,6 +18,8 @@
 // This is the "minimal but correct" shape per the slice; a full canonical
 // settings screen is queued as follow-up.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -588,8 +590,18 @@ class _MeshCoreRadioSettingsSheetState
 
       AppLogging.meshcore('event=radio.apply.succeeded');
       // The radio reloads the saved settings on boot and listens again;
-      // the app reconnects by itself.
-      if (rebootAfter) await session.rebootDevice();
+      // the app reconnects by itself. The radio drops the link as it
+      // restarts, so the write can fail after the frame has gone out; that
+      // is not a failed apply.
+      if (rebootAfter) {
+        unawaited(
+          session.rebootDevice().catchError((Object e) {
+            AppLogging.meshcore(
+              'event=radio.apply.reboot_link_dropped error=${e.runtimeType}',
+            );
+          }),
+        );
+      }
       if (!mounted) return;
       safeNavigatorPop();
       showSuccessSnackBar(context, l10n.meshcoreRadioSettingsAppliedSuccess);

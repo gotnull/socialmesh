@@ -35,6 +35,10 @@ class _Radio implements MeshCoreTransport {
       StreamController<Uint8List>.broadcast();
   final List<String> log = [];
 
+  /// Fail the reboot write, as a radio that drops the link while it
+  /// restarts makes it do.
+  bool rebootWriteFails = false;
+
   @override
   Stream<Uint8List> get rawRxStream => _rx.stream;
 
@@ -58,6 +62,7 @@ class _Radio implements MeshCoreTransport {
       _ok();
     } else if (command == MeshCoreCommands.reboot) {
       log.add('reboot');
+      if (rebootWriteFails) throw StateError('link dropped');
     } else if (command == MeshCoreCommands.runCliCommand) {
       final line = utf8.decode(data.sublist(1));
       const set = 'set agc.reset.interval ';
@@ -122,12 +127,13 @@ void main() {
     WidgetTester tester, {
     required int verCode,
     required MeshCoreRegionPreset preset,
+    bool rebootWriteFails = false,
   }) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
-    final radio = _Radio();
+    final radio = _Radio()..rebootWriteFails = rebootWriteFails;
     final session = MeshCoreSession(radio);
     await tester.runAsync(() async {
       final identified = session.getSelfInfo(
@@ -212,6 +218,21 @@ void main() {
   ) async {
     final log = await apply(tester, verCode: 13, preset: _preset('eu_433'));
     expect(log, ['tune 433650', 'power 20', 'reboot']);
+  });
+
+  testWidgets('a link dropped by the reboot is not a failed apply', (
+    tester,
+  ) async {
+    final log = await apply(
+      tester,
+      verCode: 13,
+      preset: _preset('eu_433'),
+      rebootWriteFails: true,
+    );
+    expect(log, ['tune 433650', 'power 20', 'reboot']);
+    // The sheet closed as for any applied change, and no failure showed.
+    expect(find.text(_l10n.meshcoreRadioSettingsApply), findsNothing);
+    expect(find.text(_l10n.meshcoreRadioSettingsAppliedFailed), findsNothing);
   });
 
   testWidgets('a short move sends the settings alone', (tester) async {
