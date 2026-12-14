@@ -20,6 +20,7 @@ import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../providers/meshcore_providers.dart';
 import '../../../services/meshcore/meshcore_frequency_scan_service.dart';
+import '../../../services/meshcore/meshcore_receiver_restart.dart';
 import '../../../utils/snackbar.dart';
 import '../providers/meshcore_frequency_scan_provider.dart';
 import '../widgets/meshcore_radio_settings_sheet.dart';
@@ -185,8 +186,7 @@ class _MeshCoreFrequencyScanScreenState
   }
 
   List<Widget> _setup(AppLocalizations l10n) {
-    final perPreset =
-        MeshCoreFrequencyScanService.receiverRestartWait + _listenTime;
+    final perPreset = kMeshCoreReceiverRestartWait + _listenTime;
     final totalSeconds = _selected.length * perPreset.inSeconds;
     final accent = context.accentColor;
     return [

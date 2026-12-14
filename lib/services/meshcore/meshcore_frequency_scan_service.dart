@@ -32,6 +32,7 @@ import 'package:clock/clock.dart';
 import '../../core/logging.dart';
 import '../../core/meshcore_constants.dart';
 import 'meshcore_radio_tuning.dart';
+import 'meshcore_receiver_restart.dart';
 import 'protocol/meshcore_session.dart';
 import 'storage/meshcore_radio_params_store.dart';
 
@@ -126,13 +127,6 @@ class MeshCoreFrequencyScanService {
   /// How often the packet count is re-read while listening on a preset.
   static const Duration pollInterval = Duration(seconds: 5);
 
-  /// How long after a retune the radio is given to restart its receiver:
-  /// one AGC reset interval at the scan's setting, plus a margin.
-  static const Duration receiverRestartWait = Duration(seconds: 5);
-
-  // The shortest AGC reset interval the firmware stores.
-  static const int _scanAgcResetSecs = MeshCoreRadioTuning.agcStepSecs;
-
   // The session answers one stats request at a time and returns null to a
   // second caller, so a reading the scan depends on is asked for again.
   // Other screens poll stats on whole-second timers; a retry delay that is
@@ -170,7 +164,7 @@ class MeshCoreFrequencyScanService {
     if (_running || _disposed || presets.isEmpty) return;
     _running = true;
     _stopRequested = false;
-    _stepDuration = receiverRestartWait + listenTime;
+    _stepDuration = kMeshCoreReceiverRestartWait + listenTime;
 
     final steps = [
       for (final preset in presets) MeshCoreScanStep(preset: preset),
@@ -195,7 +189,7 @@ class MeshCoreFrequencyScanService {
         try {
           final resetting = await MeshCoreRadioTuning.writeAgcResetInterval(
             _session.runCliCommand,
-            _scanAgcResetSecs,
+            kMeshCoreFastAgcResetSecs,
           );
           if (!resetting) failed = true;
           for (var i = 0; !failed && i < steps.length && !_stopRequested; i++) {
@@ -331,7 +325,7 @@ class MeshCoreFrequencyScanService {
       repeat: original.repeat == null ? null : false,
     );
     if (!tuned) return null;
-    await _sleep(receiverRestartWait);
+    await _sleep(kMeshCoreReceiverRestartWait);
     if (_stopRequested) return stopped();
     final start = await _readReceived();
     if (start == null) return null;
@@ -375,8 +369,8 @@ class MeshCoreFrequencyScanService {
   }
 
   // Returns the radio to [point]. With CLI commands available the AGC
-  // reset is switched on first, so the receiver restarts on the radio's
-  // own frequency, and the radio's own interval goes back last.
+  // reset keeps the receiver running across the retune and the radio's own
+  // interval goes back last.
   static Future<bool> _restore(
     MeshCoreSession session,
     MeshCoreScanRestorePoint point,
@@ -386,29 +380,24 @@ class MeshCoreFrequencyScanService {
         : null;
     for (var attempt = 0; attempt < _restoreAttempts; attempt++) {
       try {
-        if (ownAgc != null &&
-            !await MeshCoreRadioTuning.writeAgcResetInterval(
-              session.runCliCommand,
-              _scanAgcResetSecs,
-            )) {
-          continue;
-        }
-        final tuned = await session.setRadioParams(
-          freqKhz: point.freqKhz,
-          bandwidthHz: point.bandwidthHz,
-          spreadingFactor: point.spreadingFactor,
-          codingRate: point.codingRate,
-          repeat: point.repeat,
-        );
-        if (!tuned) continue;
-        if (ownAgc == null) return true;
-        await Future<void>.delayed(receiverRestartWait);
-        if (await MeshCoreRadioTuning.writeAgcResetInterval(
-          session.runCliCommand,
-          ownAgc,
-        )) {
-          return true;
-        }
+        final restored = ownAgc == null
+            ? await session.setRadioParams(
+                freqKhz: point.freqKhz,
+                bandwidthHz: point.bandwidthHz,
+                spreadingFactor: point.spreadingFactor,
+                codingRate: point.codingRate,
+                repeat: point.repeat,
+              )
+            : await setMeshCoreRadioParamsKeepingReceiver(
+                session,
+                freqKhz: point.freqKhz,
+                bandwidthHz: point.bandwidthHz,
+                spreadingFactor: point.spreadingFactor,
+                codingRate: point.codingRate,
+                repeat: point.repeat,
+                ownAgcSecs: ownAgc,
+              );
+        if (restored) return true;
       } on Object catch (e) {
         AppLogging.meshcore(
           'event=scan.restore_error error=${e.runtimeType}',

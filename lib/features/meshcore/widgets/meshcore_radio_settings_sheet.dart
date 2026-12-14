@@ -34,6 +34,8 @@ import '../../../core/widgets/primary_gradient_button.dart';
 import '../../../core/widgets/settings_primitives.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../providers/meshcore_providers.dart';
+import '../../../services/meshcore/meshcore_radio_tuning.dart';
+import '../../../services/meshcore/meshcore_receiver_restart.dart';
 import '../../../services/meshcore/protocol/meshcore_messages.dart';
 import '../../../services/meshcore/storage/meshcore_radio_params_store.dart';
 import '../../../utils/snackbar.dart';
@@ -127,6 +129,11 @@ class _MeshCoreRadioSettingsSheetState
   // never pass for the radio's settings or be written back to it.
   bool _haveRadioValues = false;
 
+  // The frequency the radio was on when its settings were read, in kHz.
+  // Apply compares against it to tell whether the change stops the
+  // radio's receiver (see meshcore_receiver_restart.dart).
+  int? _radioFreqKhz;
+
   /// Stable per-device storage key.
   ///
   /// Uses ONLY the coordinator's `deviceInfo.nodeId` (4-byte hex prefix
@@ -171,6 +178,7 @@ class _MeshCoreRadioSettingsSheetState
     );
 
     _haveRadioValues = liveFreqKhz != null && liveBandwidthHz != null;
+    _radioFreqKhz = liveFreqKhz;
     if (info != null && liveFreqKhz != null && liveBandwidthHz != null) {
       AppLogging.meshcore(
         'event=radio.hydrate.live '
@@ -203,6 +211,7 @@ class _MeshCoreRadioSettingsSheetState
     _codingRate = info.codingRate ?? _codingRate;
     _txController.text = info.txPowerDbm.toString();
     _haveRadioValues = true;
+    _radioFreqKhz = info.freqKhz;
     _recomputeSelectedPreset();
     AppLogging.meshcore('event=radio.hydrate.live_late');
   }
@@ -334,6 +343,7 @@ class _MeshCoreRadioSettingsSheetState
       _txController.text = saved.txPowerDbm.toString();
       _hydrating = false;
       _haveRadioValues = true;
+      _radioFreqKhz = saved.freqKhz;
     });
     // D26: trust the persisted preset id only if it still maps to a
     // tuple that matches what we just hydrated; if the user changed
@@ -430,11 +440,34 @@ class _MeshCoreRadioSettingsSheetState
     );
 
     try {
-      final paramsOk = await session.setRadioParams(
-        freqKhz: freqKhz,
-        bandwidthHz: bwHz,
-        spreadingFactor: _spreadingFactor,
-        codingRate: _codingRate,
+      // A long frequency move stops the radio's receiver until it next
+      // transmits. With CLI commands its AGC reset restarts the receiver;
+      // older firmware is rebooted once the new settings are in place.
+      final stopsReceiver = meshCoreRetuneStopsReceiver(_radioFreqKhz, freqKhz);
+      final ownAgc = stopsReceiver && session.supportsCliCommands
+          ? await MeshCoreRadioTuning.readAgcResetInterval(
+              session.runCliCommand,
+            )
+          : null;
+      final rebootAfter = stopsReceiver && ownAgc == null;
+      final paramsOk = ownAgc == null
+          ? await session.setRadioParams(
+              freqKhz: freqKhz,
+              bandwidthHz: bwHz,
+              spreadingFactor: _spreadingFactor,
+              codingRate: _codingRate,
+            )
+          : await setMeshCoreRadioParamsKeepingReceiver(
+              session,
+              freqKhz: freqKhz,
+              bandwidthHz: bwHz,
+              spreadingFactor: _spreadingFactor,
+              codingRate: _codingRate,
+              ownAgcSecs: ownAgc,
+            );
+      AppLogging.meshcore(
+        'event=radio.apply.receiver stops=$stopsReceiver '
+        'agc_restart=${ownAgc != null} reboot=$rebootAfter',
       );
       if (!paramsOk) {
         AppLogging.meshcore(
@@ -554,6 +587,9 @@ class _MeshCoreRadioSettingsSheetState
       }
 
       AppLogging.meshcore('event=radio.apply.succeeded');
+      // The radio reloads the saved settings on boot and listens again;
+      // the app reconnects by itself.
+      if (rebootAfter) await session.rebootDevice();
       if (!mounted) return;
       safeNavigatorPop();
       showSuccessSnackBar(context, l10n.meshcoreRadioSettingsAppliedSuccess);
