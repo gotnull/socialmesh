@@ -157,4 +157,54 @@ void main() {
     await tester.pump();
     expect(find.text(_l10n.meshcoreRadioSettingsRegionCustom), findsOneWidget);
   });
+
+  testWidgets('the region label follows a changed chip', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    final australia = MeshCoreSelfInfo(
+      advType: 1,
+      txPowerDbm: 20,
+      maxLoraTxPower: 22,
+      pubKey: Uint8List.fromList(List.generate(32, (i) => i)),
+      freqKhz: 915800,
+      bandwidthHz: 250000,
+      spreadingFactor: 10,
+      codingRate: 5,
+      nodeName: 'Bench',
+      rawPayload: Uint8List(0),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: ThemeData.dark(),
+          home: Builder(
+            builder: (ctx) => Material(
+              child: Center(
+                child: TextButton(
+                  onPressed: () => showMeshCoreRadioSettingsSheet(
+                    context: ctx,
+                    currentSelfInfo: australia,
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(_l10n.meshcoreRegionPresetAuDefault), findsOneWidget);
+
+    // Coding rate 4/8 matches no preset at 915.8 MHz, SF10.
+    await tester.tap(find.text('4/8'));
+    await tester.pump();
+    expect(find.text(_l10n.meshcoreRadioSettingsRegionCustom), findsOneWidget);
+    expect(find.text(_l10n.meshcoreRegionPresetAuDefault), findsNothing);
+  });
 }

@@ -763,7 +763,10 @@ class _MeshCoreRadioSettingsSheetState
                     value: _bandwidthKhz,
                     onChanged: _saving
                         ? null
-                        : (v) => safeSetState(() => _bandwidthKhz = v),
+                        : (v) => safeSetState(() {
+                            _bandwidthKhz = v;
+                            _recomputeSelectedPreset();
+                          }),
                     options: [
                       for (final khz in _supportedBandwidthsKhz)
                         ChipOption(
@@ -797,7 +800,10 @@ class _MeshCoreRadioSettingsSheetState
                     value: _spreadingFactor,
                     onChanged: _saving
                         ? null
-                        : (v) => safeSetState(() => _spreadingFactor = v),
+                        : (v) => safeSetState(() {
+                            _spreadingFactor = v;
+                            _recomputeSelectedPreset();
+                          }),
                     options: [
                       for (var sf = 5; sf <= 12; sf++)
                         ChipOption(
@@ -822,7 +828,10 @@ class _MeshCoreRadioSettingsSheetState
                     value: _codingRate,
                     onChanged: _saving
                         ? null
-                        : (v) => safeSetState(() => _codingRate = v),
+                        : (v) => safeSetState(() {
+                            _codingRate = v;
+                            _recomputeSelectedPreset();
+                          }),
                     options: [
                       for (var cr = 5; cr <= 8; cr++)
                         ChipOption(
