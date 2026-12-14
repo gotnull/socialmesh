@@ -42254,4 +42254,7 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get meshcoreFrequencyScanRestoreUnconfirmed =>
       'Не вдалося підтвердити відновлення налаштувань радіо';
+
+  @override
+  String get automationTriggerAddNode => 'Додати вузол';
 }

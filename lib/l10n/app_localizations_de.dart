@@ -42299,4 +42299,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get meshcoreFrequencyScanRestoreUnconfirmed =>
       'Wiederherstellung der Funkeinstellungen konnte nicht bestätigt werden';
+
+  @override
+  String get automationTriggerAddNode => 'Node hinzufügen';
 }

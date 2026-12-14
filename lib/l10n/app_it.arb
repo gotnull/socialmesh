@@ -38775,5 +38775,6 @@
   "meshcoreFrequencyScanRestoring": "Ripristino delle impostazioni radio",
   "meshcoreFrequencyScanNew": "Nuova scansione",
   "meshcoreFrequencyScanCountsUnavailable": "Impossibile leggere i contatori dei pacchetti dalla radio",
-  "meshcoreFrequencyScanRestoreUnconfirmed": "Impossibile confermare il ripristino delle impostazioni radio"
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Impossibile confermare il ripristino delle impostazioni radio",
+  "automationTriggerAddNode": "Aggiungi nodo"
 }

@@ -12333,5 +12333,6 @@
   "meshcoreFrequencyScanRestoring": "Відновлення налаштувань радіо",
   "meshcoreFrequencyScanNew": "Нове сканування",
   "meshcoreFrequencyScanCountsUnavailable": "Не вдалося прочитати лічильники пакетів рації",
-  "meshcoreFrequencyScanRestoreUnconfirmed": "Не вдалося підтвердити відновлення налаштувань радіо"
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Не вдалося підтвердити відновлення налаштувань радіо",
+  "automationTriggerAddNode": "Додати вузол"
 }

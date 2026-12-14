@@ -12333,5 +12333,6 @@
   "meshcoreFrequencyScanRestoring": "Restauration des réglages de la radio",
   "meshcoreFrequencyScanNew": "Nouveau balayage",
   "meshcoreFrequencyScanCountsUnavailable": "Impossible de lire les compteurs de paquets de la radio",
-  "meshcoreFrequencyScanRestoreUnconfirmed": "Impossible de confirmer la restauration des réglages de la radio"
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Impossible de confirmer la restauration des réglages de la radio",
+  "automationTriggerAddNode": "Ajouter un nœud"
 }

@@ -41438,4 +41438,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get meshcoreFrequencyScanRestoreUnconfirmed =>
       'Não foi possível confirmar a restauração das configurações do rádio';
+
+  @override
+  String get automationTriggerAddNode => 'Adicionar nó';
 }

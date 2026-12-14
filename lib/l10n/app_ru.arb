@@ -12333,5 +12333,6 @@
   "meshcoreFrequencyScanRestoring": "Восстановление настроек радио",
   "meshcoreFrequencyScanNew": "Новое сканирование",
   "meshcoreFrequencyScanCountsUnavailable": "Не удалось прочитать счётчики пакетов рации",
-  "meshcoreFrequencyScanRestoreUnconfirmed": "Не удалось подтвердить восстановление настроек радио"
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Не удалось подтвердить восстановление настроек радио",
+  "automationTriggerAddNode": "Добавить узел"
 }

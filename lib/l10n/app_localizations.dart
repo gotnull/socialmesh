@@ -69833,6 +69833,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to confirm that radio settings were restored'**
   String get meshcoreFrequencyScanRestoreUnconfirmed;
+
+  /// Automation trigger node filter - row that adds another node to the nodes the trigger watches
+  ///
+  /// In en, this message translates to:
+  /// **'Add node'**
+  String get automationTriggerAddNode;
 }
 
 class _AppLocalizationsDelegate

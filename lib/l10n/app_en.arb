@@ -53557,5 +53557,9 @@
   "meshcoreFrequencyScanRestoreUnconfirmed": "Unable to confirm that radio settings were restored",
   "@meshcoreFrequencyScanRestoreUnconfirmed": {
     "description": "Frequency scan - error when the radio did not acknowledge its own settings after a scan; shown with a Retry action"
+  },
+  "automationTriggerAddNode": "Add node",
+  "@automationTriggerAddNode": {
+    "description": "Automation trigger node filter - row that adds another node to the nodes the trigger watches"
   }
 }

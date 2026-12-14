@@ -42447,4 +42447,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get meshcoreFrequencyScanRestoreUnconfirmed =>
       'Impossible de confirmer la restauration des réglages de la radio';
+
+  @override
+  String get automationTriggerAddNode => 'Ajouter un nœud';
 }

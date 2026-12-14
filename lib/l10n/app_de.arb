@@ -12333,5 +12333,6 @@
   "meshcoreFrequencyScanRestoring": "Funkeinstellungen werden wiederhergestellt",
   "meshcoreFrequencyScanNew": "Neuer Scan",
   "meshcoreFrequencyScanCountsUnavailable": "Paketzähler des Funkgeräts können nicht gelesen werden",
-  "meshcoreFrequencyScanRestoreUnconfirmed": "Wiederherstellung der Funkeinstellungen konnte nicht bestätigt werden"
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Wiederherstellung der Funkeinstellungen konnte nicht bestätigt werden",
+  "automationTriggerAddNode": "Node hinzufügen"
 }

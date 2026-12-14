@@ -42359,4 +42359,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get meshcoreFrequencyScanRestoreUnconfirmed =>
       'No se puede confirmar que se restauraron los ajustes de la radio';
+
+  @override
+  String get automationTriggerAddNode => 'Añadir nodo';
 }

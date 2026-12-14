@@ -12333,5 +12333,6 @@
   "meshcoreFrequencyScanRestoring": "Restaurando los ajustes de la radio",
   "meshcoreFrequencyScanNew": "Nuevo escaneo",
   "meshcoreFrequencyScanCountsUnavailable": "No se pueden leer los contadores de paquetes de la radio",
-  "meshcoreFrequencyScanRestoreUnconfirmed": "No se puede confirmar que se restauraron los ajustes de la radio"
+  "meshcoreFrequencyScanRestoreUnconfirmed": "No se puede confirmar que se restauraron los ajustes de la radio",
+  "automationTriggerAddNode": "Añadir nodo"
 }

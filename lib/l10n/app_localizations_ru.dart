@@ -42242,4 +42242,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get meshcoreFrequencyScanRestoreUnconfirmed =>
       'Не удалось подтвердить восстановление настроек радио';
+
+  @override
+  String get automationTriggerAddNode => 'Добавить узел';
 }

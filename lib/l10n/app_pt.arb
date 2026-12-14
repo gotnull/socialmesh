@@ -38775,5 +38775,6 @@
   "meshcoreFrequencyScanRestoring": "Restaurando as configurações do rádio",
   "meshcoreFrequencyScanNew": "Nova varredura",
   "meshcoreFrequencyScanCountsUnavailable": "Não foi possível ler os contadores de pacotes do rádio",
-  "meshcoreFrequencyScanRestoreUnconfirmed": "Não foi possível confirmar a restauração das configurações do rádio"
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Não foi possível confirmar a restauração das configurações do rádio",
+  "automationTriggerAddNode": "Adicionar nó"
 }

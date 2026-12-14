@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An automation trigger can watch several nodes. Add each node to the trigger's node filter, and it fires for whichever of them it applies to, such as a low battery on any of five family radios.
+- The node silent trigger can wait up to 24 hours, in steps from 5 minutes. Before, it stopped at 2 hours, which is shorter than a quiet node's normal gap between broadcasts.
 - MeshCore Tools has a Frequency scan. Choose region presets and a listening time, and the radio listens on each preset in turn and shows how many packets it heard there, busiest first. The radio's own settings are put back when the scan ends or is stopped, and on the next connection if the scan was cut short. Tap a preset that had traffic to open Radio Settings on its values. The screen stays on while a scan runs. Needs MeshCore companion firmware 1.18 or later.
 
 ### Fixed

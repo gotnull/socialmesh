@@ -41737,4 +41737,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get meshcoreFrequencyScanRestoreUnconfirmed =>
       'Unable to confirm that radio settings were restored';
+
+  @override
+  String get automationTriggerAddNode => 'Add node';
 }
