@@ -90,4 +90,27 @@ void main() {
     expect(MeshCoreRadioTuning.isOk('Error, must be 0-2'), isFalse);
     expect(MeshCoreRadioTuning.isOk(null), isFalse);
   });
+
+  test('the AGC reset interval is read and written alone', () async {
+    final sent = <String>[];
+    final run = _runner({
+      'get agc.reset.interval': '> 60',
+      'set agc.reset.interval 4': 'OK - interval rounded to 4',
+    }, sent);
+
+    expect(await MeshCoreRadioTuning.readAgcResetInterval(run), 60);
+    expect(await MeshCoreRadioTuning.writeAgcResetInterval(run, 4), isTrue);
+    // No reply, as on a timeout.
+    expect(await MeshCoreRadioTuning.writeAgcResetInterval(run, 8), isFalse);
+    expect(sent, [
+      'get agc.reset.interval',
+      'set agc.reset.interval 4',
+      'set agc.reset.interval 8',
+    ]);
+  });
+
+  test('an unreadable AGC reset interval is null', () async {
+    final run = _runner({'get agc.reset.interval': 'Error'}, []);
+    expect(await MeshCoreRadioTuning.readAgcResetInterval(run), isNull);
+  });
 }

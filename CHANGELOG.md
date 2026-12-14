@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- MeshCore Tools has a Frequency scan. Choose region presets and a listening time, and the radio listens on each preset in turn and shows how many packets it heard there, busiest first. The radio's own settings are put back when the scan ends or is stopped, and on the next connection if the scan was cut short. Tap a preset that had traffic to open Radio Settings on its values. The screen stays on while a scan runs. Needs MeshCore companion firmware 1.18 or later.
+
 ### Fixed
 
 - Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.

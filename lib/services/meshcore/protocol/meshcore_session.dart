@@ -2466,8 +2466,10 @@ class MeshCoreSession {
   /// Set the LoRa radio parameters on the connected MeshCore device.
   ///
   /// Wire format (`CMD_SET_RADIO_PARAMS`):
-  /// `[freq:u32 LE in kHz][bw:u32 LE in Hz][sf:u8][cr:u8]`. The optional
-  /// `repeat` byte (firmware version code 9+) is not surfaced here yet.
+  /// `[freq:u32 LE in kHz][bw:u32 LE in Hz][sf:u8][cr:u8][repeat:u8]`. The
+  /// `repeat` byte (firmware version code 9+) carries [repeat] when given,
+  /// otherwise the radio's own setting, and is left off when the firmware
+  /// does not report one.
   ///
   /// Firmware-side validation accepts:
   /// - `freq` 150_000…2_500_000 kHz (150 MHz to 2.5 GHz)
@@ -2484,6 +2486,7 @@ class MeshCoreSession {
     required int bandwidthHz,
     required int spreadingFactor,
     required int codingRate,
+    bool? repeat,
     Duration timeout = const Duration(seconds: 5),
   }) async {
     if (freqKhz < 150000 || freqKhz > 2500000) {
@@ -2513,13 +2516,16 @@ class MeshCoreSession {
 
     // The firmware reads a missing repeat byte as "repeat off" and saves
     // it, so the radio's current setting is sent back whenever known.
-    final repeat = _deviceInfo?.clientRepeat;
-    final payload = ByteData(repeat == null ? 10 : 11);
+    final info = _deviceInfo;
+    final sentRepeat = info?.clientRepeat == null
+        ? null
+        : repeat ?? info?.clientRepeat;
+    final payload = ByteData(sentRepeat == null ? 10 : 11);
     payload.setUint32(0, freqKhz, Endian.little);
     payload.setUint32(4, bandwidthHz, Endian.little);
     payload.setUint8(8, spreadingFactor);
     payload.setUint8(9, codingRate);
-    if (repeat != null) payload.setUint8(10, repeat ? 1 : 0);
+    if (sentRepeat != null) payload.setUint8(10, sentRepeat ? 1 : 0);
 
     AppLogging.meshcore(
       'event=radio.set_params freq=${freqKhz}kHz bw=${bandwidthHz}Hz '
@@ -2534,6 +2540,11 @@ class MeshCoreSession {
     );
 
     final ok = response != null;
+    // The radio saved the repeat byte it was sent, so the cached value
+    // must follow it or the next call would send the old one back.
+    if (ok && info != null && sentRepeat != null) {
+      _deviceInfo = info.withClientRepeat(sentRepeat);
+    }
     AppLogging.meshcore(
       'event=radio.set_params.${ok ? "succeeded" : "failed"}',
       error: !ok,

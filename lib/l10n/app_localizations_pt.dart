@@ -41370,4 +41370,72 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nodeGroupsPaneNoSelection => 'Nenhum grupo selecionado';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Varredura de frequências';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle =>
+      'Encontrar predefinições com tráfego';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Predefinições';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Tempo de escuta por predefinição';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Total estimado: $minutes min';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'Você pode perder mensagens nas suas configurações atuais durante a varredura.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Iniciar varredura';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Parar';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Predefinição $current de $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Escutando';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pacotes',
+      one: '1 pacote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring =>
+      'Restaurando as configurações do rádio';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'Nova varredura';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Não foi possível ler os contadores de pacotes do rádio';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Não foi possível confirmar a restauração das configurações do rádio';
 }

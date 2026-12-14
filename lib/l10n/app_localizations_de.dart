@@ -42231,4 +42231,72 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nodeGroupsPaneNoSelection => 'Keine Gruppe ausgewählt';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Frequenzscan';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle =>
+      'Voreinstellungen mit Funkverkehr finden';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Voreinstellungen';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Hördauer pro Voreinstellung';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Geschätzte Gesamtdauer: $minutes min';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'Während des Scans können Nachrichten auf deinen aktuellen Einstellungen verloren gehen.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Scan starten';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Stopp';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Voreinstellung $current von $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Hört zu';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Pakete',
+      one: '1 Paket',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring =>
+      'Funkeinstellungen werden wiederhergestellt';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'Neuer Scan';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Paketzähler des Funkgeräts können nicht gelesen werden';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Wiederherstellung der Funkeinstellungen konnte nicht bestätigt werden';
 }

@@ -12317,5 +12317,21 @@
   "messagesPaneNoSelection": "Aucune conversation sélectionnée",
   "settingsPaneNoSelection": "Aucun paramètre sélectionné",
   "telemetryPaneNoSelection": "Aucun journal sélectionné",
-  "nodeGroupsPaneNoSelection": "Aucun groupe sélectionné"
+  "nodeGroupsPaneNoSelection": "Aucun groupe sélectionné",
+  "meshcoreFrequencyScanTitle": "Balayage des fréquences",
+  "meshcoreFrequencyScanToolSubtitle": "Trouver les préréglages avec du trafic",
+  "meshcoreFrequencyScanPresetsHeader": "Préréglages",
+  "meshcoreFrequencyScanListenTimeHeader": "Durée d'écoute par préréglage",
+  "meshcoreFrequencyScanMinutes": "{minutes} min",
+  "meshcoreFrequencyScanEstimatedTotal": "Total estimé : {minutes} min",
+  "meshcoreFrequencyScanNotice": "Des messages sur vos réglages actuels peuvent être manqués pendant le balayage.",
+  "meshcoreFrequencyScanStart": "Lancer le balayage",
+  "meshcoreFrequencyScanStop": "Arrêter",
+  "meshcoreFrequencyScanProgress": "Préréglage {current} sur {total}",
+  "meshcoreFrequencyScanListening": "Écoute",
+  "meshcoreFrequencyScanPackets": "{count, plural, =1{1 paquet} other{{count} paquets}}",
+  "meshcoreFrequencyScanRestoring": "Restauration des réglages de la radio",
+  "meshcoreFrequencyScanNew": "Nouveau balayage",
+  "meshcoreFrequencyScanCountsUnavailable": "Impossible de lire les compteurs de paquets de la radio",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Impossible de confirmer la restauration des réglages de la radio"
 }

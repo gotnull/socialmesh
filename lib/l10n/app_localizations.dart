@@ -69737,6 +69737,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No group selected'**
   String get nodeGroupsPaneNoSelection;
+
+  /// MeshCore Tools row title and screen title for the scan that listens on each region preset in turn
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency scan'**
+  String get meshcoreFrequencyScanTitle;
+
+  /// MeshCore Tools row subtitle for the frequency scan
+  ///
+  /// In en, this message translates to:
+  /// **'Find presets with traffic'**
+  String get meshcoreFrequencyScanToolSubtitle;
+
+  /// Frequency scan - section header above the list of region presets to scan
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get meshcoreFrequencyScanPresetsHeader;
+
+  /// Frequency scan - section header above the choice of how long the radio listens on each preset
+  ///
+  /// In en, this message translates to:
+  /// **'Listening time per preset'**
+  String get meshcoreFrequencyScanListenTimeHeader;
+
+  /// Frequency scan - listening time option in whole minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String meshcoreFrequencyScanMinutes(int minutes);
+
+  /// Frequency scan - estimated duration of the whole scan for the chosen presets and listening time
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated total: {minutes} min'**
+  String meshcoreFrequencyScanEstimatedTotal(int minutes);
+
+  /// Frequency scan - notice shown before starting, because the radio leaves its own settings while it scans
+  ///
+  /// In en, this message translates to:
+  /// **'You may miss messages on your current settings during the scan.'**
+  String get meshcoreFrequencyScanNotice;
+
+  /// Frequency scan - primary button that starts the scan
+  ///
+  /// In en, this message translates to:
+  /// **'Start scan'**
+  String get meshcoreFrequencyScanStart;
+
+  /// Frequency scan - button that ends a running scan
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get meshcoreFrequencyScanStop;
+
+  /// Frequency scan - which preset is being listened to, out of how many were chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Preset {current} of {total}'**
+  String meshcoreFrequencyScanProgress(int current, int total);
+
+  /// Frequency scan - status of the preset the radio is tuned to right now
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get meshcoreFrequencyScanListening;
+
+  /// Frequency scan - packets the radio received on one preset
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 packet} other{{count} packets}}'**
+  String meshcoreFrequencyScanPackets(int count);
+
+  /// Frequency scan - status while the radio is returned to the settings it had before the scan
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring radio settings'**
+  String get meshcoreFrequencyScanRestoring;
+
+  /// Frequency scan - button shown after a scan that returns to the preset and time choices
+  ///
+  /// In en, this message translates to:
+  /// **'New scan'**
+  String get meshcoreFrequencyScanNew;
+
+  /// Frequency scan - error when the radio does not report packet counts or stops answering
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read packet counts from the radio'**
+  String get meshcoreFrequencyScanCountsUnavailable;
+
+  /// Frequency scan - error when the radio did not acknowledge its own settings after a scan; shown with a Retry action
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm that radio settings were restored'**
+  String get meshcoreFrequencyScanRestoreUnconfirmed;
 }
 
 class _AppLocalizationsDelegate

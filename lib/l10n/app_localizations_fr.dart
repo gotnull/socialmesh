@@ -42379,4 +42379,72 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nodeGroupsPaneNoSelection => 'Aucun groupe sélectionné';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Balayage des fréquences';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle =>
+      'Trouver les préréglages avec du trafic';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Préréglages';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Durée d\'écoute par préréglage';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Total estimé : $minutes min';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'Des messages sur vos réglages actuels peuvent être manqués pendant le balayage.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Lancer le balayage';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Arrêter';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Préréglage $current sur $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Écoute';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paquets',
+      one: '1 paquet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring =>
+      'Restauration des réglages de la radio';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'Nouveau balayage';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Impossible de lire les compteurs de paquets de la radio';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Impossible de confirmer la restauration des réglages de la radio';
 }

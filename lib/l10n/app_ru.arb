@@ -12317,5 +12317,21 @@
   "messagesPaneNoSelection": "Разговор не выбран",
   "settingsPaneNoSelection": "Настройка не выбрана",
   "telemetryPaneNoSelection": "Журнал не выбран",
-  "nodeGroupsPaneNoSelection": "Группа не выбрана"
+  "nodeGroupsPaneNoSelection": "Группа не выбрана",
+  "meshcoreFrequencyScanTitle": "Сканирование частот",
+  "meshcoreFrequencyScanToolSubtitle": "Найти пресеты с трафиком",
+  "meshcoreFrequencyScanPresetsHeader": "Пресеты",
+  "meshcoreFrequencyScanListenTimeHeader": "Время прослушивания на пресет",
+  "meshcoreFrequencyScanMinutes": "{minutes} мин",
+  "meshcoreFrequencyScanEstimatedTotal": "Примерно всего: {minutes} мин",
+  "meshcoreFrequencyScanNotice": "Во время сканирования можно пропустить сообщения на текущих настройках.",
+  "meshcoreFrequencyScanStart": "Начать сканирование",
+  "meshcoreFrequencyScanStop": "Стоп",
+  "meshcoreFrequencyScanProgress": "Пресет {current} из {total}",
+  "meshcoreFrequencyScanListening": "Прослушивание",
+  "meshcoreFrequencyScanPackets": "{count, plural, one{{count} пакет} few{{count} пакета} many{{count} пакетов} other{{count} пакета}}",
+  "meshcoreFrequencyScanRestoring": "Восстановление настроек радио",
+  "meshcoreFrequencyScanNew": "Новое сканирование",
+  "meshcoreFrequencyScanCountsUnavailable": "Не удалось прочитать счётчики пакетов рации",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Не удалось подтвердить восстановление настроек радио"
 }

@@ -42186,4 +42186,72 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get nodeGroupsPaneNoSelection => 'Групу не вибрано';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Сканування частот';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle => 'Знайти пресети з трафіком';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Пресети';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Час прослуховування на пресет';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes хв';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Приблизно всього: $minutes хв';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'Під час сканування можна пропустити повідомлення на поточних налаштуваннях.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Почати сканування';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Зупинити';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Пресет $current з $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Прослуховування';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пакета',
+      many: '$count пакетів',
+      few: '$count пакети',
+      one: '$count пакет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring => 'Відновлення налаштувань радіо';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'Нове сканування';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Не вдалося прочитати лічильники пакетів рації';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Не вдалося підтвердити відновлення налаштувань радіо';
 }

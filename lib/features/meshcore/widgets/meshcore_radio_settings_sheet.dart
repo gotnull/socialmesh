@@ -56,21 +56,18 @@ const List<double> _supportedBandwidthsKhz = [
   500.0,
 ];
 
-/// Build a tidy chip label for a bandwidth value, e.g. `7.8` not `7.80`.
-String _bwLabel(double khz) {
-  // Drop trailing .0 for whole numbers (125, 250, 500).
-  if (khz == khz.roundToDouble()) return khz.toStringAsFixed(0);
-  return khz.toString();
-}
-
 /// Open the MeshCore Radio Settings sheet.
 ///
 /// `currentSelfInfo` pre-populates SF/CR/TX from the most recent
 /// identify response. Frequency and bandwidth default to MeshCore EU868
 /// defaults (869.525 / 250) since SelfInfo doesn't carry them.
+///
+/// [initialPreset] opens the sheet with that preset's values in the
+/// fields, ready to apply; the radio is not changed until the user applies.
 Future<void> showMeshCoreRadioSettingsSheet({
   required BuildContext context,
   required MeshCoreSelfInfo? currentSelfInfo,
+  MeshCoreRegionPreset? initialPreset,
 }) {
   return AppBottomSheet.showScrollable<void>(
     context: context,
@@ -80,6 +77,7 @@ Future<void> showMeshCoreRadioSettingsSheet({
     builder: (controller) => _MeshCoreRadioSettingsSheet(
       scrollController: controller,
       currentSelfInfo: currentSelfInfo,
+      initialPreset: initialPreset,
     ),
   );
 }
@@ -87,10 +85,12 @@ Future<void> showMeshCoreRadioSettingsSheet({
 class _MeshCoreRadioSettingsSheet extends ConsumerStatefulWidget {
   final ScrollController scrollController;
   final MeshCoreSelfInfo? currentSelfInfo;
+  final MeshCoreRegionPreset? initialPreset;
 
   const _MeshCoreRadioSettingsSheet({
     required this.scrollController,
     required this.currentSelfInfo,
+    required this.initialPreset,
   });
 
   @override
@@ -183,6 +183,14 @@ class _MeshCoreRadioSettingsSheetState
     // D26: derive the initial preset selection from whatever values
     // we just landed on (live SelfInfo wins, store fallback below).
     _recomputeSelectedPreset();
+
+    // A preset handed in is shown only over the radio's own live values:
+    // the store hydrate below returns early when those are present, so it
+    // cannot overwrite the preset.
+    final initialPreset = widget.initialPreset;
+    if (initialPreset != null && _haveRadioValues) {
+      _setPresetFields(initialPreset);
+    }
     _hydrateFromStore();
   }
 
@@ -226,14 +234,16 @@ class _MeshCoreRadioSettingsSheetState
   /// the Region chip as selected. Manual edits afterwards switch the
   /// chip back to Custom via [_recomputeSelectedPreset].
   void _applyPreset(MeshCoreRegionPreset preset) {
-    safeSetState(() {
-      _freqController.text = preset.frequencyMHz.toStringAsFixed(3);
-      _bandwidthKhz = preset.bandwidthKhz;
-      _spreadingFactor = preset.spreadingFactor;
-      _codingRate = preset.codingRate;
-      _txController.text = preset.txPowerDbm.toString();
-      _selectedPresetId = preset.id;
-    });
+    safeSetState(() => _setPresetFields(preset));
+  }
+
+  void _setPresetFields(MeshCoreRegionPreset preset) {
+    _freqController.text = preset.frequencyMHz.toStringAsFixed(3);
+    _bandwidthKhz = preset.bandwidthKhz;
+    _spreadingFactor = preset.spreadingFactor;
+    _codingRate = preset.codingRate;
+    _txController.text = preset.txPowerDbm.toString();
+    _selectedPresetId = preset.id;
     AppLogging.meshcore('event=radio.preset.selected id=${preset.id}');
   }
 
@@ -722,7 +732,7 @@ class _MeshCoreRadioSettingsSheetState
                       for (final khz in _supportedBandwidthsKhz)
                         ChipOption(
                           value: khz,
-                          label: _bwLabel(khz),
+                          label: meshCoreBandwidthLabel(khz),
                           icon: Icons.tune_rounded,
                           color: context.accentColor,
                         ),
@@ -924,9 +934,7 @@ class _RegionPresetPickerList extends StatelessWidget {
               return _PresetRow(
                 label: meshCoreRegionPresetLabel(l10n, p),
                 subtitle:
-                    '${p.frequencyMHz.toStringAsFixed(3)} MHz · '
-                    '${_bwLabel(p.bandwidthKhz)} kHz · '
-                    'SF${p.spreadingFactor} · 4/${p.codingRate} · '
+                    '${meshCoreRegionPresetSummary(p)} · '
                     '${p.txPowerDbm} dBm',
                 selected: selectedPresetId == p.id,
                 onTap: () => Navigator.of(context).pop(p.id),
