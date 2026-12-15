@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- What's New on Android no longer shows the CarPlay and Apple Watch pages, which apply only to iPhone. A new install on Android opens What's New on the newest page that applies to it.
+- What's New shows the CarPlay and Apple Watch pages only on iPhone, as neither works on Android or iPad. On those devices a new install opens What's New on the newest page that applies to it.
 
 ## [2.0.0] - 2026-12-16
 

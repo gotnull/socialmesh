@@ -129,6 +129,55 @@ void main() {
     });
   });
 
+  group('PlatformCapabilities.forAppleDevice', () {
+    PlatformCapabilities ios() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        return PlatformCapabilities.detect();
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
+
+    test('an iPhone keeps Apple Watch and CarPlay', () {
+      final base = ios();
+      final caps = base.forAppleDevice(model: 'iPhone', isiOSAppOnMac: false);
+      expect(caps.supportsAppleWatchAndCarPlay, isTrue);
+      expect(caps, base);
+    });
+
+    test('an iPad has neither Apple Watch nor CarPlay', () {
+      final base = ios();
+      final caps = base.forAppleDevice(model: 'iPad', isiOSAppOnMac: false);
+      expect(caps.supportsAppleWatchAndCarPlay, isFalse);
+      expect(
+        caps,
+        PlatformCapabilities.forTesting(
+          platformFamily: base.platformFamily,
+          supportsBle: base.supportsBle,
+          supportsTcp: base.supportsTcp,
+          supportsMqtt: base.supportsMqtt,
+          supportsSerial: base.supportsSerial,
+          supportsNotifications: base.supportsNotifications,
+          supportsBackgroundLocation: base.supportsBackgroundLocation,
+          supportsForegroundService: base.supportsForegroundService,
+          supportsFileExport: base.supportsFileExport,
+          supportsSecureStorage: base.supportsSecureStorage,
+          supportsLocalDatabase: base.supportsLocalDatabase,
+          supportsWebBridge: base.supportsWebBridge,
+          supportsBackupExclusion: base.supportsBackupExclusion,
+          supportsAppleWatchAndCarPlay: false,
+        ),
+        reason: 'only the Apple Watch and CarPlay capability changes',
+      );
+    });
+
+    test('a Mac running the iOS app has neither', () {
+      final caps = ios().forAppleDevice(model: 'iPhone', isiOSAppOnMac: true);
+      expect(caps.supportsAppleWatchAndCarPlay, isFalse);
+    });
+  });
+
   group('PlatformCapabilities.forTesting', () {
     test('returns the exact bundle the test author specified', () {
       final caps = PlatformCapabilities.forTesting(
