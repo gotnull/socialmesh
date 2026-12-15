@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/logging.dart';
+import '../core/platform/platform_capabilities_provider.dart';
 import '../core/whats_new/whats_new_registry.dart';
 
 /// Preference key storing the last version whose What's New popup was dismissed.
@@ -93,6 +94,7 @@ class WhatsNewNotifier extends Notifier<WhatsNewState> {
   }
 
   Future<void> _loadState() async {
+    final capabilities = ref.read(platformCapabilitiesProvider);
     try {
       final prefs = await SharedPreferences.getInstance();
       final packageInfo = await PackageInfo.fromPlatform();
@@ -103,6 +105,7 @@ class WhatsNewNotifier extends Notifier<WhatsNewState> {
       final pending = WhatsNewRegistry.getPendingPayload(
         currentVersion: currentVersion,
         lastSeenVersion: lastSeen,
+        capabilities: capabilities,
       );
 
       // --- Badge keys (persisted independently) ---

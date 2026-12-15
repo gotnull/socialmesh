@@ -76,6 +76,11 @@ class PlatformCapabilities {
   /// in its manifest, so nothing needs marking there.
   final bool supportsBackupExclusion;
 
+  /// The build carries Apple Watch and CarPlay support. Both are iPhone
+  /// features: true for every iOS build (an iPad included), false on every
+  /// other platform.
+  final bool supportsAppleWatchAndCarPlay;
+
   const PlatformCapabilities({
     required this.platformFamily,
     required this.supportsBle,
@@ -90,6 +95,7 @@ class PlatformCapabilities {
     required this.supportsLocalDatabase,
     required this.supportsWebBridge,
     required this.supportsBackupExclusion,
+    required this.supportsAppleWatchAndCarPlay,
   });
 
   /// Resolve the capability bundle for the current build.
@@ -160,6 +166,7 @@ class PlatformCapabilities {
     required bool supportsLocalDatabase,
     required bool supportsWebBridge,
     required bool supportsBackupExclusion,
+    required bool supportsAppleWatchAndCarPlay,
   }) {
     return PlatformCapabilities(
       platformFamily: platformFamily,
@@ -175,6 +182,7 @@ class PlatformCapabilities {
       supportsLocalDatabase: supportsLocalDatabase,
       supportsWebBridge: supportsWebBridge,
       supportsBackupExclusion: supportsBackupExclusion,
+      supportsAppleWatchAndCarPlay: supportsAppleWatchAndCarPlay,
     );
   }
 
@@ -225,6 +233,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: true,
     supportsWebBridge: false,
     supportsBackupExclusion: true,
+    supportsAppleWatchAndCarPlay: true,
   );
 
   static const PlatformCapabilities _androidBundle = PlatformCapabilities(
@@ -241,6 +250,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: true,
     supportsWebBridge: false,
     supportsBackupExclusion: false,
+    supportsAppleWatchAndCarPlay: false,
   );
 
   static const PlatformCapabilities _desktopBundle = PlatformCapabilities(
@@ -257,6 +267,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: true,
     supportsWebBridge: false,
     supportsBackupExclusion: false,
+    supportsAppleWatchAndCarPlay: false,
   );
 
   static const PlatformCapabilities _webBundle = PlatformCapabilities(
@@ -273,6 +284,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: false,
     supportsWebBridge: false,
     supportsBackupExclusion: false,
+    supportsAppleWatchAndCarPlay: false,
   );
 
   @override
@@ -292,7 +304,8 @@ class PlatformCapabilities {
           supportsSecureStorage == other.supportsSecureStorage &&
           supportsLocalDatabase == other.supportsLocalDatabase &&
           supportsWebBridge == other.supportsWebBridge &&
-          supportsBackupExclusion == other.supportsBackupExclusion;
+          supportsBackupExclusion == other.supportsBackupExclusion &&
+          supportsAppleWatchAndCarPlay == other.supportsAppleWatchAndCarPlay;
 
   @override
   int get hashCode => Object.hash(
@@ -309,6 +322,7 @@ class PlatformCapabilities {
     supportsLocalDatabase,
     supportsWebBridge,
     supportsBackupExclusion,
+    supportsAppleWatchAndCarPlay,
   );
 
   @override
@@ -319,5 +333,6 @@ class PlatformCapabilities {
       'bgLoc: $supportsBackgroundLocation, fgSvc: $supportsForegroundService, '
       'fileExport: $supportsFileExport, '
       'secStore: $supportsSecureStorage, localDb: $supportsLocalDatabase, '
-      'webBridge: $supportsWebBridge, backupExclusion: $supportsBackupExclusion)';
+      'webBridge: $supportsWebBridge, backupExclusion: $supportsBackupExclusion, '
+      'watchAndCarPlay: $supportsAppleWatchAndCarPlay)';
 }

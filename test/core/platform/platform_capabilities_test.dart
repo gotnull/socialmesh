@@ -37,6 +37,7 @@ void main() {
       expect(caps.supportsLocalDatabase, isTrue);
       expect(caps.supportsWebBridge, isFalse);
       expect(caps.supportsBackupExclusion, isTrue);
+      expect(caps.supportsAppleWatchAndCarPlay, isTrue);
     });
 
     test('Android bundle adds USB serial to the mobile baseline', () {
@@ -61,6 +62,11 @@ void main() {
         caps.supportsBackupExclusion,
         isFalse,
         reason: 'app backup is off in the Android manifest',
+      );
+      expect(
+        caps.supportsAppleWatchAndCarPlay,
+        isFalse,
+        reason: 'Apple Watch and CarPlay pair only with an iPhone',
       );
     });
 
@@ -92,6 +98,7 @@ void main() {
         expect(caps.supportsSecureStorage, isTrue);
         expect(caps.supportsLocalDatabase, isTrue);
         expect(caps.supportsWebBridge, isFalse);
+        expect(caps.supportsAppleWatchAndCarPlay, isFalse);
       },
     );
 
@@ -138,6 +145,7 @@ void main() {
         supportsLocalDatabase: false,
         supportsWebBridge: false,
         supportsBackupExclusion: false,
+        supportsAppleWatchAndCarPlay: false,
       );
 
       expect(caps.platformFamily, PlatformFamily.web);
@@ -161,6 +169,7 @@ void main() {
         supportsLocalDatabase: true,
         supportsWebBridge: false,
         supportsBackupExclusion: false,
+        supportsAppleWatchAndCarPlay: false,
       );
       final b = PlatformCapabilities.forTesting(
         platformFamily: PlatformFamily.desktop,
@@ -176,6 +185,7 @@ void main() {
         supportsLocalDatabase: true,
         supportsWebBridge: false,
         supportsBackupExclusion: false,
+        supportsAppleWatchAndCarPlay: false,
       );
 
       expect(a, equals(b));

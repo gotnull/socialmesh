@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../constants.dart';
+import '../platform/platform_capabilities.dart';
 
 /// A single feature item within a What's New payload.
 ///
@@ -72,12 +73,22 @@ class WhatsNewPayload {
   /// The feature items to display.
   final List<WhatsNewItem> items;
 
+  /// The payload introduces an Apple Watch or CarPlay feature, which only
+  /// exists on an iPhone.
+  final bool needsAppleWatchAndCarPlay;
+
   const WhatsNewPayload({
     required this.version,
     required this.headline,
     this.subtitle,
     required this.items,
+    this.needsAppleWatchAndCarPlay = false,
   });
+
+  /// Whether a device with [capabilities] can use what this payload
+  /// introduces. Payloads it cannot use are never shown on it.
+  bool isAvailableOn(PlatformCapabilities capabilities) =>
+      !needsAppleWatchAndCarPlay || capabilities.supportsAppleWatchAndCarPlay;
 
   /// Returns the set of badge keys referenced by items in this payload.
   Set<String> get badgeKeys =>
@@ -327,6 +338,7 @@ class WhatsNewRegistry {
       version: '1.41.0',
       headline: "What's New in SocialMesh",
       subtitle: 'Version 1.41.0',
+      needsAppleWatchAndCarPlay: true,
       items: [
         WhatsNewItem(
           id: 'apple_watch_companion_intro',
@@ -350,6 +362,7 @@ class WhatsNewRegistry {
       version: '1.45.0',
       headline: "What's New in SocialMesh",
       subtitle: 'Version 1.45.0',
+      needsAppleWatchAndCarPlay: true,
       items: [
         WhatsNewItem(
           id: 'carplay_messaging_intro',
@@ -383,19 +396,22 @@ class WhatsNewRegistry {
     return null;
   }
 
-  /// Returns the latest payload whose version is less than or equal to
-  /// [currentVersion] and strictly greater than [lastSeenVersion].
+  /// Returns the latest payload available on [capabilities] whose version
+  /// is less than or equal to [currentVersion] and strictly greater than
+  /// [lastSeenVersion].
   ///
   /// This is the payload that should be shown to the user on launch.
   /// Returns null when there is nothing new to show.
   static WhatsNewPayload? getPendingPayload({
     required String currentVersion,
     required String? lastSeenVersion,
+    required PlatformCapabilities capabilities,
   }) {
     // Walk payloads in reverse (newest first) to find the most recent
     // payload that the user hasn't seen yet.
     for (var i = _payloads.length - 1; i >= 0; i--) {
       final payload = _payloads[i];
+      if (!payload.isAvailableOn(capabilities)) continue;
       final payloadVersion = _parseVersion(payload.version);
       final currentParsed = _parseVersion(currentVersion);
 
@@ -478,9 +494,15 @@ class WhatsNewRegistry {
   // LOCALIZATION
   // ===========================================================================
 
-  /// Returns a localized copy of [allPayloads].
-  static List<WhatsNewPayload> localizedPayloads(AppLocalizations l10n) {
-    return _payloads.map((p) => _localizePayload(p, l10n)).toList();
+  /// Returns a localized copy of the payloads available on [capabilities].
+  static List<WhatsNewPayload> localizedPayloads(
+    AppLocalizations l10n,
+    PlatformCapabilities capabilities,
+  ) {
+    return _payloads
+        .where((p) => p.isAvailableOn(capabilities))
+        .map((p) => _localizePayload(p, l10n))
+        .toList();
   }
 
   static WhatsNewPayload _localizePayload(
@@ -492,6 +514,7 @@ class WhatsNewRegistry {
       headline: l10n.whatsNewHeadline,
       subtitle: _localizeSubtitle(p.version, l10n),
       items: p.items.map((i) => _localizeItem(i, l10n)).toList(),
+      needsAppleWatchAndCarPlay: p.needsAppleWatchAndCarPlay,
     );
   }
 

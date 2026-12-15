@@ -124,6 +124,7 @@ void main() {
             supportsLocalDatabase: false,
             supportsWebBridge: false,
             supportsBackupExclusion: false,
+            supportsAppleWatchAndCarPlay: false,
           ),
         ),
         // Scan order: ZZ first, AA second. Sorting by id would swap them.
