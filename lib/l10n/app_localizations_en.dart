@@ -41671,4 +41671,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nodeGroupsPaneNoSelection => 'No group selected';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Frequency scan';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle => 'Find presets with traffic';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Presets';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Listening time per preset';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Estimated total: $minutes min';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'You may miss messages on your current settings during the scan.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Start scan';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Stop';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Preset $current of $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Listening';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packets',
+      one: '1 packet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring => 'Restoring radio settings';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'New scan';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Unable to read packet counts from the radio';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Unable to confirm that radio settings were restored';
+
+  @override
+  String get automationTriggerAddNode => 'Add node';
 }

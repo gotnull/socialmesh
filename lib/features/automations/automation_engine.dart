@@ -879,9 +879,9 @@ class AutomationEngine {
     }
 
     // Check node filter
-    if (trigger.nodeNum != null && trigger.nodeNum != event.nodeNum) {
+    if (!trigger.appliesToNode(event.nodeNum)) {
       AppLogging.automations(
-        '_evaluateTrigger: Node filter mismatch (trigger=${trigger.nodeNum}, event=${event.nodeNum})',
+        '_evaluateTrigger: Node filter mismatch (trigger=${trigger.nodeNums}, event=${event.nodeNum})',
       );
       return SkipReason.nodeFilterMismatch;
     }
@@ -1608,7 +1608,7 @@ class AutomationEngine {
 
     for (final automation in automations) {
       final trigger = automation.trigger;
-      if (trigger.nodeNum != null && trigger.nodeNum != node.nodeNum) continue;
+      if (!trigger.appliesToNode(node.nodeNum)) continue;
       if (trigger.geofenceLat == null || trigger.geofenceLon == null) continue;
 
       final center = (trigger.geofenceLat!, trigger.geofenceLon!);
@@ -1691,7 +1691,7 @@ class AutomationEngine {
         final lastHeard = entry.value;
 
         // Skip if not monitoring this specific node
-        if (trigger.nodeNum != null && trigger.nodeNum != nodeNum) continue;
+        if (!trigger.appliesToNode(nodeNum)) continue;
 
         final episodeKey = '${automation.id}_$nodeNum';
         if (DateTime.now().difference(lastHeard) > silentDuration) {

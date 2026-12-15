@@ -11,9 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - SocialMesh runs on iPad as a native iPad app. Navigation moves to a rail at the side, and on larger windows each list sits beside what you pick from it: nodes and their details, conversations and the chat, NodeDex and a node's page, NodeDex groups and their nodes, Settings and Telemetry menus beside the open page. The map keeps its node list beside it, the dashboard and telemetry charts fill the width in columns, and both Meshtastic and MeshCore radios are covered. Narrowing the window, such as in Split View, opens what you picked full screen with your unsent message kept.
 - On iPad, SocialMesh runs in one window at a time; a second window explains that the app is open in another.
+- An automation trigger can watch several nodes. Add each node to the trigger's node filter, and it fires for whichever of them it applies to, such as a low battery on any of five family radios.
+- The node silent trigger can wait up to 24 hours, in steps from 5 minutes. Before, it stopped at 2 hours, which is shorter than a quiet node's normal gap between broadcasts.
+- MeshCore Tools has a Frequency scan. Choose region presets and a listening time, and the radio listens on each preset in turn and shows how many packets it heard there, busiest first. The radio's own settings are put back when the scan ends or is stopped, and on the next connection if the scan was cut short. Tap a preset that had traffic to open Radio Settings on its values. The screen stays on while a scan runs. Needs MeshCore companion firmware 1.18 or later.
 
 ### Fixed
 
+- The Devices screen shows each radio on one row, with its signal reading beside the bars, instead of a details table under every radio. The list no longer moves while you pick a radio: the search banner stays in place between scans, radios keep the order in which they were found, and the radio you last used stays at the top.
+- In MeshCore Radio Settings, the Region preset changes to Custom as soon as a bandwidth, spreading factor or coding rate is picked that no preset uses. Before, it kept showing the last preset's name.
+- A MeshCore radio keeps receiving after Radio Settings moves it to a frequency far from its old one, such as another region. Before, it heard nothing until it next sent something. On companion firmware older than 1.18 the radio restarts after such a change.
 - Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
 - Automations, custom widgets, NodeDex, tasks, incidents and traceroute history stay on the phone when the app cannot open them at start-up, and load again on the next launch. Only a file that is damaged is replaced, and the old copy is kept.
 - The Add Endpoint form scrolls when the keyboard leaves too little room on short screens, so its button can always be reached.

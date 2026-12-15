@@ -3,6 +3,7 @@
 // lint-allow: haptic-feedback - onTap delegates to parent callback
 import 'package:flutter/material.dart';
 
+import '../../../core/visual_flow/node_silent_steps.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/animations.dart';
@@ -17,6 +18,7 @@ import '../../settings/geofence_picker_screen.dart';
 import '../models/automation.dart';
 
 /// Widget for selecting and configuring a trigger
+
 class TriggerSelector extends StatefulWidget {
   final AutomationTrigger trigger;
   final void Function(AutomationTrigger trigger) onChanged;
@@ -191,17 +193,18 @@ class _TriggerSelectorState extends State<TriggerSelector> {
             _buildSliderConfig(
               context,
               label: context.l10n.automationTriggerSilentDuration,
-              value: widget.trigger.silentMinutes.toDouble(),
-              min: 5,
-              max: 120,
-              suffix: ' min',
-              divisions: 23,
+              value: nodeSilentStepIndex(widget.trigger.silentMinutes)
+                  .toDouble(),
+              min: 0,
+              max: (kNodeSilentMinuteSteps.length - 1).toDouble(),
+              suffix: '',
+              valueLabel: _silentDurationLabel(widget.trigger.silentMinutes),
               onChanged: (value) {
                 widget.onChanged(
                   widget.trigger.copyWith(
                     config: {
                       ...widget.trigger.config,
-                      'silentMinutes': value.round(),
+                      'silentMinutes': kNodeSilentMinuteSteps[value.round()],
                     },
                   ),
                 );
@@ -268,6 +271,13 @@ class _TriggerSelectorState extends State<TriggerSelector> {
     }
   }
 
+  String _silentDurationLabel(int minutes) {
+    final l10n = context.l10n;
+    return minutes < 120
+        ? l10n.nodedexDurationMinutes(minutes)
+        : l10n.nodedexDurationHours(minutes ~/ 60);
+  }
+
   Widget _buildSliderConfig(
     BuildContext context, {
     required String label,
@@ -276,6 +286,7 @@ class _TriggerSelectorState extends State<TriggerSelector> {
     required double max,
     required String suffix,
     int? divisions,
+    String? valueLabel,
     required void Function(double value) onChanged,
   }) {
     return Container(
@@ -296,7 +307,7 @@ class _TriggerSelectorState extends State<TriggerSelector> {
                 style: const TextStyle(color: SemanticColors.disabled),
               ),
               Text(
-                '${value.round()}$suffix',
+                valueLabel ?? '${value.round()}$suffix',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -458,41 +469,40 @@ class _TriggerSelectorState extends State<TriggerSelector> {
     widget.onChanged(widget.trigger.copyWith(config: newConfig));
   }
 
+  // Name and short id for [nodeNum], from the protocol the trigger is
+  // pinned to. A node no longer in the list still shows by its id.
+  (String, String) _describeNode(int nodeNum, {required bool isMeshCore}) {
+    if (isMeshCore) {
+      final contact = widget.availableMeshCoreContacts
+          .where((c) => meshCoreSenderIdFromKey(c.publicKey) == nodeNum)
+          .firstOrNull;
+      final id = nodeNum.toRadixString(16).padLeft(8, '0');
+      return (contact?.name ?? id, contact?.publicKeyHex.substring(0, 8) ?? id);
+    }
+    final node = widget.availableNodes
+        .where((n) => n.nodeNum == nodeNum)
+        .firstOrNull;
+    final id = '!${nodeNum.toRadixString(16)}';
+    return (node?.longName ?? node?.shortName ?? id, id);
+  }
+
+  // Writes the node list. `nodeNum` keeps the first node so an older app
+  // reading the trigger still filters by a node.
+  void _setNodeNums(List<int> nodeNums) {
+    final config = Map<String, dynamic>.from(widget.trigger.config)
+      ..remove('nodeNum')
+      ..remove('nodeNums');
+    if (nodeNums.isNotEmpty) {
+      config['nodeNum'] = nodeNums.first;
+      config['nodeNums'] = nodeNums;
+    }
+    widget.onChanged(widget.trigger.copyWith(config: config));
+  }
+
   Widget _buildNodeFilterConfig(BuildContext context) {
-    final selectedNodeNum = widget.trigger.nodeNum;
+    final nodeNums = widget.trigger.nodeNums;
     final isMeshCore =
         widget.trigger.protocolFilter == TriggerProtocolFilter.meshcore;
-
-    // Two parallel paths: meshcore filter resolves the selection
-    // against `availableMeshCoreContacts` using the pubkey-prefix
-    // int that the contact selector wrote into `nodeNum`. Otherwise
-    // we fall through to the Meshtastic `availableNodes` lookup.
-    // Both produce a `(displayName, subtitle)` pair that the tile
-    // renders without leaking protocol details into the layout.
-    final MeshNode? selectedMeshtasticNode =
-        (!isMeshCore && selectedNodeNum != null)
-        ? widget.availableNodes
-              .where((n) => n.nodeNum == selectedNodeNum)
-              .firstOrNull
-        : null;
-    final MeshCoreContact? selectedMeshCoreContact =
-        (isMeshCore && selectedNodeNum != null)
-        ? widget.availableMeshCoreContacts
-              .where(
-                (c) => meshCoreSenderIdFromKey(c.publicKey) == selectedNodeNum,
-              )
-              .firstOrNull
-        : null;
-    final hasSelection =
-        selectedMeshtasticNode != null || selectedMeshCoreContact != null;
-    final selectionLabel =
-        selectedMeshtasticNode?.longName ??
-        selectedMeshtasticNode?.shortName ??
-        selectedMeshCoreContact?.name ??
-        context.l10n.automationTriggerAnyNode;
-    final selectionSubtitle = selectedMeshtasticNode != null
-        ? '!${selectedMeshtasticNode.nodeNum.toRadixString(16)}'
-        : selectedMeshCoreContact?.publicKeyHex.substring(0, 8);
 
     return Container(
       padding: const EdgeInsets.all(AppTheme.spacing16),
@@ -513,91 +523,47 @@ class _TriggerSelectorState extends State<TriggerSelector> {
             context.l10n.automationTriggerNodeFilterHelp,
             style: TextStyle(color: SemanticColors.muted, fontSize: 12),
           ),
-          const SizedBox(height: AppTheme.spacing12),
+          for (final nodeNum in nodeNums) ...[
+            const SizedBox(height: AppTheme.spacing8),
+            Builder(
+              builder: (context) {
+                final (label, subtitle) = _describeNode(
+                  nodeNum,
+                  isMeshCore: isMeshCore,
+                );
+                return _NodeFilterRow(
+                  icon: isMeshCore ? Icons.contact_page_outlined : Icons.router,
+                  label: label,
+                  subtitle: subtitle,
+                  selected: true,
+                  trailing: IconButton(
+                    tooltip: context.l10n.commonRemove,
+                    icon: Icon(
+                      Icons.close,
+                      size: 18,
+                      color: SemanticColors.muted,
+                    ),
+                    onPressed: () => _setNodeNums([
+                      for (final n in nodeNums)
+                        if (n != nodeNum) n,
+                    ]),
+                  ),
+                );
+              },
+            ),
+          ],
+          const SizedBox(height: AppTheme.spacing8),
           BouncyTap(
             onTap: () => _showNodePicker(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                color: context.background,
-                borderRadius: BorderRadius.circular(AppTheme.radius8),
-                border: Border.all(color: context.border),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: hasSelection
-                          ? AccentColors.blue.withValues(alpha: 0.2)
-                          : SemanticColors.disabled.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(AppTheme.radius8),
-                    ),
-                    child: Icon(
-                      hasSelection
-                          ? (isMeshCore
-                                ? Icons.contact_page_outlined
-                                : Icons.router)
-                          : Icons.all_inclusive,
-                      size: 18,
-                      color: hasSelection
-                          ? AccentColors.blue
-                          : SemanticColors.disabled,
-                    ),
-                  ),
-                  const SizedBox(width: AppTheme.spacing12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          selectionLabel,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            color: hasSelection
-                                ? context.textPrimary
-                                : SemanticColors.disabled,
-                          ),
-                        ),
-                        if (selectionSubtitle != null)
-                          Text(
-                            selectionSubtitle,
-                            style: TextStyle(
-                              color: SemanticColors.muted,
-                              fontSize: 12,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (hasSelection)
-                    GestureDetector(
-                      onTap: () {
-                        // Clear node filter
-                        final newConfig = Map<String, dynamic>.from(
-                          widget.trigger.config,
-                        );
-                        newConfig.remove('nodeNum');
-                        widget.onChanged(
-                          widget.trigger.copyWith(config: newConfig),
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppTheme.spacing4),
-                        child: Icon(
-                          Icons.close,
-                          size: 18,
-                          color: SemanticColors.muted,
-                        ),
-                      ),
-                    )
-                  else
-                    const Icon(
-                      Icons.chevron_right,
-                      color: SemanticColors.disabled,
-                    ),
-                ],
+            child: _NodeFilterRow(
+              icon: nodeNums.isEmpty ? Icons.all_inclusive : Icons.add,
+              label: nodeNums.isEmpty
+                  ? context.l10n.automationTriggerAnyNode
+                  : context.l10n.automationTriggerAddNode,
+              selected: false,
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: SemanticColors.disabled,
               ),
             ),
           ),
@@ -606,6 +572,7 @@ class _TriggerSelectorState extends State<TriggerSelector> {
     );
   }
 
+  // Adds the picked node to the trigger's list.
   Future<void> _showNodePicker(BuildContext context) async {
     // When the trigger is pinned to MeshCore the picker must read
     // MeshCore contacts, not Meshtastic nodes. The selection's
@@ -613,39 +580,25 @@ class _TriggerSelectorState extends State<TriggerSelector> {
     // uint32 - same int Slice A used to tag `AutomationMessage.from`
     // for inbound MeshCore events, so the trigger's node filter
     // matches messages from that contact.
+    final int? picked;
     if (widget.trigger.protocolFilter == TriggerProtocolFilter.meshcore) {
       final selection = await MeshCoreContactSelectorSheet.show(
         context,
         title: context.l10n.meshcoreContactSelectorTitle,
-        initialSelection: widget.trigger.nodeNum,
       );
-      if (selection != null) {
-        widget.onChanged(
-          widget.trigger.copyWith(
-            config: {
-              ...widget.trigger.config,
-              'nodeNum': selection.nodeNumPrefix,
-            },
-          ),
-        );
-      }
-      return;
-    }
-
-    final selection = await NodeSelectorSheet.show(
-      context,
-      title: context.l10n.automationTriggerSelectNode,
-      allowBroadcast: false,
-      initialSelection: widget.trigger.nodeNum,
-    );
-
-    if (selection != null && selection.nodeNum != null) {
-      widget.onChanged(
-        widget.trigger.copyWith(
-          config: {...widget.trigger.config, 'nodeNum': selection.nodeNum},
-        ),
+      picked = selection?.nodeNumPrefix;
+    } else {
+      final selection = await NodeSelectorSheet.show(
+        context,
+        title: context.l10n.automationTriggerSelectNode,
+        allowBroadcast: false,
       );
+      picked = selection?.nodeNum;
     }
+    if (picked == null || !mounted) return;
+    final nodeNums = widget.trigger.nodeNums;
+    if (nodeNums.contains(picked)) return;
+    _setNodeNums([...nodeNums, picked]);
   }
 
   Widget _buildGeofenceConfig(BuildContext context) {
@@ -1283,6 +1236,9 @@ class _TriggerSelectorState extends State<TriggerSelector> {
               final newConfig = <String, dynamic>{};
               if (preserveNode && widget.trigger.nodeNum != null) {
                 newConfig['nodeNum'] = widget.trigger.nodeNum;
+                if (widget.trigger.config['nodeNums'] != null) {
+                  newConfig['nodeNums'] = widget.trigger.nodeNums;
+                }
               }
 
               final newTrigger = AutomationTrigger(
@@ -1308,5 +1264,80 @@ class _TriggerSelectorState extends State<TriggerSelector> {
     }
 
     return widgets;
+  }
+}
+
+/// One row of the node filter: a chosen node, or the row that adds one.
+class _NodeFilterRow extends StatelessWidget {
+  const _NodeFilterRow({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.trailing,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final bool selected;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = this.subtitle;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spacing12,
+        vertical: AppTheme.spacing12,
+      ),
+      decoration: BoxDecoration(
+        color: context.background,
+        borderRadius: BorderRadius.circular(AppTheme.radius8),
+        border: Border.all(color: context.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: selected
+                  ? AccentColors.blue.withValues(alpha: 0.2)
+                  : SemanticColors.disabled.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(AppTheme.radius8),
+            ),
+            child: Icon(
+              icon,
+              size: 18,
+              color: selected ? AccentColors.blue : SemanticColors.disabled,
+            ),
+          ),
+          const SizedBox(width: AppTheme.spacing12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: selected
+                        ? context.textPrimary
+                        : SemanticColors.disabled,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: SemanticColors.muted, fontSize: 12),
+                  ),
+              ],
+            ),
+          ),
+          trailing,
+        ],
+      ),
+    );
   }
 }

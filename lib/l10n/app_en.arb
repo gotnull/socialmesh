@@ -53470,5 +53470,96 @@
   "nodeGroupsPaneNoSelection": "No group selected",
   "@nodeGroupsPaneNoSelection": {
     "description": "Detail pane beside the NodeDex groups list on wide screens while no group is picked"
+  },
+  "meshcoreFrequencyScanTitle": "Frequency scan",
+  "@meshcoreFrequencyScanTitle": {
+    "description": "MeshCore Tools row title and screen title for the scan that listens on each region preset in turn"
+  },
+  "meshcoreFrequencyScanToolSubtitle": "Find presets with traffic",
+  "@meshcoreFrequencyScanToolSubtitle": {
+    "description": "MeshCore Tools row subtitle for the frequency scan"
+  },
+  "meshcoreFrequencyScanPresetsHeader": "Presets",
+  "@meshcoreFrequencyScanPresetsHeader": {
+    "description": "Frequency scan - section header above the list of region presets to scan"
+  },
+  "meshcoreFrequencyScanListenTimeHeader": "Listening time per preset",
+  "@meshcoreFrequencyScanListenTimeHeader": {
+    "description": "Frequency scan - section header above the choice of how long the radio listens on each preset"
+  },
+  "meshcoreFrequencyScanMinutes": "{minutes} min",
+  "@meshcoreFrequencyScanMinutes": {
+    "description": "Frequency scan - listening time option in whole minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "meshcoreFrequencyScanEstimatedTotal": "Estimated total: {minutes} min",
+  "@meshcoreFrequencyScanEstimatedTotal": {
+    "description": "Frequency scan - estimated duration of the whole scan for the chosen presets and listening time",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "meshcoreFrequencyScanNotice": "You may miss messages on your current settings during the scan.",
+  "@meshcoreFrequencyScanNotice": {
+    "description": "Frequency scan - notice shown before starting, because the radio leaves its own settings while it scans"
+  },
+  "meshcoreFrequencyScanStart": "Start scan",
+  "@meshcoreFrequencyScanStart": {
+    "description": "Frequency scan - primary button that starts the scan"
+  },
+  "meshcoreFrequencyScanStop": "Stop",
+  "@meshcoreFrequencyScanStop": {
+    "description": "Frequency scan - button that ends a running scan"
+  },
+  "meshcoreFrequencyScanProgress": "Preset {current} of {total}",
+  "@meshcoreFrequencyScanProgress": {
+    "description": "Frequency scan - which preset is being listened to, out of how many were chosen",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "meshcoreFrequencyScanListening": "Listening",
+  "@meshcoreFrequencyScanListening": {
+    "description": "Frequency scan - status of the preset the radio is tuned to right now"
+  },
+  "meshcoreFrequencyScanPackets": "{count, plural, =1{1 packet} other{{count} packets}}",
+  "@meshcoreFrequencyScanPackets": {
+    "description": "Frequency scan - packets the radio received on one preset",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meshcoreFrequencyScanRestoring": "Restoring radio settings",
+  "@meshcoreFrequencyScanRestoring": {
+    "description": "Frequency scan - status while the radio is returned to the settings it had before the scan"
+  },
+  "meshcoreFrequencyScanNew": "New scan",
+  "@meshcoreFrequencyScanNew": {
+    "description": "Frequency scan - button shown after a scan that returns to the preset and time choices"
+  },
+  "meshcoreFrequencyScanCountsUnavailable": "Unable to read packet counts from the radio",
+  "@meshcoreFrequencyScanCountsUnavailable": {
+    "description": "Frequency scan - error when the radio does not report packet counts or stops answering"
+  },
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Unable to confirm that radio settings were restored",
+  "@meshcoreFrequencyScanRestoreUnconfirmed": {
+    "description": "Frequency scan - error when the radio did not acknowledge its own settings after a scan; shown with a Retry action"
+  },
+  "automationTriggerAddNode": "Add node",
+  "@automationTriggerAddNode": {
+    "description": "Automation trigger node filter - row that adds another node to the nodes the trigger watches"
   }
 }

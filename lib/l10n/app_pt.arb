@@ -38759,5 +38759,22 @@
   "messagesPaneNoSelection": "Nenhuma conversa selecionada",
   "settingsPaneNoSelection": "Nenhuma configuração selecionada",
   "telemetryPaneNoSelection": "Nenhum log selecionado",
-  "nodeGroupsPaneNoSelection": "Nenhum grupo selecionado"
+  "nodeGroupsPaneNoSelection": "Nenhum grupo selecionado",
+  "meshcoreFrequencyScanTitle": "Varredura de frequências",
+  "meshcoreFrequencyScanToolSubtitle": "Encontrar predefinições com tráfego",
+  "meshcoreFrequencyScanPresetsHeader": "Predefinições",
+  "meshcoreFrequencyScanListenTimeHeader": "Tempo de escuta por predefinição",
+  "meshcoreFrequencyScanMinutes": "{minutes} min",
+  "meshcoreFrequencyScanEstimatedTotal": "Total estimado: {minutes} min",
+  "meshcoreFrequencyScanNotice": "Você pode perder mensagens nas suas configurações atuais durante a varredura.",
+  "meshcoreFrequencyScanStart": "Iniciar varredura",
+  "meshcoreFrequencyScanStop": "Parar",
+  "meshcoreFrequencyScanProgress": "Predefinição {current} de {total}",
+  "meshcoreFrequencyScanListening": "Escutando",
+  "meshcoreFrequencyScanPackets": "{count, plural, =1{1 pacote} other{{count} pacotes}}",
+  "meshcoreFrequencyScanRestoring": "Restaurando as configurações do rádio",
+  "meshcoreFrequencyScanNew": "Nova varredura",
+  "meshcoreFrequencyScanCountsUnavailable": "Não foi possível ler os contadores de pacotes do rádio",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Não foi possível confirmar a restauração das configurações do rádio",
+  "automationTriggerAddNode": "Adicionar nó"
 }

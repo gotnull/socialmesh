@@ -42174,4 +42174,75 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nodeGroupsPaneNoSelection => 'Группа не выбрана';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Сканирование частот';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle => 'Найти пресеты с трафиком';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Пресеты';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Время прослушивания на пресет';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Примерно всего: $minutes мин';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'Во время сканирования можно пропустить сообщения на текущих настройках.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Начать сканирование';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Стоп';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Пресет $current из $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Прослушивание';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пакета',
+      many: '$count пакетов',
+      few: '$count пакета',
+      one: '$count пакет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring => 'Восстановление настроек радио';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'Новое сканирование';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Не удалось прочитать счётчики пакетов рации';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Не удалось подтвердить восстановление настроек радио';
+
+  @override
+  String get automationTriggerAddNode => 'Добавить узел';
 }

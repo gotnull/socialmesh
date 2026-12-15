@@ -555,6 +555,24 @@ class AutomationTrigger {
   /// null = all nodes, otherwise specific node number
   int? get nodeNum => config['nodeNum'] as int?;
 
+  /// The nodes this trigger applies to; empty means every node. A trigger
+  /// saved before several nodes could be chosen has only `nodeNum`, which
+  /// is read as a one-node list. Writers keep `nodeNum` set to the first
+  /// node, so an older app reading the trigger still filters by a node.
+  List<int> get nodeNums {
+    final list = config['nodeNums'];
+    if (list is List) return List.unmodifiable(list.whereType<int>());
+    final single = nodeNum;
+    return single == null ? const [] : [single];
+  }
+
+  /// Whether this trigger fires for an event from [eventNodeNum].
+  bool appliesToNode(int? eventNodeNum) {
+    final nodes = nodeNums;
+    return nodes.isEmpty ||
+        (eventNodeNum != null && nodes.contains(eventNodeNum));
+  }
+
   /// Battery threshold for battery triggers
   int get batteryThreshold => config['batteryThreshold'] as int? ?? 20;
 

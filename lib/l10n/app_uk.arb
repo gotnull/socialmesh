@@ -12317,5 +12317,22 @@
   "messagesPaneNoSelection": "Розмову не вибрано",
   "settingsPaneNoSelection": "Налаштування не вибрано",
   "telemetryPaneNoSelection": "Журнал не вибрано",
-  "nodeGroupsPaneNoSelection": "Групу не вибрано"
+  "nodeGroupsPaneNoSelection": "Групу не вибрано",
+  "meshcoreFrequencyScanTitle": "Сканування частот",
+  "meshcoreFrequencyScanToolSubtitle": "Знайти пресети з трафіком",
+  "meshcoreFrequencyScanPresetsHeader": "Пресети",
+  "meshcoreFrequencyScanListenTimeHeader": "Час прослуховування на пресет",
+  "meshcoreFrequencyScanMinutes": "{minutes} хв",
+  "meshcoreFrequencyScanEstimatedTotal": "Приблизно всього: {minutes} хв",
+  "meshcoreFrequencyScanNotice": "Під час сканування можна пропустити повідомлення на поточних налаштуваннях.",
+  "meshcoreFrequencyScanStart": "Почати сканування",
+  "meshcoreFrequencyScanStop": "Зупинити",
+  "meshcoreFrequencyScanProgress": "Пресет {current} з {total}",
+  "meshcoreFrequencyScanListening": "Прослуховування",
+  "meshcoreFrequencyScanPackets": "{count, plural, one{{count} пакет} few{{count} пакети} many{{count} пакетів} other{{count} пакета}}",
+  "meshcoreFrequencyScanRestoring": "Відновлення налаштувань радіо",
+  "meshcoreFrequencyScanNew": "Нове сканування",
+  "meshcoreFrequencyScanCountsUnavailable": "Не вдалося прочитати лічильники пакетів рації",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Не вдалося підтвердити відновлення налаштувань радіо",
+  "automationTriggerAddNode": "Додати вузол"
 }

@@ -12317,5 +12317,22 @@
   "messagesPaneNoSelection": "Ninguna conversación seleccionada",
   "settingsPaneNoSelection": "Ningún ajuste seleccionado",
   "telemetryPaneNoSelection": "Ningún registro seleccionado",
-  "nodeGroupsPaneNoSelection": "Ningún grupo seleccionado"
+  "nodeGroupsPaneNoSelection": "Ningún grupo seleccionado",
+  "meshcoreFrequencyScanTitle": "Escaneo de frecuencias",
+  "meshcoreFrequencyScanToolSubtitle": "Buscar presets con tráfico",
+  "meshcoreFrequencyScanPresetsHeader": "Presets",
+  "meshcoreFrequencyScanListenTimeHeader": "Tiempo de escucha por preset",
+  "meshcoreFrequencyScanMinutes": "{minutes} min",
+  "meshcoreFrequencyScanEstimatedTotal": "Total estimado: {minutes} min",
+  "meshcoreFrequencyScanNotice": "Puedes perder mensajes en tus ajustes actuales durante el escaneo.",
+  "meshcoreFrequencyScanStart": "Iniciar escaneo",
+  "meshcoreFrequencyScanStop": "Detener",
+  "meshcoreFrequencyScanProgress": "Preset {current} de {total}",
+  "meshcoreFrequencyScanListening": "Escuchando",
+  "meshcoreFrequencyScanPackets": "{count, plural, =1{1 paquete} other{{count} paquetes}}",
+  "meshcoreFrequencyScanRestoring": "Restaurando los ajustes de la radio",
+  "meshcoreFrequencyScanNew": "Nuevo escaneo",
+  "meshcoreFrequencyScanCountsUnavailable": "No se pueden leer los contadores de paquetes de la radio",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "No se puede confirmar que se restauraron los ajustes de la radio",
+  "automationTriggerAddNode": "Añadir nodo"
 }

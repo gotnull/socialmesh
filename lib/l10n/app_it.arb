@@ -38759,5 +38759,22 @@
   "messagesPaneNoSelection": "Nessuna conversazione selezionata",
   "settingsPaneNoSelection": "Nessuna impostazione selezionata",
   "telemetryPaneNoSelection": "Nessun log selezionato",
-  "nodeGroupsPaneNoSelection": "Nessun gruppo selezionato"
+  "nodeGroupsPaneNoSelection": "Nessun gruppo selezionato",
+  "meshcoreFrequencyScanTitle": "Scansione frequenze",
+  "meshcoreFrequencyScanToolSubtitle": "Trova i preset con traffico",
+  "meshcoreFrequencyScanPresetsHeader": "Preset",
+  "meshcoreFrequencyScanListenTimeHeader": "Tempo di ascolto per preset",
+  "meshcoreFrequencyScanMinutes": "{minutes} min",
+  "meshcoreFrequencyScanEstimatedTotal": "Totale stimato: {minutes} min",
+  "meshcoreFrequencyScanNotice": "Durante la scansione potresti perdere messaggi sulle impostazioni attuali.",
+  "meshcoreFrequencyScanStart": "Avvia scansione",
+  "meshcoreFrequencyScanStop": "Interrompi",
+  "meshcoreFrequencyScanProgress": "Preset {current} di {total}",
+  "meshcoreFrequencyScanListening": "In ascolto",
+  "meshcoreFrequencyScanPackets": "{count, plural, =1{1 pacchetto} other{{count} pacchetti}}",
+  "meshcoreFrequencyScanRestoring": "Ripristino delle impostazioni radio",
+  "meshcoreFrequencyScanNew": "Nuova scansione",
+  "meshcoreFrequencyScanCountsUnavailable": "Impossibile leggere i contatori dei pacchetti dalla radio",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Impossibile confermare il ripristino delle impostazioni radio",
+  "automationTriggerAddNode": "Aggiungi nodo"
 }

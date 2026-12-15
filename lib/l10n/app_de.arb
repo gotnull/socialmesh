@@ -12317,5 +12317,22 @@
   "messagesPaneNoSelection": "Keine Unterhaltung ausgewählt",
   "settingsPaneNoSelection": "Keine Einstellung ausgewählt",
   "telemetryPaneNoSelection": "Kein Protokoll ausgewählt",
-  "nodeGroupsPaneNoSelection": "Keine Gruppe ausgewählt"
+  "nodeGroupsPaneNoSelection": "Keine Gruppe ausgewählt",
+  "meshcoreFrequencyScanTitle": "Frequenzscan",
+  "meshcoreFrequencyScanToolSubtitle": "Voreinstellungen mit Funkverkehr finden",
+  "meshcoreFrequencyScanPresetsHeader": "Voreinstellungen",
+  "meshcoreFrequencyScanListenTimeHeader": "Hördauer pro Voreinstellung",
+  "meshcoreFrequencyScanMinutes": "{minutes} min",
+  "meshcoreFrequencyScanEstimatedTotal": "Geschätzte Gesamtdauer: {minutes} min",
+  "meshcoreFrequencyScanNotice": "Während des Scans können Nachrichten auf deinen aktuellen Einstellungen verloren gehen.",
+  "meshcoreFrequencyScanStart": "Scan starten",
+  "meshcoreFrequencyScanStop": "Stopp",
+  "meshcoreFrequencyScanProgress": "Voreinstellung {current} von {total}",
+  "meshcoreFrequencyScanListening": "Hört zu",
+  "meshcoreFrequencyScanPackets": "{count, plural, =1{1 Paket} other{{count} Pakete}}",
+  "meshcoreFrequencyScanRestoring": "Funkeinstellungen werden wiederhergestellt",
+  "meshcoreFrequencyScanNew": "Neuer Scan",
+  "meshcoreFrequencyScanCountsUnavailable": "Paketzähler des Funkgeräts können nicht gelesen werden",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Wiederherstellung der Funkeinstellungen konnte nicht bestätigt werden",
+  "automationTriggerAddNode": "Node hinzufügen"
 }

@@ -150,6 +150,10 @@ dependencies:
   flutter_image_compress: ^2.5.1
   bonsoir: ^7.1.5
 
+  # Screen kept on during a MeshCore frequency scan. Exact pin: 1.8.1+ needs
+  # dbus 0.8, which geolocator_linux refuses (docs/DEPENDENCY_MANAGEMENT.md).
+  wakelock_plus: 1.8.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

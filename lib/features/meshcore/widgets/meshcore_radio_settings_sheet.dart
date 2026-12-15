@@ -18,6 +18,8 @@
 // This is the "minimal but correct" shape per the slice; a full canonical
 // settings screen is queued as follow-up.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +36,8 @@ import '../../../core/widgets/primary_gradient_button.dart';
 import '../../../core/widgets/settings_primitives.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../providers/meshcore_providers.dart';
+import '../../../services/meshcore/meshcore_radio_tuning.dart';
+import '../../../services/meshcore/meshcore_receiver_restart.dart';
 import '../../../services/meshcore/protocol/meshcore_messages.dart';
 import '../../../services/meshcore/storage/meshcore_radio_params_store.dart';
 import '../../../utils/snackbar.dart';
@@ -56,21 +60,18 @@ const List<double> _supportedBandwidthsKhz = [
   500.0,
 ];
 
-/// Build a tidy chip label for a bandwidth value, e.g. `7.8` not `7.80`.
-String _bwLabel(double khz) {
-  // Drop trailing .0 for whole numbers (125, 250, 500).
-  if (khz == khz.roundToDouble()) return khz.toStringAsFixed(0);
-  return khz.toString();
-}
-
 /// Open the MeshCore Radio Settings sheet.
 ///
 /// `currentSelfInfo` pre-populates SF/CR/TX from the most recent
 /// identify response. Frequency and bandwidth default to MeshCore EU868
 /// defaults (869.525 / 250) since SelfInfo doesn't carry them.
+///
+/// [initialPreset] opens the sheet with that preset's values in the
+/// fields, ready to apply; the radio is not changed until the user applies.
 Future<void> showMeshCoreRadioSettingsSheet({
   required BuildContext context,
   required MeshCoreSelfInfo? currentSelfInfo,
+  MeshCoreRegionPreset? initialPreset,
 }) {
   return AppBottomSheet.showScrollable<void>(
     context: context,
@@ -80,6 +81,7 @@ Future<void> showMeshCoreRadioSettingsSheet({
     builder: (controller) => _MeshCoreRadioSettingsSheet(
       scrollController: controller,
       currentSelfInfo: currentSelfInfo,
+      initialPreset: initialPreset,
     ),
   );
 }
@@ -87,10 +89,12 @@ Future<void> showMeshCoreRadioSettingsSheet({
 class _MeshCoreRadioSettingsSheet extends ConsumerStatefulWidget {
   final ScrollController scrollController;
   final MeshCoreSelfInfo? currentSelfInfo;
+  final MeshCoreRegionPreset? initialPreset;
 
   const _MeshCoreRadioSettingsSheet({
     required this.scrollController,
     required this.currentSelfInfo,
+    required this.initialPreset,
   });
 
   @override
@@ -126,6 +130,11 @@ class _MeshCoreRadioSettingsSheetState
   // stays hidden and Apply off: the firmware-default placeholders must
   // never pass for the radio's settings or be written back to it.
   bool _haveRadioValues = false;
+
+  // The frequency the radio was on when its settings were read, in kHz.
+  // Apply compares against it to tell whether the change stops the
+  // radio's receiver (see meshcore_receiver_restart.dart).
+  int? _radioFreqKhz;
 
   /// Stable per-device storage key.
   ///
@@ -171,6 +180,7 @@ class _MeshCoreRadioSettingsSheetState
     );
 
     _haveRadioValues = liveFreqKhz != null && liveBandwidthHz != null;
+    _radioFreqKhz = liveFreqKhz;
     if (info != null && liveFreqKhz != null && liveBandwidthHz != null) {
       AppLogging.meshcore(
         'event=radio.hydrate.live '
@@ -183,6 +193,14 @@ class _MeshCoreRadioSettingsSheetState
     // D26: derive the initial preset selection from whatever values
     // we just landed on (live SelfInfo wins, store fallback below).
     _recomputeSelectedPreset();
+
+    // A preset handed in is shown only over the radio's own live values:
+    // the store hydrate below returns early when those are present, so it
+    // cannot overwrite the preset.
+    final initialPreset = widget.initialPreset;
+    if (initialPreset != null && _haveRadioValues) {
+      _setPresetFields(initialPreset);
+    }
     _hydrateFromStore();
   }
 
@@ -195,6 +213,7 @@ class _MeshCoreRadioSettingsSheetState
     _codingRate = info.codingRate ?? _codingRate;
     _txController.text = info.txPowerDbm.toString();
     _haveRadioValues = true;
+    _radioFreqKhz = info.freqKhz;
     _recomputeSelectedPreset();
     AppLogging.meshcore('event=radio.hydrate.live_late');
   }
@@ -226,14 +245,16 @@ class _MeshCoreRadioSettingsSheetState
   /// the Region chip as selected. Manual edits afterwards switch the
   /// chip back to Custom via [_recomputeSelectedPreset].
   void _applyPreset(MeshCoreRegionPreset preset) {
-    safeSetState(() {
-      _freqController.text = preset.frequencyMHz.toStringAsFixed(3);
-      _bandwidthKhz = preset.bandwidthKhz;
-      _spreadingFactor = preset.spreadingFactor;
-      _codingRate = preset.codingRate;
-      _txController.text = preset.txPowerDbm.toString();
-      _selectedPresetId = preset.id;
-    });
+    safeSetState(() => _setPresetFields(preset));
+  }
+
+  void _setPresetFields(MeshCoreRegionPreset preset) {
+    _freqController.text = preset.frequencyMHz.toStringAsFixed(3);
+    _bandwidthKhz = preset.bandwidthKhz;
+    _spreadingFactor = preset.spreadingFactor;
+    _codingRate = preset.codingRate;
+    _txController.text = preset.txPowerDbm.toString();
+    _selectedPresetId = preset.id;
     AppLogging.meshcore('event=radio.preset.selected id=${preset.id}');
   }
 
@@ -324,6 +345,7 @@ class _MeshCoreRadioSettingsSheetState
       _txController.text = saved.txPowerDbm.toString();
       _hydrating = false;
       _haveRadioValues = true;
+      _radioFreqKhz = saved.freqKhz;
     });
     // D26: trust the persisted preset id only if it still maps to a
     // tuple that matches what we just hydrated; if the user changed
@@ -420,11 +442,34 @@ class _MeshCoreRadioSettingsSheetState
     );
 
     try {
-      final paramsOk = await session.setRadioParams(
-        freqKhz: freqKhz,
-        bandwidthHz: bwHz,
-        spreadingFactor: _spreadingFactor,
-        codingRate: _codingRate,
+      // A long frequency move stops the radio's receiver until it next
+      // transmits. With CLI commands its AGC reset restarts the receiver;
+      // older firmware is rebooted once the new settings are in place.
+      final stopsReceiver = meshCoreRetuneStopsReceiver(_radioFreqKhz, freqKhz);
+      final ownAgc = stopsReceiver && session.supportsCliCommands
+          ? await MeshCoreRadioTuning.readAgcResetInterval(
+              session.runCliCommand,
+            )
+          : null;
+      final rebootAfter = stopsReceiver && ownAgc == null;
+      final paramsOk = ownAgc == null
+          ? await session.setRadioParams(
+              freqKhz: freqKhz,
+              bandwidthHz: bwHz,
+              spreadingFactor: _spreadingFactor,
+              codingRate: _codingRate,
+            )
+          : await setMeshCoreRadioParamsKeepingReceiver(
+              session,
+              freqKhz: freqKhz,
+              bandwidthHz: bwHz,
+              spreadingFactor: _spreadingFactor,
+              codingRate: _codingRate,
+              ownAgcSecs: ownAgc,
+            );
+      AppLogging.meshcore(
+        'event=radio.apply.receiver stops=$stopsReceiver '
+        'agc_restart=${ownAgc != null} reboot=$rebootAfter',
       );
       if (!paramsOk) {
         AppLogging.meshcore(
@@ -544,6 +589,19 @@ class _MeshCoreRadioSettingsSheetState
       }
 
       AppLogging.meshcore('event=radio.apply.succeeded');
+      // The radio reloads the saved settings on boot and listens again;
+      // the app reconnects by itself. The radio drops the link as it
+      // restarts, so the write can fail after the frame has gone out; that
+      // is not a failed apply.
+      if (rebootAfter) {
+        unawaited(
+          session.rebootDevice().catchError((Object e) {
+            AppLogging.meshcore(
+              'event=radio.apply.reboot_link_dropped error=${e.runtimeType}',
+            );
+          }),
+        );
+      }
       if (!mounted) return;
       safeNavigatorPop();
       showSuccessSnackBar(context, l10n.meshcoreRadioSettingsAppliedSuccess);
@@ -717,12 +775,15 @@ class _MeshCoreRadioSettingsSheetState
                     value: _bandwidthKhz,
                     onChanged: _saving
                         ? null
-                        : (v) => safeSetState(() => _bandwidthKhz = v),
+                        : (v) => safeSetState(() {
+                            _bandwidthKhz = v;
+                            _recomputeSelectedPreset();
+                          }),
                     options: [
                       for (final khz in _supportedBandwidthsKhz)
                         ChipOption(
                           value: khz,
-                          label: _bwLabel(khz),
+                          label: meshCoreBandwidthLabel(khz),
                           icon: Icons.tune_rounded,
                           color: context.accentColor,
                         ),
@@ -751,7 +812,10 @@ class _MeshCoreRadioSettingsSheetState
                     value: _spreadingFactor,
                     onChanged: _saving
                         ? null
-                        : (v) => safeSetState(() => _spreadingFactor = v),
+                        : (v) => safeSetState(() {
+                            _spreadingFactor = v;
+                            _recomputeSelectedPreset();
+                          }),
                     options: [
                       for (var sf = 5; sf <= 12; sf++)
                         ChipOption(
@@ -776,7 +840,10 @@ class _MeshCoreRadioSettingsSheetState
                     value: _codingRate,
                     onChanged: _saving
                         ? null
-                        : (v) => safeSetState(() => _codingRate = v),
+                        : (v) => safeSetState(() {
+                            _codingRate = v;
+                            _recomputeSelectedPreset();
+                          }),
                     options: [
                       for (var cr = 5; cr <= 8; cr++)
                         ChipOption(
@@ -924,9 +991,7 @@ class _RegionPresetPickerList extends StatelessWidget {
               return _PresetRow(
                 label: meshCoreRegionPresetLabel(l10n, p),
                 subtitle:
-                    '${p.frequencyMHz.toStringAsFixed(3)} MHz · '
-                    '${_bwLabel(p.bandwidthKhz)} kHz · '
-                    'SF${p.spreadingFactor} · 4/${p.codingRate} · '
+                    '${meshCoreRegionPresetSummary(p)} · '
                     '${p.txPowerDbm} dBm',
                 selected: selectedPresetId == p.id,
                 onTap: () => Navigator.of(context).pop(p.id),
