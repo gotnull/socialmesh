@@ -65,27 +65,55 @@ enum MeshCoreScanPhase {
 /// Progress of one preset within a scan.
 enum MeshCoreScanStepStatus { pending, listening, done }
 
-/// One preset in a scan and what was heard on it.
+/// One radio setting in a scan and what was heard on it.
 class MeshCoreScanStep {
-  final MeshCoreRegionPreset preset;
+  /// The presets that share this setting, in preset list order; see
+  /// [groupMeshCoreScanPresets].
+  final List<MeshCoreRegionPreset> presets;
   final MeshCoreScanStepStatus status;
 
-  /// Packets the radio received on this preset so far.
+  /// Packets the radio received on this setting so far.
   final int packets;
 
   const MeshCoreScanStep({
-    required this.preset,
+    required this.presets,
     this.status = MeshCoreScanStepStatus.pending,
     this.packets = 0,
   });
 
+  /// The preset the radio is tuned with.
+  MeshCoreRegionPreset get preset => presets.first;
+
   MeshCoreScanStep _with({MeshCoreScanStepStatus? status, int? packets}) {
     return MeshCoreScanStep(
-      preset: preset,
+      presets: presets,
       status: status ?? this.status,
       packets: packets ?? this.packets,
     );
   }
+}
+
+/// [presets] grouped by the setting a scan tunes the radio to: frequency,
+/// bandwidth, spreading factor and coding rate. Groups keep the order of
+/// their first preset, and presets keep their order within a group.
+///
+/// Presets that differ only in transmit power share a group, because the
+/// scan never transmits; listening on the same setting twice would only
+/// split one setting's traffic across two rows.
+List<List<MeshCoreRegionPreset>> groupMeshCoreScanPresets(
+  Iterable<MeshCoreRegionPreset> presets,
+) {
+  final groups = <(int, int, int, int), List<MeshCoreRegionPreset>>{};
+  for (final preset in presets) {
+    final setting = (
+      (preset.frequencyMHz * 1000).round(),
+      (preset.bandwidthKhz * 1000).round(),
+      preset.spreadingFactor,
+      preset.codingRate,
+    );
+    (groups[setting] ??= []).add(preset);
+  }
+  return groups.values.toList();
 }
 
 /// Snapshot of a frequency scan.
@@ -128,9 +156,10 @@ class MeshCoreFrequencyScanService {
   static const Duration pollInterval = Duration(seconds: 5);
 
   // The session answers one stats request at a time and returns null to a
-  // second caller, so a reading the scan depends on is asked for again.
-  // Other screens poll stats on whole-second timers; a retry delay that is
-  // not a divisor of a second cannot stay in step with them.
+  // second caller, so every reading is asked for again. Other screens poll
+  // stats on whole-second timers, and so does the scan, so a single attempt
+  // can land on their request at every poll of a preset; a retry delay that
+  // is not a divisor of a second cannot stay in step with them.
   static const int _readAttempts = 6;
   static const Duration _readRetryDelay = Duration(milliseconds: 350);
   static const int _restoreAttempts = 3;
@@ -153,9 +182,9 @@ class MeshCoreFrequencyScanService {
   Stream<MeshCoreFrequencyScanState> get states => _controller.stream;
   MeshCoreFrequencyScanState get state => _state;
 
-  /// Scan [presets] in order, listening on each for [listenTime], then put
-  /// [original] back. Completes when the radio has been restored or the
-  /// restore has failed.
+  /// Scan [presets] in order, listening once on each setting they cover
+  /// for [listenTime], then put [original] back. Completes when the radio
+  /// has been restored or the restore has failed.
   Future<void> run({
     required List<MeshCoreRegionPreset> presets,
     required Duration listenTime,
@@ -167,11 +196,12 @@ class MeshCoreFrequencyScanService {
     _stepDuration = kMeshCoreReceiverRestartWait + listenTime;
 
     final steps = [
-      for (final preset in presets) MeshCoreScanStep(preset: preset),
+      for (final group in groupMeshCoreScanPresets(presets))
+        MeshCoreScanStep(presets: group),
     ];
     _emit(MeshCoreScanPhase.scanning, steps);
     AppLogging.meshcore(
-      'event=scan.started presets=${presets.length} '
+      'event=scan.started presets=${presets.length} steps=${steps.length} '
       'listen_s=${listenTime.inSeconds}',
     );
 
@@ -339,9 +369,7 @@ class MeshCoreFrequencyScanService {
       await _sleep(remaining < pollInterval ? remaining : pollInterval);
       if (_stopRequested) return stopped();
       final last = listening.elapsed >= listenTime;
-      final now = last
-          ? await _readReceived()
-          : (await _session.getPacketsStats())?.packetsReceived;
+      final now = await _readReceived();
       if (now == null) {
         if (last) return null;
         continue;

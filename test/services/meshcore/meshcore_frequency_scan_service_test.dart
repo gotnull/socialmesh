@@ -34,6 +34,17 @@ const _busy = MeshCoreRegionPreset(
   txPowerDbm: 14,
 );
 
+// The same setting as [_busy] under another name and transmit power.
+const _busyElsewhere = MeshCoreRegionPreset(
+  id: 'busy_elsewhere',
+  label: 'Busy elsewhere',
+  frequencyMHz: 869.618,
+  bandwidthKhz: 62.5,
+  spreadingFactor: 8,
+  codingRate: 8,
+  txPowerDbm: 20,
+);
+
 const _quiet = MeshCoreRegionPreset(
   id: 'quiet',
   label: 'Quiet',
@@ -58,6 +69,10 @@ class _ScanRadio implements MeshCoreTransport {
   final Map<int, int> packetsPerReading = {};
   bool answersRetune = true;
   bool answersStats = true;
+
+  /// How long the radio takes to answer a radio stats request, the one the
+  /// radio stats card polls every second.
+  Duration radioStatsDelay = const Duration(milliseconds: 500);
   int received = 100;
   int agcResetSecs = 60;
   int _freqKhz = 915800;
@@ -92,6 +107,11 @@ class _ScanRadio implements MeshCoreTransport {
       scheduleMicrotask(
         () => receive(MeshCoreResponses.stats, body.buffer.asUint8List()),
       );
+    } else if (data[0] == MeshCoreCommands.getStats &&
+        data.length > 1 &&
+        data[1] == MeshCoreStatsType.radio) {
+      final body = Uint8List(13)..[0] = MeshCoreStatsType.radio;
+      Timer(radioStatsDelay, () => receive(MeshCoreResponses.stats, body));
     } else if (data[0] == MeshCoreCommands.runCliCommand) {
       final line = utf8.decode(data.sublist(1));
       const set = 'set agc.reset.interval ';
@@ -254,6 +274,75 @@ void main() {
       // the next two are the traffic.
       expect(radio.received, 115);
       expect(service.state.steps.single.packets, 10);
+    });
+  });
+
+  test('the count updates while another screen polls stats', () {
+    fakeAsync((async) {
+      radio.packetsPerReading[869618] = 3;
+      final session = _connect(async, radio);
+      final service = MeshCoreFrequencyScanService(
+        session: session,
+        store: store,
+        nodeKey: _nodeKey,
+      );
+      unawaited(
+        service.run(
+          presets: const [_busy],
+          listenTime: const Duration(seconds: 20),
+          original: _original,
+        ),
+      );
+      async.flushMicrotasks();
+      // The radio stats card beneath the scan screen polls on a whole-second
+      // timer. Its timer was started first, so whenever both are due its
+      // request is already waiting for the radio when the scan asks.
+      final card = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => session.getRadioStats(),
+      );
+      addTearDown(card.cancel);
+
+      // The first poll on the preset, five seconds into listening, still
+      // reaches the radio: the count moves before the preset is done.
+      async.elapse(const Duration(seconds: 11));
+      expect(
+        service.state.steps.single.status,
+        MeshCoreScanStepStatus.listening,
+      );
+      expect(service.state.steps.single.packets, 3);
+
+      async.elapse(const Duration(seconds: 30));
+      card.cancel();
+      expect(service.state.phase, MeshCoreScanPhase.completed);
+      expect(service.state.steps.single.packets, 12);
+    });
+  });
+
+  test('presets that share a setting are listened to once', () {
+    fakeAsync((async) {
+      radio.packetsPerReading[869618] = 3;
+      final service = start(
+        async,
+        presets: const [_busy, _quiet, _busyElsewhere],
+      );
+
+      async.elapse(const Duration(seconds: 60));
+
+      expect(service.state.phase, MeshCoreScanPhase.completed);
+      expect(
+        service.state.steps.map((s) => s.presets.map((p) => p.id).toList()),
+        [
+          ['busy', 'busy_elsewhere'],
+          ['quiet'],
+        ],
+      );
+      expect(service.state.steps.map((s) => s.packets), [6, 0]);
+      expect(radio.log.where((line) => line.startsWith('tune')), [
+        'tune 869618 repeat 0',
+        'tune 433650 repeat 0',
+        'tune 915800 repeat 1',
+      ]);
     });
   });
 

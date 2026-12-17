@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The MeshCore Frequency scan updates the packet count while it listens on a preset. Before, the count often stayed at 0 until the preset finished.
+- Region presets with the same radio settings, such as EU/UK (Narrow) and Switzerland, are one row in the Frequency scan and are listened to once. Before, the scan listened on the same setting twice and split its traffic across two rows.
+
 ## [2.0.0] - 2026-12-16
 
 ### Added

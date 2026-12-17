@@ -51,6 +51,11 @@ class _MeshCoreFrequencyScanScreenState
     Duration(minutes: 5),
   ];
 
+  // One row per radio setting: presets with the same setting are scanned
+  // once and selected together.
+  static final List<List<MeshCoreRegionPreset>> _settings =
+      groupMeshCoreScanPresets(kMeshCoreRegionPresets);
+
   Duration _listenTime = const Duration(minutes: 2);
   final Set<String> _selected = {
     for (final preset in kMeshCoreRegionPresets) preset.id,
@@ -71,10 +76,24 @@ class _MeshCoreFrequencyScanScreenState
         : l10n.meshcoreFrequencyScanMinutes(time.inMinutes);
   }
 
-  void _togglePreset(String id) {
+  // The names of every preset that shares a setting, so the row answers
+  // which regions it covers.
+  String _settingLabel(
+    AppLocalizations l10n,
+    List<MeshCoreRegionPreset> presets,
+  ) {
+    return presets.map((p) => meshCoreRegionPresetLabel(l10n, p)).join(', ');
+  }
+
+  void _toggleSetting(List<MeshCoreRegionPreset> presets) {
     HapticFeedback.selectionClick();
+    final ids = [for (final preset in presets) preset.id];
     setState(() {
-      if (!_selected.remove(id)) _selected.add(id);
+      if (_selected.contains(ids.first)) {
+        _selected.removeAll(ids);
+      } else {
+        _selected.addAll(ids);
+      }
     });
   }
 
@@ -187,7 +206,8 @@ class _MeshCoreFrequencyScanScreenState
 
   List<Widget> _setup(AppLocalizations l10n) {
     final perPreset = kMeshCoreReceiverRestartWait + _listenTime;
-    final totalSeconds = _selected.length * perPreset.inSeconds;
+    final settings = _settings.where((s) => _selected.contains(s.first.id));
+    final totalSeconds = settings.length * perPreset.inSeconds;
     final accent = context.accentColor;
     return [
       Padding(
@@ -229,14 +249,14 @@ class _MeshCoreFrequencyScanScreenState
       SettingsSectionHeader(title: l10n.meshcoreFrequencyScanPresetsHeader),
       _PresetCard(
         rows: [
-          for (final preset in kMeshCoreRegionPresets)
+          for (final presets in _settings)
             _PresetRow(
-              label: meshCoreRegionPresetLabel(l10n, preset),
-              summary: meshCoreRegionPresetSummary(preset),
-              onTap: () => _togglePreset(preset.id),
+              label: _settingLabel(l10n, presets),
+              summary: meshCoreRegionPresetSummary(presets.first),
+              onTap: () => _toggleSetting(presets),
               trailing: Checkbox(
-                value: _selected.contains(preset.id),
-                onChanged: (_) => _togglePreset(preset.id),
+                value: _selected.contains(presets.first.id),
+                onChanged: (_) => _toggleSetting(presets),
               ),
             ),
         ],
@@ -307,7 +327,7 @@ class _MeshCoreFrequencyScanScreenState
                 key: step.status == MeshCoreScanStepStatus.listening
                     ? _listeningRowKey
                     : null,
-                label: meshCoreRegionPresetLabel(l10n, step.preset),
+                label: _settingLabel(l10n, step.presets),
                 summary: meshCoreRegionPresetSummary(step.preset),
                 listeningFor: step.status == MeshCoreScanStepStatus.listening
                     ? scan.stepDuration
