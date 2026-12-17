@@ -10524,6 +10524,23 @@
       }
     }
   },
+  "meshcoreRoomLoginReadOnly": "Joined {name} with read-only access",
+  "@meshcoreRoomLoginReadOnly": {
+    "description": "Snackbar after a room login that grants reading but not posting",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meshcoreRoomLoginRememberPassword": "Remember password",
+  "@meshcoreRoomLoginRememberPassword": {
+    "description": "Switch in the room login sheet; stores the room password on this device"
+  },
+  "meshcoreRoomReadOnlyAccess": "Read-only access",
+  "@meshcoreRoomReadOnlyAccess": {
+    "description": "Banner above the disabled composer of a room joined without posting access; tapping it opens the room login"
+  },
   "meshcoreAutoRouteSliderValue": "{value}",
   "@meshcoreAutoRouteSliderValue": {
     "description": "D48-A1 - displayed value next to each slider; the value is already formatted by the caller",
@@ -24314,6 +24331,10 @@
   "settingsDeleteKeysMqtt": "MQTT server credentials",
   "@settingsDeleteKeysMqtt": {
     "description": "Keys deleted: MQTT server credentials"
+  },
+  "settingsDeleteKeysMeshCoreRooms": "MeshCore room passwords",
+  "@settingsDeleteKeysMeshCoreRooms": {
+    "description": "Keys deleted: passwords remembered for MeshCore room servers"
   },
   "settingsDeleteKeysTak": "TAK certificates",
   "@settingsDeleteKeysTak": {

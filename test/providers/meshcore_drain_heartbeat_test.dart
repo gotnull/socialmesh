@@ -142,8 +142,15 @@ void main() {
 
   // Answers the drain the notifier starts as soon as a session connects,
   // so the drain a test triggers is not skipped as overlapping it.
+  // The answer goes out only once the drain has sent its first
+  // CMD_SYNC_NEXT_MESSAGE: answered earlier, it reaches no listener and the
+  // drain stays open, which a loaded test runner makes likely.
   Future<void> settleConnectDrain() async {
-    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final deadline = DateTime.now().add(const Duration(seconds: 2));
+    while (transport.syncCommandCount == 0 &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
     transport.simulateReceiveFrame(
       MeshCoreFrame(command: 0x0A, payload: Uint8List(0)),
     );

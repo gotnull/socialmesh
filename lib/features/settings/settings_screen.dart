@@ -4450,6 +4450,7 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
           l10n.settingsDeleteKeysApiKeys,
           l10n.settingsDeleteKeysTak,
           l10n.settingsDeleteKeysMqtt,
+          l10n.settingsDeleteKeysMeshCoreRooms,
         ],
         confirmLabel: l10n.settingsDeleteKeysConfirm,
         cancelLabel: l10n.commonCancel,

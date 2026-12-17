@@ -82,6 +82,24 @@ Uint8List _loginSuccessFrame(Uint8List pubKey, {required bool admin}) {
   ).toBytes();
 }
 
+// Companion firmware v7 layout: [flag][prefix:6][server time:4]
+// [permissions][firmware level].
+Uint8List _roomLoginSuccessFrame(
+  Uint8List pubKey, {
+  required int flag,
+  required int permissions,
+}) {
+  final payload = Uint8List(13);
+  payload[0] = flag;
+  payload.setRange(1, 7, pubKey);
+  payload[11] = permissions;
+  payload[12] = 2;
+  return MeshCoreFrame(
+    command: MeshCorePushCodes.loginSuccess,
+    payload: payload,
+  ).toBytes();
+}
+
 Uint8List _loginFailFrame(Uint8List pubKey) {
   final payload = Uint8List(7);
   for (var i = 0; i < 6; i++) {
@@ -280,6 +298,80 @@ void main() {
         () => session.sendLogin(pubKey: Uint8List(8), password: 'x'),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('Room login access', () {
+    Future<MeshCoreLoginResult> loginWith(Uint8List reply) async {
+      final tx = _RecordingTransport();
+      addTearDown(tx.dispose);
+      final session = MeshCoreSession(tx);
+      addTearDown(session.dispose);
+      final fut = session.sendLogin(pubKey: _repeaterPubKey, password: 'x');
+      await Future<void>.delayed(Duration.zero);
+      tx.inject(reply);
+      return fut;
+    }
+
+    test('read/write role can post and is not admin', () async {
+      final result = await loginWith(
+        _roomLoginSuccessFrame(_repeaterPubKey, flag: 0, permissions: 2),
+      );
+      expect(result.delivered, isTrue);
+      expect(result.isAdmin, isFalse);
+      expect(result.canPost, isTrue);
+    });
+
+    test('guest (flag 2, role 0) cannot post and is not admin', () async {
+      final result = await loginWith(
+        _roomLoginSuccessFrame(_repeaterPubKey, flag: 2, permissions: 0),
+      );
+      expect(result.delivered, isTrue);
+      expect(result.isAdmin, isFalse);
+      expect(result.canPost, isFalse);
+    });
+
+    test('read-only role cannot post', () async {
+      final result = await loginWith(
+        _roomLoginSuccessFrame(_repeaterPubKey, flag: 0, permissions: 1),
+      );
+      expect(result.canPost, isFalse);
+    });
+
+    test('admin role is admin and can post; high flag bits ignored', () async {
+      final result = await loginWith(
+        _roomLoginSuccessFrame(_repeaterPubKey, flag: 1, permissions: 0x83),
+      );
+      expect(result.isAdmin, isTrue);
+      expect(result.canPost, isTrue);
+    });
+
+    test('reply without permissions byte: flag 2 is a guest', () async {
+      final legacy = MeshCoreFrame(
+        command: MeshCorePushCodes.loginSuccess,
+        payload: Uint8List.fromList([2, ..._repeaterPubKey.sublist(0, 6)]),
+      ).toBytes();
+      final result = await loginWith(legacy);
+      expect(result.delivered, isTrue);
+      expect(result.isAdmin, isFalse);
+      expect(result.canPost, isFalse);
+    });
+
+    test('empty password sends the key and a lone NUL', () async {
+      final tx = _RecordingTransport();
+      addTearDown(tx.dispose);
+      final session = MeshCoreSession(tx);
+      addTearDown(session.dispose);
+      final fut = session.sendLogin(
+        pubKey: _repeaterPubKey,
+        password: '',
+        timeout: const Duration(milliseconds: 50),
+      );
+      await Future<void>.delayed(Duration.zero);
+      final sent = MeshCoreFrame.fromBytes(tx.sent.single);
+      expect(sent.payload.length, 33);
+      expect(sent.payload.last, 0);
+      await fut;
     });
   });
 

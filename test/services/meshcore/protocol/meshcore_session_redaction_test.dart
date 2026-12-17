@@ -22,6 +22,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/meshcore_constants.dart';
+import 'package:socialmesh/services/meshcore/protocol/meshcore_capture.dart';
 import 'package:socialmesh/services/meshcore/protocol/meshcore_frame.dart';
 import 'package:socialmesh/services/meshcore/protocol/meshcore_session.dart';
 
@@ -78,8 +79,28 @@ void main() {
           MeshCoreCommands.importContact,
           MeshCoreCommands.getContactByKey,
           MeshCoreCommands.setChannel,
+          MeshCoreCommands.sendLogin,
         }),
       );
+    });
+
+    test('frame capture keeps a login target and drops its password', () async {
+      final transport = _FakeTransport();
+      final capture = MeshCoreFrameCapture();
+      final session = MeshCoreSession.withCapture(transport, capture);
+      final pubKey = Uint8List.fromList(List<int>.generate(32, (i) => i));
+      await session.sendLogin(
+        pubKey: pubKey,
+        password: 'secret',
+        timeout: const Duration(milliseconds: 10),
+      );
+      final frame = capture.snapshot().single;
+      expect(frame.code, MeshCoreCommands.sendLogin);
+      expect(frame.payload, pubKey);
+      // The radio still receives the password.
+      expect(transport.sent.single.length, 1 + 32 + 'secret'.length + 1);
+      await session.dispose();
+      await transport.dispose();
     });
 
     test('RX denylist contains all known body/identity-bearing responses', () {
