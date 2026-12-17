@@ -105,9 +105,8 @@ void main() {
     'meshcore-pinned trigger whose contact is missing falls back gracefully',
     (tester) async {
       // Contact was picked at some past point but the contact has
-      // since been removed from the roster. The label must not
-      // crash - it falls through to Any Node since there's no
-      // matching contact to resolve the prefix back to.
+      // since been removed from the roster. The trigger still filters
+      // by it, so the row shows its id rather than claiming any node.
       const trigger = AutomationTrigger(
         type: TriggerType.messageReceived,
         config: {'protocolFilter': 'meshcore', 'nodeNum': 0x12345678},
@@ -124,7 +123,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(_l10n.automationTriggerAnyNode), findsOneWidget);
+      expect(find.text('12345678'), findsWidgets);
+      expect(find.text(_l10n.automationTriggerAnyNode), findsNothing);
+      expect(find.text(_l10n.automationTriggerAddNode), findsOneWidget);
     },
   );
 }

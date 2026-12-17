@@ -10,6 +10,71 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get nodedexHistoryAppliedNote =>
+      'Esses limites agora valem para todo o seu histórico do NodeDex, incluindo o registrado antes desta atualização.';
+
+  @override
+  String get nodedexHistoryApplyExisting =>
+      'Aplicar limites ao histórico atual';
+
+  @override
+  String get nodedexHistoryAreasLabel => 'Áreas visitadas';
+
+  @override
+  String get nodedexHistoryAreasValue =>
+      'Guardadas por 12 meses após a última vez';
+
+  @override
+  String get nodedexHistoryConfirmDeletesAreas =>
+      'Áreas não vistas há 12 meses';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPositions =>
+      'Posições com mais de 90 dias';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPresence =>
+      'Histórico de presença com mais de 30 dias';
+
+  @override
+  String get nodedexHistoryConfirmDeletesRounding =>
+      'Posições antigas exatas, arredondadas para cerca de 110 m';
+
+  @override
+  String get nodedexHistoryConfirmKeepsEncounters =>
+      'Horários de encontros, leituras de sinal e histórico dentro dos limites';
+
+  @override
+  String get nodedexHistoryConfirmKeepsNodes =>
+      'Seus nós, etiquetas, notas e grupos';
+
+  @override
+  String get nodedexHistoryConfirmMessage =>
+      'Isso vale para o histórico registrado antes desta atualização. Não pode ser desfeito.';
+
+  @override
+  String get nodedexHistoryConfirmTitle =>
+      'Aplicar limites ao histórico atual?';
+
+  @override
+  String get nodedexHistoryExistingNote =>
+      'O histórico registrado antes desta atualização não é afetado, a menos que você aplique esses limites a ele.';
+
+  @override
+  String get nodedexHistoryIntro =>
+      'Estes são os limites que o NodeDex usa agora para o histórico sobre os rádios de outras pessoas. Eles valem automaticamente para o histórico novo.';
+
+  @override
+  String get nodedexHistoryLatestLabel => 'Posição mais recente';
+
+  @override
+  String get nodedexHistoryLatestValue => 'Local exato, removido após 90 dias';
+
+  @override
+  String get nodedexHistoryLimitsApplied =>
+      'Limites aplicados a todo o histórico do NodeDex.';
+
+  @override
   String get radioConfigFemLna => 'FEM LNA';
 
   @override
@@ -13774,9 +13839,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nodedexActivityTimelineTitle => 'Linha do tempo de atividade';
 
   @override
-  String get nodedexAddToAppleWallet => 'Adicionar ao Apple Wallet';
-
-  @override
   String get nodedexAdditionalTraits => 'Características adicionais';
 
   @override
@@ -15047,6 +15109,39 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nodedexMapTitle => 'Mapa NodeDex';
 
   @override
+  String get nodedexMapOffTitlePrefix => 'O ';
+
+  @override
+  String get nodedexMapOffTitleKeyword => 'registro';
+
+  @override
+  String get nodedexMapOffTitleSuffix => ' de posições está desativado';
+
+  @override
+  String get nodedexMapOffTagline1 =>
+      'O NodeDex salva posições de nós só quando você ativa o registro.';
+
+  @override
+  String get nodedexMapOffTagline2 =>
+      'Ative Registrar posições dos nós em Dados do NodeDex para ver nós aqui.';
+
+  @override
+  String get nodedexMapOpenData => 'Abrir dados do NodeDex';
+
+  @override
+  String get nodedexMapNoneTitlePrefix => 'Ainda não há ';
+
+  @override
+  String get nodedexMapNoneTitleKeyword => 'posições';
+
+  @override
+  String get nodedexMapNoneTitleSuffix => ' de nós';
+
+  @override
+  String get nodedexMapNoneTagline =>
+      'Os nós aparecem aqui quando seu rádio os ouve compartilhando uma posição.';
+
+  @override
   String get nodedexMenuHelp => 'Ajuda';
 
   @override
@@ -15786,18 +15881,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nodedexViewProfile => 'Ver perfil';
-
-  @override
-  String get nodedexWalletCouldNotAdd =>
-      'Não foi possível adicionar ao Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotOpen =>
-      'Não foi possível abrir o Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotPublish =>
-      'Não foi possível publicar o cartão sigil';
 
   @override
   String get nodesScreenConnectedDevice => 'Dispositivo conectado';
@@ -16654,6 +16737,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get profileDeletionFailed =>
       'Falha na exclusão. Tente novamente ou entre em contato com o suporte.';
+
+  @override
+  String get profileDeletionIncomplete =>
+      'Sua conta não foi excluída porque não foi possível remover alguns dos seus dados em nossos servidores. Parte deles pode já ter sido apagada. Sua conta e os dados deste celular continuam iguais. Tente de novo.';
 
   @override
   String get profileDetailsSection => 'Detalhes';
@@ -18036,18 +18123,57 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get settingsClearAllDataLabel => 'Limpar tudo';
-
-  @override
-  String get settingsClearAllDataMessage =>
-      'Isso excluirá TODOS os dados do app: mensagens, nós, canais, configurações, chaves, sinais, favoritos, automações, widgets e preferências salvas. Esta ação não pode ser desfeita.';
+  String get settingsClearAllDataLabel => 'Apagar dados';
 
   @override
   String get settingsClearAllDataSuccess =>
-      'Todos os dados foram limpos com sucesso';
+      'Dados do app apagados deste celular e cópia do NodeDex na nuvem excluída.';
 
   @override
-  String get settingsClearAllDataTitle => 'Limpar todos os dados';
+  String get settingsClearAllDataTitle => 'Apagar dados do app';
+
+  @override
+  String get settingsClearAppDataDeleteKeysOption =>
+      'Apagar também chaves e credenciais';
+
+  @override
+  String get settingsClearAppDataDeletesAutomations => 'Automações';
+
+  @override
+  String get settingsClearAppDataDeletesMessages =>
+      'Mensagens, nós e canais do rádio em uso';
+
+  @override
+  String get settingsClearAppDataDeletesNodeDex =>
+      'NodeDex de todos os rádios e sua cópia no Cloud Sync';
+
+  @override
+  String get settingsClearAppDataDeletesSettings =>
+      'Configurações e preferências do app. A configuração inicial roda de novo na próxima vez que você abrir o app.';
+
+  @override
+  String get settingsClearAppDataDoneSignedOut =>
+      'Dados do app apagados deste celular. Você não está conectado, então nada mudou na nuvem.';
+
+  @override
+  String get settingsClearAppDataIntro =>
+      'Apaga estes dados deste celular. Nada muda no seu rádio.';
+
+  @override
+  String get settingsClearAppDataKeepsAccount =>
+      'Sua conta, sua assinatura e as configurações do seu rádio';
+
+  @override
+  String get settingsClearAppDataKeepsCloudSettings =>
+      'As configurações salvas na sua conta. Elas só voltam se você escolher Restaurar configurações em Conta.';
+
+  @override
+  String get settingsClearAppDataKeepsKeys =>
+      'Chaves e credenciais, a menos que você escolha apagá-las abaixo';
+
+  @override
+  String get settingsClearAppDataKeepsOther =>
+      'Todo o resto neste celular, incluindo mensagens e nós de outros rádios, telemetria, rotas, waypoints, TAK, transferências de arquivos, dados do MeshCore, incidentes, tarefas e widgets';
 
   @override
   String get settingsClearMessagesLabel => 'Limpar';
@@ -18061,6 +18187,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsClearMessagesTitle => 'Limpar mensagens';
+
+  @override
+  String get settingsDeleteKeysApiKeys => 'Chaves de API de tradução e IFTTT';
+
+  @override
+  String get settingsDeleteKeysConfirm => 'Apagar chaves';
+
+  @override
+  String get settingsDeleteKeysDmBackups =>
+      'Backups da chave privada de mensagens diretas de cada rádio';
+
+  @override
+  String get settingsDeleteKeysIdentity => 'Chaves de identidade do SocialMesh';
+
+  @override
+  String get settingsDeleteKeysIntro =>
+      'Ficam salvos apenas neste celular e não podem ser recuperados depois de apagados. Você precisará inserir de novo as chaves de API e as credenciais.';
+
+  @override
+  String get settingsDeleteKeysMqtt => 'Credenciais do servidor MQTT';
+
+  @override
+  String get settingsDeleteKeysTak => 'Certificados TAK';
+
+  @override
+  String get settingsDeleteKeysTitle => 'Apagar chaves e credenciais?';
+
+  @override
+  String get settingsDeletionDeletesHeading => 'Apagado';
+
+  @override
+  String get settingsDeletionKeepsHeading => 'Mantido';
 
   @override
   String get settingsDeviceInfoConnection => 'Conexão';
@@ -18233,18 +18391,38 @@ class AppLocalizationsPt extends AppLocalizations {
       'A administração remota requer que o nó de destino tenha sua chave pública na lista de chaves Admin.';
 
   @override
+  String get settingsResetLocalDataDeletes =>
+      'Mensagens e lista de nós do rádio em uso';
+
+  @override
+  String get settingsResetLocalDataFailed =>
+      'Não foi possível redefinir totalmente as mensagens e os nós. Tente de novo.';
+
+  @override
+  String get settingsResetLocalDataFootnote =>
+      'Nós e canais são recarregados do seu rádio na próxima conexão.';
+
+  @override
+  String get settingsResetLocalDataIntro =>
+      'Use quando os nós mostrarem o status errado ou as mensagens parecerem erradas.';
+
+  @override
+  String get settingsResetLocalDataKeepsOther =>
+      'NodeDex, automações, chaves e tudo dos outros rádios';
+
+  @override
+  String get settingsResetLocalDataKeepsSettings =>
+      'Configurações, tema e preferências';
+
+  @override
   String get settingsResetLocalDataLabel => 'Redefinir';
 
   @override
-  String get settingsResetLocalDataMessage =>
-      'Isso limpará todas as mensagens e dados dos nós, forçando uma nova sincronização do dispositivo na próxima conexão.\n\nSuas configurações, tema e preferências serão mantidos.\n\nUse isso se os nós mostrarem status incorreto ou as mensagens parecerem erradas.';
-
-  @override
   String get settingsResetLocalDataSuccess =>
-      'Dados locais redefinidos. Reconecte para sincronizar dados atualizados.';
+      'Mensagens e nós redefinidos. Reconecte para recarregar os nós do seu rádio.';
 
   @override
-  String get settingsResetLocalDataTitle => 'Redefinir dados locais';
+  String get settingsResetLocalDataTitle => 'Redefinir mensagens e nós';
 
   @override
   String get settingsSearchAutoAcceptTransfersSubtitle =>
@@ -18285,7 +18463,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSearchClearAllDataSubtitle =>
-      'Excluir mensagens, configurações e chaves';
+      'Mensagens, NodeDex, automações e configurações';
 
   @override
   String get settingsSearchClearAllMessagesSubtitle =>
@@ -18406,10 +18584,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSearchResetLocalDataSubtitle =>
-      'Limpar todos os dados locais do app';
+      'Para o rádio em uso. Os nós são recarregados do seu rádio.';
 
   @override
-  String get settingsSearchResetLocalDataTitle => 'Redefinir dados locais';
+  String get settingsSearchResetLocalDataTitle => 'Redefinir mensagens e nós';
 
   @override
   String get settingsSearchRingtonePackSubtitle =>
@@ -18598,10 +18776,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsTileClearAllDataSubtitle =>
-      'Excluir mensagens, configurações e chaves';
+      'Mensagens, NodeDex, automações e configurações';
 
   @override
-  String get settingsTileClearAllDataTitle => 'Limpar todos os dados';
+  String get settingsTileClearAllDataTitle => 'Apagar dados do app';
 
   @override
   String get settingsTileClearMessageHistorySubtitle =>
@@ -18911,10 +19089,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsTileResetLocalDataSubtitle =>
-      'Limpar mensagens e nós, manter configurações';
+      'Para o rádio em uso. Os nós são recarregados do seu rádio.';
 
   @override
-  String get settingsTileResetLocalDataTitle => 'Redefinir dados locais';
+  String get settingsTileResetLocalDataTitle => 'Redefinir mensagens e nós';
 
   @override
   String get settingsTileRoutesSubtitle => 'Grave e gerencie rotas GPS';
@@ -22288,55 +22466,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deepLinkFlightNotFound => 'Voo não encontrado';
 
   @override
-  String get deepLinkImportChannel => 'Importar canal';
-
-  @override
-  String deepLinkErrorLoadingChannel(String error) {
-    return 'Erro ao carregar canal: $error';
-  }
-
-  @override
-  String get deepLinkChannelNotAvailable => 'Canal não disponível';
-
-  @override
-  String get deepLinkChannelNotAvailableDescription =>
-      'Você pode não ter acesso a este canal,\nou o proprietário precisa compartilhá-lo novamente.';
-
-  @override
-  String get deepLinkJoinChannel => 'Entrar no canal';
-
-  @override
-  String get deepLinkJoiningChannel => 'Entrando no canal...';
-
-  @override
-  String get deepLinkInviteExpired => 'Este convite expirou';
-
-  @override
-  String get deepLinkInviteRevoked => 'Este convite foi revogado';
-
-  @override
-  String get deepLinkInviteUsageLimitReached =>
-      'Este convite atingiu o limite de uso';
-
-  @override
-  String get deepLinkInviteLinkInvalid => 'Link de convite inválido';
-
-  @override
-  String get deepLinkChannelNoLongerExists => 'Este canal não existe mais';
-
-  @override
-  String get deepLinkInviteNotFound => 'Convite não encontrado';
-
-  @override
-  String get deepLinkPleaseSignIn => 'Faça login para entrar';
-
-  @override
-  String get deepLinkFailedToJoinChannel => 'Falha ao entrar no canal';
-
-  @override
-  String get deepLinkAlreadyHaveChannel => 'Você já possui este canal';
-
-  @override
   String get qrSharePreparingLink => 'Preparando link de compartilhamento...';
 
   @override
@@ -24368,10 +24497,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Identificadores de compra, status da assinatura';
 
   @override
-  String get privacySettingsSigilCategories =>
-      'Identificadores de nó com hash para geração de artwork';
-
-  @override
   String get appearanceTitle => 'Aparência e acessibilidade';
 
   @override
@@ -26398,6 +26523,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountSubMonthlySubscription => 'Assinatura mensal';
 
   @override
+  String get accountSubYearlySubscription => 'Assinatura anual';
+
+  @override
+  String get accountSubIncludedWithAccount => 'Incluído na sua conta';
+
+  @override
   String get accountSubSubscriptionExpired => 'Assinatura expirada';
 
   @override
@@ -26727,9 +26858,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataExportSectionCompleteExport => 'Exportação completa';
 
   @override
-  String get dataExportSectionClearData => 'Limpar dados';
-
-  @override
   String get dataExportAllMessages => 'Todas as mensagens';
 
   @override
@@ -26810,13 +26938,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Backup completo de todos os dados do app';
 
   @override
-  String get dataExportClearAll => 'Limpar todos os dados';
-
-  @override
-  String get dataExportClearAllSubtitle =>
-      'Excluir todos os dados de telemetria, rotas e logs';
-
-  @override
   String get dataExportInfoText =>
       'Os arquivos exportados podem ser compartilhados por e-mail, AirDrop ou salvos em Arquivos. Toque no ícone de lixeira para limpar dados específicos.';
 
@@ -26849,16 +26970,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Excluir';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Limpar todos os dados?';
-
-  @override
-  String get dataExportClearAllConfirmMsg =>
-      'Isso excluirá permanentemente TODOS os dados, incluindo telemetria, rotas e logs de automação. Esta ação não pode ser desfeita.';
-
-  @override
-  String get dataExportClearAllConfirmBtn => 'Excluir tudo';
-
-  @override
   String dataExportExportFailed(String error) {
     return 'Falha na exportação: $error';
   }
@@ -26870,9 +26981,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String dataExportClearFailed(String error) {
     return 'Falha ao limpar dados: $error';
   }
-
-  @override
-  String get dataExportAllDataCleared => 'Todos os dados limpos';
 
   @override
   String get dataExportClearAllMessages => 'todas as mensagens';
@@ -29392,10 +29500,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get privacySettingsRevenueCatTitle => 'RevenueCat';
 
   @override
-  String get privacySettingsSigilTitle => 'Sigil API (SocialMesh)';
+  String get profileDeleteConfirmLabel => 'Excluir';
 
   @override
-  String get profileDeleteConfirmLabel => 'Excluir';
+  String get profileDeleteSubscriptionTitle =>
+      'Sua assinatura continua sendo cobrada';
+
+  @override
+  String get profileDeleteSubscriptionMessage =>
+      'Apagar sua conta não cancela sua assinatura do Cloud Sync. A App Store ou o Google Play continuam cobrando até você cancelar lá.';
+
+  @override
+  String get profileDeleteSubscriptionContinue => 'Continuar';
+
+  @override
+  String get profileDeleteSubscriptionOpenStore => 'Abrir loja';
 
   @override
   String get scannerFilteringByUuid => 'Filtrando por UUID Meshtastic';
@@ -30160,7 +30279,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpSettingsCloudBubble =>
-      '**Cloud Sync** é uma assinatura premium que sincroniza seu **NodeDex**, **automações**, **widgets** e **perfil** em todos os seus dispositivos. Também serve como **backup** - se você apagar o app ou trocar de celular, o Cloud Sync restaura tudo. Sem ele, todos os dados ficam apenas neste dispositivo e são perdidos se o app for removido.';
+      '**Cloud Sync** é uma assinatura premium que sincroniza suas **automações**, **widgets** e **perfil** entre seus dispositivos e os restaura depois de reinstalar o app ou em um celular novo. Todo o resto, incluindo o NodeDex, fica apenas neste dispositivo.';
 
   @override
   String get helpProfileIntroBubble =>
@@ -30176,7 +30295,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpProfileCloudBubble =>
-      '**Cloud Sync** é um recurso premium que faz backup do seu perfil, NodeDex, automações e widgets na nuvem. Protege seus dados - se você apagar o app ou trocar de celular, tudo é **restaurado automaticamente** quando você fizer login novamente. Sem ele, seus dados existem apenas neste dispositivo.';
+      '**Cloud Sync** é um recurso premium que faz backup do seu perfil, automações e widgets, e os restaura quando você entra em um celular novo ou depois de reinstalar o app. Os outros dados, incluindo o NodeDex, existem apenas neste dispositivo.';
 
   @override
   String get helpTimelineIntroBubble =>
@@ -30344,11 +30463,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Seu NodeDex é armazenado localmente em SQLite e sobrevive a reinicializações do app - mas **não** à desinstalação. Se você desinstalar o app ou trocar de celular, o NodeDex local é perdido. Com uma assinatura **Cloud Sync**, todo o diário - sigils, encontros, tags sociais, notas e links co-seen - é salvo na nuvem e **restaurado automaticamente** em qualquer dispositivo em que você fizer login.';
-
-  @override
-  String get helpNodedexExportBubble =>
-      'Use o **menu** para **exportar** seu NodeDex como arquivo JSON para backup, ou **importar** um de outro dispositivo. Seu diário de campo viaja com você - mesmo sem Cloud Sync!';
+      'Seu NodeDex fica salvo neste dispositivo e sobrevive a reinicializações do app. Ele não faz parte do Cloud Sync nem dos backups do dispositivo, e apagar o app apaga o NodeDex. Para levá-lo a um novo celular, use Exportar NodeDex em Dados do NodeDex.';
 
   @override
   String get helpNodedexSigilBubble =>
@@ -30384,11 +30499,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      'O **histórico de regiões** registra cada região regulatória onde este nó foi observado. Útil para rastrear nós móveis em diferentes áreas.';
+      '**Histórico de regiões** lista as áreas, com cerca de 110 km de largura, onde este nó transmitiu uma posição enquanto seu rádio o recebia ao vivo. As áreas só são registradas enquanto Registrar posições dos nós está ativado em Dados do NodeDex. Útil para acompanhar nós móveis. Os limites do histórico do NodeDex definem por quanto tempo as áreas são guardadas.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      'Os **encontros recentes** são uma timeline de quando este nó apareceu na sua mesh. Cada entrada mostra timestamp, qualidade do sinal e distância se o GPS estava disponível.';
+      '**Encontros recentes** é uma linha do tempo de quando seu rádio recebeu este nó. Cada entrada mostra a hora, a qualidade do sinal e a distância. Com Registrar posições dos nós ativado em Dados do NodeDex, o NodeDex também guarda a posição transmitida pelo nó, se ele enviou uma. Os limites do histórico definem por quanto tempo as posições são guardadas.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -30468,7 +30583,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpCloudSyncWhatSyncsBubble =>
-      'O Cloud Sync faz backup do seu **NodeDex** (sigils, encontros, tags sociais, notas, links co-seen), **automações**, **widgets personalizados** e **perfil**. Reinstale o app, troque de celular ou faça login em um segundo dispositivo - toda a sua identidade mesh é restaurada automaticamente.';
+      'O Cloud Sync faz backup das suas **automações**, **widgets personalizados** e **perfil**. Reinstale o app, troque de celular ou entre em um segundo dispositivo, e eles são restaurados automaticamente. O NodeDex fica neste dispositivo.';
 
   @override
   String get helpCloudSyncOfflineFirstBubble =>
@@ -30476,7 +30591,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpCloudSyncConflictBubble =>
-      'Se você editar o mesmo nó em dois dispositivos, o Cloud Sync usa resolução de conflitos **last-write-wins** com timestamps por campo. Tags sociais e notas são resolvidas independentemente para que você nunca perca ambas as edições.';
+      'Se você editar a mesma automação ou widget em dois dispositivos, o Cloud Sync mantém a alteração mais recente (**last-write-wins**).';
 
   @override
   String get helpCloudSyncSubscriptionBubble =>
@@ -30484,7 +30599,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpCloudSyncWithoutBubble =>
-      'Sem o Cloud Sync, todos os seus dados ficam apenas no dispositivo. Sobrevivem a reinicializações do app, mas **não** à desinstalação ou reset do celular. Você pode **exportar** o NodeDex como JSON para backup manual. O Cloud Sync automatiza isso e adiciona restauração multi-dispositivo - mas o app funciona totalmente offline sem ele.';
+      'Sem o Cloud Sync, seus dados ficam apenas neste dispositivo. Sobrevivem a reinicializações do app, mas **não** à desinstalação ou ao reset do celular. O app funciona totalmente offline em qualquer caso.';
 
   @override
   String get helpAetherIntroBubble =>
@@ -30668,19 +30783,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionSocialTag =>
-      'Um rótulo pessoal que você atribui para categorizar este nó. Tags sociais são ';
+      'Uma etiqueta pessoal que você atribui para classificar este nó. As etiquetas sociais ficam salvas apenas neste dispositivo e nunca são transmitidas pela malha. Use-as para marcar amigos, repetidores, estações base ou qualquer categoria que ajude a organizar sua rede.';
 
   @override
   String get helpNodeDexSectionNote =>
-      'Uma nota de texto livre para qualquer coisa que você queira lembrar sobre este nó. ';
+      'Uma nota de texto livre para qualquer coisa que você queira lembrar sobre este nó. As notas são privadas e ficam salvas apenas neste dispositivo.';
 
   @override
   String get helpNodeDexSectionRegions =>
-      'Cada região regulatória onde este nó foi observado. A região ';
+      'As áreas, com cerca de 110 km de largura, onde este nó transmitiu uma posição enquanto seu rádio o recebia ao vivo. Ajuda a acompanhar nós móveis em diferentes áreas. Os limites do histórico do NodeDex definem por quanto tempo as áreas são guardadas.';
 
   @override
   String get helpNodeDexSectionEncounters =>
-      'Uma timeline cronológica de quando este nó apareceu na sua mesh. ';
+      'Uma linha do tempo de quando seu rádio recebeu este nó. Cada encontro registra a hora, a qualidade do sinal (SNR/RSSI), a distância entre os rádios quando as duas posições eram conhecidas e a posição transmitida pelo nó, se houver. O NodeDex guarda até 50 encontros e mostra os 10 mais recentes. Os limites do histórico definem por quanto tempo as posições são guardadas.';
 
   @override
   String get helpNodeDexSectionActivityTimeline =>
@@ -30747,7 +30862,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumCloudSync =>
-      'Com uma assinatura Cloud Sync, todo o álbum NodeDex é salvo ';
+      'Seu álbum do NodeDex fica neste dispositivo e não faz parte do Cloud Sync. Ele sobrevive a reinicializações do app, e desinstalar o app o apaga.';
 
   @override
   String get helpTakSectionStatus =>
@@ -37731,6 +37846,255 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nodedexObservationSourceLabel => 'Observado via';
 
   @override
+  String get nodedexHistoryLimitsApply => 'Aplicar limites';
+
+  @override
+  String get nodedexHistoryLimitsKeep => 'Manter o histórico atual';
+
+  @override
+  String get nodedexHistoryLimitsMenu => 'Limites do histórico';
+
+  @override
+  String get nodedexDataTitle => 'Dados do NodeDex';
+
+  @override
+  String get nodedexDataRecordingHeading => 'Registro';
+
+  @override
+  String get nodedexRecordPositionsTitle => 'Registrar posições dos nós';
+
+  @override
+  String get nodedexRecordPositionsSubtitle =>
+      'Salva onde estavam outros rádios quando foram ouvidos e a área em que seu rádio estava. O mapa do NodeDex, as áreas e os traços de movimento usam esses dados.';
+
+  @override
+  String get nodedexRecordPositionsOn => 'Registro de posições ativado';
+
+  @override
+  String get nodedexRecordPositionsOff =>
+      'Registro de posições desativado. As posições já salvas são mantidas.';
+
+  @override
+  String get nodedexDataHistoryHeading => 'Histórico';
+
+  @override
+  String get nodedexHistoryLimitsSubtitle =>
+      'Por quanto tempo presença, posições e áreas são mantidas';
+
+  @override
+  String get nodedexForgetNodeMenu => 'Esquecer este nó';
+
+  @override
+  String nodedexForgetTitle(String name) {
+    return 'Esquecer $name?';
+  }
+
+  @override
+  String get nodedexForgetIntro =>
+      'Apaga o que o NodeDex salvou sobre este nó neste celular. Não dá para desfazer. Se seu rádio ouvir o nó de novo, o NodeDex cria uma nova entrada.';
+
+  @override
+  String get nodedexForgetDeletesHistory => 'Encontros, posições e áreas';
+
+  @override
+  String get nodedexForgetDeletesPresence =>
+      'Histórico de presença e mudanças de identidade';
+
+  @override
+  String get nodedexForgetDeletesYours =>
+      'Sua etiqueta, nota, apelido e participação em grupos';
+
+  @override
+  String get nodedexForgetKeeps => 'As mensagens e o nó na sua lista de nós';
+
+  @override
+  String get nodedexForgetConfirm => 'Esquecer nó';
+
+  @override
+  String get nodedexForgetDone => 'Nó esquecido';
+
+  @override
+  String get nodedexForgetFailed =>
+      'Não foi possível esquecer este nó. Tente novamente.';
+
+  @override
+  String get nodedexDataDeleteHeading => 'Apagar';
+
+  @override
+  String get nodedexClearLocationTitle => 'Apagar histórico de localização';
+
+  @override
+  String get nodedexClearLocationSubtitle =>
+      'Remove posições e áreas salvas do rádio em uso';
+
+  @override
+  String get nodedexClearLocationConfirmTitle =>
+      'Apagar histórico de localização?';
+
+  @override
+  String get nodedexClearLocationIntro =>
+      'Para o rádio em uso. Não dá para desfazer.';
+
+  @override
+  String get nodedexClearLocationDeletesPositions =>
+      'Posições salvas em cada encontro';
+
+  @override
+  String get nodedexClearLocationDeletesAreas =>
+      'Áreas de onde os nós transmitiram e áreas onde seu rádio estava';
+
+  @override
+  String get nodedexKeepsNodesAndNotes =>
+      'Nós, etiquetas, notas, apelidos e grupos';
+
+  @override
+  String get nodedexClearLocationKeepsEncounters =>
+      'Horários, leituras de sinal e distâncias dos encontros';
+
+  @override
+  String get nodedexKeepsOtherRadios => 'NodeDex de outros rádios';
+
+  @override
+  String get nodedexClearLocationConfirm => 'Apagar histórico';
+
+  @override
+  String get nodedexClearLocationDone => 'Histórico de localização apagado';
+
+  @override
+  String get nodedexClearLocationFailed =>
+      'Não foi possível apagar o histórico de localização. Tente novamente.';
+
+  @override
+  String get nodedexClearTitle => 'Limpar NodeDex';
+
+  @override
+  String get nodedexClearSubtitle =>
+      'Apaga todos os nós que o NodeDex salvou para o rádio em uso';
+
+  @override
+  String get nodedexClearConfirmTitle => 'Limpar NodeDex?';
+
+  @override
+  String get nodedexClearIntro =>
+      'Não dá para desfazer. Os nós que seu rádio ouvir depois terão novas entradas.';
+
+  @override
+  String get nodedexClearDeletesNodes =>
+      'Todos os nós, com encontros, posições e áreas';
+
+  @override
+  String get nodedexClearDeletesYours =>
+      'Suas etiquetas, notas, apelidos e grupos';
+
+  @override
+  String get nodedexClearDeletesPresence => 'Histórico de presença';
+
+  @override
+  String get nodedexClearKeepsOther =>
+      'As mensagens, a lista de nós e as configurações';
+
+  @override
+  String get nodedexKeepsOtherRadiosUnlessChosen =>
+      'NodeDex de outros rádios, a menos que você escolha abaixo';
+
+  @override
+  String get nodedexClearOtherRadiosOption =>
+      'Limpar também o NodeDex de outros rádios';
+
+  @override
+  String get nodedexClearConfirm => 'Limpar NodeDex';
+
+  @override
+  String get nodedexClearDone => 'NodeDex limpo';
+
+  @override
+  String get nodedexClearFailed =>
+      'Não foi possível limpar o NodeDex. Tente novamente.';
+
+  @override
+  String get nodedexDataBackupHeading => 'Exportar e importar';
+
+  @override
+  String get nodedexExportTitle => 'Exportar NodeDex';
+
+  @override
+  String get nodedexExportSubtitle =>
+      'Salva um arquivo protegido por senha para levar o NodeDex para outro celular';
+
+  @override
+  String get nodedexImportTitle => 'Importar NodeDex';
+
+  @override
+  String get nodedexImportSubtitle =>
+      'Adiciona nós, etiquetas, notas e grupos de uma exportação do NodeDex';
+
+  @override
+  String get nodedexBackupPasswordTitleExport => 'Proteger a exportação';
+
+  @override
+  String get nodedexBackupPasswordIntroExport =>
+      'Escolha uma senha para este arquivo. Você vai precisar dela para importá-lo em outro celular.';
+
+  @override
+  String get nodedexBackupPasswordWarning =>
+      'Uma senha esquecida não pode ser recuperada e, sem ela, o arquivo não abre.';
+
+  @override
+  String get nodedexBackupPasswordTitleImport => 'Digite a senha da exportação';
+
+  @override
+  String get nodedexBackupPasswordIntroImport =>
+      'Esta exportação do NodeDex é protegida por senha.';
+
+  @override
+  String get nodedexBackupPasswordLabel => 'Senha';
+
+  @override
+  String get nodedexBackupPasswordConfirmLabel => 'Repita a senha';
+
+  @override
+  String nodedexBackupPasswordTooShort(int count) {
+    return 'Use pelo menos $count caracteres';
+  }
+
+  @override
+  String get nodedexBackupPasswordMismatch => 'As senhas não coincidem';
+
+  @override
+  String get nodedexBackupPasswordWrong =>
+      'Senha incorreta ou arquivo danificado';
+
+  @override
+  String get nodedexBackupExportButton => 'Exportar';
+
+  @override
+  String get nodedexBackupOpenButton => 'Abrir';
+
+  @override
+  String get nodedexImportNotNodeDex =>
+      'Este arquivo não é uma exportação do NodeDex.';
+
+  @override
+  String get nodedexImportUnsupported =>
+      'Esta exportação precisa de uma versão mais recente do SocialMesh.';
+
+  @override
+  String get nodedexHistoryLimitsTitle => 'Seu histórico do NodeDex';
+
+  @override
+  String get nodedexHistoryOlderLabel => 'Posições mais antigas';
+
+  @override
+  String get nodedexHistoryOlderValue =>
+      'Aproximadas (cerca de 110 m), removidas após 90 dias';
+
+  @override
+  String get nodedexHistoryPresenceLabel => 'Histórico de presença';
+
+  @override
+  String get nodedexHistoryPresenceValue => '30 dias';
+
+  @override
   String get nodedexHopsAwayLabel => 'Saltos de distância';
 
   @override
@@ -40040,6 +40404,194 @@ class AppLocalizationsPt extends AppLocalizations {
   String mqttTopicFinderRungTitle(String level, String place) {
     return '$level: $place';
   }
+
+  @override
+  String get settingsTileProvideLocationIntervalTitle =>
+      'Intervalo de atualização da localização';
+
+  @override
+  String get settingsProvideLocationIntervalHint =>
+      'Com que frequência o telefone envia a localização para o rádio. As definições de posição do rádio decidem com que frequência ela é transmitida na malha.';
+
+  @override
+  String settingsProvideLocationIntervalSeconds(int seconds) {
+    return '$seconds segundos';
+  }
+
+  @override
+  String settingsProvideLocationIntervalMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String positionConfigPhoneFeedRadioNote(String interval) {
+    return 'O telefone fornece a localização deste rádio a cada $interval. As definições abaixo decidem com que frequência o rádio a transmite. O firmware recente espera pelo menos 5 minutos entre transmissões quando a posição é partilhada num canal predefinido.';
+  }
+
+  @override
+  String get positionConfigPhoneFeedAppNote =>
+      'O telefone fornece a localização deste rádio, e o SocialMesh transmite-a no máximo a cada 5 minutos depois de se deslocar 150 m. As definições abaixo não alteram isso.';
+
+  @override
+  String get accountSubDeleteCloudData => 'Apagar dados na nuvem';
+
+  @override
+  String get accountSubDeleteCloudDataSubtitle =>
+      'O que o Cloud Sync e suas configurações salvas guardam em nossos servidores. Funciona sem assinatura.';
+
+  @override
+  String get accountSubDeleteCloudDataRequiresInternet =>
+      'Para apagar os dados na nuvem é preciso uma conexão com a internet.';
+
+  @override
+  String get accountSubDeleteCloudDataConfirmTitle =>
+      'Apagar os dados na nuvem?';
+
+  @override
+  String get accountSubDeleteCloudDataIntro =>
+      'Apaga estes dados dos nossos servidores. Não dá para desfazer. Nada muda neste celular nem no seu rádio.';
+
+  @override
+  String get accountSubDeleteCloudDataDeletesSync =>
+      'Tudo o que o Cloud Sync guarda, incluindo NodeDex, automações e widgets';
+
+  @override
+  String get accountSubDeleteCloudDataDeletesSettings =>
+      'Configurações do app salvas na sua conta';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsAccount =>
+      'Sua conta, login, assinatura e perfil público';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsLocal =>
+      'Tudo neste celular e as cópias nos seus outros dispositivos';
+
+  @override
+  String get accountSubDeleteCloudDataFootnote =>
+      'Enquanto o Cloud Sync estiver ativado, as alterações feitas depois são sincronizadas de novo.';
+
+  @override
+  String get accountSubDeleteCloudDataDone => 'Dados na nuvem apagados.';
+
+  @override
+  String get accountSubDeleteCloudDataNothing =>
+      'Não havia dados na nuvem para apagar.';
+
+  @override
+  String get accountSubDeleteCloudDataFailed =>
+      'Não foi possível apagar todos os dados na nuvem. Alguns podem já ter sido apagados. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get accountSubRestoreCloudSettings => 'Restaurar configurações';
+
+  @override
+  String get accountSubRestoreCloudSettingsSubtitle =>
+      'Traz de volta as configurações salvas na sua conta. Elas não foram restauradas depois de Apagar dados do app.';
+
+  @override
+  String get accountSubRestoreCloudSettingsDone =>
+      'Restaurando as configurações salvas na sua conta.';
+
+  @override
+  String get settingsClearAllDataCloudFailed =>
+      'Os dados deste dispositivo foram apagados, mas não foi possível excluir a cópia do NodeDex na nuvem. Tente novamente em Configurações, Conta.';
+
+  @override
+  String get windowGuardOpenElsewhere =>
+      'O SocialMesh está aberto em outra janela.';
+
+  @override
+  String get nodesPaneNoSelection => 'Nenhum nó selecionado';
+
+  @override
+  String get messagesPaneNoSelection => 'Nenhuma conversa selecionada';
+
+  @override
+  String get settingsPaneNoSelection => 'Nenhuma configuração selecionada';
+
+  @override
+  String get telemetryPaneNoSelection => 'Nenhum log selecionado';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'Nenhum grupo selecionado';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Varredura de frequências';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle =>
+      'Encontrar predefinições com tráfego';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Predefinições';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Tempo de escuta por predefinição';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Total estimado: $minutes min';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'Você pode perder mensagens nas suas configurações atuais durante a varredura.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Iniciar varredura';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Parar';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Predefinição $current de $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Escutando';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pacotes',
+      one: '1 pacote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring =>
+      'Restaurando as configurações do rádio';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'Nova varredura';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Não foi possível ler os contadores de pacotes do rádio';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Não foi possível confirmar a restauração das configurações do rádio';
+
+  @override
+  String get automationTriggerAddNode => 'Adicionar nó';
 
   @override
   String get handshakeSectionRequests => 'Pedidos';

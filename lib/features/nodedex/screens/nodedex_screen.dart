@@ -21,10 +21,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/constants.dart';
+import '../../../core/layout/adaptive_layout_scope.dart';
 import '../../../core/logging.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/widgets/animated_empty_state.dart';
 import '../../../core/widgets/app_bar_overflow_menu.dart';
+import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../pet/widgets/pet_mini_preview.dart';
 import '../../../providers/accessibility_providers.dart';
@@ -33,6 +35,7 @@ import '../../../providers/app_providers.dart';
 import '../../../providers/help_providers.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/glass_scaffold.dart';
+import '../../../core/widgets/list_detail_panes.dart';
 import '../../../core/widgets/ico_help_system.dart';
 import '../../../core/widgets/metric_chip.dart';
 import '../../../core/widgets/search_filter_header.dart';
@@ -49,9 +52,13 @@ import '../models/nodedex_entry.dart';
 import '../models/observed_radio_preset.dart';
 import '../models/sigil_evolution.dart';
 import '../providers/node_groups_provider.dart';
+import '../providers/nodedex_history_limits_provider.dart';
+import '../providers/nodedex_pane_providers.dart';
 import '../providers/nodedex_providers.dart';
 import '../widgets/group_filter.dart';
+import '../widgets/nodedex_history_limits_sheet.dart';
 import 'manage_node_groups_screen.dart';
+import '../services/nodedex_history_limits.dart';
 import '../services/trust_score.dart';
 
 import '../../settings/settings_screen.dart';
@@ -61,6 +68,7 @@ import '../widgets/sigil_painter.dart';
 import '../widgets/reticulum_activity_badge.dart';
 import '../widgets/trait_badge.dart';
 import '../widgets/trust_indicator.dart';
+import 'nodedex_data_screen.dart';
 import 'nodedex_detail_screen.dart';
 
 /// The main NodeDex screen - a personal mesh field journal.
@@ -76,14 +84,34 @@ class NodeDexScreen extends ConsumerStatefulWidget {
   ConsumerState<NodeDexScreen> createState() => _NodeDexScreenState();
 }
 
-class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
+class _NodeDexScreenState extends ConsumerState<NodeDexScreen>
+    with LifecycleSafeMixin<NodeDexScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _activeGroupId = groupFilterAll;
+
+  // The node shown in the detail pane beside this list, marked in the list;
+  // null without a detail pane.
+  int? _paneNodeNum;
 
   @override
   void initState() {
     super.initState();
     _searchController.text = ref.read(nodeDexSearchProvider);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _offerHistoryLimitsOnce(),
+    );
+  }
+
+  /// Asks once, when there is older history the limits would change, whether
+  /// to apply them to it. Nothing recorded before the limits took effect is
+  /// deleted or rounded without this confirmation.
+  Future<void> _offerHistoryLimitsOnce() async {
+    final limits = ref.read(nodeDexHistoryLimitsProvider.notifier);
+    final decision = await ref.read(nodeDexHistoryLimitsProvider.future);
+    if (decision != NodeDexHistoryLimitsDecision.undecided) return;
+    if (await limits.pendingCount() == 0) return;
+    if (!mounted) return;
+    await confirmNodeDexHistoryLimits(context, ref);
   }
 
   @override
@@ -96,8 +124,14 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
     FocusScope.of(context).unfocus();
   }
 
+  bool _besideDetailPane(BuildContext context) =>
+      AdaptiveLayoutScope.maybeOf(context)?.panes == 2;
+
   @override
   Widget build(BuildContext context) {
+    _paneNodeNum = _besideDetailPane(context)
+        ? ref.watch(nodeDexPaneSelectionProvider)
+        : null;
     final storeAsync = ref.watch(nodeDexStoreProvider);
     final isLoading = storeAsync is AsyncLoading;
     final stats = ref.watch(nodeDexStatsProvider);
@@ -197,6 +231,12 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
                         .startTour(
                           isAlbumMode ? 'nodedex_album' : 'nodedex_overview',
                         );
+                  case 'data':
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NodeDexDataScreen(),
+                      ),
+                    );
                   case 'settings':
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -211,6 +251,15 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
                   child: ListTile(
                     leading: const Icon(Icons.help_outline),
                     title: Text(context.l10n.nodedexMenuHelp),
+                    contentPadding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'data',
+                  child: ListTile(
+                    leading: const Icon(Icons.storage_outlined),
+                    title: Text(context.l10n.nodedexDataTitle),
                     contentPadding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -279,6 +328,7 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
       context: context,
       ref: ref,
       animate: !reduceMotion,
+      pickedNodeNum: _paneNodeNum,
       onCardTap: (entry, flatIndex) {
         _openDetailFromEntry(entry);
       },
@@ -525,6 +575,7 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
             final tile = _NodeDexListTile(
               entry: entry,
               node: node,
+              isPicked: entry.nodeNum == _paneNodeNum,
               onTap: () => _openDetail(entry, node),
             );
             if (reduceMotion) return tile;
@@ -548,6 +599,7 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
             final tile = _NodeDexListTile(
               entry: entry,
               node: node,
+              isPicked: entry.nodeNum == _paneNodeNum,
               onTap: () => _openDetail(entry, node),
             );
             if (reduceMotion) return tile;
@@ -584,11 +636,7 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
       'encounters: ${entry.encounterCount}, '
       'trait: ${entry.socialTag?.name ?? 'untagged'}',
     );
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NodeDexDetailScreen(nodeNum: entry.nodeNum),
-      ),
-    );
+    _show(entry.nodeNum);
   }
 
   void _openDetailFromEntry(NodeDexEntry entry) {
@@ -596,11 +644,17 @@ class _NodeDexScreenState extends ConsumerState<NodeDexScreen> {
       'Opening detail from album for node ${entry.nodeNum}, '
       'encounters: ${entry.encounterCount}',
     );
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NodeDexDetailScreen(nodeNum: entry.nodeNum),
-      ),
-    );
+    _show(entry.nodeNum);
+  }
+
+  // Beside a detail pane, shows the node there instead of opening its page
+  // full screen.
+  void _show(int nodeNum) {
+    if (_besideDetailPane(context)) {
+      ref.read(nodeDexPaneSelectionProvider.notifier).select(nodeNum);
+      return;
+    }
+    Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
   }
 }
 
@@ -1142,11 +1196,13 @@ class _NodeDexSortButton extends StatelessWidget {
 class _NodeDexListTile extends ConsumerWidget {
   final NodeDexEntry entry;
   final MeshNode? node;
+  final bool isPicked;
   final VoidCallback onTap;
 
   const _NodeDexListTile({
     required this.entry,
     required this.node,
+    required this.isPicked,
     required this.onTap,
   });
 
@@ -1313,15 +1369,16 @@ class _NodeDexListTile extends ConsumerWidget {
     );
 
     // Wrap with identity overlay when disclosure tier permits it.
-    if (disclosure.showOverlay && disclosure.overlayDensity > 0) {
-      return IdentityOverlayTile(
-        nodeNum: entry.nodeNum,
-        density: disclosure.overlayDensity * 0.5, // Halved for list tiles
-        child: tileContent,
-      );
-    }
-
-    return tileContent;
+    return PickedRow(
+      picked: isPicked,
+      child: disclosure.showOverlay && disclosure.overlayDensity > 0
+          ? IdentityOverlayTile(
+              nodeNum: entry.nodeNum,
+              density: disclosure.overlayDensity * 0.5, // Halved for list tiles
+              child: tileContent,
+            )
+          : tileContent,
+    );
   }
 
   /// Build an online indicator badge if the node is currently active.

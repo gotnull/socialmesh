@@ -12,6 +12,7 @@ import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_bar_overflow_menu.dart';
 import '../../core/widgets/app_scrollbar.dart';
+import '../../core/widgets/card_columns.dart';
 import '../../core/widgets/gradient_border_container.dart';
 import '../../core/widgets/glass_scaffold.dart';
 import '../../core/widgets/ico_help_system.dart';
@@ -238,60 +239,95 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
         _editMode &&
         enabledWidgets.length < DashboardWidgetsNotifier.maxWidgets;
 
+    final listPadding = EdgeInsets.fromLTRB(
+      AppTheme.spacing16,
+      AppTheme.spacing16,
+      AppTheme.spacing16,
+      (showUpsell || showOwnerDiscovery || showEditAddTile)
+          ? AppTheme.spacing8
+          : AppTheme.spacing16,
+    );
+    Widget card(int index) {
+      final config = enabledWidgets[index];
+      if (_editMode) return _buildWidgetCard(config, reorderIndex: index);
+      return GestureDetector(
+        onLongPress: () {
+          HapticFeedback.mediumImpact();
+          _showWidgetContextMenu(context, config);
+        },
+        child: _buildWidgetCard(config),
+      );
+    }
+
     return Column(
       children: [
         Expanded(
           // The cards scroll in this list rather than in the scaffold, so
           // the scroll bar wraps the list.
-          child: AppScrollbar(
-            controller: _scrollController,
-            child: ReorderableListView.builder(
-              scrollController: _scrollController,
-              padding: EdgeInsets.fromLTRB(
-                16,
-                16,
-                16,
-                (showUpsell || showOwnerDiscovery || showEditAddTile) ? 8 : 16,
-              ),
-              buildDefaultDragHandles: false,
-              proxyDecorator: (child, index, animation) {
-                return AnimatedBuilder(
-                  animation: animation,
-                  builder: (context, child) {
-                    final elevation = lerpDouble(0, 8, animation.value) ?? 0;
-                    return Material(
-                      elevation: elevation,
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppTheme.radius16),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = CardColumns.columnsFor(
+                context,
+                constraints.maxWidth,
+              );
+              if (columns > 1 && !_editMode) {
+                return AppScrollbar(
+                  controller: _scrollController,
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    padding: listPadding,
+                    child: CardColumns(
+                      columns: columns,
+                      children: [
+                        for (var i = 0; i < enabledWidgets.length; i++) card(i),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              return AppScrollbar(
+                controller: _scrollController,
+                child: ReorderableListView.builder(
+                  scrollController: _scrollController,
+                  padding: listPadding,
+                  buildDefaultDragHandles: false,
+                  proxyDecorator: (child, index, animation) {
+                    return AnimatedBuilder(
+                      animation: animation,
+                      builder: (context, child) {
+                        final elevation =
+                            lerpDouble(0, 8, animation.value) ?? 0;
+                        return Material(
+                          elevation: elevation,
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radius16,
+                          ),
+                          child: child,
+                        );
+                      },
                       child: child,
                     );
                   },
-                  child: child,
-                );
-              },
-              itemCount: enabledWidgets.length,
-              onReorder: (oldIndex, newIndex) {
-                ref
-                    .read(dashboardWidgetsProvider.notifier)
-                    .reorder(oldIndex, newIndex);
-              },
-              itemBuilder: (context, index) {
-                final config = enabledWidgets[index];
-                return Padding(
-                  key: ValueKey(config.id),
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: _editMode
-                      ? _buildWidgetCard(config, reorderIndex: index)
-                      : GestureDetector(
-                          onLongPress: () {
-                            HapticFeedback.mediumImpact();
-                            _showWidgetContextMenu(context, config);
-                          },
-                          child: _buildWidgetCard(config),
-                        ),
-                );
-              },
-            ),
+                  itemCount: enabledWidgets.length,
+                  onReorder: (oldIndex, newIndex) {
+                    ref
+                        .read(dashboardWidgetsProvider.notifier)
+                        .reorder(oldIndex, newIndex);
+                  },
+                  itemBuilder: (context, index) {
+                    final config = enabledWidgets[index];
+                    return Padding(
+                      key: ValueKey(config.id),
+                      padding: const EdgeInsets.only(
+                        bottom: AppTheme.spacing16,
+                      ),
+                      child: card(index),
+                    );
+                  },
+                ),
+              );
+            },
           ),
         ),
         // Sticky edit-mode add-another-widget tile (visible-count gated)

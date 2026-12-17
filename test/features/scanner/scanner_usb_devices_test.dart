@@ -51,6 +51,7 @@ void main() {
             supportsSecureStorage: false,
             supportsLocalDatabase: false,
             supportsWebBridge: false,
+            supportsBackupExclusion: false,
           ),
         ),
         usbDevicesProvider.overrideWith((ref) => devices.stream),

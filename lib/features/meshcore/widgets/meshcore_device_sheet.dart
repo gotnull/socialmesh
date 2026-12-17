@@ -225,7 +225,7 @@ class _MeshCoreDeviceSheetContentState
             ],
           ),
         ),
-        if (isConnected && !_disconnecting) ...[
+        if (!_disconnecting) ...[
           Divider(color: context.border.withValues(alpha: 0.2), height: 1),
           Padding(
             padding: EdgeInsets.fromLTRB(
@@ -234,7 +234,9 @@ class _MeshCoreDeviceSheetContentState
               AppTheme.spacing20,
               AppTheme.spacing12 + MediaQuery.of(context).padding.bottom,
             ),
-            child: _buildDisconnectButton(context),
+            child: isConnected
+                ? _buildDisconnectButton(context)
+                : _buildReconnectButton(context),
           ),
         ],
       ],
@@ -308,6 +310,57 @@ class _MeshCoreDeviceSheetContentState
             iconColor: isConnected ? AppTheme.successGreen : AppTheme.errorRed,
           ),
         ],
+      ),
+    );
+  }
+
+  // Disconnected: reconnect to the saved radio from here, the same action
+  // as the shell banner, which a pushed screen such as a chat does not
+  // show.
+  Widget _buildReconnectButton(BuildContext context) {
+    final autoState = ref.watch(autoReconnectStateProvider);
+    final reconnecting =
+        autoState == AutoReconnectState.scanning ||
+        autoState == AutoReconnectState.connecting;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: reconnecting
+              ? null
+              : () {
+                  AppLogging.connection(
+                    'event=device_sheet.action action=reconnect '
+                    'protocol=meshcore',
+                  );
+                  if (!reconnectSavedMeshCoreRadio(ref)) {
+                    showErrorSnackBar(
+                      context,
+                      context.l10n.meshcoreShellNoSavedDevice,
+                    );
+                  }
+                },
+          icon: reconnecting
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.bluetooth_searching, size: 20),
+          label: Text(
+            reconnecting
+                ? context.l10n.deviceSheetReconnecting
+                : context.l10n.meshcoreShellReconnectButton,
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: context.accentColor,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radius16),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ Future<AppLocalizations> _pumpSection(
   WidgetTester tester, {
   required Locale locale,
   required double width,
+  double height = 800,
   double textScale = 1.0,
   bool withEndpoint = false,
 }) async {
@@ -22,7 +23,7 @@ Future<AppLocalizations> _pumpSection(
         NetworkEndpoint.create(host: 'radio.example'),
       ]),
   });
-  tester.view.physicalSize = Size(width * 3, 2400);
+  tester.view.physicalSize = Size(width * 3, height * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
@@ -116,5 +117,36 @@ void main() {
       withEndpoint: true,
     );
     expect(find.text('1'), findsOneWidget);
+  });
+
+  // iPhone Duo outer display, folded: 466x678 points with the status bar
+  // and camera on the right (84) and the home indicator below (34). The
+  // number pad for the port field covers about 271 points of it.
+  testWidgets('the add endpoint form fits above the keyboard on a short '
+      'narrow window', (tester) async {
+    final l10n = await _pumpSection(
+      tester,
+      locale: const Locale('en'),
+      width: 466,
+      height: 678,
+    );
+    tester.view.padding = const FakeViewPadding(right: 84 * 3, bottom: 34 * 3);
+    await tester.tap(
+      find.ancestor(
+        of: find.text(l10n.networkAddEndpoint),
+        matching: find.byType(TextButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 271 * 3);
+    await tester.pumpAndSettle();
+
+    final submit = find.ancestor(
+      of: find.text(l10n.networkAddEndpoint),
+      matching: find.byType(FilledButton),
+    );
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(submit).bottom, lessThanOrEqualTo(678 - 271));
   });
 }

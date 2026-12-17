@@ -2,7 +2,7 @@ name: socialmesh
 description: "A mesh radio companion app for Meshtastic. Connect over BLE, TCP or USB, message off-grid, map your nodes, and explore the mesh - no internet required."
 publish_to: "none"
 
-version: 1.90.0+242
+version: 2.0.0+250
 
 environment:
   sdk: ^3.13.0
@@ -118,7 +118,7 @@ dependencies:
   sign_in_with_apple: ^8.2.0
   crypto: ^3.0.8
   flutter_box_transform: ^0.4.7
-  flutter_inappwebview: ^6.1.5
+  webview_flutter: ^4.14.1
   vector_math: ^2.4.4
   cryptography: ^2.9.0
   pointycastle: ^4.0.0
@@ -149,6 +149,10 @@ dependencies:
   ffi: ^2.2.0
   flutter_image_compress: ^2.5.1
   bonsoir: ^7.1.5
+
+  # Screen kept on during a MeshCore frequency scan. Exact pin: 1.8.1+ needs
+  # dbus 0.8, which geolocator_linux refuses (docs/DEPENDENCY_MANAGEMENT.md).
+  wakelock_plus: 1.8.0
 
 dev_dependencies:
   flutter_test:

@@ -91,6 +91,22 @@ Future<void> _settle() async {
   await Future<void>.delayed(const Duration(milliseconds: 20));
 }
 
+// Waits until [nodeNum] has at least [count] device-metric rows, for steps
+// that must write one. A fixed short wait can end before the write lands on
+// a loaded machine; the deadline still fails a write that never happens.
+Future<List<DeviceMetricsLog>> _rowsOnceWritten(
+  TelemetryDatabase storage,
+  int nodeNum,
+  int count,
+) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 5));
+  while (true) {
+    final rows = await storage.getDeviceMetrics(nodeNum);
+    if (rows.length >= count || DateTime.now().isAfter(deadline)) return rows;
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -152,8 +168,7 @@ void main() {
         metricsTimestamp: liveAt,
       ),
     );
-    await _settle();
-    var rows = await storage.getDeviceMetrics(42);
+    var rows = await _rowsOnceWritten(storage, 42, 1);
     expect(rows, hasLength(1));
     expect(rows.single.batteryLevel, 80);
 
@@ -223,8 +238,7 @@ void main() {
       metricsTimestamp: heardAt,
     );
     protocol.emit(replayed);
-    await _settle();
-    var rows = await storage.getDeviceMetrics(43);
+    var rows = await _rowsOnceWritten(storage, 43, 1);
     expect(rows, hasLength(1));
     expect(rows.single.timestamp, heardAt);
     expect(rows.single.voltage, closeTo(3.84, 0.0001));
@@ -240,8 +254,7 @@ void main() {
         metricsTimestamp: liveAt,
       ),
     );
-    await _settle();
-    rows = await storage.getDeviceMetrics(43);
+    rows = await _rowsOnceWritten(storage, 43, 2);
     expect(rows, hasLength(2));
 
     // The same buffered packet delivered again on a later connect differs

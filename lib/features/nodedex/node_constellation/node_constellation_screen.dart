@@ -172,11 +172,7 @@ class _NodeConstellationScreenState
   }
 
   void _openDetails(int nodeNum) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NodeDexDetailScreen(nodeNum: nodeNum),
-      ),
-    );
+    Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
   }
 
   Future<void> _toggleFavourite(int nodeNum) async {

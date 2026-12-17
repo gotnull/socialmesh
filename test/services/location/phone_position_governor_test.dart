@@ -63,11 +63,42 @@ class _FakeTransport extends DeviceTransport {
   Future<void> dispose() async {}
 }
 
-/// ProtocolService subclass that records `sendPosition` calls.
+/// ProtocolService subclass that records `sendPosition` (broadcast) and
+/// `sendPhonePositionToRadio` (local feed) calls.
 class _SpyProtocolService extends ProtocolService {
   final List<({double lat, double lon, int? alt})> sentPositions = [];
+  final List<
+    ({
+      double lat,
+      double lon,
+      int? alt,
+      DateTime? fixTime,
+      int? speed,
+      int? track,
+    })
+  >
+  fedPositions = [];
 
   _SpyProtocolService() : super(_FakeTransport());
+
+  @override
+  Future<void> sendPhonePositionToRadio({
+    required double latitude,
+    required double longitude,
+    int? altitude,
+    DateTime? fixTime,
+    int? groundSpeedKmh,
+    int? groundTrack,
+  }) async {
+    fedPositions.add((
+      lat: latitude,
+      lon: longitude,
+      alt: altitude,
+      fixTime: fixTime,
+      speed: groundSpeedKmh,
+      track: groundTrack,
+    ));
+  }
 
   @override
   Future<void> sendPosition({
@@ -86,6 +117,7 @@ class _TestableLocationService extends LocationService {
   _TestableLocationService(
     super.protocolService, {
     super.isLocationSharingEnabled,
+    super.tickIntervalSeconds,
     super.governor,
     this.fakePosition,
   });
@@ -123,11 +155,13 @@ Position _fakePosition({
 /// Creates a governor with controllable sharing state and a spy protocol.
 ({PhonePositionGovernor governor, _SpyProtocolService protocol}) _makeGovernor({
   bool Function()? isEnabled,
+  bool Function()? isRadioFeedEnabled,
 }) {
   final protocol = _SpyProtocolService();
   final governor = PhonePositionGovernor(
     protocol,
     isLocationSharingEnabled: isEnabled,
+    isRadioFeedEnabled: isRadioFeedEnabled,
   );
   return (governor: governor, protocol: protocol);
 }
@@ -1451,5 +1485,357 @@ void main() {
         expect(protocol.sentPositions, hasLength(3));
       },
     );
+  });
+
+  // =========================================================================
+  // Radio feed: automatic positions go only to the connected radio
+  // =========================================================================
+
+  group('Radio feed mode', () {
+    const automatic = [
+      PositionPublishReason.timerTick,
+      PositionPublishReason.lifecycleResume,
+      PositionPublishReason.reconnect,
+    ];
+    const manual = [
+      PositionPublishReason.manualAction,
+      PositionPublishReason.widgetAction,
+      PositionPublishReason.command,
+    ];
+
+    test('automatic reasons feed the radio and never broadcast', () async {
+      for (final reason in automatic) {
+        final (:governor, :protocol) = _makeGovernor(
+          isEnabled: () => true,
+          isRadioFeedEnabled: () => true,
+        );
+        final decision = await governor.requestPublish(
+          latitude: 51.5,
+          longitude: -0.12,
+          altitude: 20,
+          reason: reason,
+        );
+        expect(decision, PublishDecision.allowed, reason: reason.name);
+        expect(protocol.fedPositions, hasLength(1), reason: reason.name);
+        expect(protocol.fedPositions.single.alt, 20);
+        expect(protocol.sentPositions, isEmpty, reason: reason.name);
+        expect(governor.lastFedAt, isNotNull);
+        expect(governor.lastPublishedAt, isNull);
+      }
+    });
+
+    test('manual reasons still broadcast with the flag on', () async {
+      for (final reason in manual) {
+        final (:governor, :protocol) = _makeGovernor(
+          isEnabled: () => true,
+          isRadioFeedEnabled: () => true,
+        );
+        final decision = await governor.requestPublish(
+          latitude: 51.5,
+          longitude: -0.12,
+          reason: reason,
+        );
+        expect(decision, PublishDecision.allowed, reason: reason.name);
+        expect(protocol.sentPositions, hasLength(1), reason: reason.name);
+        expect(protocol.fedPositions, isEmpty, reason: reason.name);
+      }
+    });
+
+    test('a stationary phone keeps feeding (no distance gate)', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      governor.lastFedAtOverride = DateTime.now().subtract(
+        PhonePositionGovernor.radioFeedMinInterval,
+      );
+      final second = await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      expect(second, PublishDecision.allowed);
+      expect(protocol.fedPositions, hasLength(2));
+    });
+
+    test('feeds closer than the 5 s floor are blocked', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      final burst = await governor.requestPublish(
+        latitude: 51.6,
+        longitude: -0.12,
+        reason: PositionPublishReason.reconnect,
+      );
+      expect(burst, PublishDecision.blockedInterval);
+      expect(protocol.fedPositions, hasLength(1));
+    });
+
+    test('a recent feed does not hold back a manual broadcast', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      final share = await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.manualAction,
+      );
+      expect(share, PublishDecision.allowed);
+      expect(protocol.sentPositions, hasLength(1));
+    });
+
+    test('a manual broadcast keeps its 60 s floor', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      governor.lastPublishedAtOverride = DateTime.now().subtract(
+        const Duration(seconds: 30),
+      );
+      final share = await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.manualAction,
+      );
+      expect(share, PublishDecision.blockedInterval);
+      expect(protocol.sentPositions, isEmpty);
+    });
+
+    test('fix time, speed and track reach the radio feed', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      final fixTime = DateTime.utc(2026, 12, 7, 8, 30);
+      await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        fixTime: fixTime,
+        groundSpeedKmh: 72,
+        groundTrack: 9000000,
+        reason: PositionPublishReason.timerTick,
+      );
+      final fed = protocol.fedPositions.single;
+      expect(fed.fixTime, fixTime);
+      expect(fed.speed, 72);
+      expect(fed.track, 9000000);
+    });
+
+    test('sharing turned off blocks feeds too', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => false,
+        isRadioFeedEnabled: () => true,
+      );
+      final decision = await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      expect(decision, PublishDecision.blockedDisabled);
+      expect(protocol.fedPositions, isEmpty);
+    });
+
+    test('flag off keeps broadcasting automatic positions', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => false,
+      );
+      await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      expect(protocol.sentPositions, hasLength(1));
+      expect(protocol.fedPositions, isEmpty);
+    });
+
+    test('reset clears the last feed time', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      governor.reset();
+      expect(governor.lastFedAt, isNull);
+      final again = await governor.requestPublish(
+        latitude: 51.5,
+        longitude: -0.12,
+        reason: PositionPublishReason.timerTick,
+      );
+      expect(again, PublishDecision.allowed);
+      expect(protocol.fedPositions, hasLength(2));
+    });
+  });
+
+  group('Tick interval', () {
+    test('the interval is read before every wait', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      var reads = 0;
+      final service = _TestableLocationService(
+        protocol,
+        isLocationSharingEnabled: () => true,
+        tickIntervalSeconds: () {
+          reads++;
+          return 1;
+        },
+        governor: governor,
+        fakePosition: _fakePosition(),
+      );
+
+      await service.startLocationUpdates();
+      await Future<void>.delayed(const Duration(milliseconds: 2300));
+      service.stopLocationUpdates();
+
+      // One read when started, then one after each of the two ticks.
+      expect(reads, 3);
+      // The resume feed went out; the two ticks fell inside the 5 s floor.
+      expect(protocol.fedPositions, hasLength(1));
+      expect(governor.denyCount, 2);
+    });
+
+    test('stopping ends the tick chain', () async {
+      final (:governor, :protocol) = _makeGovernor(
+        isEnabled: () => true,
+        isRadioFeedEnabled: () => true,
+      );
+      var reads = 0;
+      final service = _TestableLocationService(
+        protocol,
+        isLocationSharingEnabled: () => true,
+        tickIntervalSeconds: () {
+          reads++;
+          return 1;
+        },
+        governor: governor,
+        fakePosition: _fakePosition(),
+      );
+
+      await service.startLocationUpdates();
+      service.stopLocationUpdates();
+      await Future<void>.delayed(const Duration(milliseconds: 1300));
+
+      expect(reads, 1);
+      expect(service.isRunning, isFalse);
+    });
+  });
+
+  // =========================================================================
+  // Wire units for speed and course
+  // =========================================================================
+
+  group('Wire units', () {
+    Position fix({
+      double speed = 0,
+      double speedAccuracy = 0,
+      bool hasSpeed = false,
+      bool hasSpeedAccuracy = false,
+      double heading = 0,
+      double headingAccuracy = 0,
+      bool hasHeading = false,
+      bool hasHeadingAccuracy = false,
+    }) => Position(
+      latitude: 0,
+      longitude: 0,
+      timestamp: DateTime.utc(2026, 12, 7),
+      accuracy: 5,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: heading,
+      headingAccuracy: headingAccuracy,
+      speed: speed,
+      speedAccuracy: speedAccuracy,
+      hasSpeed: hasSpeed,
+      hasSpeedAccuracy: hasSpeedAccuracy,
+      hasHeading: hasHeading,
+      hasHeadingAccuracy: hasHeadingAccuracy,
+    );
+
+    test('speed converts m/s to whole km/h', () {
+      expect(
+        LocationService.groundSpeedKmh(fix(speed: 20, hasSpeed: true)),
+        72,
+      );
+      expect(
+        LocationService.groundSpeedKmh(fix(speed: 1.39, hasSpeed: true)),
+        5,
+      );
+    });
+
+    test('zero speed is a reading', () {
+      expect(LocationService.groundSpeedKmh(fix(hasSpeed: true)), 0);
+    });
+
+    test('speed is unset without a valid reading', () {
+      expect(LocationService.groundSpeedKmh(fix(speed: 20)), isNull);
+      expect(
+        LocationService.groundSpeedKmh(fix(speed: -1, hasSpeed: true)),
+        isNull,
+      );
+      expect(
+        LocationService.groundSpeedKmh(
+          fix(
+            speed: 20,
+            hasSpeed: true,
+            speedAccuracy: -1,
+            hasSpeedAccuracy: true,
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('course converts degrees to 1e-5 degrees and wraps at 360', () {
+      expect(
+        LocationService.groundTrack(fix(heading: 90, hasHeading: true)),
+        9000000,
+      );
+      expect(
+        LocationService.groundTrack(fix(heading: 360, hasHeading: true)),
+        0,
+      );
+    });
+
+    test('course is unset without a valid reading', () {
+      expect(LocationService.groundTrack(fix(heading: 90)), isNull);
+      expect(
+        LocationService.groundTrack(fix(heading: -1, hasHeading: true)),
+        isNull,
+      );
+      expect(
+        LocationService.groundTrack(
+          fix(
+            heading: 90,
+            hasHeading: true,
+            headingAccuracy: -1,
+            hasHeadingAccuracy: true,
+          ),
+        ),
+        isNull,
+      );
+    });
   });
 }

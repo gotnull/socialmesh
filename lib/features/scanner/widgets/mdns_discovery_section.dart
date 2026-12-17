@@ -111,40 +111,53 @@ class _MdnsDiscoverySectionState extends ConsumerState<MdnsDiscoverySection>
         // Section header - matches BLE "Available Devices" style
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
+          // The title wraps when a translation is too long for one line;
+          // the count badge stays beside it and the scanning indicator at
+          // the trailing edge.
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.mdnsDiscoveredRadios,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: context.textSecondary,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.mdnsDiscoveredRadios,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: context.textSecondary,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    if (devices.isNotEmpty) ...[
+                      const SizedBox(width: AppTheme.spacing8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.accentColor.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(AppTheme.radius8),
+                        ),
+                        child: Text(
+                          context.formatCount(devices.length),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: context.accentColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (devices.isNotEmpty) ...[
+              if (devices.isEmpty) ...[
                 const SizedBox(width: AppTheme.spacing8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.accentColor.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(AppTheme.radius8),
-                  ),
-                  child: Text(
-                    context.formatCount(devices.length),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: context.accentColor,
-                    ),
-                  ),
-                ),
-              ],
-              const Spacer(),
-              if (devices.isEmpty)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -166,6 +179,7 @@ class _MdnsDiscoverySectionState extends ConsumerState<MdnsDiscoverySection>
                     ),
                   ],
                 ),
+              ],
             ],
           ),
         ),

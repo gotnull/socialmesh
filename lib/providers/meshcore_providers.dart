@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/radio_scope.dart';
 import '../core/logging.dart';
-import '../l10n/app_localizations.dart';
+import '../l10n/l10n_utils.dart';
 import '../core/meshcore_constants.dart';
 import '../core/transport.dart';
 import '../models/mesh_device.dart';
@@ -31,6 +31,7 @@ import '../services/meshcore/protocol/meshcore_cayenne_lpp.dart';
 import '../services/meshcore/connection_coordinator.dart';
 import '../services/meshcore/meshcore_adapter.dart';
 import '../services/meshcore/meshcore_detector.dart';
+import '../services/meshcore/meshcore_frequency_scan_service.dart';
 import '../services/meshcore/meshcore_send_rate_limiter.dart';
 import '../services/meshcore/protocol/meshcore_capture.dart';
 import '../services/meshcore/protocol/meshcore_contact_url.dart';
@@ -42,6 +43,7 @@ import '../services/meshcore/routing/meshcore_send_confirmation_router.dart';
 import '../services/meshcore/storage/meshcore_channel_prefs_store.dart';
 import '../services/meshcore/storage/meshcore_message_store.dart';
 import '../services/meshcore/storage/meshcore_path_history_store.dart';
+import '../services/meshcore/storage/meshcore_radio_params_store.dart';
 import '../services/notifications/meshcore_advert_batcher.dart';
 import '../services/notifications/meshcore_notification_rate_limiter.dart';
 import '../services/notifications/notification_service.dart';
@@ -343,7 +345,7 @@ class MeshCoreSelfInfoNotifier extends Notifier<MeshCoreSelfInfoState> {
       // device than we last loaded for. Defer the fetch off-build so
       // `state = ...loading()` runs after build returns and the
       // notifier's initial state has been committed.
-      Future<void>(_loadSelfInfo);
+      Future<void>(() => _loadSelfInfo(restoreScan: true));
     }
 
     ref.onDispose(() {
@@ -353,7 +355,7 @@ class MeshCoreSelfInfoNotifier extends Notifier<MeshCoreSelfInfoState> {
     return const MeshCoreSelfInfoState.initial();
   }
 
-  Future<void> _loadSelfInfo() async {
+  Future<void> _loadSelfInfo({bool restoreScan = false}) async {
     if (_disposed) return;
     state = const MeshCoreSelfInfoState.loading();
     try {
@@ -373,12 +375,40 @@ class MeshCoreSelfInfoNotifier extends Notifier<MeshCoreSelfInfoState> {
         // during the await - defensive).
         final info = ref.read(meshDeviceInfoProvider);
         _loadedForNodeId = info?.nodeId;
+        if (restoreScan) await _restoreInterruptedScan(session, info?.nodeId);
       } else {
         state = MeshCoreSelfInfoState.failed('Failed to get self info');
       }
     } catch (e) {
       if (_disposed) return;
       state = MeshCoreSelfInfoState.failed(e.toString());
+    }
+  }
+
+  // A frequency scan cut short by a dropped link or a closed app leaves the
+  // radio on the last setting it scanned. Its own settings are put back on
+  // the first load of the next connection, and SELF_INFO is read again so
+  // the app shows them.
+  Future<void> _restoreInterruptedScan(
+    MeshCoreSession session,
+    String? nodeKey,
+  ) async {
+    if (nodeKey == null || nodeKey.isEmpty) return;
+    try {
+      final restored = await MeshCoreFrequencyScanService.restorePending(
+        session: session,
+        store: MeshCoreRadioParamsStore(),
+        nodeKey: nodeKey,
+      );
+      if (!restored || _disposed) return;
+      final selfInfo = await session.getSelfInfo();
+      if (_disposed || selfInfo == null) return;
+      state = MeshCoreSelfInfoState.loaded(selfInfo);
+    } on Object catch (e) {
+      AppLogging.meshcore(
+        'event=scan.pending_restore.error error=${e.runtimeType}',
+        error: true,
+      );
     }
   }
 
@@ -2906,11 +2936,10 @@ class MeshCoreDiscoveredAdvertsNotifier extends Notifier<List<HeardAdvert>> {
   }
 
   String? _advTypeLabelForNotification(int advType) {
-    // The notifier doesn't carry a BuildContext, so resolve to a
-    // locale-derived label via lookupAppLocalizations off the platform
-    // dispatcher. Acceptable for a notification body; the chat UI uses
-    // contact_l10n.dart for in-app type rendering.
-    final l10n = lookupAppLocalizations(PlatformDispatcher.instance.locale);
+    // The notifier doesn't carry a BuildContext. safeL10n follows the
+    // in-app language choice and falls back to English for a locale the app
+    // does not ship; the chat UI uses contact_l10n.dart instead.
+    final l10n = safeL10n();
     switch (advType) {
       case MeshCoreAdvType.chat:
         return l10n.meshcoreChatNode;

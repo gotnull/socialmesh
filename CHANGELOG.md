@@ -11,17 +11,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Screen readers read the whole title of an empty screen, including its highlighted word.
 
-## [1.90.0] - 2026-12-04
+## [2.0.0] - 2026-12-16
+
+### Added
+
+- SocialMesh runs on iPad as a native iPad app. Navigation moves to a rail at the side, and on larger windows each list sits beside what you pick from it: nodes and their details, conversations and the chat, NodeDex and a node's page, NodeDex groups and their nodes, Settings and Telemetry menus beside the open page. The map keeps its node list beside it, the dashboard and telemetry charts fill the width in columns, and both Meshtastic and MeshCore radios are covered. Narrowing the window, such as in Split View, opens what you picked full screen with your unsent message kept.
+- On iPad, SocialMesh runs in one window at a time; a second window explains that the app is open in another.
+- An automation trigger can watch several nodes. Add each node to the trigger's node filter, and it fires for whichever of them it applies to, such as a low battery on any of five family radios.
+- The node silent trigger can wait up to 24 hours, in steps from 5 minutes. Before, it stopped at 2 hours, which is shorter than a quiet node's normal gap between broadcasts.
+- MeshCore Tools has a Frequency scan. Choose region presets and a listening time, and the radio listens on each preset in turn and shows how many packets it heard there, busiest first. The radio's own settings are put back when the scan ends or is stopped, and on the next connection if the scan was cut short. Tap a preset that had traffic to open Radio Settings on its values. The screen stays on while a scan runs. Needs MeshCore companion firmware 1.18 or later.
+
+### Fixed
+
+- The Devices screen shows each radio on one row, with its signal reading beside the bars, instead of a details table under every radio. The list no longer moves while you pick a radio: the search banner stays in place between scans, radios keep the order in which they were found, and the radio you last used stays at the top.
+- In MeshCore Radio Settings, the Region preset changes to Custom as soon as a bandwidth, spreading factor or coding rate is picked that no preset uses. Before, it kept showing the last preset's name.
+- A MeshCore radio keeps receiving after Radio Settings moves it to a frequency far from its old one, such as another region. Before, it heard nothing until it next sent something. On companion firmware older than 1.18 the radio restarts after such a change.
+- Node details, the node list and the scanner no longer cut off long labels in other languages or at larger text sizes; the text wraps instead.
+- Automations, custom widgets, NodeDex, tasks, incidents and traceroute history stay on the phone when the app cannot open them at start-up, and load again on the next launch. Only a file that is damaged is replaced, and the old copy is kept.
+- The Add Endpoint form scrolls when the keyboard leaves too little room on short screens, so its button can always be reached.
+- Time labels near the right edge of telemetry charts stay inside the chart instead of running off it.
+- A one-word label too long for its space, such as "Classification" in NodeDex details or "Encounters" on the NodeDex album cover, shrinks to fit instead of breaking in the middle of the word.
+- A MeshCore direct message shows as delivered only when the person you sent it to confirms that message. Before, a confirmation could mark a different message delivered, and a message sent just before leaving the chat could keep its old status.
+- On iPhone, a MeshCore radio that was switched off or out of range reconnects as soon as it is back, while the app is open. Before, the app stayed disconnected until it was restarted. The MeshCore device sheet also has Reconnect while the radio is disconnected.
+- MeshCore discovery notifications work on phones set to a language the app is not translated into.
+- The scanner's device count includes only the radios it lists, so it no longer reports a device above an empty list.
+- The NodeDex link sheet marks a node online only when it was heard in the last 2 hours, the same rule as the node list.
+- In the Messages contact list, the last message shows on up to two lines instead of one, for Meshtastic and MeshCore contacts.
+- On iPhone, with Auto-reconnect off, the app no longer reconnects to a Meshtastic radio by itself after the connection drops, whether the app is open or in the background.
+- On Android, with Auto-reconnect off, the app no longer keeps retrying a Meshtastic radio after the connection drops, and turning Auto-reconnect off stops retries already under way. The background connection notification is removed when the link drops instead of still reading "Connected".
+
+## [1.90.0] - 2026-12-09
 
 ### Added
 
 - On Android, the Devices screen lists attached USB serial radios so you can connect over a data cable.
 - Swipe a message to reply in Meshtastic channel and direct chats.
+- NodeDex has a NodeDex data screen, opened from the NodeDex menu, with what NodeDex records, its history limits, Clear location history and Clear NodeDex. Clear NodeDex covers the radio in use, or every radio if you choose.
+- Settings, Account has Delete cloud data, which deletes everything Cloud Sync stores for your account and the app settings saved to it, with or without a subscription. It reports success only when nothing is left on the server.
+- NodeDex data has Export NodeDex and Import NodeDex, free for everyone, so NodeDex can move to a new phone. An export is a file protected by a password you choose, and it includes your groups. Import also opens unencrypted exports from earlier versions.
+- A node's NodeDex page has Forget this node, which deletes everything NodeDex recorded about it. A forgotten or cleared node returns only if your radio hears it again.
+
+### Changed
+
+- With Provide phone location on, your phone's position goes to your connected radio, and the radio's Position settings, Smart Broadcast included, decide how often it is broadcast. Settings has a new Location update interval for how often the phone updates the radio, from 10 seconds to 15 minutes.
+- Position settings for a radio without GPS say when your phone supplies its location.
+- NodeDex no longer uploads entries to Cloud Sync, and the Cloud Sync screens and help no longer list NodeDex. NodeDex data that was stored in Cloud Sync has been deleted; the NodeDex on your devices is unchanged.
+- Clear app data also clears NodeDex on this device, for every radio you have used, including NodeDex groups and the presence history, and deletes its Cloud Sync copy.
+- NodeDex keeps less history about other radios: presence history for 30 days, each node's latest position exactly and older positions rounded to about 110 metres, all positions removed after 90 days, and visited areas for 12 months after a node was last seen there. History recorded before the update stays as it is unless you apply the limits to it from NodeDex, History limits.
+- NodeDex records a node's position only when your radio hears it live, never from the radio's stored node list.
+- Clear all data is now Clear app data, and its confirmation lists exactly what is deleted and what is kept. Keys and credentials are kept unless you choose to delete them, which asks for its own confirmation.
+- Reset local data is now Reset messages and nodes, and its confirmation lists what it deletes and keeps.
+- Deleting your account asks you to sign in again before anything is deleted, and stops with a message if any of your data on our servers cannot be removed.
+- Sharing a Sigil Card sends only the card image made on your phone. Nothing is uploaded, and a nickname you gave the node is never sent to SocialMesh.
+- SocialMesh sends identity information over the radio only when you act, never in reply to a request from another node.
+- While file transfer is turned off, SocialMesh ignores incoming file offers and transfer packets.
+- SocialMesh no longer declares the microphone permission on Android. No released feature records audio.
+- Sharing an automation with a geofence shares its radius but not its location. Whoever imports it picks their own location before turning it on.
+- The privacy policy, updated 8th December 2026, describes what Cloud Sync stores, and SocialMesh asks you to accept it again.
+- After Clear app data, settings saved to your account are no longer written back at the next launch. Settings, Account offers Restore settings to bring them back.
+- Deleting your account while a Cloud Sync subscription is set to renew first says that the App Store or Google Play keeps charging until you cancel it there, and offers the subscription page.
+- When an automation or widget is deleted with Cloud Sync on, the cloud keeps only a deletion marker, without the item's content, so your other devices remove it too.
+- The Data Export screen no longer has Clear everything on this screen, which repeated what Settings already offers. Each kind of data on that screen still has its own Clear button.
+- On iPhone, NodeDex is no longer included in iCloud or computer backups. To move NodeDex to a new phone, use Export NodeDex and Import NodeDex.
+- NodeDex records where other radios were, and the areas they and your radio were in, only after you turn on Record node positions in NodeDex data. It is off by default, including after updating. Positions already saved are kept.
 
 ### Fixed
 
 - The detailed Android connection notification shows the radio's known node count and the actual time of its last message.
 - First-run setup saves progress after pairing and hands the connection back to automatic reconnect.
+- Deleting your account removes every database the app keeps on the phone, including incident, NodeBoard, operations, pet, translation and overlay data.
+- The Cloud Sync card names your actual plan: monthly, yearly, or included with your account.
+- Clear app data keeps the profile name and Member since date saved to your account.
 
 ## [1.89.0] - 2026-12-03
 

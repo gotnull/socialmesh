@@ -76,12 +76,18 @@ class FilledSlot extends ConsumerWidget {
   /// Whether animations are enabled (holographic shimmer, press scale).
   final bool animate;
 
+  /// Whether this node's page is shown beside the album. Marked with a
+  /// heavy accent ring outside the card, so the rarity border stays
+  /// visible and the mark does not rely on colour alone.
+  final bool picked;
+
   const FilledSlot({
     super.key,
     required this.entry,
     this.onTap,
     this.onLongPress,
     this.animate = true,
+    this.picked = false,
   });
 
   @override
@@ -97,7 +103,7 @@ class FilledSlot extends ConsumerWidget {
         '!${entry.nodeNum.toRadixString(16).toUpperCase().padLeft(4, '0')}';
     final name = entry.localNickname ?? entry.lastKnownName ?? hexId;
 
-    return _PressScaleWrapper(
+    final card = _PressScaleWrapper(
       animate: animate,
       onTap: onTap,
       onLongPress: onLongPress,
@@ -209,6 +215,27 @@ class FilledSlot extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+    return Semantics(
+      selected: picked,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        // Drawn outside the card, into the grid gap, so the card keeps its
+        // size and its rarity border.
+        decoration: picked
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(
+                  AlbumConstants.slotBorderRadius,
+                ),
+                border: Border.all(
+                  color: context.accentColor,
+                  width: AlbumConstants.pickedRingWidth,
+                  strokeAlign: BorderSide.strokeAlignOutside,
+                ),
+              )
+            : const BoxDecoration(),
+        child: card,
       ),
     );
   }

@@ -49,6 +49,7 @@ import '../widgets/meshcore_trace_route_builder.dart';
 import '../../../services/haptic_service.dart';
 import 'meshcore_discovery_screen.dart';
 import 'meshcore_frame_log_screen.dart';
+import 'meshcore_frequency_scan_screen.dart';
 
 /// MeshCore Tools screen.
 ///
@@ -289,6 +290,19 @@ class _MeshCoreToolsScreenState extends ConsumerState<MeshCoreToolsScreen>
               trailing: _chevron(context),
               onTap: _sendAdvertisement,
             ),
+            // A scan needs the radio's CLI commands to keep its receiver
+            // running between retunes, so older firmware does not get it.
+            if (ref.watch(meshCoreSessionProvider)?.supportsCliCommands ??
+                false)
+              SettingsTile(
+                key: const ValueKey('meshcore-tools-frequency-scan'),
+                icon: Icons.travel_explore_rounded,
+                iconColor: AccentColors.orange,
+                title: context.l10n.meshcoreFrequencyScanTitle,
+                subtitle: context.l10n.meshcoreFrequencyScanToolSubtitle,
+                trailing: _chevron(context),
+                onTap: _openFrequencyScan,
+              ),
             const SizedBox(height: AppTheme.spacing32),
           ],
         ),
@@ -893,6 +907,15 @@ class _MeshCoreToolsScreenState extends ConsumerState<MeshCoreToolsScreen>
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const MeshCoreTransportStatusScreen(),
+      ),
+    );
+  }
+
+  void _openFrequencyScan() {
+    HapticFeedback.lightImpact();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MeshCoreFrequencyScanScreen(),
       ),
     );
   }

@@ -11,6 +11,7 @@ import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
+import '../../../core/widgets/card_columns.dart';
 import '../../../core/widgets/glass_scaffold.dart';
 import '../../dashboard/widgets/dashboard_widget.dart';
 import '../../navigation/meshcore_shell.dart';
@@ -98,58 +99,100 @@ class _MeshCoreDashboardScreenState
         enabledWidgets.length < MeshCoreDashboardWidgetsNotifier.maxWidgets &&
         enabledWidgets.length < MeshCoreDashboardWidgetType.values.length;
 
+    // Outside edit mode a card long-press opens its menu.
+    Widget card(MeshCoreDashboardWidgetConfig config) => GestureDetector(
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        _showWidgetContextMenu(context, config);
+      },
+      child: _buildWidgetCard(config),
+    );
+
     return Column(
       children: [
         Expanded(
-          child: ReorderableListView.builder(
-            padding: EdgeInsets.fromLTRB(
-              AppTheme.spacing16,
-              AppTheme.spacing16,
-              AppTheme.spacing16,
-              showEditAddTile ? AppTheme.spacing8 : AppTheme.spacing16,
-            ),
-            buildDefaultDragHandles: false,
-            proxyDecorator: (child, index, animation) {
-              return AnimatedBuilder(
-                animation: animation,
-                builder: (context, child) {
-                  final elevation = lerpDouble(0, 8, animation.value) ?? 0;
-                  return Material(
-                    elevation: elevation,
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppTheme.radius16),
-                    child: child,
-                  );
-                },
-                child: child,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Large windows: cards in columns, as on the Meshtastic
+              // dashboard. Edit mode keeps the single reorderable list.
+              final columns = CardColumns.columnsFor(
+                context,
+                constraints.maxWidth,
               );
-            },
-            itemCount: enabledWidgets.length,
-            onReorder: (oldIndex, newIndex) {
-              ref
-                  .read(meshCoreDashboardWidgetsProvider.notifier)
-                  .reorder(oldIndex, newIndex);
-            },
-            itemBuilder: (context, index) {
-              final config = enabledWidgets[index];
-              return Padding(
-                key: ValueKey(config.id),
-                padding: const EdgeInsets.only(bottom: AppTheme.spacing16),
-                child: _editMode
-                    ? _buildWidgetCard(config, reorderIndex: index)
-                    : GestureDetector(
-                        onLongPress: () {
-                          HapticFeedback.mediumImpact();
-                          _showWidgetContextMenu(context, config);
-                        },
-                        child: _buildWidgetCard(config),
-                      ),
+              if (columns > 1 && !_editMode) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppTheme.spacing16),
+                  child: CardColumns(
+                    columns: columns,
+                    children: [
+                      for (final config in enabledWidgets)
+                        KeyedSubtree(
+                          key: ValueKey(config.id),
+                          child: card(config),
+                        ),
+                    ],
+                  ),
+                );
+              }
+              return _buildReorderableList(
+                enabledWidgets,
+                card: card,
+                bottomPadding: showEditAddTile
+                    ? AppTheme.spacing8
+                    : AppTheme.spacing16,
               );
             },
           ),
         ),
         if (showEditAddTile) _buildEditModeAddTile(context),
       ],
+    );
+  }
+
+  Widget _buildReorderableList(
+    List<MeshCoreDashboardWidgetConfig> enabledWidgets, {
+    required Widget Function(MeshCoreDashboardWidgetConfig) card,
+    required double bottomPadding,
+  }) {
+    return ReorderableListView.builder(
+      padding: EdgeInsets.fromLTRB(
+        AppTheme.spacing16,
+        AppTheme.spacing16,
+        AppTheme.spacing16,
+        bottomPadding,
+      ),
+      buildDefaultDragHandles: false,
+      proxyDecorator: (child, index, animation) {
+        return AnimatedBuilder(
+          animation: animation,
+          builder: (context, child) {
+            final elevation = lerpDouble(0, 8, animation.value) ?? 0;
+            return Material(
+              elevation: elevation,
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(AppTheme.radius16),
+              child: child,
+            );
+          },
+          child: child,
+        );
+      },
+      itemCount: enabledWidgets.length,
+      onReorder: (oldIndex, newIndex) {
+        ref
+            .read(meshCoreDashboardWidgetsProvider.notifier)
+            .reorder(oldIndex, newIndex);
+      },
+      itemBuilder: (context, index) {
+        final config = enabledWidgets[index];
+        return Padding(
+          key: ValueKey(config.id),
+          padding: const EdgeInsets.only(bottom: AppTheme.spacing16),
+          child: _editMode
+              ? _buildWidgetCard(config, reorderIndex: index)
+              : card(config),
+        );
+      },
     );
   }
 

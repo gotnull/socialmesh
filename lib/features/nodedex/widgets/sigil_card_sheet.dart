@@ -17,7 +17,6 @@
 // - Static SigilCard inside a RepaintBoundary for image capture
 //   (animations would produce inconsistent frames).
 
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -26,10 +25,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/l10n/l10n_extension.dart';
@@ -62,11 +59,13 @@ void showSigilCardSheet({
   required TraitResult traitResult,
   MeshNode? node,
 }) {
-  final displayName =
-      entry.localNickname ??
+  // The name the node broadcasts. The user's private nickname is shown on
+  // the card but never sent to the server.
+  final publicName =
       node?.displayName ??
       entry.lastKnownName ??
       NodeDisplayNameResolver.defaultName(entry.nodeNum);
+  final displayName = entry.localNickname ?? publicName;
   final hexId =
       '!${entry.nodeNum.toRadixString(16).toUpperCase().padLeft(4, '0')}';
 
@@ -83,6 +82,7 @@ void showSigilCardSheet({
       entry: entry,
       traitResult: traitResult,
       displayName: displayName,
+      publicName: publicName,
       hexId: hexId,
       hardwareModel: node?.hardwareModel,
       firmwareVersion: node?.firmwareVersion,
@@ -99,6 +99,9 @@ class _SigilCardSheetContent extends ConsumerStatefulWidget {
   final NodeDexEntry entry;
   final TraitResult traitResult;
   final String displayName;
+
+  /// The node's broadcast name; the only name ever sent to the server.
+  final String publicName;
   final String hexId;
   final String? hardwareModel;
   final String? firmwareVersion;
@@ -108,6 +111,7 @@ class _SigilCardSheetContent extends ConsumerStatefulWidget {
     required this.entry,
     required this.traitResult,
     required this.displayName,
+    required this.publicName,
     required this.hexId,
     this.hardwareModel,
     this.firmwareVersion,
@@ -123,8 +127,6 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
     with LifecycleSafeMixin<_SigilCardSheetContent> {
   final GlobalKey _captureKey = GlobalKey();
   bool _isSharing = false;
-  bool _isAddingToWallet = false;
-  String? _publishedSigilId;
 
   @override
   Widget build(BuildContext context) {
@@ -256,50 +258,6 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
               ),
             ),
           ),
-
-        // --- Add to Apple Wallet button (iOS only, feature-flagged) ---
-        if (Platform.isIOS && AppFeatureFlags.isAppleWalletEnabled) ...[
-          const SizedBox(height: AppTheme.spacing10),
-          if (_isAddingToWallet)
-            const SizedBox(
-              height: 48,
-              child: Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-              ),
-            )
-          else
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _addToAppleWallet,
-                icon: const Icon(Icons.wallet, size: 18),
-                label: Text(
-                  context.l10n.nodedexAddToAppleWallet,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(
-                    color: context.textTertiary.withValues(alpha: 0.3),
-                  ),
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTheme.radius12),
-                  ),
-                  textStyle: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: AppTheme.fontFamily,
-                  ),
-                ),
-              ),
-            ),
-        ],
 
         // Bottom safe area padding so button text is never clipped
         SizedBox(height: MediaQuery.of(context).padding.bottom),
@@ -470,16 +428,11 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
     setState(() => _isSharing = true);
 
     try {
-      // Publish sigil data to the API and capture the card image in parallel.
-      final results = await Future.wait([
-        _publishSigilCard(),
-        _captureCardImage(),
-      ]);
+      // Sharing sends only the card image made on this device; nothing is
+      // published to the Sigil API.
+      final pngBytes = await _captureCardImage();
 
       if (!mounted) return;
-
-      final webUrl = results[0] as String?;
-      final pngBytes = results[1] as List<int>?;
 
       if (pngBytes == null) {
         AppLogging.nodeDex(
@@ -509,21 +462,12 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
       final l10n = context.l10n;
       final shareLines = <String>[
         l10n.nodedexShareCardCheckOut(widget.displayName),
-        if (webUrl != null) webUrl,
         '',
         l10n.nodedexShareGetSocialMesh,
         'iOS: ${AppUrls.appStoreUrl}', // lint-allow: hardcoded-string
         'Android: ${AppUrls.playStoreUrl}', // lint-allow: hardcoded-string
       ];
       final shareText = shareLines.join('\n');
-
-      if (webUrl != null) {
-        AppLogging.nodeDex('Sharing sigil card with URL: $webUrl');
-      } else {
-        AppLogging.nodeDex(
-          'Sharing sigil card without URL (API publish failed)',
-        );
-      }
 
       // Share via system share sheet.
       await Share.shareXFiles(
@@ -546,194 +490,6 @@ class _SigilCardSheetContentState extends ConsumerState<_SigilCardSheetContent>
       if (mounted) {
         setState(() => _isSharing = false);
       }
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Apple Wallet
-  // ---------------------------------------------------------------------------
-
-  Future<void> _addToAppleWallet() async {
-    if (_isAddingToWallet) return;
-
-    AppLogging.nodeDex(
-      'Add to Apple Wallet initiated for node ${widget.entry.nodeNum}',
-    );
-
-    setState(() => _isAddingToWallet = true);
-
-    try {
-      // Publish the sigil card first (or reuse existing ID).
-      final sigilId = _publishedSigilId ?? await _publishAndGetId();
-
-      if (!mounted) return;
-
-      if (sigilId == null) {
-        showErrorSnackBar(context, context.l10n.nodedexWalletCouldNotPublish);
-        return;
-      }
-
-      _publishedSigilId = sigilId;
-
-      // Open the wallet pass URL in Safari - iOS will detect the
-      // .pkpass MIME type and present the "Add to Wallet" dialog.
-      final walletUrl = Uri.parse(
-        '${AppUrls.sigilApiUrl}/api/sigil/$sigilId/wallet',
-      );
-
-      AppLogging.nodeDex('Opening wallet pass URL: $walletUrl');
-
-      final launched = await launchUrl(
-        walletUrl,
-        mode: LaunchMode.externalApplication,
-      );
-
-      if (!launched && mounted) {
-        showErrorSnackBar(context, context.l10n.nodedexWalletCouldNotOpen);
-      }
-    } catch (e, stack) {
-      AppLogging.nodeDex(
-        'Add to Wallet failed for node ${widget.entry.nodeNum}: $e\n$stack',
-      );
-      if (!mounted) return;
-      showErrorSnackBar(context, context.l10n.nodedexWalletCouldNotAdd);
-    } finally {
-      if (mounted) {
-        setState(() => _isAddingToWallet = false);
-      }
-    }
-  }
-
-  /// Publish the sigil card and return just the ID (not the full URL).
-  Future<String?> _publishAndGetId() async {
-    final entry = widget.entry;
-    final payload = <String, dynamic>{
-      'nodeNum': entry.nodeNum,
-      'displayName': widget.displayName,
-      'hexId': widget.hexId,
-      'trait': widget.traitResult.primary.name,
-      'encounterCount': entry.encounterCount,
-      'messageCount': entry.messageCount,
-      'coSeenCount': entry.coSeenCount,
-      'ageDays': entry.age.inDays,
-    };
-
-    if (entry.maxDistanceSeen != null) {
-      payload['maxDistance'] = entry.maxDistanceSeen!.round();
-    }
-    if (entry.bestSnr != null) {
-      payload['bestSnr'] = entry.bestSnr;
-    }
-    if (widget.role != null && widget.role!.isNotEmpty) {
-      payload['role'] = widget.role;
-    }
-    if (widget.hardwareModel != null && widget.hardwareModel!.isNotEmpty) {
-      payload['hardwareModel'] = widget.hardwareModel;
-    }
-    if (widget.firmwareVersion != null && widget.firmwareVersion!.isNotEmpty) {
-      payload['firmwareVersion'] = widget.firmwareVersion;
-    }
-
-    try {
-      final uri = Uri.parse('${AppUrls.sigilApiUrl}/api/sigil');
-      final response = await http
-          .post(
-            uri,
-            headers: {
-              'Content-Type': 'application/json',
-              if (AppUrls.sigilApiKey.isNotEmpty)
-                'X-API-Key': AppUrls.sigilApiKey,
-            },
-            body: jsonEncode(payload),
-          )
-          .timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 201) {
-        final body = jsonDecode(response.body) as Map<String, dynamic>;
-        return body['id'] as String?;
-      }
-      return null;
-    } catch (e) {
-      AppLogging.nodeDex('Sigil API publish failed for wallet: $e');
-      return null;
-    }
-  }
-
-  /// Publish sigil card data to the API and return the shareable URL.
-  ///
-  /// Returns null if the API call fails - sharing should still proceed
-  /// with just the image (graceful degradation).
-  Future<String?> _publishSigilCard() async {
-    final entry = widget.entry;
-    final payload = <String, dynamic>{
-      'nodeNum': entry.nodeNum,
-      'displayName': widget.displayName,
-      'hexId': widget.hexId,
-      'trait': widget.traitResult.primary.name,
-      'encounterCount': entry.encounterCount,
-      'messageCount': entry.messageCount,
-      'coSeenCount': entry.coSeenCount,
-      'ageDays': entry.age.inDays,
-    };
-
-    if (entry.maxDistanceSeen != null) {
-      payload['maxDistance'] = entry.maxDistanceSeen!.round();
-    }
-    if (entry.bestSnr != null) {
-      payload['bestSnr'] = entry.bestSnr;
-    }
-    if (widget.role != null && widget.role!.isNotEmpty) {
-      payload['role'] = widget.role;
-    }
-    if (widget.hardwareModel != null && widget.hardwareModel!.isNotEmpty) {
-      payload['hardwareModel'] = widget.hardwareModel;
-    }
-    if (widget.firmwareVersion != null && widget.firmwareVersion!.isNotEmpty) {
-      payload['firmwareVersion'] = widget.firmwareVersion;
-    }
-
-    try {
-      final uri = Uri.parse('${AppUrls.sigilApiUrl}/api/sigil');
-      AppLogging.nodeDex('Publishing sigil card to $uri');
-
-      final response = await http
-          .post(
-            uri,
-            headers: {
-              'Content-Type': 'application/json',
-              if (AppUrls.sigilApiKey.isNotEmpty)
-                'X-API-Key': AppUrls.sigilApiKey,
-            },
-            body: jsonEncode(payload),
-          )
-          .timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 201) {
-        final body = jsonDecode(response.body) as Map<String, dynamic>;
-        final id = body['id'] as String?;
-        if (id != null) {
-          _publishedSigilId = id;
-        }
-        final url = body['url'] as String?;
-        if (url != null) {
-          AppLogging.nodeDex('Sigil published: $url');
-          return url;
-        }
-        // Fallback: construct URL from returned ID
-        if (id != null) {
-          final fallbackUrl = AppUrls.shareSigilUrl(id);
-          AppLogging.nodeDex('Sigil published (constructed URL): $fallbackUrl');
-          return fallbackUrl;
-        }
-      }
-
-      AppLogging.nodeDex(
-        'Sigil API returned ${response.statusCode}: ${response.body}',
-      );
-      return null;
-    } catch (e) {
-      AppLogging.nodeDex('Sigil API publish failed: $e');
-      return null;
     }
   }
 

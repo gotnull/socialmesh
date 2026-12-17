@@ -1,25 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// NodeDex Import/Export Sheet - file-based import with preview and conflict
-// resolution UI.
+// NodeDex export and import.
 //
-// Export flow:
-//   1. User taps Export → JSON is written to a temp file and shared via
-//      the system share sheet (share_plus).
+// Export: the entries and groups of the radio in use are encrypted with a
+// password the user chooses (NodeDexBackupCodec), written to a temporary
+// file, handed to the system share sheet, and the file is deleted after.
 //
-// Import flow:
-//   1. User taps Import → file picker opens for .json files
-//   2. JSON is parsed and previewed (new entries, merges, conflicts)
-//   3. User reviews the preview and selects a merge strategy
-//   4. If conflicts exist, user can resolve them individually or pick
-//      a blanket strategy (keep local / prefer import)
-//   5. Import is applied and a summary is shown
+// Import: the user picks a file; a password-protected export asks for its
+// password, an unencrypted export from earlier versions opens directly. The
+// preview sheet shows new entries, merges and conflicts, the user picks a
+// merge strategy, and groups from the export are added after the entries.
 //
-// This widget is presented via AppBottomSheet.show() from the NodeDex
-// main screen's action menu.
+// Both start from the NodeDex data screen.
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -30,21 +24,24 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/logging.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../utils/snackbar.dart';
 import '../../../utils/text_sanitizer.dart';
 import '../models/import_preview.dart';
+import '../providers/node_groups_provider.dart';
 import '../providers/nodedex_providers.dart';
+import '../services/nodedex_backup.dart';
+import 'nodedex_backup_password_sheet.dart';
 
 // =============================================================================
 // Export Action
 // =============================================================================
 
-/// Shows the export action sheet and handles file sharing.
-///
-/// Call this from the NodeDex screen's action menu.
+/// Exports NodeDex for the radio in use to a password-protected file and
+/// hands it to the system share sheet.
 Future<void> showNodeDexExportSheet({
   required BuildContext context,
   required WidgetRef ref,
@@ -54,33 +51,50 @@ Future<void> showNodeDexExportSheet({
   final sharePosition = box != null
       ? box.localToGlobal(Offset.zero) & box.size
       : const Rect.fromLTWH(0, 0, 100, 100);
+  final l10n = context.l10n;
+  final entries = ref.read(nodeDexProvider).values.toList();
 
-  final notifier = ref.read(nodeDexProvider.notifier);
-
-  final json = await notifier.exportJson();
-  if (!context.mounted) return;
-  if (json == null || json.isEmpty) {
-    showInfoSnackBar(context, context.l10n.nodedexExportNothingToExport);
+  if (entries.isEmpty) {
+    showInfoSnackBar(context, l10n.nodedexExportNothingToExport);
     return;
   }
 
-  final l10n = context.l10n;
+  final password = await NodeDexBackupPasswordSheet.show(
+    context,
+    forExport: true,
+  );
+  if (password == null || !context.mounted) return;
+
+  File? file;
   try {
+    final groups = await ref.read(nodeGroupsStoreProvider.future);
+    final bytes = await NodeDexBackupCodec.encrypt(
+      NodeDexBackup(
+        entries: entries,
+        groups: await groups.loadGroups(),
+        membership: await groups.loadMembership(),
+      ),
+      password,
+    );
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateTime.now().toIso8601String().split('T').first;
     final fileName = 'nodedex_export_$timestamp.json';
-    final file = File('${tempDir.path}/$fileName');
-    await file.writeAsString(json);
+    file = File('${tempDir.path}/$fileName');
+    await file.writeAsBytes(bytes);
 
+    // Only the file is shared: a text alongside it would be saved as a
+    // second file by Save to Files.
     await Share.shareXFiles(
       [XFile(file.path)],
-      subject: fileName,
-      text: l10n.nodedexExportShareSubject,
+      subject: l10n.nodedexExportShareSubject,
       sharePositionOrigin: sharePosition,
     );
   } catch (e) {
+    AppLogging.nodeDex('Export failed: $e');
     if (!context.mounted) return;
     showErrorSnackBar(context, l10n.nodedexExportFailed('$e'));
+  } finally {
+    if (file != null && await file.exists()) await file.delete();
   }
 }
 
@@ -88,9 +102,8 @@ Future<void> showNodeDexExportSheet({
 // Import Flow Entry Point
 // =============================================================================
 
-/// Picks a JSON file and shows the import preview sheet.
-///
-/// Call this from the NodeDex screen's action menu.
+/// Picks a NodeDex export, asks for its password when it has one, and shows
+/// the import preview sheet.
 Future<void> startNodeDexImport({
   required BuildContext context,
   required WidgetRef ref,
@@ -98,45 +111,80 @@ Future<void> startNodeDexImport({
   // Capture before async.
   final navigator = Navigator.of(context);
   final notifier = ref.read(nodeDexProvider.notifier);
+  final l10n = context.l10n;
 
   try {
     final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
-
     if (file == null) return;
-    final jsonString = utf8.decode(await file.readAsBytes());
+    final bytes = await file.readAsBytes();
 
-    if (jsonString.isEmpty) {
+    final NodeDexBackup backup;
+    switch (NodeDexBackupCodec.inspect(bytes)) {
+      case NodeDexBackupKind.unknown:
+        if (!context.mounted) return;
+        showErrorSnackBar(context, l10n.nodedexImportNotNodeDex);
+        return;
+      case NodeDexBackupKind.unencrypted:
+        backup = NodeDexBackupCodec.readUnencrypted(bytes);
+      case NodeDexBackupKind.encrypted:
+        if (!context.mounted) return;
+        final opened = await _openEncrypted(context, bytes);
+        if (opened == null) return;
+        backup = opened;
+    }
+
+    if (backup.entries.isEmpty) {
       if (!context.mounted) return;
-      showErrorSnackBar(context, context.l10n.nodedexImportFailedToReadFile);
+      showInfoSnackBar(context, l10n.nodedexImportNoValidEntries);
       return;
     }
 
-    // Parse the JSON.
-    final entries = notifier.parseImportJson(jsonString);
-
-    if (entries.isEmpty) {
-      if (!context.mounted) return;
-      showInfoSnackBar(context, context.l10n.nodedexImportNoValidEntries);
-      return;
-    }
-
-    // Build preview.
-    final preview = await notifier.previewImport(entries);
-
+    final preview = await notifier.previewImport(backup.entries);
     if (!navigator.mounted) return;
 
-    // Show the preview sheet.
     await AppBottomSheet.show<void>(
       context: navigator.context,
-      child: _ImportPreviewSheet(preview: preview),
+      child: _ImportPreviewSheet(preview: preview, backup: backup),
+    );
+  } on NodeDexBackupException catch (e) {
+    if (!context.mounted) return;
+    showErrorSnackBar(
+      context,
+      e.error == NodeDexBackupError.unsupported
+          ? l10n.nodedexImportUnsupported
+          : l10n.nodedexImportNotNodeDex,
     );
   } catch (e) {
     if (!context.mounted) return;
-    showErrorSnackBar(context, context.l10n.nodedexImportFailed('$e'));
+    showErrorSnackBar(context, l10n.nodedexImportFailed('$e'));
   }
+}
+
+/// Asks for the password until the export opens or the user cancels.
+Future<NodeDexBackup?> _openEncrypted(
+  BuildContext context,
+  List<int> bytes,
+) async {
+  final l10n = context.l10n;
+  String? error;
+  while (context.mounted) {
+    final password = await NodeDexBackupPasswordSheet.show(
+      context,
+      forExport: false,
+      errorText: error,
+    );
+    if (password == null) return null;
+    try {
+      return await NodeDexBackupCodec.decrypt(bytes, password);
+    } on NodeDexBackupException catch (e) {
+      if (e.error != NodeDexBackupError.wrongPasswordOrDamaged) rethrow;
+      error = l10n.nodedexBackupPasswordWrong;
+    }
+  }
+  return null;
 }
 
 // =============================================================================
@@ -145,8 +193,9 @@ Future<void> startNodeDexImport({
 
 class _ImportPreviewSheet extends ConsumerStatefulWidget {
   final ImportPreview preview;
+  final NodeDexBackup backup;
 
-  const _ImportPreviewSheet({required this.preview});
+  const _ImportPreviewSheet({required this.preview, required this.backup});
 
   @override
   ConsumerState<_ImportPreviewSheet> createState() =>
@@ -615,6 +664,17 @@ class _ImportPreviewSheetState extends ConsumerState<_ImportPreviewSheet>
         strategy: _strategy,
         resolutions: _resolutions,
       );
+      final backup = widget.backup;
+      if (backup.groups.isNotEmpty) {
+        final groups = await ref.read(nodeGroupsStoreProvider.future);
+        await groups.importGroups(
+          groups: backup.groups,
+          membership: backup.membership,
+          nodeNums: ref.read(nodeDexProvider).keys.toSet(),
+          nowMs: DateTime.now().millisecondsSinceEpoch,
+        );
+        ref.invalidate(nodeGroupsProvider);
+      }
 
       if (!mounted) return;
 

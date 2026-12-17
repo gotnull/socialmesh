@@ -152,7 +152,8 @@ class ChartLegendHeaderDelegate extends SliverPersistentHeaderDelegate {
                     spacing: _itemSpacing,
                     runSpacing: _runSpacing,
                     children: [
-                      for (final entry in entries) _LegendItem(entry: entry),
+                      for (final entry in entries)
+                        ChartLegendItem(entry: entry),
                     ],
                   ),
                 ),
@@ -186,11 +187,11 @@ class ChartLegendHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-// Colour dot + label row for a single legend entry.
-class _LegendItem extends StatelessWidget {
+/// Colour dot and label for one legend entry; also names a chart.
+class ChartLegendItem extends StatelessWidget {
   final ChartLegendEntry entry;
 
-  const _LegendItem({required this.entry});
+  const ChartLegendItem({super.key, required this.entry});
 
   @override
   Widget build(BuildContext context) {

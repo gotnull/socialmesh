@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/layout/adaptive_layout_scope.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 
 import 'dart:async';
@@ -95,6 +96,11 @@ class _MeshCoreMapScreenState extends ConsumerState<MeshCoreMapScreen>
   // shape so the two screens render the same UI affordance for
   // browsing the entities with positions.
   bool _showContactList = false;
+
+  /// On two-pane windows the contact list sits beside the map, open
+  /// unless the user hides it; [_showContactList] drives the phone's
+  /// slide-in list.
+  bool _dockedListHidden = false;
   MeshCoreContact? _selectedContact;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
@@ -376,6 +382,38 @@ class _MeshCoreMapScreenState extends ConsumerState<MeshCoreMapScreen>
       initialZoom = widget.highlightZoom;
     }
 
+    // On two-pane windows the contact list sits beside the map, as on the
+    // Meshtastic map, instead of sliding over it and closing on a pick.
+    // Maps opened full screen are outside the shell's layout scope and
+    // keep the phone layout.
+    final layout = AdaptiveLayoutScope.maybeOf(context);
+    final docked = layout != null && layout.panes == 2;
+    final listOpen = docked ? !_dockedListHidden : _showContactList;
+
+    Widget contactList({required bool closeOnPick}) => MeshCoreContactListPanel(
+      contacts: contactsWithLocation,
+      selectedContact: _selectedContact,
+      selfPosition: selfPosition,
+      onContactSelected: (c) {
+        setState(() {
+          _selectedContact = c;
+          if (closeOnPick) _showContactList = false;
+        });
+        _mapController.safeMove(LatLng(c.latitude!, c.longitude!), 15.0);
+        _showContactInfo(c);
+      },
+      onClose: () => setState(() {
+        if (docked) {
+          _dockedListHidden = true;
+        } else {
+          _showContactList = false;
+        }
+      }),
+      searchController: _searchController,
+      searchQuery: _searchQuery,
+      onSearchChanged: (q) => setState(() => _searchQuery = q),
+    );
+
     // Initialize map position after first build
     if (!_hasInitializedMap && hasMapContent) {
       _hasInitializedMap = true;
@@ -413,7 +451,13 @@ class _MeshCoreMapScreenState extends ConsumerState<MeshCoreMapScreen>
           tooltip: context.l10n.mapMoreOptionsTooltip,
           onSelected: (value) {
             if (value == 'toggle_list') {
-              setState(() => _showContactList = !_showContactList);
+              setState(() {
+                if (docked) {
+                  _dockedListHidden = !_dockedListHidden;
+                } else {
+                  _showContactList = !_showContactList;
+                }
+              });
               return;
             }
             if (value == 'filter') {
@@ -437,15 +481,15 @@ class _MeshCoreMapScreenState extends ConsumerState<MeshCoreMapScreen>
               child: Row(
                 children: [
                   Icon(
-                    _showContactList ? Icons.list_alt : Icons.list,
+                    listOpen ? Icons.list_alt : Icons.list,
                     size: 18,
-                    color: _showContactList
+                    color: listOpen
                         ? context.accentColor
                         : context.textSecondary,
                   ),
                   SizedBox(width: AppTheme.spacing8),
                   Text(
-                    _showContactList
+                    listOpen
                         ? context.l10n.mapHideListSheet
                         : context.l10n.mapShowListSheet,
                   ),
@@ -491,487 +535,514 @@ class _MeshCoreMapScreenState extends ConsumerState<MeshCoreMapScreen>
           ? _buildDisconnectedState()
           : !hasMapContent
           ? _buildEmptyState()
-          : Stack(
+          // One structure in every layout, so a change of layout never
+          // rebuilds the map: the docked list is zero wide on phones.
+          : Row(
               children: [
-                FlutterMap(
-                  mapController: _mapController,
-                  options: MapOptions(
-                    initialCenter: center,
-                    initialZoom: initialZoom,
-                    minZoom: 2.0,
-                    maxZoom: MapConfig.liveMapMaxZoom,
-                    // Enable the full interaction set so the new
-                    // North-locked, mirroring the Meshtastic map: the rotate
-                    // flag is dropped so a pinch-zoom can't accidentally rotate
-                    // ("wiggle") the map off north.
-                    interactionOptions: const InteractionOptions(
-                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                      pinchZoomThreshold: 0.5,
-                      scrollWheelVelocity: 0.005,
-                    ),
-                    onPositionChanged: (position, hasGesture) {
-                      // Camera-boundary NaN guard (see _lastFiniteCenter).
-                      if (isFiniteCameraPose(position.center, position.zoom)) {
-                        _lastFiniteCenter = position.center;
-                        _lastFiniteZoom = position.zoom;
-                      } else if (!_cameraRecoveryScheduled) {
-                        _cameraRecoveryScheduled = true;
-                        final recoverCenter = _lastFiniteCenter;
-                        final recoverZoom = _lastFiniteZoom;
-                        scheduleMicrotask(() {
-                          _cameraRecoveryScheduled = false;
-                          if (!mounted || recoverCenter == null) return;
-                          _mapController.safeMove(recoverCenter, recoverZoom);
-                        });
-                        return;
-                      }
-                      final newZoom = position.zoom;
-                      final newRotation = position.rotation;
-                      if (newZoom != _currentZoom ||
-                          newRotation != _mapRotation) {
-                        setState(() {
-                          _currentZoom = newZoom;
-                          _mapRotation = newRotation;
-                        });
-                      }
-                    },
-                    onTap: (tapPos, point) {
-                      if (_measureMode) {
-                        _handleMeasureTap(point);
-                      }
-                    },
-                    // D-Q10: long-press anywhere on the map to drop
-                    // a pin (POI annotation). Measure mode owns
-                    // taps; long-press is a separate gesture so the
-                    // two never conflict.
-                    onLongPress: (tapPos, point) {
-                      _promptForPinLabel(point);
-                    },
-                  ),
-                  children: [
-                    // Tile layer. Routes through MapConfig so the
-                    // active Mapbox style applies when available; falls
-                    // back to the OpenStreetMap-style URL for the
-                    // selected MapTileStyle otherwise.
-                    StyledTileLayer(style: _mapStyle, satelliteLabelsOn: false),
-                    // Range circles: 5km radius around each contact
-                    // (and self). Visualises a rough LoRa coverage
-                    // estimate so the user can eyeball gaps. Mirrors
-                    // the Meshtastic map's range-circle layer 1:1 in
-                    // style (translucent purple fill + thin border).
-                    if (_showRangeCircles)
-                      CircleLayer(
-                        circles: [
-                          for (final c in contactsWithLocation)
-                            CircleMarker(
-                              point: LatLng(c.latitude!, c.longitude!),
-                              radius: 5000,
-                              useRadiusInMeter: true,
-                              color: AppTheme.primaryPurple.withValues(
-                                alpha: 0.08,
-                              ),
-                              borderColor: AppTheme.primaryPurple.withValues(
-                                alpha: 0.2,
-                              ),
-                              borderStrokeWidth: 1,
-                            ),
-                          if (selfPosition != null)
-                            CircleMarker(
-                              point: selfPosition,
-                              radius: 5000,
-                              useRadiusInMeter: true,
-                              color: AccentColors.cyan.withValues(alpha: 0.08),
-                              borderColor: AccentColors.cyan.withValues(
-                                alpha: 0.25,
-                              ),
-                              borderStrokeWidth: 1,
-                            ),
-                        ],
-                      ),
-                    // Heatmap: small accent-tinted circle at every
-                    // entity position. Density reads as a heatmap on
-                    // top of the tile layer. Same shape as Meshtastic.
-                    if (_showHeatmap)
-                      CircleLayer(
-                        circles: [
-                          for (final c in contactsWithLocation)
-                            CircleMarker(
-                              point: LatLng(c.latitude!, c.longitude!),
-                              radius: 50,
-                              color: context.accentColor.withValues(
-                                alpha: 0.15,
-                              ),
-                              borderColor: context.accentColor.withValues(
-                                alpha: 0.3,
-                              ),
-                              borderStrokeWidth: 1,
-                            ),
-                          if (selfPosition != null)
-                            CircleMarker(
-                              point: selfPosition,
-                              radius: 50,
-                              color: context.accentColor.withValues(
-                                alpha: 0.15,
-                              ),
-                              borderColor: context.accentColor.withValues(
-                                alpha: 0.3,
-                              ),
-                              borderStrokeWidth: 1,
-                            ),
-                        ],
-                      ),
-                    // Non-clustered overlay markers: red highlight pin,
-                    // the user's self "you are here" marker, and the
-                    // POI pins. These never enter the cluster - they
-                    // are distinct affordances that the user needs to
-                    // see at every zoom level.
-                    MarkerLayer(
-                      markers: finiteMarkers([
-                        if (widget.highlightPosition != null)
-                          Marker(
-                            point: widget.highlightPosition!,
-                            width: 40,
-                            height: 40,
-                            child: Icon(
-                              Icons.location_on_outlined,
-                              color: AppTheme.errorRed,
-                              size: 34,
-                            ),
+                SizedBox(
+                  width: docked && listOpen ? layout.listPaneWidth : 0,
+                  child: docked && listOpen
+                      ? contactList(closeOnPick: false)
+                      : null,
+                ),
+                SizedBox(
+                  width: docked && listOpen ? 1 : 0,
+                  child: ColoredBox(color: context.border),
+                ),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      FlutterMap(
+                        mapController: _mapController,
+                        options: MapOptions(
+                          initialCenter: center,
+                          initialZoom: initialZoom,
+                          minZoom: 2.0,
+                          maxZoom: MapConfig.liveMapMaxZoom,
+                          // Enable the full interaction set so the new
+                          // North-locked, mirroring the Meshtastic map: the rotate
+                          // flag is dropped so a pinch-zoom can't accidentally rotate
+                          // ("wiggle") the map off north.
+                          interactionOptions: const InteractionOptions(
+                            flags:
+                                InteractiveFlag.all & ~InteractiveFlag.rotate,
+                            pinchZoomThreshold: 0.5,
+                            scrollWheelVelocity: 0.005,
                           ),
-                        if (selfPosition != null)
-                          Marker(
-                            key: const ValueKey('meshcore-map-self-marker'),
-                            point: selfPosition,
-                            width: 56,
-                            height: 56,
-                            child: NodeCircleMarker(
-                              color: _contactMarkerColor(selfInfo!.pubKey),
-                              label: _selfMarkerLabel(selfInfo),
-                              pulse: true,
-                            ),
-                          ),
-                        ..._buildPinnedLocationMarkers(pinnedLocations),
-                      ]),
-                    ),
-                    // Contact markers - wrapped in a cluster layer when
-                    // the user has opted in via the filter dialog. The
-                    // contact-by-pubkey-hex map lets the cluster tap
-                    // handler recover the underlying contact for the
-                    // list sheet.
-                    Builder(
-                      builder: (context) {
-                        final contactMarkers = finiteMarkers(
-                          _buildContactMarkers(contactsWithLocation),
-                        ).toList(growable: false);
-                        if (!_clusterMarkers) {
-                          return MarkerLayer(markers: contactMarkers);
-                        }
-                        return _buildClusterLayer(
-                          context: context,
-                          markers: contactMarkers,
-                          contactsByPubKeyHex: {
-                            for (final c in contactsWithLocation)
-                              c.publicKeyHex: c,
+                          onPositionChanged: (position, hasGesture) {
+                            // Camera-boundary NaN guard (see _lastFiniteCenter).
+                            if (isFiniteCameraPose(
+                              position.center,
+                              position.zoom,
+                            )) {
+                              _lastFiniteCenter = position.center;
+                              _lastFiniteZoom = position.zoom;
+                            } else if (!_cameraRecoveryScheduled) {
+                              _cameraRecoveryScheduled = true;
+                              final recoverCenter = _lastFiniteCenter;
+                              final recoverZoom = _lastFiniteZoom;
+                              scheduleMicrotask(() {
+                                _cameraRecoveryScheduled = false;
+                                if (!mounted || recoverCenter == null) return;
+                                _mapController.safeMove(
+                                  recoverCenter,
+                                  recoverZoom,
+                                );
+                              });
+                              return;
+                            }
+                            final newZoom = position.zoom;
+                            final newRotation = position.rotation;
+                            if (newZoom != _currentZoom ||
+                                newRotation != _mapRotation) {
+                              setState(() {
+                                _currentZoom = newZoom;
+                                _mapRotation = newRotation;
+                              });
+                            }
                           },
-                          mapStyle: _mapStyle,
-                        );
-                      },
-                    ),
-                    // Measurement polyline
-                    if (_measureStart != null && _measureEnd != null)
-                      PolylineLayer(
-                        polylines: [
-                          Polyline(
-                            points: [_measureStart!, _measureEnd!],
-                            strokeWidth: 2.5,
-                            color: AppTheme.warningYellow,
-                            pattern: const StrokePattern.dotted(
-                              spacingFactor: 1.5,
+                          onTap: (tapPos, point) {
+                            if (_measureMode) {
+                              _handleMeasureTap(point);
+                            }
+                          },
+                          // D-Q10: long-press anywhere on the map to drop
+                          // a pin (POI annotation). Measure mode owns
+                          // taps; long-press is a separate gesture so the
+                          // two never conflict.
+                          onLongPress: (tapPos, point) {
+                            _promptForPinLabel(point);
+                          },
+                        ),
+                        children: [
+                          // Tile layer. Routes through MapConfig so the
+                          // active Mapbox style applies when available; falls
+                          // back to the OpenStreetMap-style URL for the
+                          // selected MapTileStyle otherwise.
+                          StyledTileLayer(
+                            style: _mapStyle,
+                            satelliteLabelsOn: false,
+                          ),
+                          // Range circles: 5km radius around each contact
+                          // (and self). Visualises a rough LoRa coverage
+                          // estimate so the user can eyeball gaps. Mirrors
+                          // the Meshtastic map's range-circle layer 1:1 in
+                          // style (translucent purple fill + thin border).
+                          if (_showRangeCircles)
+                            CircleLayer(
+                              circles: [
+                                for (final c in contactsWithLocation)
+                                  CircleMarker(
+                                    point: LatLng(c.latitude!, c.longitude!),
+                                    radius: 5000,
+                                    useRadiusInMeter: true,
+                                    color: AppTheme.primaryPurple.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    borderColor: AppTheme.primaryPurple
+                                        .withValues(alpha: 0.2),
+                                    borderStrokeWidth: 1,
+                                  ),
+                                if (selfPosition != null)
+                                  CircleMarker(
+                                    point: selfPosition,
+                                    radius: 5000,
+                                    useRadiusInMeter: true,
+                                    color: AccentColors.cyan.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    borderColor: AccentColors.cyan.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                    borderStrokeWidth: 1,
+                                  ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                    // D42-A: path overlay polyline + hop markers.
-                    // Uses a distinct accent + thicker stroke so it
-                    // does not collide with the measurement polyline's
-                    // warning-yellow dotted style.
-                    if (pathOverlay != null &&
-                        pathOverlay.drawablePoints().length >= 2)
-                      PolylineLayer(
-                        key: const ValueKey('meshcore-map-path-overlay-line'),
-                        polylines: [
-                          Polyline(
-                            points: pathOverlay.drawablePoints(),
-                            strokeWidth: 4,
-                            color: context.accentColor,
-                          ),
-                        ],
-                      ),
-                    if (pathOverlay != null)
-                      MarkerLayer(
-                        key: const ValueKey(
-                          'meshcore-map-path-overlay-markers',
-                        ),
-                        markers: finiteMarkers(
-                          _buildPathOverlayMarkers(pathOverlay),
-                        ),
-                      ),
-                    // Measurement markers
-                    if (_measureStart != null && isFiniteLatLng(_measureStart))
-                      MarkerLayer(
-                        markers: finiteMarkers([
-                          Marker(
-                            point: _measureStart!,
-                            width: 24,
-                            height: 24,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: AppTheme.warningYellow,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.black,
-                                  width: 2,
-                                ),
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'A',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black,
+                          // Heatmap: small accent-tinted circle at every
+                          // entity position. Density reads as a heatmap on
+                          // top of the tile layer. Same shape as Meshtastic.
+                          if (_showHeatmap)
+                            CircleLayer(
+                              circles: [
+                                for (final c in contactsWithLocation)
+                                  CircleMarker(
+                                    point: LatLng(c.latitude!, c.longitude!),
+                                    radius: 50,
+                                    color: context.accentColor.withValues(
+                                      alpha: 0.15,
+                                    ),
+                                    borderColor: context.accentColor.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                    borderStrokeWidth: 1,
+                                  ),
+                                if (selfPosition != null)
+                                  CircleMarker(
+                                    point: selfPosition,
+                                    radius: 50,
+                                    color: context.accentColor.withValues(
+                                      alpha: 0.15,
+                                    ),
+                                    borderColor: context.accentColor.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                    borderStrokeWidth: 1,
+                                  ),
+                              ],
+                            ),
+                          // Non-clustered overlay markers: red highlight pin,
+                          // the user's self "you are here" marker, and the
+                          // POI pins. These never enter the cluster - they
+                          // are distinct affordances that the user needs to
+                          // see at every zoom level.
+                          MarkerLayer(
+                            markers: finiteMarkers([
+                              if (widget.highlightPosition != null)
+                                Marker(
+                                  point: widget.highlightPosition!,
+                                  width: 40,
+                                  height: 40,
+                                  child: Icon(
+                                    Icons.location_on_outlined,
+                                    color: AppTheme.errorRed,
+                                    size: 34,
                                   ),
                                 ),
-                              ),
-                            ),
+                              if (selfPosition != null)
+                                Marker(
+                                  key: const ValueKey(
+                                    'meshcore-map-self-marker',
+                                  ),
+                                  point: selfPosition,
+                                  width: 56,
+                                  height: 56,
+                                  child: NodeCircleMarker(
+                                    color: _contactMarkerColor(
+                                      selfInfo!.pubKey,
+                                    ),
+                                    label: _selfMarkerLabel(selfInfo),
+                                    pulse: true,
+                                  ),
+                                ),
+                              ..._buildPinnedLocationMarkers(pinnedLocations),
+                            ]),
                           ),
-                          if (_measureEnd != null)
-                            Marker(
-                              point: _measureEnd!,
-                              width: 24,
-                              height: 24,
-                              child: Container(
-                                decoration: BoxDecoration(
+                          // Contact markers - wrapped in a cluster layer when
+                          // the user has opted in via the filter dialog. The
+                          // contact-by-pubkey-hex map lets the cluster tap
+                          // handler recover the underlying contact for the
+                          // list sheet.
+                          Builder(
+                            builder: (context) {
+                              final contactMarkers = finiteMarkers(
+                                _buildContactMarkers(contactsWithLocation),
+                              ).toList(growable: false);
+                              if (!_clusterMarkers) {
+                                return MarkerLayer(markers: contactMarkers);
+                              }
+                              return _buildClusterLayer(
+                                context: context,
+                                markers: contactMarkers,
+                                contactsByPubKeyHex: {
+                                  for (final c in contactsWithLocation)
+                                    c.publicKeyHex: c,
+                                },
+                                mapStyle: _mapStyle,
+                              );
+                            },
+                          ),
+                          // Measurement polyline
+                          if (_measureStart != null && _measureEnd != null)
+                            PolylineLayer(
+                              polylines: [
+                                Polyline(
+                                  points: [_measureStart!, _measureEnd!],
+                                  strokeWidth: 2.5,
                                   color: AppTheme.warningYellow,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.black,
-                                    width: 2,
+                                  pattern: const StrokePattern.dotted(
+                                    spacingFactor: 1.5,
                                   ),
                                 ),
-                                child: const Center(
-                                  child: Text(
-                                    'B',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black,
+                              ],
+                            ),
+                          // D42-A: path overlay polyline + hop markers.
+                          // Uses a distinct accent + thicker stroke so it
+                          // does not collide with the measurement polyline's
+                          // warning-yellow dotted style.
+                          if (pathOverlay != null &&
+                              pathOverlay.drawablePoints().length >= 2)
+                            PolylineLayer(
+                              key: const ValueKey(
+                                'meshcore-map-path-overlay-line',
+                              ),
+                              polylines: [
+                                Polyline(
+                                  points: pathOverlay.drawablePoints(),
+                                  strokeWidth: 4,
+                                  color: context.accentColor,
+                                ),
+                              ],
+                            ),
+                          if (pathOverlay != null)
+                            MarkerLayer(
+                              key: const ValueKey(
+                                'meshcore-map-path-overlay-markers',
+                              ),
+                              markers: finiteMarkers(
+                                _buildPathOverlayMarkers(pathOverlay),
+                              ),
+                            ),
+                          // Measurement markers
+                          if (_measureStart != null &&
+                              isFiniteLatLng(_measureStart))
+                            MarkerLayer(
+                              markers: finiteMarkers([
+                                Marker(
+                                  point: _measureStart!,
+                                  width: 24,
+                                  height: 24,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.warningYellow,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.black,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: const Center(
+                                      child: Text(
+                                        'A',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.black,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
+                                if (_measureEnd != null)
+                                  Marker(
+                                    point: _measureEnd!,
+                                    width: 24,
+                                    height: 24,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.warningYellow,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.black,
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: const Center(
+                                        child: Text(
+                                          'B',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ]),
+                            ),
+                        ],
+                      ),
+                      if (!_measureMode)
+                        _buildLegend(contactsWithLocation.length),
+                      // Measurement mode indicator pill
+                      if (_measureMode &&
+                          (_measureStart == null || _measureEnd == null))
+                        Positioned(
+                          top: 16,
+                          left: 16,
+                          right: 68,
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.only(
+                                left: 16,
+                                top: 4,
+                                bottom: 4,
+                                right: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.warningYellow,
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.radius20,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.straighten,
+                                    size: 16,
+                                    color: Colors.black,
+                                  ),
+                                  const SizedBox(width: AppTheme.spacing8),
+                                  Flexible(
+                                    child: Text(
+                                      _measureStart == null
+                                          ? context.l10n.meshcoreTapForPointA
+                                          : context.l10n.meshcoreTapForPointB,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppTheme.spacing8),
+                                  GestureDetector(
+                                    onTap: () => setState(() {
+                                      _measureMode = false;
+                                      _measureStart = null;
+                                      _measureEnd = null;
+                                      _measureContactA = null;
+                                      _measureContactB = null;
+                                    }),
+                                    child: Container(
+                                      width: 28,
+                                      height: 28,
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.close,
+                                        size: 16,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                        ]),
-                      ),
-                  ],
-                ),
-                if (!_measureMode) _buildLegend(contactsWithLocation.length),
-                // Measurement mode indicator pill
-                if (_measureMode &&
-                    (_measureStart == null || _measureEnd == null))
-                  Positioned(
-                    top: 16,
-                    left: 16,
-                    right: 68,
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.only(
-                          left: 16,
-                          top: 4,
-                          bottom: 4,
-                          right: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.warningYellow,
-                          borderRadius: BorderRadius.circular(
-                            AppTheme.radius20,
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.straighten,
-                              size: 16,
-                              color: Colors.black,
-                            ),
-                            const SizedBox(width: AppTheme.spacing8),
-                            Flexible(
-                              child: Text(
-                                _measureStart == null
-                                    ? context.l10n.meshcoreTapForPointA
-                                    : context.l10n.meshcoreTapForPointB,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: AppTheme.spacing8),
-                            GestureDetector(
-                              onTap: () => setState(() {
-                                _measureMode = false;
-                                _measureStart = null;
-                                _measureEnd = null;
-                                _measureContactA = null;
-                                _measureContactB = null;
-                              }),
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.2),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.close,
-                                  size: 16,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ),
-                          ],
+                      // Measurement card
+                      if (_measureMode &&
+                          _measureStart != null &&
+                          _measureEnd != null)
+                        Positioned(
+                          left: 16,
+                          right: 16,
+                          bottom: 16,
+                          child: _MeshCoreMeasurementCard(
+                            start: _measureStart!,
+                            end: _measureEnd!,
+                            contactA: _measureContactA,
+                            contactB: _measureContactB,
+                            onClear: () => setState(() {
+                              _measureStart = null;
+                              _measureEnd = null;
+                              _measureContactA = null;
+                              _measureContactB = null;
+                            }),
+                            onExitMeasureMode: () => setState(() {
+                              _measureMode = false;
+                              _measureStart = null;
+                              _measureEnd = null;
+                              _measureContactA = null;
+                              _measureContactB = null;
+                            }),
+                            onSwap: () => setState(() {
+                              final tmpStart = _measureStart;
+                              final tmpEnd = _measureEnd;
+                              final tmpA = _measureContactA;
+                              final tmpB = _measureContactB;
+                              _measureStart = tmpEnd;
+                              _measureEnd = tmpStart;
+                              _measureContactA = tmpB;
+                              _measureContactB = tmpA;
+                            }),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                // Measurement card
-                if (_measureMode &&
-                    _measureStart != null &&
-                    _measureEnd != null)
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    bottom: 16,
-                    child: _MeshCoreMeasurementCard(
-                      start: _measureStart!,
-                      end: _measureEnd!,
-                      contactA: _measureContactA,
-                      contactB: _measureContactB,
-                      onClear: () => setState(() {
-                        _measureStart = null;
-                        _measureEnd = null;
-                        _measureContactA = null;
-                        _measureContactB = null;
-                      }),
-                      onExitMeasureMode: () => setState(() {
-                        _measureMode = false;
-                        _measureStart = null;
-                        _measureEnd = null;
-                        _measureContactA = null;
-                        _measureContactB = null;
-                      }),
-                      onSwap: () => setState(() {
-                        final tmpStart = _measureStart;
-                        final tmpEnd = _measureEnd;
-                        final tmpA = _measureContactA;
-                        final tmpB = _measureContactB;
-                        _measureStart = tmpEnd;
-                        _measureEnd = tmpStart;
-                        _measureContactA = tmpB;
-                        _measureContactB = tmpA;
-                      }),
-                    ),
-                  ),
-                // Right-side controls overlay: compass, zoom in/out,
-                // fit-all, center-on-me. Mirrors the Meshtastic map's
-                // controls 1:1 via the shared `MapControlsOverlay`
-                // widget in lib/core/widgets/.
-                MapControlsOverlay(
-                  currentZoom: _currentZoom,
-                  mapRotation: _mapRotation,
-                  onZoomIn: () {
-                    final next = (_currentZoom + 1.0).clamp(
-                      2.0,
-                      MapConfig.liveMapMaxZoom,
-                    );
-                    _mapController.safeMove(_mapController.camera.center, next);
-                  },
-                  onZoomOut: () {
-                    final next = (_currentZoom - 1.0).clamp(
-                      2.0,
-                      MapConfig.liveMapMaxZoom,
-                    );
-                    _mapController.safeMove(_mapController.camera.center, next);
-                  },
-                  onFitAll: contactsWithLocation.isEmpty && selfPosition == null
-                      ? null
-                      : () {
-                          final points = <LatLng>[
-                            for (final c in contactsWithLocation)
-                              LatLng(c.latitude!, c.longitude!),
-                            if (selfPosition != null) selfPosition,
-                          ];
-                          if (points.length < 2) {
-                            _mapController.safeMove(points.first, 13.0);
-                            return;
-                          }
-                          try {
-                            _mapController.fitCamera(
-                              CameraFit.bounds(
-                                bounds: LatLngBounds.fromPoints(points),
-                                padding: const EdgeInsets.all(
-                                  AppTheme.spacing48,
-                                ),
-                              ),
-                            );
-                          } catch (_) {
-                            // Degenerate bounds (points coincide); fall
-                            // back to a simple move on the first point.
-                            _mapController.safeMove(points.first, 13.0);
-                          }
+                      // Right-side controls overlay: compass, zoom in/out,
+                      // fit-all, center-on-me. Mirrors the Meshtastic map's
+                      // controls 1:1 via the shared `MapControlsOverlay`
+                      // widget in lib/core/widgets/.
+                      MapControlsOverlay(
+                        currentZoom: _currentZoom,
+                        mapRotation: _mapRotation,
+                        onZoomIn: () {
+                          final next = (_currentZoom + 1.0).clamp(
+                            2.0,
+                            MapConfig.liveMapMaxZoom,
+                          );
+                          _mapController.safeMove(
+                            _mapController.camera.center,
+                            next,
+                          );
                         },
-                  onCenterOnMe: selfPosition == null
-                      ? null
-                      : () => _mapController.safeMove(selfPosition, 15.0),
-                  hasMyLocation: selfPosition != null,
-                  onResetNorth: () {
-                    _mapController.rotate(0);
-                  },
-                ),
-                // Side panel listing contacts with locations. Mirrors
-                // the Meshtastic map's `_NodeListPanel` slide-in shape
-                // exactly: 300pt wide drawer that animates in from the
-                // left edge. Tapping a contact centers the map and
-                // opens the existing info sheet.
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                  left: _showContactList ? 0 : -300,
-                  top: 0,
-                  bottom: 0,
-                  width: 300,
-                  child: MeshCoreContactListPanel(
-                    contacts: contactsWithLocation,
-                    selectedContact: _selectedContact,
-                    selfPosition: selfPosition,
-                    onContactSelected: (c) {
-                      setState(() {
-                        _selectedContact = c;
-                        _showContactList = false;
-                      });
-                      _mapController.safeMove(
-                        LatLng(c.latitude!, c.longitude!),
-                        15.0,
-                      );
-                      _showContactInfo(c);
-                    },
-                    onClose: () => setState(() => _showContactList = false),
-                    searchController: _searchController,
-                    searchQuery: _searchQuery,
-                    onSearchChanged: (q) => setState(() => _searchQuery = q),
+                        onZoomOut: () {
+                          final next = (_currentZoom - 1.0).clamp(
+                            2.0,
+                            MapConfig.liveMapMaxZoom,
+                          );
+                          _mapController.safeMove(
+                            _mapController.camera.center,
+                            next,
+                          );
+                        },
+                        onFitAll:
+                            contactsWithLocation.isEmpty && selfPosition == null
+                            ? null
+                            : () {
+                                final points = <LatLng>[
+                                  for (final c in contactsWithLocation)
+                                    LatLng(c.latitude!, c.longitude!),
+                                  if (selfPosition != null) selfPosition,
+                                ];
+                                if (points.length < 2) {
+                                  _mapController.safeMove(points.first, 13.0);
+                                  return;
+                                }
+                                try {
+                                  _mapController.fitCamera(
+                                    CameraFit.bounds(
+                                      bounds: LatLngBounds.fromPoints(points),
+                                      padding: const EdgeInsets.all(
+                                        AppTheme.spacing48,
+                                      ),
+                                    ),
+                                  );
+                                } catch (_) {
+                                  // Degenerate bounds (points coincide); fall
+                                  // back to a simple move on the first point.
+                                  _mapController.safeMove(points.first, 13.0);
+                                }
+                              },
+                        onCenterOnMe: selfPosition == null
+                            ? null
+                            : () => _mapController.safeMove(selfPosition, 15.0),
+                        hasMyLocation: selfPosition != null,
+                        onResetNorth: () {
+                          _mapController.rotate(0);
+                        },
+                      ),
+                      // Phones: side panel listing contacts with locations,
+                      // the Meshtastic map's `_NodeListPanel` slide-in shape: a
+                      // 300pt drawer that animates in from the left edge and
+                      // closes on a pick.
+                      if (!docked)
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeOutCubic,
+                          left: _showContactList ? 0 : -300,
+                          top: 0,
+                          bottom: 0,
+                          width: 300,
+                          child: contactList(closeOnPick: true),
+                        ),
+                    ],
                   ),
                 ),
               ],

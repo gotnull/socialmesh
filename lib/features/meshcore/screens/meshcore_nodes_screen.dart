@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/layout/adaptive_layout_scope.dart';
 import '../../../core/logging.dart';
 import '../../../core/routing/conversation_routes.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
@@ -34,6 +35,7 @@ import '../../../providers/meshcore_contact_block_provider.dart';
 import '../../../providers/meshcore_providers.dart';
 import '../../../utils/snackbar.dart';
 import '../../navigation/meshcore_shell.dart';
+import '../meshcore_messages_pane.dart';
 import '../widgets/meshcore_contact_card.dart';
 import 'meshcore_chat_screen.dart';
 import 'meshcore_contact_detail_screen.dart';
@@ -405,10 +407,35 @@ class _MeshCoreNodesScreenState extends ConsumerState<MeshCoreNodesScreen>
     );
   }
 
+  bool _besideDetailPane(BuildContext context) =>
+      AdaptiveLayoutScope.maybeOf(context)?.panes == 2;
+
+  // Beside a detail pane, shows the node's chat there instead of opening it
+  // full screen.
+  void _openChat(MeshCoreContact contact) {
+    if (_besideDetailPane(context)) {
+      ref
+          .read(meshCoreNodesPaneSelectionProvider.notifier)
+          .select(MeshCoreMessagesPaneSelection.contact(contact.publicKeyHex));
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => MeshCoreChatScreen.contact(contact: contact),
+        settings: RouteSettings(
+          name: meshCoreContactRouteName(contact.publicKeyHex),
+        ),
+      ),
+    );
+  }
+
   List<Widget> _buildContactsList(
     List<MeshCoreContact> contacts,
     bool isLoading,
   ) {
+    final picked = _besideDetailPane(context)
+        ? ref.watch(meshCoreNodesPaneSelectionProvider)
+        : null;
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing16),
@@ -417,15 +444,8 @@ class _MeshCoreNodesScreenState extends ConsumerState<MeshCoreNodesScreen>
             final contact = contacts[index];
             return MeshCoreContactCard(
               contact: contact,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) =>
-                      MeshCoreChatScreen.contact(contact: contact),
-                  settings: RouteSettings(
-                    name: meshCoreContactRouteName(contact.publicKeyHex),
-                  ),
-                ),
-              ),
+              isPicked: picked?.publicKeyHex == contact.publicKeyHex,
+              onTap: () => _openChat(contact),
               onLongPress: () => _showContactOptions(contact),
             );
           }, childCount: contacts.length),
@@ -562,17 +582,7 @@ class _MeshCoreNodesScreenState extends ConsumerState<MeshCoreNodesScreen>
           icon: Icons.chat_rounded,
           iconColor: AccentColors.cyan,
           label: context.l10n.meshcoreSendMessage,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) =>
-                    MeshCoreChatScreen.contact(contact: contact),
-                settings: RouteSettings(
-                  name: meshCoreContactRouteName(contact.publicKeyHex),
-                ),
-              ),
-            );
-          },
+          onTap: () => _openChat(contact),
         ),
         BottomSheetAction(
           icon: Icons.info_outline_rounded,

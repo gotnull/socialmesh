@@ -157,8 +157,8 @@
           });
 
           animate();
-          if (window.flutter_inappwebview) {
-            window.flutter_inappwebview.callHandler("onTerrainReady");
+          if (window.TerrainBridge) {
+            window.TerrainBridge.postMessage("ready");
           }
         }
 

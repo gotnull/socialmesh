@@ -31,9 +31,12 @@ import '../../../providers/accessibility_providers.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/logging.dart';
+import '../../../core/routing/notification_routes.dart';
+import '../../../utils/snackbar.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/app_bar_overflow_menu.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/info_table.dart';
 
@@ -53,6 +56,7 @@ import '../../../services/protocol/sip/mrrp_types.dart';
 import '../models/nodedex_entry.dart';
 import '../models/sigil_evolution.dart';
 import '../node_constellation/node_constellation_screen.dart';
+import '../providers/node_groups_provider.dart';
 import '../providers/nodedex_providers.dart';
 import '../services/patina_score.dart';
 
@@ -84,11 +88,26 @@ import '../widgets/trust_indicator.dart';
 /// Shows the complete profile of a discovered node including its
 /// procedural identity, inferred trait, encounter history, and
 /// user-assigned metadata.
+/// The full-screen route for [nodeNum]'s NodeDex page, tagged so the detail
+/// pane beside the NodeDex list never shows the same node underneath.
+Route<void> nodeDexDetailRoute(int nodeNum) => MaterialPageRoute<void>(
+  settings: RouteSettings(name: nodeDexDetailRouteName(nodeNum)),
+  builder: (_) => NodeDexDetailScreen(nodeNum: nodeNum),
+);
+
 class NodeDexDetailScreen extends ConsumerStatefulWidget {
   /// The node number to display.
   final int nodeNum;
 
-  const NodeDexDetailScreen({super.key, required this.nodeNum});
+  /// True when shown in the detail pane beside the NodeDex list rather than
+  /// as its own route: no back button, which would close NodeDex itself.
+  final bool inPane;
+
+  const NodeDexDetailScreen({
+    super.key,
+    required this.nodeNum,
+    this.inPane = false,
+  });
 
   @override
   ConsumerState<NodeDexDetailScreen> createState() =>
@@ -114,6 +133,38 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
   void dispose() {
     AppLogging.nodeDex('Detail screen disposed for node ${widget.nodeNum}');
     super.dispose();
+  }
+
+  Future<void> _forgetNode(String displayName) async {
+    final l10n = context.l10n;
+    final notifier = ref.read(nodeDexProvider.notifier);
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
+      context: context,
+      title: l10n.nodedexForgetTitle(displayName),
+      intro: l10n.nodedexForgetIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [
+        l10n.nodedexForgetDeletesHistory,
+        l10n.nodedexForgetDeletesPresence,
+        l10n.nodedexForgetDeletesYours,
+      ],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [l10n.nodedexForgetKeeps],
+      confirmLabel: l10n.nodedexForgetConfirm,
+      cancelLabel: l10n.commonCancel,
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await notifier.forgetNode(widget.nodeNum);
+      ref.invalidate(nodeGroupsProvider);
+      if (!mounted) return;
+      showSuccessSnackBar(context, l10n.nodedexForgetDone);
+      safeNavigatorPop();
+    } catch (e) {
+      AppLogging.nodeDex('Forget node ${widget.nodeNum} failed: $e');
+      if (!mounted) return;
+      showErrorSnackBar(context, l10n.nodedexForgetFailed);
+    }
   }
 
   @override
@@ -146,6 +197,7 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
     if (entry == null) {
       return GlassScaffold.body(
         title: context.l10n.nodedexTitle,
+        automaticallyImplyLeading: !widget.inPane,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -190,6 +242,7 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
         stepKeys: const {},
         child: GlassScaffold(
           title: displayName,
+          automaticallyImplyLeading: !widget.inPane,
           actions: [
             // Per-node Constellation view is gated behind a feature
             // flag while the UX is iterating; default-off hides the
@@ -239,6 +292,26 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
             ),
 
             IcoHelpAppBarButton(topicId: 'nodedex_detail'),
+            if (!isSelf)
+              AppBarOverflowMenu<String>(
+                onSelected: (value) {
+                  if (value == 'forget') _forgetNode(displayName);
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'forget',
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.delete_outline,
+                        color: AppTheme.errorRed,
+                      ),
+                      title: Text(context.l10n.nodedexForgetNodeMenu),
+                      contentPadding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ],
+              ),
           ],
           slivers: [
             // Sigil hero section with identity overlay
@@ -742,12 +815,7 @@ class _NodeDexDetailScreenState extends ConsumerState<NodeDexDetailScreen>
                   onTap: () {
                     HapticFeedback.selectionClick();
                     navigator.pop();
-                    navigator.push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            NodeDexDetailScreen(nodeNum: coSeen.otherNodeNum),
-                      ),
-                    );
+                    navigator.push(nodeDexDetailRoute(coSeen.otherNodeNum));
                   },
                   borderRadius: BorderRadius.circular(AppTheme.radius10),
                   child: Padding(
@@ -3106,12 +3174,7 @@ class _CoSeenNodesBodyState extends ConsumerState<_CoSeenNodesBody> {
                       toNodeNum: coSeen.otherNodeNum,
                       relationship: relationship,
                       onOpenNodeDetail: (nodeNum) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                NodeDexDetailScreen(nodeNum: nodeNum),
-                          ),
-                        );
+                        Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
                       },
                     );
                   },

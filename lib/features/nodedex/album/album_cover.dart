@@ -38,6 +38,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/whole_word_text.dart';
 import '../../../utils/text_sanitizer.dart';
 import '../models/nodedex_entry.dart';
 import '../widgets/sigil_card.dart';
@@ -605,8 +606,9 @@ class _StatCell extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppTheme.spacing2),
-        Text(
+        WholeWordText(
           label,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: AlbumConstants.coverStatLabelSize,
             fontWeight: FontWeight.w600,

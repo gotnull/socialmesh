@@ -207,4 +207,115 @@ void main() {
       },
     );
   });
+
+  group('reopenAfterSettingAsideIfUnusable', () {
+    // Bytes SQLite rejects as "file is not a database".
+    final damaged = List<int>.generate(8192, (i) => (i * 31 + 17) % 256);
+
+    Future<Database> openStore(String path) => databaseFactory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, _) => db.execute('CREATE TABLE t (id INTEGER)'),
+        // A failed open would otherwise stay cached against the path.
+        singleInstance: false,
+      ),
+    );
+
+    Future<Object> openError(String path) async {
+      try {
+        final db = await openStore(path);
+        await db.close();
+      } catch (e) {
+        return e;
+      }
+      fail('open of $path did not fail');
+    }
+
+    List<String> asideFiles() => tmpDir
+        .listSync()
+        .map((e) => e.path.split('/').last)
+        .where((name) => name.contains('.unreadable-'))
+        .toList();
+
+    test(
+      'a file SQLite reports as not a database counts as unusable',
+      () async {
+        final dbPath = '${tmpDir.path}/automations.db';
+        await File(dbPath).writeAsBytes(damaged);
+
+        expect(isUnusableDatabaseFileError(await openError(dbPath)), isTrue);
+      },
+    );
+
+    test('a file that cannot be opened at all does not count', () async {
+      final dbPath = '${tmpDir.path}/automations.db';
+      final seed = await openStore(dbPath);
+      await seed.insert('t', {'id': 1});
+      await seed.close();
+      // Stand-in for a file the platform withholds until first unlock.
+      await Process.run('chmod', ['000', dbPath]);
+      addTearDown(() => Process.run('chmod', ['644', dbPath]));
+
+      final error = await openError(dbPath);
+
+      expect(error, isA<DatabaseException>());
+      expect(isUnusableDatabaseFileError(error), isFalse);
+      expect(isUnusableDatabaseFileError(StateError('open_failed')), isFalse);
+    });
+
+    test('a damaged file is kept aside and a fresh database opens', () async {
+      final dbPath = '${tmpDir.path}/automations.db';
+      await File(dbPath).writeAsBytes(damaged);
+      var setAside = false;
+
+      final db = await reopenAfterSettingAsideIfUnusable(
+        path: dbPath,
+        open: () => openStore(dbPath),
+        error: await openError(dbPath),
+        stackTrace: StackTrace.current,
+        onSetAside: () => setAside = true,
+      );
+      final rows = await db.query('t');
+      await db.close();
+
+      expect(rows, isEmpty);
+      final aside = asideFiles();
+      expect(aside, hasLength(1));
+      expect(
+        await File('${tmpDir.path}/${aside.single}').readAsBytes(),
+        damaged,
+      );
+      expect(setAside, isTrue);
+    });
+
+    test('any other failure is rethrown and the file keeps its rows', () async {
+      final dbPath = '${tmpDir.path}/automations.db';
+      final seed = await openStore(dbPath);
+      await seed.insert('t', {'id': 1});
+      await seed.close();
+      await Process.run('chmod', ['000', dbPath]);
+      final error = await openError(dbPath);
+      var setAside = false;
+
+      await expectLater(
+        reopenAfterSettingAsideIfUnusable(
+          path: dbPath,
+          open: () => openStore(dbPath),
+          error: error,
+          stackTrace: StackTrace.current,
+          onSetAside: () => setAside = true,
+        ),
+        throwsA(same(error)),
+      );
+      await Process.run('chmod', ['644', dbPath]);
+
+      final db = await openStore(dbPath);
+      final rows = await db.query('t');
+      await db.close();
+      expect(rows, hasLength(1));
+      expect(asideFiles(), isEmpty);
+      expect(setAside, isFalse);
+    });
+  });
 }

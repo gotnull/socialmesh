@@ -68,6 +68,10 @@ class AlbumConstants {
   /// Border radius for card slots.
   static const double slotBorderRadius = 10.0;
 
+  /// Width of the ring around the card whose page is shown beside the
+  /// album. Drawn in the grid gap, so it stays under half of [gridSpacingH].
+  static const double pickedRingWidth = 3.0;
+
   /// Border width for empty (mystery) slots.
   static const double emptySlotBorderWidth = 1.0;
 

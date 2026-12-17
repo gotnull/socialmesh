@@ -151,8 +151,9 @@ class _FixedConversationTimelineController
 
   @override
   Future<ConversationRestoreTarget> resolveInitialRestoreTarget(
-    ConversationTimelineQuery query,
-  ) async => const ConversationRestoreTarget.latest();
+    ConversationTimelineQuery query, {
+    ConversationReadPosition? preferredPosition,
+  }) async => const ConversationRestoreTarget.latest();
 }
 
 class _InMemoryMessageDatabase extends MessageDatabase {

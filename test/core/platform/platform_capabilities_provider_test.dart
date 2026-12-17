@@ -21,6 +21,7 @@ void main() {
         supportsSecureStorage: true,
         supportsLocalDatabase: true,
         supportsWebBridge: false,
+        supportsBackupExclusion: false,
       );
 
       final container = ProviderContainer(
@@ -45,6 +46,7 @@ void main() {
         supportsSecureStorage: false,
         supportsLocalDatabase: false,
         supportsWebBridge: false,
+        supportsBackupExclusion: false,
       );
 
       final container = ProviderContainer(

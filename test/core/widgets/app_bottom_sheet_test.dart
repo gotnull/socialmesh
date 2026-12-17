@@ -175,4 +175,67 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('AppBottomSheet.showDeletionConfirm', () {
+    Future<BuildContext> host(WidgetTester tester) async {
+      late BuildContext rootContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) {
+                rootContext = context;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+      return rootContext;
+    }
+
+    testWidgets('lists what is deleted and kept, and confirms', (tester) async {
+      final context = await host(tester);
+      final future = AppBottomSheet.showDeletionConfirm(
+        context: context,
+        title: 'Clear',
+        intro: 'Intro',
+        deletesTitle: 'DELETES',
+        deletes: const ['Messages', 'Nodes'],
+        keepsTitle: 'KEEPS',
+        keeps: const ['Account'],
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+      );
+      await tester.pumpAndSettle();
+
+      for (final text in ['Clear', 'Intro', 'DELETES', 'Messages', 'Nodes']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.text('KEEPS'), findsOneWidget);
+      expect(find.text('Account'), findsOneWidget);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(await future, isTrue);
+    });
+
+    testWidgets('cancel resolves false', (tester) async {
+      final context = await host(tester);
+      final future = AppBottomSheet.showDeletionConfirm(
+        context: context,
+        title: 'Clear',
+        deletesTitle: 'DELETES',
+        deletes: const ['Messages'],
+        confirmLabel: 'Delete',
+        cancelLabel: 'Cancel',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('KEEPS'), findsNothing);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(await future, isFalse);
+    });
+  });
 }

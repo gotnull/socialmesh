@@ -425,7 +425,8 @@ void main() {
       final flat = source.replaceAll(RegExp(r'\s+'), ' ');
       expect(
         flat.contains(
-          'if (ref.watch(bottomNavEditModeProvider)) const Positioned( '
+          'if (!useRail && ref.watch(bottomNavEditModeProvider)) '
+          'const Positioned( '
           'left: 0, right: 0, bottom: 0, child: _BottomNavEditBanner()',
         ),
         true,

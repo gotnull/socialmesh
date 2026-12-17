@@ -41,3 +41,17 @@ String meshCoreRegionPresetLabel(
     _ => preset.label,
   };
 }
+
+/// A bandwidth in kHz without a trailing `.0`: `62.5`, `250`.
+String meshCoreBandwidthLabel(double khz) {
+  if (khz == khz.roundToDouble()) return khz.toStringAsFixed(0);
+  return khz.toString();
+}
+
+/// The frequency, bandwidth, spreading factor and coding rate of [preset]
+/// on one line.
+String meshCoreRegionPresetSummary(MeshCoreRegionPreset preset) {
+  return '${preset.frequencyMHz.toStringAsFixed(3)} MHz · '
+      '${meshCoreBandwidthLabel(preset.bandwidthKhz)} kHz · '
+      'SF${preset.spreadingFactor} · 4/${preset.codingRate}';
+}

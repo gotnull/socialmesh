@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
 // The Android background reconnect manager never gives up on the saved radio
-// while the user has not disconnected: after its opening schedule it keeps
-// trying at a steady interval.
+// while the user has not disconnected and auto-reconnect is on: after its
+// opening schedule it keeps trying at a steady interval.
 
 import 'dart:async';
 
@@ -41,12 +41,14 @@ void main() {
     late BackgroundReconnectManager manager;
     late int calls;
     late bool userDisconnected;
+    late bool autoReconnect;
 
     setUp(() {
       states = StreamController<DeviceConnectionState>.broadcast(sync: true);
       manager = BackgroundReconnectManager();
       calls = 0;
       userDisconnected = false;
+      autoReconnect = true;
     });
 
     tearDown(() {
@@ -59,6 +61,7 @@ void main() {
         transportStateStream: states.stream,
         reconnect: reconnect,
         isUserDisconnected: () => userDisconnected,
+        isAutoReconnectEnabled: () => autoReconnect,
         deviceName: 'Meshtastic b702',
       );
     }
@@ -98,6 +101,37 @@ void main() {
         userDisconnected = true;
         async.elapse(BackgroundReconnectManager.steadyRetryDelay * 5);
         expect(calls, 2);
+      });
+    });
+
+    test('never starts a cycle while auto-reconnect is off', () {
+      fakeAsync((async) {
+        autoReconnect = false;
+        observe(() async {
+          calls++;
+          return false;
+        });
+        states.add(DeviceConnectionState.disconnected);
+        async.elapse(BackgroundReconnectManager.steadyRetryDelay * 5);
+        expect(calls, 0);
+        expect(manager.isActive, isFalse);
+      });
+    });
+
+    test('stops when auto-reconnect is turned off mid-cycle', () {
+      fakeAsync((async) {
+        observe(() async {
+          calls++;
+          return false;
+        });
+        states.add(DeviceConnectionState.disconnected);
+        async.elapse(const Duration(seconds: 20));
+        expect(calls, 2);
+
+        autoReconnect = false;
+        async.elapse(BackgroundReconnectManager.steadyRetryDelay * 5);
+        expect(calls, 2);
+        expect(manager.isActive, isFalse);
       });
     });
 

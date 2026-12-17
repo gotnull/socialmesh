@@ -27,11 +27,17 @@ import 'dart:math' as math;
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/constants.dart';
+import '../../../core/platform/backup_exclusion.dart';
+import '../../../core/platform/platform_capabilities_provider.dart';
+import '../../../core/radio_scope.dart';
 import '../../../core/logging.dart';
 import '../../../models/mesh_models.dart';
 import '../../../utils/text_sanitizer.dart';
 import '../../../models/presence_confidence.dart';
+import '../../../providers/app_lifecycle_provider.dart';
 import '../../../providers/app_providers.dart';
 import '../../../providers/cloud_sync_entitlement_providers.dart';
 import '../models/import_preview.dart';
@@ -40,8 +46,10 @@ import '../models/nodedex_entry.dart';
 import '../models/observation_source.dart';
 
 import '../services/nodedex_database.dart';
+import '../services/nodedex_history_limits.dart';
 import '../services/nodedex_sqlite_store.dart';
 import '../services/nodedex_sync_service.dart';
+import 'nodedex_record_positions_provider.dart';
 import '../services/node_summary_engine.dart';
 import '../services/patina_score.dart';
 import '../services/progressive_disclosure.dart';
@@ -136,6 +144,21 @@ final nodeDexStoreProvider = FutureProvider<NodeDexSqliteStore>((ref) async {
   await store.init();
   // Auto-prune excess entries (>10,000) on startup
   await store.pruneExcessEntries();
+  final limits = NodeDexHistoryLimits(await SharedPreferences.getInstance());
+  await store.applyRetentionLimits(protectBefore: await limits.protectBefore());
+  // Upload rows left queued from builds that still uploaded are never sent.
+  if (!AppFeatureFlags.isNodeDexCloudUploadEnabled) {
+    await store.purgeQueuedUploads();
+  }
+  // NodeDex stays out of device backups; its data moves to a new phone
+  // through the password-protected export. File operations can clear the
+  // mark, so it is applied again whenever the app goes to the background.
+  if (ref.read(platformCapabilitiesProvider).supportsBackupExclusion) {
+    unawaited(_excludeNodeDexFromBackup());
+    ref.listen<bool>(appLifecycleProvider, (_, foreground) {
+      if (!foreground) unawaited(_excludeNodeDexFromBackup());
+    });
+  }
 
   ref.onDispose(() {
     store.flush();
@@ -143,6 +166,13 @@ final nodeDexStoreProvider = FutureProvider<NodeDexSqliteStore>((ref) async {
 
   return store;
 });
+
+Future<void> _excludeNodeDexFromBackup() async {
+  final paths = await RadioScope.instance.databaseFilesInAllScopes(
+    NodeDexDatabase.fileName,
+  );
+  await const BackupExclusion().exclude(paths);
+}
 
 /// Provides the NodeDex Cloud Sync service.
 ///
@@ -152,7 +182,10 @@ final nodeDexSyncServiceProvider = Provider<NodeDexSyncService?>((ref) {
   final store = storeAsync.asData?.value;
   if (store == null) return null;
 
-  final syncService = NodeDexSyncService(store);
+  final syncService = NodeDexSyncService(
+    store,
+    uploadsEnabled: AppFeatureFlags.isNodeDexCloudUploadEnabled,
+  );
 
   // Watch cloud sync entitlement to enable/disable.
   final canWrite = ref.watch(canCloudSyncWriteProvider);
@@ -308,6 +341,10 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
       );
       _reloadFromStore();
     };
+
+    // Start loading the position-recording choice; until it loads, positions
+    // are not recorded.
+    ref.read(nodeDexRecordPositionsProvider);
 
     // Listen to node changes for automatic discovery tracking.
     ref.listen<Map<int, MeshNode>>(nodesProvider, (previous, next) {
@@ -480,6 +517,10 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
     // encounter time, distinct from the remote node's own broadcast
     // region (seenRegions).
     final localNode = myNodeNum != null ? current[myNodeNum] : null;
+    // Positions, seen areas and observed-from areas are recorded only when
+    // the user has turned position recording on.
+    final recordPositions =
+        ref.read(nodeDexRecordPositionsProvider).asData?.value ?? false;
     final updated = Map<int, NodeDexEntry>.from(state);
     var changed = false;
 
@@ -511,6 +552,17 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
 
       var existing = updated[nodeNum];
       final now = clock.now();
+
+      // A node removed by Clear NodeDex or Forget is added again only once
+      // the radio hears it after that; the radio's stored node list must not
+      // bring it straight back.
+      if (existing == null && !isOwnNode) {
+        final cutoff = _store?.reAddCutoff(nodeNum);
+        if (cutoff != null && !(node.lastHeard?.isAfter(cutoff) ?? false)) {
+          continue;
+        }
+      }
+
       final source = _classifyIngestSource(node, now, isInitSeed: seedOnly);
 
       // Identity tracking: detect when a node's User.public_key has rotated
@@ -592,8 +644,14 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
           distance: isOwnNode ? null : node.distance,
           snr: isOwnNode ? null : node.snr,
           rssi: isOwnNode ? null : node.rssi,
-          latitude: node.hasPosition ? node.latitude : null,
-          longitude: node.hasPosition ? node.longitude : null,
+          // A position from the radio's stored node list or MQTT may be hours
+          // or days old, so only a live sighting records one.
+          latitude: recordPositions && isLive && node.hasPosition
+              ? node.latitude
+              : null,
+          longitude: recordPositions && isLive && node.hasPosition
+              ? node.longitude
+              : null,
           observedOnPreset: currentPreset,
           frequencyOffset: currentFreqOffset,
           observationSource: observationSource,
@@ -608,13 +666,13 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
         // Add region only when this is a live sighting; a discovered-
         // from-sync node should not anchor a region pin at a location
         // the user wasn't actually at.
-        final withRegion = isLive
+        final withRegion = isLive && recordPositions
             ? _addRegionFromNode(newEntry, node, timestamp: discoveryTimestamp)
             : newEntry;
         // Also capture the local radio's region (where *we* were when the
         // remote was first heard). Gated on isLive for the same reason as
         // above: a sync-replay discovery should not stamp our current cell.
-        final withObservedFrom = isLive
+        final withObservedFrom = isLive && recordPositions
             ? _addObservedFromRegionFromLocal(
                 withRegion,
                 localNode,
@@ -675,7 +733,9 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
         updatedEntry = _updateDeviceInfo(updatedEntry, node);
 
         // Update region data (own device can change location).
-        final withRegion = _addRegionFromNode(updatedEntry, node);
+        final withRegion = recordPositions
+            ? _addRegionFromNode(updatedEntry, node)
+            : updatedEntry;
         if (withRegion != existing) {
           updated[nodeNum] = withRegion;
           changed = true;
@@ -725,8 +785,12 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
             distance: node.distance,
             snr: node.snr,
             rssi: node.rssi,
-            latitude: node.hasPosition ? node.latitude : null,
-            longitude: node.hasPosition ? node.longitude : null,
+            latitude: recordPositions && node.hasPosition
+                ? node.latitude
+                : null,
+            longitude: recordPositions && node.hasPosition
+                ? node.longitude
+                : null,
             observedOnPreset: currentPreset,
             frequencyOffset: currentFreqOffset,
             observationSource: observationSource,
@@ -748,21 +812,23 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
           // Cache device info from live node data.
           updatedEntry = _updateDeviceInfo(updatedEntry, node);
 
-          // Update region data.
-          updatedEntry = _addRegionFromNode(
-            updatedEntry,
-            node,
-            timestamp: encounterTimestamp,
-          );
+          if (recordPositions) {
+            // Update region data.
+            updatedEntry = _addRegionFromNode(
+              updatedEntry,
+              node,
+              timestamp: encounterTimestamp,
+            );
 
-          // Stamp the local radio's region too (where we were when the
-          // remote was heard). Distinct from the seenRegions list above,
-          // which records where the remote was broadcasting from.
-          updatedEntry = _addObservedFromRegionFromLocal(
-            updatedEntry,
-            localNode,
-            timestamp: encounterTimestamp,
-          );
+            // Stamp the local radio's region too (where we were when the
+            // remote was heard). Distinct from the seenRegions list above,
+            // which records where the remote was broadcasting from.
+            updatedEntry = _addObservedFromRegionFromLocal(
+              updatedEntry,
+              localNode,
+              timestamp: encounterTimestamp,
+            );
+          }
 
           updated[nodeNum] = updatedEntry;
           _lastEncounterTime[nodeNum] = now;
@@ -1177,6 +1243,45 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
     state = newState;
     _lastKnownState = newState;
     _store?.saveEntry(updatedEntry);
+  }
+
+  /// Apply the retention limits to all history, including history recorded
+  /// before they took effect. Irreversible; called only after the user
+  /// confirms. Pending saves are flushed first and the state reloaded after,
+  /// so the in-memory entries never write the old history back. A node saved
+  /// in the moment between the two keeps its older positions until the
+  /// limits run again at the next launch.
+  Future<void> applyHistoryLimitsToAll() async {
+    final store = _store;
+    if (store == null) return;
+    await store.flush();
+    await store.applyRetentionLimits();
+    await _reloadFromStore();
+  }
+
+  /// Delete everything NodeDex recorded about [nodeNum]. Irreversible; called
+  /// only after the user confirms. The node is added again only if the radio
+  /// hears it after this.
+  Future<void> forgetNode(int nodeNum) async {
+    final store = _store;
+    if (store == null) return;
+    _sessionSeenNodes.remove(nodeNum);
+    _lastEncounterTime.remove(nodeNum);
+    await store.flush();
+    await store.forgetNode(nodeNum);
+    await _reloadFromStore();
+    AppLogging.nodeDex('Forgot node $nodeNum');
+  }
+
+  /// Delete every saved position and area for the radio in use. Irreversible;
+  /// called only after the user confirms.
+  Future<void> clearLocationHistory() async {
+    final store = _store;
+    if (store == null) return;
+    await store.flush();
+    await store.clearLocationHistory();
+    await _reloadFromStore();
+    AppLogging.nodeDex('Location history cleared');
   }
 
   // ---------------------------------------------------------------------------

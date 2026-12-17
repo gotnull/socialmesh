@@ -11,6 +11,7 @@ import '../../utils/time_format.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/chart_legend_header.dart';
@@ -27,6 +28,7 @@ import '../../providers/telemetry_providers.dart';
 import '../../providers/app_providers.dart';
 import '../map/map_screen.dart';
 import 'metric_chart_tooltip.dart';
+import 'metric_line_chart.dart';
 
 // =============================================================================
 // Filter enum
@@ -200,7 +202,7 @@ class _EnvironmentMetricsLogScreenState
     ];
   }
 
-  String _legendLabelFor(BuildContext context, _MetricFilter filter) {
+  static String _legendLabelFor(BuildContext context, _MetricFilter filter) {
     final l10n = context.l10n;
     return switch (filter) {
       _MetricFilter.all => '',
@@ -329,6 +331,9 @@ class _EnvironmentMetricsLogScreenState
             final filtered = _applySearch(_applyMetricFilter(dateLogs), nodes)
               ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
+            // Large windows show every metric on its own chart.
+            final chartGrid = windowLayout(context)?.panes == 2;
+
             return [
               // Top padding below the glass app bar
               const SliverToBoxAdapter(
@@ -409,11 +414,10 @@ class _EnvironmentMetricsLogScreenState
                   pinned: true,
                   delegate: ChartLegendHeaderDelegate.measure(
                     context: context,
-                    entries: _legendEntriesFor(
-                      context,
-                      _activeFilter,
-                      filtered,
-                    ),
+                    // Charts side by side are named one by one.
+                    entries: chartGrid && _activeFilter == _MetricFilter.all
+                        ? const []
+                        : _legendEntriesFor(context, _activeFilter, filtered),
                     trailingText: context.l10n.telemetryReadingsCount(
                       filtered.length,
                     ),
@@ -428,6 +432,7 @@ class _EnvironmentMetricsLogScreenState
                     logs: filtered,
                     activeFilter: _activeFilter,
                     units: units,
+                    grid: chartGrid,
                   ),
                 ),
 
@@ -730,10 +735,14 @@ class _EnvironmentMetricsChart extends StatelessWidget {
   final _MetricFilter activeFilter;
   final MeasurementUnits units;
 
+  /// Each metric on its own chart, side by side, instead of the overlay.
+  final bool grid;
+
   const _EnvironmentMetricsChart({
     required this.logs,
     required this.activeFilter,
     required this.units,
+    required this.grid,
   });
 
   @override
@@ -745,6 +754,7 @@ class _EnvironmentMetricsChart extends StatelessWidget {
     if (activeFilter != _MetricFilter.all) {
       return _buildSingleMetricChart(context, sorted, activeFilter);
     }
+    if (grid) return _buildChartGrid(context, sorted);
 
     // Overlay mode ("All" filter): temperature (left °C axis) +
     // humidity (right % axis), both normalised into a shared 0–100 range.
@@ -793,8 +803,8 @@ class _EnvironmentMetricsChart extends StatelessWidget {
         .toList();
 
     final lineBars = <LineChartBarData>[
-      if (hasTemp) _line(normTempSpots, AppTheme.errorRed, true),
-      if (hasHumidity) _line(humiditySpots, AccentColors.cyan, false),
+      if (hasTemp) metricLineBar(normTempSpots, AppTheme.errorRed, true),
+      if (hasHumidity) metricLineBar(humiditySpots, AccentColors.cyan, false),
     ];
 
     if (lineBars.isEmpty) return const SizedBox.shrink();
@@ -914,114 +924,59 @@ class _EnvironmentMetricsChart extends StatelessWidget {
     );
   }
 
+  // One metric's readings, oldest first; null when it has fewer than two.
+  MetricSeries? _seriesFor(
+    BuildContext context,
+    List<EnvironmentMetricsLog> sorted,
+    _MetricFilter filter,
+  ) {
+    final spots = <FlSpot>[
+      for (final log in sorted)
+        if (_valueOf(filter, log) case final v?)
+          FlSpot(TimeSeriesAxis.xOf(log.timestamp), v),
+    ];
+    if (spots.length < 2) return null;
+    return MetricSeries(
+      label: _EnvironmentMetricsLogScreenState._legendLabelFor(context, filter),
+      color: _chartColorForFilter(filter),
+      spots: spots,
+      formatAxis: (v) => _formatAxisValue(filter, v, units),
+      formatTooltip: (v) => _formatTooltipValue(filter, v, units),
+    );
+  }
+
   Widget _buildSingleMetricChart(
     BuildContext context,
     List<EnvironmentMetricsLog> sorted,
     _MetricFilter filter,
   ) {
-    final spots = <FlSpot>[];
-    double yMin = double.infinity;
-    double yMax = double.negativeInfinity;
-    // x = actual sample time (epoch ms), so gaps between readings render
-    // proportionally instead of every reading getting an equal slot.
-    for (final log in sorted) {
-      final v = _valueOf(filter, log);
-      if (v == null) continue;
-      spots.add(FlSpot(TimeSeriesAxis.xOf(log.timestamp), v));
-      yMin = math.min(yMin, v);
-      yMax = math.max(yMax, v);
-    }
-
-    if (spots.length < 2) return const SizedBox.shrink();
-
+    final series = _seriesFor(context, sorted, filter);
+    if (series == null) return const SizedBox.shrink();
     // Domain from the spot edges, not the sorted-list edges: logs at the
     // ends of the window may lack this metric and would add dead space.
-    final xDomain = TimeSeriesAxis.domain(spots.first.x, spots.last.x);
+    return MetricLineChart(
+      series: series,
+      xDomain: TimeSeriesAxis.domain(series.spots.first.x, series.spots.last.x),
+    );
+  }
 
-    final color = _chartColorForFilter(filter);
-    // Pad the Y axis a little so the peaks/valleys don't hug the edges.
-    final range = yMax - yMin;
-    final pad = range == 0 ? math.max(yMax.abs() * 0.05, 1.0) : range * 0.15;
-    final axisMin = yMin - pad;
-    final axisMax = yMax + pad;
-    final axisRange = axisMax - axisMin;
-    final interval = axisRange <= 0 ? 1.0 : axisRange / 4;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppTheme.spacing16, 8, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 200,
-            child: LineChart(
-              LineChartData(
-                minX: xDomain.minX,
-                maxX: xDomain.maxX,
-                minY: axisMin,
-                maxY: axisMax,
-                lineBarsData: [_line(spots, color, true)],
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: interval,
-                  getDrawingHorizontalLine: (_) => FlLine(
-                    color: context.border.withValues(alpha: 0.3),
-                    strokeWidth: 1,
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                titlesData: FlTitlesData(
-                  topTitles: TimeSeriesAxis.topHeadroom(
-                    context,
-                    labelFontSize: 10,
-                  ),
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 56,
-                      interval: interval,
-                      // The padded bounds are not on the interval grid, so
-                      // their extra labels land on top of the nearest tick.
-                      minIncluded: false,
-                      maxIncluded: false,
-                      getTitlesWidget: (value, _) => Text(
-                        _formatAxisValue(filter, value, units),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: color.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: TimeSeriesAxis.bottomTitles(
-                      context,
-                      minX: xDomain.minX,
-                      maxX: xDomain.maxX,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: context.textTertiary,
-                      ),
-                    ),
-                  ),
-                ),
-                lineTouchData: LineTouchData(
-                  touchTooltipData: metricTouchTooltipData(
-                    context,
-                    formatValue: (spot) =>
-                        _formatTooltipValue(filter, spot.y, units),
-                    timestampOf: TimeSeriesAxis.timestampOfSpot,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppTheme.spacing8),
-        ],
+  // Every metric with readings on its own chart, side by side, all over the
+  // same time range so the charts line up.
+  Widget _buildChartGrid(
+    BuildContext context,
+    List<EnvironmentMetricsLog> sorted,
+  ) {
+    final series = [
+      for (final filter in _MetricFilter.values)
+        if (filter != _MetricFilter.all)
+          if (_seriesFor(context, sorted, filter) case final s?) s,
+    ];
+    if (series.isEmpty) return const SizedBox.shrink();
+    return MetricChartGrid(
+      series: series,
+      xDomain: TimeSeriesAxis.domainOf(
+        sorted.first.timestamp,
+        sorted.last.timestamp,
       ),
     );
   }
@@ -1109,43 +1064,6 @@ class _EnvironmentMetricsChart extends StatelessWidget {
       return '${(value / 1e3).toStringAsFixed(decimals == 0 ? 1 : decimals)}k $unit';
     }
     return '${value.toStringAsFixed(decimals)} $unit';
-  }
-
-  /// Builds a [LineChartBarData] for a metric series.
-  static LineChartBarData _line(
-    List<FlSpot> spots,
-    Color color,
-    bool showArea,
-  ) {
-    return LineChartBarData(
-      spots: spots,
-      isCurved: false,
-      color: color,
-      barWidth: 2.5,
-      isStrokeCapRound: true,
-      dotData: FlDotData(
-        show: spots.length < 30,
-        getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-          radius: 2,
-          color: Colors.white,
-          strokeWidth: 1.5,
-          strokeColor: color,
-        ),
-      ),
-      belowBarData: showArea
-          ? BarAreaData(
-              show: true,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  color.withValues(alpha: 0.2),
-                  color.withValues(alpha: 0.0),
-                ],
-              ),
-            )
-          : BarAreaData(show: false),
-    );
   }
 }
 

@@ -1,4 +1,21 @@
 {
+  "nodedexHistoryAppliedNote": "Esses limites agora valem para todo o seu histórico do NodeDex, incluindo o registrado antes desta atualização.",
+  "nodedexHistoryApplyExisting": "Aplicar limites ao histórico atual",
+  "nodedexHistoryAreasLabel": "Áreas visitadas",
+  "nodedexHistoryAreasValue": "Guardadas por 12 meses após a última vez",
+  "nodedexHistoryConfirmDeletesAreas": "Áreas não vistas há 12 meses",
+  "nodedexHistoryConfirmDeletesPositions": "Posições com mais de 90 dias",
+  "nodedexHistoryConfirmDeletesPresence": "Histórico de presença com mais de 30 dias",
+  "nodedexHistoryConfirmDeletesRounding": "Posições antigas exatas, arredondadas para cerca de 110 m",
+  "nodedexHistoryConfirmKeepsEncounters": "Horários de encontros, leituras de sinal e histórico dentro dos limites",
+  "nodedexHistoryConfirmKeepsNodes": "Seus nós, etiquetas, notas e grupos",
+  "nodedexHistoryConfirmMessage": "Isso vale para o histórico registrado antes desta atualização. Não pode ser desfeito.",
+  "nodedexHistoryConfirmTitle": "Aplicar limites ao histórico atual?",
+  "nodedexHistoryExistingNote": "O histórico registrado antes desta atualização não é afetado, a menos que você aplique esses limites a ele.",
+  "nodedexHistoryIntro": "Estes são os limites que o NodeDex usa agora para o histórico sobre os rádios de outras pessoas. Eles valem automaticamente para o histórico novo.",
+  "nodedexHistoryLatestLabel": "Posição mais recente",
+  "nodedexHistoryLatestValue": "Local exato, removido após 90 dias",
+  "nodedexHistoryLimitsApplied": "Limites aplicados a todo o histórico do NodeDex.",
   "radioConfigFemLna": "FEM LNA",
   "radioConfigFemLnaSubtitle": "Ativar o amplificador externo de baixo ruído independentemente do ganho RX aumentado.",
   "radioConfigFemLnaUnknown": "Este firmware não informa o suporte a FEM.",
@@ -4741,9 +4758,6 @@
   "@dataExportAirQualitySubtitle": {
     "description": "Subtitle or secondary text"
   },
-  "@dataExportAllDataCleared": {
-    "description": "UI text: data export all data cleared"
-  },
   "@dataExportAllMessages": {
     "description": "UI text: data export all messages"
   },
@@ -4759,29 +4773,14 @@
   "@dataExportClearAirQualityData": {
     "description": "UI text: data export clear air quality data"
   },
-  "@dataExportClearAll": {
-    "description": "UI text: data export clear all"
-  },
   "@dataExportClearAllAutomationRules": {
     "description": "UI text: data export clear all automation rules"
-  },
-  "@dataExportClearAllConfirmBtn": {
-    "description": "Confirmation dialog text"
-  },
-  "@dataExportClearAllConfirmMsg": {
-    "description": "Confirmation dialog text"
-  },
-  "@dataExportClearAllConfirmTitle": {
-    "description": "Screen or section title"
   },
   "@dataExportClearAllMessages": {
     "description": "UI text: data export clear all messages"
   },
   "@dataExportClearAllRoutes": {
     "description": "UI text: data export clear all routes"
-  },
-  "@dataExportClearAllSubtitle": {
-    "description": "Subtitle or secondary text"
   },
   "@dataExportClearAutomationLog": {
     "description": "UI text: data export clear automation log"
@@ -4901,9 +4900,6 @@
   },
   "@dataExportSectionAutomations": {
     "description": "UI text: data export section automations"
-  },
-  "@dataExportSectionClearData": {
-    "description": "UI text: data export section clear data"
   },
   "@dataExportSectionCompleteExport": {
     "description": "UI text: data export section complete export"
@@ -5217,28 +5213,8 @@
   "@debugScreenStreamingBanner": {
     "description": "Status banner explaining device log streaming"
   },
-  "@deepLinkAlreadyHaveChannel": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkChannelNoLongerExists": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkChannelNotAvailable": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkChannelNotAvailableDescription": {
-    "description": "Description text in deep link handling"
-  },
   "@deepLinkConnectToImportChannel": {
     "description": "Shown when a channel deep link requires a connected device."
-  },
-  "@deepLinkErrorLoadingChannel": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    },
-    "description": "Error message in deep link handling Parameters: {error} = error/status message."
   },
   "@deepLinkErrorLoadingFlight": {
     "placeholders": {
@@ -5248,13 +5224,7 @@
     },
     "description": "Error message in deep link handling Parameters: {error} = error/status message."
   },
-  "@deepLinkFailedToJoinChannel": {
-    "description": "Error message in deep link handling"
-  },
   "@deepLinkFlightNotFound": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkImportChannel": {
     "description": "Text displayed in deep link handling"
   },
   "@deepLinkInvalidAetherFlightLink": {
@@ -5284,35 +5254,11 @@
   "@deepLinkInvalidWidgetLink": {
     "description": "Shown when a widget deep link is malformed."
   },
-  "@deepLinkInviteExpired": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteLinkInvalid": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteNotFound": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteRevoked": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkInviteUsageLimitReached": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkJoinChannel": {
-    "description": "Text displayed in deep link handling"
-  },
-  "@deepLinkJoiningChannel": {
-    "description": "Text displayed in deep link handling"
-  },
   "@deepLinkLoadingFlight": {
     "description": "Text displayed in deep link handling"
   },
   "@deepLinkNodeAddedSuccess": {
     "description": "Shown after a node deep link is processed successfully."
-  },
-  "@deepLinkPleaseSignIn": {
-    "description": "Text displayed in deep link handling"
   },
   "@deepLinkUnableToLoadNode": {
     "description": "Shown when a node deep link cannot resolve node data."
@@ -9551,9 +9497,6 @@
   },
   "@helpNodedexEncountersBubble": {
     "description": "Help bubble text for step nodedex_encounters"
-  },
-  "@helpNodedexExportBubble": {
-    "description": "Help bubble text for step nodedex_export"
   },
   "@helpNodedexFieldJournalBubble": {
     "description": "Help bubble text for step nodedex_field_journal"
@@ -15833,9 +15776,6 @@
   "@nodedexActivityTimelineTitle": {
     "description": "Title for the node management screen"
   },
-  "@nodedexAddToAppleWallet": {
-    "description": "Text displayed in node management"
-  },
   "@nodedexAdditionalTraits": {
     "description": "Text displayed in node management"
   },
@@ -18125,15 +18065,6 @@
   "@nodedexViewProfile": {
     "description": "Text displayed in node management"
   },
-  "@nodedexWalletCouldNotAdd": {
-    "description": "Text displayed in node management"
-  },
-  "@nodedexWalletCouldNotOpen": {
-    "description": "Text displayed in node management"
-  },
-  "@nodedexWalletCouldNotPublish": {
-    "description": "Text displayed in node management"
-  },
   "@nodesScreenConnectedDevice": {
     "description": "Label in long-press menu for the connected device."
   },
@@ -19538,12 +19469,6 @@
     "description": "UI text: privacy settings revenue cat categories"
   },
   "@privacySettingsRevenueCatTitle": {
-    "description": "Screen or section title"
-  },
-  "@privacySettingsSigilCategories": {
-    "description": "UI text: privacy settings sigil categories"
-  },
-  "@privacySettingsSigilTitle": {
     "description": "Screen or section title"
   },
   "@privacySettingsThirdPartyServices": {
@@ -21915,9 +21840,6 @@
   "@settingsClearAllDataLabel": {
     "description": "Confirm label for the clear all data sheet."
   },
-  "@settingsClearAllDataMessage": {
-    "description": "Body of the clear all data confirmation sheet."
-  },
   "@settingsClearAllDataSuccess": {
     "description": "Success snackbar after clearing all app data."
   },
@@ -22138,9 +22060,6 @@
   },
   "@settingsResetLocalDataLabel": {
     "description": "Confirm label for the reset local data sheet."
-  },
-  "@settingsResetLocalDataMessage": {
-    "description": "Body of the reset local data confirmation sheet."
   },
   "@settingsResetLocalDataSuccess": {
     "description": "Success snackbar after resetting local data."
@@ -26647,6 +26566,8 @@
   "accountSubMonthSeptember": "Setembro",
   "accountSubMonthlyProduct": "Mensal",
   "accountSubMonthlySubscription": "Assinatura mensal",
+  "accountSubYearlySubscription": "Assinatura anual",
+  "accountSubIncludedWithAccount": "Incluído na sua conta",
   "accountSubNoPurchasesFound": "Nenhuma compra encontrada para restaurar",
   "accountSubOneTimePurchases": "Compras únicas · {owned} de {total}",
   "accountSubPaymentIssue": "Problema no pagamento - atualize os dados",
@@ -28110,20 +28031,14 @@
   "dashboardTraceroute": "Traceroute",
   "dataExportAirQuality": "Qualidade do ar",
   "dataExportAirQualitySubtitle": "Leituras de PM2.5, PM10, CO2",
-  "dataExportAllDataCleared": "Todos os dados limpos",
   "dataExportAllMessages": "Todas as mensagens",
   "dataExportAllMessagesSubtitle": "Exportar todas as mensagens de canal e diretas",
   "dataExportAutomationRules": "Regras de automação",
   "dataExportAutomationRulesSubtitle": "Todas as configurações de automação",
   "dataExportClearAirQualityData": "dados de qualidade do ar",
-  "dataExportClearAll": "Limpar todos os dados",
   "dataExportClearAllAutomationRules": "todas as regras de automação",
-  "dataExportClearAllConfirmBtn": "Excluir tudo",
-  "dataExportClearAllConfirmMsg": "Isso excluirá permanentemente TODOS os dados, incluindo telemetria, rotas e logs de automação. Esta ação não pode ser desfeita.",
-  "dataExportClearAllConfirmTitle": "Limpar todos os dados?",
   "dataExportClearAllMessages": "todas as mensagens",
   "dataExportClearAllRoutes": "todas as rotas",
-  "dataExportClearAllSubtitle": "Excluir todos os dados de telemetria, rotas e logs",
   "dataExportClearAutomationLog": "log de automação",
   "dataExportClearConfirmBtn": "Excluir",
   "dataExportClearConfirmMsg": "Isso excluirá permanentemente todos os dados de {dataName}. Esta ação não pode ser desfeita.",
@@ -28193,7 +28108,6 @@
   "dataExportRoutes": "Rotas",
   "dataExportRoutesSubtitle": "Rotas e trilhas gravadas",
   "dataExportSectionAutomations": "Automações",
-  "dataExportSectionClearData": "Limpar dados",
   "dataExportSectionCompleteExport": "Exportação completa",
   "dataExportSectionDeviceConfig": "Configuração do Dispositivo",
   "dataExportSectionMessages": "Mensagens",
@@ -28296,16 +28210,9 @@
   "debugScreenShareLog": "Compartilhar log",
   "debugScreenShareMeshcoreDiagnostics": "Compartilhar diagnóstico MeshCore",
   "debugScreenStreamingBanner": "Transmitindo logs de debug do firmware do dispositivo conectado via BLE",
-  "deepLinkAlreadyHaveChannel": "Você já possui este canal",
-  "deepLinkChannelNoLongerExists": "Este canal não existe mais",
-  "deepLinkChannelNotAvailable": "Canal não disponível",
-  "deepLinkChannelNotAvailableDescription": "Você pode não ter acesso a este canal,\nou o proprietário precisa compartilhá-lo novamente.",
   "deepLinkConnectToImportChannel": "Conecte um dispositivo para importar este canal",
-  "deepLinkErrorLoadingChannel": "Erro ao carregar canal: {error}",
   "deepLinkErrorLoadingFlight": "Erro ao carregar voo: {error}",
-  "deepLinkFailedToJoinChannel": "Falha ao entrar no canal",
   "deepLinkFlightNotFound": "Voo não encontrado",
-  "deepLinkImportChannel": "Importar canal",
   "deepLinkInvalidAetherFlightLink": "Link de voo Aether inválido",
   "deepLinkInvalidAutomationLink": "Link de automação inválido",
   "deepLinkInvalidChannelData": "Dados do canal inválidos",
@@ -28316,16 +28223,8 @@
   "deepLinkInvalidPostLink": "Link de publicação inválido",
   "deepLinkInvalidProfileLink": "Link de perfil inválido",
   "deepLinkInvalidWidgetLink": "Link de widget inválido",
-  "deepLinkInviteExpired": "Este convite expirou",
-  "deepLinkInviteLinkInvalid": "Link de convite inválido",
-  "deepLinkInviteNotFound": "Convite não encontrado",
-  "deepLinkInviteRevoked": "Este convite foi revogado",
-  "deepLinkInviteUsageLimitReached": "Este convite atingiu o limite de uso",
-  "deepLinkJoinChannel": "Entrar no canal",
-  "deepLinkJoiningChannel": "Entrando no canal...",
   "deepLinkLoadingFlight": "Carregando voo",
   "deepLinkNodeAddedSuccess": "Nó adicionado com sucesso",
-  "deepLinkPleaseSignIn": "Faça login para entrar",
   "deepLinkUnableToLoadNode": "Não foi possível carregar os dados do nó",
   "deepLinkUnableToOpenLink": "Não foi possível abrir o link",
   "deliveryExpertToggle": "Mostrar detalhes de entrega",
@@ -29557,14 +29456,14 @@
   "helpChannelsPrimaryBubble": "O canal **Primário** é especial. Está sempre no slot 0 e não pode ser excluído. A maior parte do tráfego mesh passa por aqui!",
   "helpChannelsSecondaryBubble": "**Canais secundários** são para grupos privados. Crie um para sua família, grupo de trilha ou equipe de emergência!",
   "helpChannelsShareBubble": "Toque em um canal para ver seu **código QR**. Amigos podem escanear para entrar instantaneamente com as configurações corretas!",
-  "helpCloudSyncConflictBubble": "Se você editar o mesmo nó em dois dispositivos, o Cloud Sync usa resolução de conflitos **last-write-wins** com timestamps por campo. Tags sociais e notas são resolvidas independentemente para que você nunca perca ambas as edições.",
+  "helpCloudSyncConflictBubble": "Se você editar a mesma automação ou widget em dois dispositivos, o Cloud Sync mantém a alteração mais recente (**last-write-wins**).",
   "helpCloudSyncIntroBubble": "**Cloud Sync** é uma assinatura premium que mantém seus dados mesh sincronizados em todos os dispositivos - e serve como **backup**. Sem ele, todos os dados ficam apenas no dispositivo e são perdidos permanentemente se você apagar o app ou perder o celular.",
   "helpCloudSyncOfflineFirstBubble": "O app é **offline-first**. As alterações são salvas localmente no SQLite imediatamente e enfileiradas em uma **outbox**. Quando você estiver online, a outbox é esvaziada automaticamente para a nuvem - sem sincronização manual necessária.",
   "helpCloudSyncOverviewDescription": "Sincronização premium entre dispositivos para seus dados mesh",
   "helpCloudSyncOverviewTitle": "Sincronização na Nuvem",
   "helpCloudSyncSubscriptionBubble": "O Cloud Sync está disponível como assinatura **mensal** ou **anual**. Você pode assinar em **Configurações > Conta e assinatura**. Assinaturas canceladas continuam funcionando até o fim do período de cobrança.",
-  "helpCloudSyncWhatSyncsBubble": "O Cloud Sync faz backup do seu **NodeDex** (sigils, encontros, tags sociais, notas, links co-seen), **automações**, **widgets personalizados** e **perfil**. Reinstale o app, troque de celular ou faça login em um segundo dispositivo - toda a sua identidade mesh é restaurada automaticamente.",
-  "helpCloudSyncWithoutBubble": "Sem o Cloud Sync, todos os seus dados ficam apenas no dispositivo. Sobrevivem a reinicializações do app, mas **não** à desinstalação ou reset do celular. Você pode **exportar** o NodeDex como JSON para backup manual. O Cloud Sync automatiza isso e adiciona restauração multi-dispositivo - mas o app funciona totalmente offline sem ele.",
+  "helpCloudSyncWhatSyncsBubble": "O Cloud Sync faz backup das suas **automações**, **widgets personalizados** e **perfil**. Reinstale o app, troque de celular ou entre em um segundo dispositivo, e eles são restaurados automaticamente. O NodeDex fica neste dispositivo.",
+  "helpCloudSyncWithoutBubble": "Sem o Cloud Sync, seus dados ficam apenas neste dispositivo. Sobrevivem a reinicializações do app, mas **não** à desinstalação ou ao reset do celular. O app funciona totalmente offline em qualquer caso.",
   "helpConnectionBleBubble": "**BLUETOOTH** (BLE): Sem fio! Seu dispositivo aparece como **Meshtastic_XXXX**. Basta tocar para conectar. Funciona com o dispositivo no bolso!",
   "helpConnectionDisconnectBubble": "Desconectando com frequência? Causas comuns:\n- **Outro app** (ex. app Meshtastic) já está conectado a este nó\n- No **TCP/IP (dispositivos ESP)**, apenas um cliente pode conectar por vez\n- Tente fechar outros apps ou desconectar outros dispositivos primeiro",
   "helpConnectionIntroBubble": "Vamos conectar seu dispositivo Meshtastic! Existem duas formas: **Bluetooth** ou **USB**.",
@@ -29650,7 +29549,7 @@
   "helpMetricsSnrBubble": "**SNR** (Signal-to-Noise Ratio): Quão claro é o sinal. Positivo = bom, negativo = ruidoso! **+10 dB** = ótimo, **-10 dB** = com dificuldade.",
   "helpNodeDexSectionActivityTimeline": "Um feed cronológico unificado de tudo observado sobre este nó: ",
   "helpNodeDexSectionAdditionalTraits": "Outros arquétipos comportamentais que também pontuaram para este nó, ordenados por confiança. Um nó raramente se enquadra perfeitamente num único arquétipo - os traços secundários revelam nuances, como uma Âncora que também age como Baliza, ou um Errante com períodos semelhantes a Sentinela.",
-  "helpNodeDexSectionAlbumCloudSync": "Com uma assinatura Cloud Sync, todo o álbum NodeDex é salvo ",
+  "helpNodeDexSectionAlbumCloudSync": "Seu álbum do NodeDex fica neste dispositivo e não faz parte do Cloud Sync. Ele sobrevive a reinicializações do app, e desinstalar o app o apaga.",
   "helpNodeDexSectionAlbumExplorerTitle": "Seu título de Explorador reflete o progresso geral da sua coleção. ",
   "helpNodeDexSectionAlbumGrouping": "Os cards podem ser agrupados por Traço (arquétipo comportamental), Raridade ",
   "helpNodeDexSectionAlbumHolographic": "O brilho holográfico nos cards é um indicador visual de raridade. ",
@@ -29660,18 +29559,18 @@
   "helpNodeDexSectionCoseen": "Nós frequentemente observados na mesma sessão que este nó. ",
   "helpNodeDexSectionDevice": "Telemetria em tempo real do nó: porcentagem de bateria, modelo de hardware, ",
   "helpNodeDexSectionDiscovery": "Rastreia quando este nó foi visto pela primeira e última vez na mesh, o total ",
-  "helpNodeDexSectionEncounters": "Uma timeline cronológica de quando este nó apareceu na sua mesh. ",
+  "helpNodeDexSectionEncounters": "Uma linha do tempo de quando seu rádio recebeu este nó. Cada encontro registra a hora, a qualidade do sinal (SNR/RSSI), a distância entre os rádios quando as duas posições eram conhecidas e a posição transmitida pelo nó, se houver. O NodeDex guarda até 50 encontros e mostra os 10 mais recentes. Os limites do histórico definem por quanto tempo as posições são guardadas.",
   "helpNodeDexSectionFieldNote": "Uma entrada de diário curta e determinística gerada a partir da identidade e traço primário deste nó - como uma observação de campo de um naturalista. O mesmo nó produz sempre a mesma nota; nunca muda e nunca viaja pela mesh.",
   "helpNodeDexSectionMrrpServices": "Serviços MRRP (Mesh Request-Response Protocol) que este nó anuncia. Cada ID de serviço representa uma capacidade que o nó expõe pela mesh, como um quadro de mensagens, troca de perfis ou coordenação de encontros. Toque em qualquer ID para saber mais sobre esse serviço específico.",
-  "helpNodeDexSectionNote": "Uma nota de texto livre para qualquer coisa que você queira lembrar sobre este nó. ",
+  "helpNodeDexSectionNote": "Uma nota de texto livre para qualquer coisa que você queira lembrar sobre este nó. As notas são privadas e ficam salvas apenas neste dispositivo.",
   "helpNodeDexSectionObservationTimeline": "Uma timeline visual do histórico de observações deste nó. A barra mostra ",
   "helpNodeDexSectionPetCompanionRemote": "Se este nó partilhar um resumo de companheiro, pode aparecer aqui. O estado completo do companheiro fica local ao seu proprietário.",
   "helpNodeDexSectionPetCompanionSelf": "O seu NodePet vive com o seu nó e evolui localmente a partir dos seus cuidados e atividade na mesh.",
   "helpNodeDexSectionRadioCompatibility": "Compara o preset e a frequência atuais do seu rádio local com os valores registrados na última observação deste nó. Use para identificar incompatibilidades que impedem a alcançabilidade RF direta.",
-  "helpNodeDexSectionRegions": "Cada região regulatória onde este nó foi observado. A região ",
+  "helpNodeDexSectionRegions": "As áreas, com cerca de 110 km de largura, onde este nó transmitiu uma posição enquanto seu rádio o recebia ao vivo. Ajuda a acompanhar nós móveis em diferentes áreas. Os limites do histórico do NodeDex definem por quanto tempo as áreas são guardadas.",
   "helpNodeDexSectionSigil": "Um glifo procedural único gerado a partir da identidade deste nó. ",
   "helpNodeDexSectionSignal": "Melhores e mais recentes valores de SNR (relação sinal-ruído) e RSSI ",
-  "helpNodeDexSectionSocialTag": "Um rótulo pessoal que você atribui para categorizar este nó. Tags sociais são ",
+  "helpNodeDexSectionSocialTag": "Uma etiqueta pessoal que você atribui para classificar este nó. As etiquetas sociais ficam salvas apenas neste dispositivo e nunca são transmitidas pela malha. Use-as para marcar amigos, repetidores, estações base ou qualquer categoria que ajude a organizar sua rede.",
   "helpNodeDexSectionTrait": "Um arquétipo de personalidade inferido de sinais comportamentais: ",
   "helpNodeDexSectionTraitEvidence": "As observações que mais fortemente suportam o traço primário atribuído acima. Cada ponto é um sinal concreto retirado do histórico de encontros - ligações co-vistas, posse, mobilidade, consistência de sinal e temporização. Estas são as entradas que impulsionaram a pontuação de confiança.",
   "helpNodeRolesDescription": "CLIENT vs ROUTER vs REPEATER explicados",
@@ -29682,7 +29581,7 @@
   "helpNodedexAlbumTitle": "Álbum de colecionador",
   "helpNodedexAtmosphereBubble": "Notou as sutis **partículas ambientais** atrás da tela? É a **Atmosfera Elemental** - chuva, brasas, névoa e luz estelar guiadas pelos seus dados mesh reais. Mais nós e atividade significam mais atmosfera!",
   "helpNodedexAutoSummaryBubble": "O **Resumo automático** calcula insights do histórico de encontros - distribuição por horário, sequências de observação e padrões dos dias mais movimentados. Tudo se atualiza automaticamente com novos encontros.",
-  "helpNodedexCloudSyncBubble": "Seu NodeDex é armazenado localmente em SQLite e sobrevive a reinicializações do app - mas **não** à desinstalação. Se você desinstalar o app ou trocar de celular, o NodeDex local é perdido. Com uma assinatura **Cloud Sync**, todo o diário - sigils, encontros, tags sociais, notas e links co-seen - é salvo na nuvem e **restaurado automaticamente** em qualquer dispositivo em que você fizer login.",
+  "helpNodedexCloudSyncBubble": "Seu NodeDex fica salvo neste dispositivo e sobrevive a reinicializações do app. Ele não faz parte do Cloud Sync nem dos backups do dispositivo, e apagar o app apaga o NodeDex. Para levá-lo a um novo celular, use Exportar NodeDex em Dados do NodeDex.",
   "helpNodedexConstellationDescription": "Uma visualização em mapa estelar das relações entre nós co-vistos",
   "helpNodedexConstellationTitle": "Visão constelação",
   "helpNodedexCoseenBubble": "Os **Links co-seen** mostram nós frequentemente observados na mesma sessão que este. Toque em qualquer link para ver o relacionamento completo - encontros compartilhados, contagem de mensagens e força da conexão.",
@@ -29690,8 +29589,7 @@
   "helpNodedexDetailTitle": "Perfil do nó",
   "helpNodedexDeviceBubble": "As **informações do dispositivo** mostram telemetria em tempo real - nível de bateria, modelo de hardware, versão de firmware e uptime. Esses dados vêm diretamente do nó e se atualizam em tempo real.",
   "helpNodedexDiscoveryBubble": "As **estatísticas de descoberta** mostram quando você viu este nó pela primeira e última vez, quantos encontros teve e a menor distância registrada. Atualizam-se automaticamente.",
-  "helpNodedexEncountersBubble": "Os **encontros recentes** são uma timeline de quando este nó apareceu na sua mesh. Cada entrada mostra timestamp, qualidade do sinal e distância se o GPS estava disponível.",
-  "helpNodedexExportBubble": "Use o **menu** para **exportar** seu NodeDex como arquivo JSON para backup, ou **importar** um de outro dispositivo. Seu diário de campo viaja com você - mesmo sem Cloud Sync!",
+  "helpNodedexEncountersBubble": "**Encontros recentes** é uma linha do tempo de quando seu rádio recebeu este nó. Cada entrada mostra a hora, a qualidade do sinal e a distância. Com Registrar posições dos nós ativado em Dados do NodeDex, o NodeDex também guarda a posição transmitida pelo nó, se ele enviou uma. Os limites do histórico definem por quanto tempo as posições são guardadas.",
   "helpNodedexFieldJournalBubble": "Conforme você observa mais nós, seu **diário de campo** se preenche - cada nó ganha uma **pontuação Patina** e um **overlay de identidade** baseado em encontros reais. Quanto mais observar, mais ricos os detalhes!",
   "helpNodedexFiltersBubble": "Use os **chips de filtro** para mostrar apenas traços específicos, nós descobertos recentemente ou nós que você marcou. A **barra de pesquisa** encontra nós por nome ou ID hexadecimal.",
   "helpNodedexIntroBubble": "Bem-vindo ao **NodeDex** - seu diário de campo da mesh! Cada nó descoberto é registrado aqui com um **Sigil** único e um **Traço** de personalidade.",
@@ -29699,7 +29597,7 @@
   "helpNodedexObservationTimelineBubble": "A **Timeline de observações** visualiza a densidade de encontros deste nó ao longo do tempo, com rótulos relativos mostrando quão recentemente cada observação foi registrada.",
   "helpNodedexOverviewDescription": "Seu registro pessoal de cada nó descoberto na rede mesh",
   "helpNodedexOverviewTitle": "Diário de campo NodeDex",
-  "helpNodedexRegionsBubble": "O **histórico de regiões** registra cada região regulatória onde este nó foi observado. Útil para rastrear nós móveis em diferentes áreas.",
+  "helpNodedexRegionsBubble": "**Histórico de regiões** lista as áreas, com cerca de 110 km de largura, onde este nó transmitiu uma posição enquanto seu rádio o recebia ao vivo. As áreas só são registradas enquanto Registrar posições dos nós está ativado em Dados do NodeDex. Útil para acompanhar nós móveis. Os limites do histórico do NodeDex definem por quanto tempo as áreas são guardadas.",
   "helpNodedexSigilBubble": "Este é o **Sigil** do nó - um glifo procedural único gerado a partir de sua identidade. Nenhum nó compartilha o mesmo sigil. É como uma impressão digital visual!",
   "helpNodedexSigilsBubble": "Cada nó tem um **Sigil procedural** - um glifo geométrico gerado a partir de sua identidade. Nenhum nó compartilha o mesmo sigil. Pense nele como uma impressão digital visual da mesh!",
   "helpNodedexSignalBubble": "Os **registros de sinal** rastreiam os melhores e mais recentes valores de SNR e RSSI. Ajudam a entender a qualidade do link - SNR mais alto e RSSI menos negativo significam sinais mais fortes.",
@@ -29735,7 +29633,7 @@
   "helpPresenceOverviewTitle": "Presença dos nós",
   "helpPresenceRecentBubble": "Nós **vistos recentemente** (amarelo) foram ouvidos há poucos minutos. Provavelmente ainda presentes.",
   "helpPrivacyLevelBubble": "Quão secreto deve ser seu canal?\n\n**OPEN**: Qualquer um pode ouvir.\n**SHARED**: Como uma senha que todos conhecem.\n**PRIVATE**: Apenas amigos que você convidar.\n**MAXIMUM**: Super ultra secreto!",
-  "helpProfileCloudBubble": "**Cloud Sync** é um recurso premium que faz backup do seu perfil, NodeDex, automações e widgets na nuvem. Protege seus dados - se você apagar o app ou trocar de celular, tudo é **restaurado automaticamente** quando você fizer login novamente. Sem ele, seus dados existem apenas neste dispositivo.",
+  "helpProfileCloudBubble": "**Cloud Sync** é um recurso premium que faz backup do seu perfil, automações e widgets, e os restaura quando você entra em um celular novo ou depois de reinstalar o app. Os outros dados, incluindo o NodeDex, existem apenas neste dispositivo.",
   "helpProfileCustomizeBubble": "Seu perfil é **opcional e privado por padrão**. Personalize-o para se destacar na mesh!",
   "helpProfileIntroBubble": "Este é o **seu perfil**! Personalize sua identidade mesh com nome de exibição, indicativo e avatar.",
   "helpProfileOverviewDescription": "Gerencie sua identidade mesh",
@@ -29789,7 +29687,7 @@
   "helpRoutingRouterRoleBubble": "Nós **ROUTER** são os super-heróis da rede mesh - retransmitem mensagens para todos! Nós **CLIENT** apenas enviam/recebem suas próprias mensagens.",
   "helpRoutingStoreForwardBubble": "**Store & Forward** é incrível! Se o destinatário não foi ouvido recentemente, eu guardo a mensagem e a entrego quando um pacote chegar.",
   "helpSettingsAppBubble": "As **configurações do app** controlam temas, notificações, opções de privacidade e o comportamento do app.",
-  "helpSettingsCloudBubble": "**Cloud Sync** é uma assinatura premium que sincroniza seu **NodeDex**, **automações**, **widgets** e **perfil** em todos os seus dispositivos. Também serve como **backup** - se você apagar o app ou trocar de celular, o Cloud Sync restaura tudo. Sem ele, todos os dados ficam apenas neste dispositivo e são perdidos se o app for removido.",
+  "helpSettingsCloudBubble": "**Cloud Sync** é uma assinatura premium que sincroniza suas **automações**, **widgets** e **perfil** entre seus dispositivos e os restaura depois de reinstalar o app ou em um celular novo. Todo o resto, incluindo o NodeDex, fica apenas neste dispositivo.",
   "helpSettingsDeviceBubble": "As **configurações do dispositivo** permitem configurar seu rádio Meshtastic - nome, região, níveis de potência e módulos!",
   "helpSettingsIntroBubble": "Bem-vindo às **Configurações**! Aqui você pode personalizar tudo sobre seu app e dispositivo conectado.",
   "helpSettingsOverviewDescription": "Configure seu app e dispositivo",
@@ -32930,7 +32828,6 @@
   "nodedexActiveDaysOf14": "{count}/14 dias",
   "nodedexActiveNow": "ativo agora",
   "nodedexActivityTimelineTitle": "Linha do tempo de atividade",
-  "nodedexAddToAppleWallet": "Adicionar ao Apple Wallet",
   "nodedexAdditionalTraits": "Características adicionais",
   "nodedexAgeDiscoveredDaysAgo": "descoberto há {days}d",
   "nodedexAgeDiscoveredMonthsAgo": "descoberto há {months}m",
@@ -33252,6 +33149,77 @@
   "nodedexHelpRegionHistory": "Histórico da região",
   "nodedexHelpSigil": "Sigilo",
   "nodedexHelpSignalRecords": "Registros de sinal",
+  "nodedexHistoryLimitsApply": "Aplicar limites",
+  "nodedexHistoryLimitsKeep": "Manter o histórico atual",
+  "nodedexHistoryLimitsMenu": "Limites do histórico",
+  "nodedexDataTitle": "Dados do NodeDex",
+  "nodedexDataRecordingHeading": "Registro",
+  "nodedexRecordPositionsTitle": "Registrar posições dos nós",
+  "nodedexRecordPositionsSubtitle": "Salva onde estavam outros rádios quando foram ouvidos e a área em que seu rádio estava. O mapa do NodeDex, as áreas e os traços de movimento usam esses dados.",
+  "nodedexRecordPositionsOn": "Registro de posições ativado",
+  "nodedexRecordPositionsOff": "Registro de posições desativado. As posições já salvas são mantidas.",
+  "nodedexDataHistoryHeading": "Histórico",
+  "nodedexHistoryLimitsSubtitle": "Por quanto tempo presença, posições e áreas são mantidas",
+  "nodedexForgetNodeMenu": "Esquecer este nó",
+  "nodedexForgetTitle": "Esquecer {name}?",
+  "nodedexForgetIntro": "Apaga o que o NodeDex salvou sobre este nó neste celular. Não dá para desfazer. Se seu rádio ouvir o nó de novo, o NodeDex cria uma nova entrada.",
+  "nodedexForgetDeletesHistory": "Encontros, posições e áreas",
+  "nodedexForgetDeletesPresence": "Histórico de presença e mudanças de identidade",
+  "nodedexForgetDeletesYours": "Sua etiqueta, nota, apelido e participação em grupos",
+  "nodedexForgetKeeps": "As mensagens e o nó na sua lista de nós",
+  "nodedexForgetConfirm": "Esquecer nó",
+  "nodedexForgetDone": "Nó esquecido",
+  "nodedexForgetFailed": "Não foi possível esquecer este nó. Tente novamente.",
+  "nodedexDataDeleteHeading": "Apagar",
+  "nodedexClearLocationTitle": "Apagar histórico de localização",
+  "nodedexClearLocationSubtitle": "Remove posições e áreas salvas do rádio em uso",
+  "nodedexClearLocationConfirmTitle": "Apagar histórico de localização?",
+  "nodedexClearLocationIntro": "Para o rádio em uso. Não dá para desfazer.",
+  "nodedexClearLocationDeletesPositions": "Posições salvas em cada encontro",
+  "nodedexClearLocationDeletesAreas": "Áreas de onde os nós transmitiram e áreas onde seu rádio estava",
+  "nodedexKeepsNodesAndNotes": "Nós, etiquetas, notas, apelidos e grupos",
+  "nodedexClearLocationKeepsEncounters": "Horários, leituras de sinal e distâncias dos encontros",
+  "nodedexKeepsOtherRadios": "NodeDex de outros rádios",
+  "nodedexClearLocationConfirm": "Apagar histórico",
+  "nodedexClearLocationDone": "Histórico de localização apagado",
+  "nodedexClearLocationFailed": "Não foi possível apagar o histórico de localização. Tente novamente.",
+  "nodedexClearTitle": "Limpar NodeDex",
+  "nodedexClearSubtitle": "Apaga todos os nós que o NodeDex salvou para o rádio em uso",
+  "nodedexClearConfirmTitle": "Limpar NodeDex?",
+  "nodedexClearIntro": "Não dá para desfazer. Os nós que seu rádio ouvir depois terão novas entradas.",
+  "nodedexClearDeletesNodes": "Todos os nós, com encontros, posições e áreas",
+  "nodedexClearDeletesYours": "Suas etiquetas, notas, apelidos e grupos",
+  "nodedexClearDeletesPresence": "Histórico de presença",
+  "nodedexClearKeepsOther": "As mensagens, a lista de nós e as configurações",
+  "nodedexKeepsOtherRadiosUnlessChosen": "NodeDex de outros rádios, a menos que você escolha abaixo",
+  "nodedexClearOtherRadiosOption": "Limpar também o NodeDex de outros rádios",
+  "nodedexClearConfirm": "Limpar NodeDex",
+  "nodedexClearDone": "NodeDex limpo",
+  "nodedexClearFailed": "Não foi possível limpar o NodeDex. Tente novamente.",
+  "nodedexDataBackupHeading": "Exportar e importar",
+  "nodedexExportTitle": "Exportar NodeDex",
+  "nodedexExportSubtitle": "Salva um arquivo protegido por senha para levar o NodeDex para outro celular",
+  "nodedexImportTitle": "Importar NodeDex",
+  "nodedexImportSubtitle": "Adiciona nós, etiquetas, notas e grupos de uma exportação do NodeDex",
+  "nodedexBackupPasswordTitleExport": "Proteger a exportação",
+  "nodedexBackupPasswordIntroExport": "Escolha uma senha para este arquivo. Você vai precisar dela para importá-lo em outro celular.",
+  "nodedexBackupPasswordWarning": "Uma senha esquecida não pode ser recuperada e, sem ela, o arquivo não abre.",
+  "nodedexBackupPasswordTitleImport": "Digite a senha da exportação",
+  "nodedexBackupPasswordIntroImport": "Esta exportação do NodeDex é protegida por senha.",
+  "nodedexBackupPasswordLabel": "Senha",
+  "nodedexBackupPasswordConfirmLabel": "Repita a senha",
+  "nodedexBackupPasswordTooShort": "Use pelo menos {count} caracteres",
+  "nodedexBackupPasswordMismatch": "As senhas não coincidem",
+  "nodedexBackupPasswordWrong": "Senha incorreta ou arquivo danificado",
+  "nodedexBackupExportButton": "Exportar",
+  "nodedexBackupOpenButton": "Abrir",
+  "nodedexImportNotNodeDex": "Este arquivo não é uma exportação do NodeDex.",
+  "nodedexImportUnsupported": "Esta exportação precisa de uma versão mais recente do SocialMesh.",
+  "nodedexHistoryLimitsTitle": "Seu histórico do NodeDex",
+  "nodedexHistoryOlderLabel": "Posições mais antigas",
+  "nodedexHistoryOlderValue": "Aproximadas (cerca de 110 m), removidas após 90 dias",
+  "nodedexHistoryPresenceLabel": "Histórico de presença",
+  "nodedexHistoryPresenceValue": "30 dias",
   "nodedexHopsAwayLabel": "Saltos de distância",
   "nodedexHopsAwayValue": "{count, plural, =0{Direto} =1{1 salto} other{{count} saltos}}",
   "nodedexImportButtonLabelPlural": "Importar {count} entradas",
@@ -33314,6 +33282,16 @@
   "nodedexLinkedForDuration": "Vinculado por {duration}",
   "nodedexLocalPresetNow": "Preset de rádio atual",
   "nodedexMapTitle": "Mapa NodeDex",
+  "nodedexMapOffTitlePrefix": "O ",
+  "nodedexMapOffTitleKeyword": "registro",
+  "nodedexMapOffTitleSuffix": " de posições está desativado",
+  "nodedexMapOffTagline1": "O NodeDex salva posições de nós só quando você ativa o registro.",
+  "nodedexMapOffTagline2": "Ative Registrar posições dos nós em Dados do NodeDex para ver nós aqui.",
+  "nodedexMapOpenData": "Abrir dados do NodeDex",
+  "nodedexMapNoneTitlePrefix": "Ainda não há ",
+  "nodedexMapNoneTitleKeyword": "posições",
+  "nodedexMapNoneTitleSuffix": " de nós",
+  "nodedexMapNoneTagline": "Os nós aparecem aqui quando seu rádio os ouve compartilhando uma posição.",
   "nodedexMaxDistanceStatLabel": "Distância máx.",
   "nodedexMaxRange": "Alcance máx.: {distance}",
   "nodedexMaxRangeLabel": "Alcance máx.",
@@ -33548,9 +33526,6 @@
   "nodedexUnknownRegion": "Região desconhecida",
   "nodedexUptimeLabel": "Tempo ativo",
   "nodedexViewProfile": "Ver perfil",
-  "nodedexWalletCouldNotAdd": "Não foi possível adicionar ao Apple Wallet",
-  "nodedexWalletCouldNotOpen": "Não foi possível abrir o Apple Wallet",
-  "nodedexWalletCouldNotPublish": "Não foi possível publicar o cartão sigil",
   "nodesScreenConnectedDevice": "Dispositivo conectado",
   "roleFilterAll": "Todas as funções",
   "roleClient": "Cliente",
@@ -34437,8 +34412,6 @@
   "privacySettingsPrivacyPolicy": "Política de Privacidade",
   "privacySettingsRevenueCatCategories": "Identificadores de compra, status da assinatura",
   "privacySettingsRevenueCatTitle": "RevenueCat",
-  "privacySettingsSigilCategories": "Identificadores de nó com hash para geração de artwork",
-  "privacySettingsSigilTitle": "Sigil API (SocialMesh)",
   "privacySettingsThirdPartyServices": "SERVIÇOS DE TERCEIROS",
   "privacySettingsTitle": "Privacidade",
   "privacySettingsUsageAnalytics": "Análise de uso",
@@ -34463,10 +34436,15 @@
   "profileCreate": "Criar perfil",
   "profileDeleteAccount": "Excluir conta",
   "profileDeleteConfirmLabel": "Excluir",
+  "profileDeleteSubscriptionTitle": "Sua assinatura continua sendo cobrada",
+  "profileDeleteSubscriptionMessage": "Apagar sua conta não cancela sua assinatura do Cloud Sync. A App Store ou o Google Play continuam cobrando até você cancelar lá.",
+  "profileDeleteSubscriptionContinue": "Continuar",
+  "profileDeleteSubscriptionOpenStore": "Abrir loja",
   "profileDeleteConfirmMsg": "Isso excluirá permanentemente sua conta e todos os dados associados. Esta ação não pode ser desfeita.",
   "profileDeleteRequiresInternet": "A exclusão da conta requer uma conexão com a internet.",
   "profileDeletingAccount": "Excluindo conta...",
   "profileDeletionFailed": "Falha na exclusão. Tente novamente ou entre em contato com o suporte.",
+  "profileDeletionIncomplete": "Sua conta não foi excluída porque não foi possível remover alguns dos seus dados em nossos servidores. Parte deles pode já ter sido apagada. Sua conta e os dados deste celular continuam iguais. Tente de novo.",
   "profileDetailsSection": "Detalhes",
   "profileDiscordHint": "utilizador#0000",
   "profileDiscordLabel": "Discord",
@@ -35391,14 +35369,34 @@
   "settingsAgeGroupSubtitleUnknown": "Não definido",
   "settingsAgeGroupTitle": "Faixa Etária",
   "settingsClearAllDataFailed": "Falha ao limpar alguns dados: {error}",
-  "settingsClearAllDataLabel": "Limpar tudo",
-  "settingsClearAllDataMessage": "Isso excluirá TODOS os dados do app: mensagens, nós, canais, configurações, chaves, sinais, favoritos, automações, widgets e preferências salvas. Esta ação não pode ser desfeita.",
-  "settingsClearAllDataSuccess": "Todos os dados foram limpos com sucesso",
-  "settingsClearAllDataTitle": "Limpar todos os dados",
+  "settingsClearAllDataLabel": "Apagar dados",
+  "settingsClearAllDataSuccess": "Dados do app apagados deste celular e cópia do NodeDex na nuvem excluída.",
+  "settingsClearAllDataTitle": "Apagar dados do app",
+  "settingsClearAppDataDeleteKeysOption": "Apagar também chaves e credenciais",
+  "settingsClearAppDataDeletesAutomations": "Automações",
+  "settingsClearAppDataDeletesMessages": "Mensagens, nós e canais do rádio em uso",
+  "settingsClearAppDataDeletesNodeDex": "NodeDex de todos os rádios e sua cópia no Cloud Sync",
+  "settingsClearAppDataDeletesSettings": "Configurações e preferências do app. A configuração inicial roda de novo na próxima vez que você abrir o app.",
+  "settingsClearAppDataDoneSignedOut": "Dados do app apagados deste celular. Você não está conectado, então nada mudou na nuvem.",
+  "settingsClearAppDataIntro": "Apaga estes dados deste celular. Nada muda no seu rádio.",
+  "settingsClearAppDataKeepsAccount": "Sua conta, sua assinatura e as configurações do seu rádio",
+  "settingsClearAppDataKeepsCloudSettings": "As configurações salvas na sua conta. Elas só voltam se você escolher Restaurar configurações em Conta.",
+  "settingsClearAppDataKeepsKeys": "Chaves e credenciais, a menos que você escolha apagá-las abaixo",
+  "settingsClearAppDataKeepsOther": "Todo o resto neste celular, incluindo mensagens e nós de outros rádios, telemetria, rotas, waypoints, TAK, transferências de arquivos, dados do MeshCore, incidentes, tarefas e widgets",
   "settingsClearMessagesLabel": "Limpar",
   "settingsClearMessagesMessage": "Isso excluirá todas as mensagens armazenadas. Esta ação não pode ser desfeita.",
   "settingsClearMessagesSuccess": "Mensagens limpas",
   "settingsClearMessagesTitle": "Limpar mensagens",
+  "settingsDeleteKeysApiKeys": "Chaves de API de tradução e IFTTT",
+  "settingsDeleteKeysConfirm": "Apagar chaves",
+  "settingsDeleteKeysDmBackups": "Backups da chave privada de mensagens diretas de cada rádio",
+  "settingsDeleteKeysIdentity": "Chaves de identidade do SocialMesh",
+  "settingsDeleteKeysIntro": "Ficam salvos apenas neste celular e não podem ser recuperados depois de apagados. Você precisará inserir de novo as chaves de API e as credenciais.",
+  "settingsDeleteKeysMqtt": "Credenciais do servidor MQTT",
+  "settingsDeleteKeysTak": "Certificados TAK",
+  "settingsDeleteKeysTitle": "Apagar chaves e credenciais?",
+  "settingsDeletionDeletesHeading": "Apagado",
+  "settingsDeletionKeepsHeading": "Mantido",
   "settingsDeviceInfoConnection": "Conexão",
   "settingsDeviceInfoDeviceName": "Nome do dispositivo",
   "settingsDeviceInfoHardware": "Hardware",
@@ -35461,10 +35459,15 @@
   "settingsRemoteAdminConnectedDevice": "Dispositivo conectado",
   "settingsRemoteAdminNodeCount": "{count} nós",
   "settingsRemoteAdminWarning": "A administração remota requer que o nó de destino tenha sua chave pública na lista de chaves Admin.",
+  "settingsResetLocalDataDeletes": "Mensagens e lista de nós do rádio em uso",
+  "settingsResetLocalDataFailed": "Não foi possível redefinir totalmente as mensagens e os nós. Tente de novo.",
+  "settingsResetLocalDataFootnote": "Nós e canais são recarregados do seu rádio na próxima conexão.",
+  "settingsResetLocalDataIntro": "Use quando os nós mostrarem o status errado ou as mensagens parecerem erradas.",
+  "settingsResetLocalDataKeepsOther": "NodeDex, automações, chaves e tudo dos outros rádios",
+  "settingsResetLocalDataKeepsSettings": "Configurações, tema e preferências",
   "settingsResetLocalDataLabel": "Redefinir",
-  "settingsResetLocalDataMessage": "Isso limpará todas as mensagens e dados dos nós, forçando uma nova sincronização do dispositivo na próxima conexão.\n\nSuas configurações, tema e preferências serão mantidos.\n\nUse isso se os nós mostrarem status incorreto ou as mensagens parecerem erradas.",
-  "settingsResetLocalDataSuccess": "Dados locais redefinidos. Reconecte para sincronizar dados atualizados.",
-  "settingsResetLocalDataTitle": "Redefinir dados locais",
+  "settingsResetLocalDataSuccess": "Mensagens e nós redefinidos. Reconecte para recarregar os nós do seu rádio.",
+  "settingsResetLocalDataTitle": "Redefinir mensagens e nós",
   "settingsReticulumBridgeSubtitle": "Encaminhar tramas RNS remontadas para um rnsd local via TCP",
   "settingsReticulumBridgeTitle": "Ponte Reticulum",
   "settingsReticulumTunnelSubtitle": "Observar e capturar fragmentos RNS na porta 76",
@@ -35481,7 +35484,7 @@
   "settingsSearchCannedMessagesTitle": "Mensagens predefinidas",
   "settingsSearchChannelNotificationsSubtitle": "Notificar para transmissões do canal",
   "settingsSearchChannelNotificationsTitle": "Notificações de mensagens do canal",
-  "settingsSearchClearAllDataSubtitle": "Excluir mensagens, configurações e chaves",
+  "settingsSearchClearAllDataSubtitle": "Mensagens, NodeDex, automações e configurações",
   "settingsSearchClearAllMessagesSubtitle": "Excluir todas as mensagens armazenadas",
   "settingsSearchClearAllMessagesTitle": "Limpar todas as mensagens",
   "settingsSearchDmNotificationsSubtitle": "Notificar para mensagens privadas",
@@ -35516,8 +35519,8 @@
   "settingsSearchRegionTitle": "Região",
   "settingsSearchRemoteAdminSubtitle": "Configurar nós remotos via admin PKI",
   "settingsSearchRemoteAdminTitle": "Administração remota",
-  "settingsSearchResetLocalDataSubtitle": "Limpar todos os dados locais do app",
-  "settingsSearchResetLocalDataTitle": "Redefinir dados locais",
+  "settingsSearchResetLocalDataSubtitle": "Para o rádio em uso. Os nós são recarregados do seu rádio.",
+  "settingsSearchResetLocalDataTitle": "Redefinir mensagens e nós",
   "settingsSearchRingtonePackSubtitle": "Sons de notificação personalizados",
   "settingsSearchRingtonePackTitle": "Pacote de toques",
   "settingsSearchScanForDeviceSubtitle": "Escanear código QR para configuração rápida",
@@ -35574,8 +35577,8 @@
   "settingsTileMeshBeaconNotificationsSubtitle": "Notificar anúncios do Mesh Beacon, que se repetem conforme uma programação",
   "settingsSearchMeshBeaconNotificationsTitle": "Notificações do Mesh Beacon",
   "settingsSearchMeshBeaconNotificationsSubtitle": "Notificar anúncios do Mesh Beacon, que se repetem conforme uma programação",
-  "settingsTileClearAllDataSubtitle": "Excluir mensagens, configurações e chaves",
-  "settingsTileClearAllDataTitle": "Limpar todos os dados",
+  "settingsTileClearAllDataSubtitle": "Mensagens, NodeDex, automações e configurações",
+  "settingsTileClearAllDataTitle": "Apagar dados do app",
   "settingsTileClearMessageHistorySubtitle": "Excluir todas as mensagens armazenadas",
   "settingsTileClearMessageHistoryTitle": "Limpar histórico de mensagens",
   "settingsTileDetectionSensorLogsSubtitle": "Histórico de eventos do sensor",
@@ -35664,8 +35667,8 @@
   "settingsTileRangeTestTitle": "Teste de alcance",
   "settingsTileRegionRemoteSubtitle": "Definida em {nodeName} na Configuração do rádio",
   "settingsTileRegionTitle": "Região / Frequência",
-  "settingsTileResetLocalDataSubtitle": "Limpar mensagens e nós, manter configurações",
-  "settingsTileResetLocalDataTitle": "Redefinir dados locais",
+  "settingsTileResetLocalDataSubtitle": "Para o rádio em uso. Os nós são recarregados do seu rádio.",
+  "settingsTileResetLocalDataTitle": "Redefinir mensagens e nós",
   "settingsTileRoutesSubtitle": "Grave e gerencie rotas GPS",
   "settingsTileRoutesTitle": "Rotas",
   "settingsTileScanQrCodeSubtitle": "Importar nós, canais ou automações",
@@ -38490,6 +38493,52 @@
   "mqttRootTopicProblemEndsWithVersion": "Tópicos não podem terminar em /2.",
   "mqttRootTopicProblemTooLong": "Tópicos são limitados a 31 caracteres.",
   "mqttTopicFinderRungTitle": "{level}: {place}",
+  "settingsTileProvideLocationIntervalTitle": "Intervalo de atualização da localização",
+  "settingsProvideLocationIntervalHint": "Com que frequência o telefone envia a localização para o rádio. As definições de posição do rádio decidem com que frequência ela é transmitida na malha.",
+  "settingsProvideLocationIntervalSeconds": "{seconds} segundos",
+  "settingsProvideLocationIntervalMinutes": "{minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+  "positionConfigPhoneFeedRadioNote": "O telefone fornece a localização deste rádio a cada {interval}. As definições abaixo decidem com que frequência o rádio a transmite. O firmware recente espera pelo menos 5 minutos entre transmissões quando a posição é partilhada num canal predefinido.",
+  "positionConfigPhoneFeedAppNote": "O telefone fornece a localização deste rádio, e o SocialMesh transmite-a no máximo a cada 5 minutos depois de se deslocar 150 m. As definições abaixo não alteram isso.",
+  "accountSubDeleteCloudData": "Apagar dados na nuvem",
+  "accountSubDeleteCloudDataSubtitle": "O que o Cloud Sync e suas configurações salvas guardam em nossos servidores. Funciona sem assinatura.",
+  "accountSubDeleteCloudDataRequiresInternet": "Para apagar os dados na nuvem é preciso uma conexão com a internet.",
+  "accountSubDeleteCloudDataConfirmTitle": "Apagar os dados na nuvem?",
+  "accountSubDeleteCloudDataIntro": "Apaga estes dados dos nossos servidores. Não dá para desfazer. Nada muda neste celular nem no seu rádio.",
+  "accountSubDeleteCloudDataDeletesSync": "Tudo o que o Cloud Sync guarda, incluindo NodeDex, automações e widgets",
+  "accountSubDeleteCloudDataDeletesSettings": "Configurações do app salvas na sua conta",
+  "accountSubDeleteCloudDataKeepsAccount": "Sua conta, login, assinatura e perfil público",
+  "accountSubDeleteCloudDataKeepsLocal": "Tudo neste celular e as cópias nos seus outros dispositivos",
+  "accountSubDeleteCloudDataFootnote": "Enquanto o Cloud Sync estiver ativado, as alterações feitas depois são sincronizadas de novo.",
+  "accountSubDeleteCloudDataDone": "Dados na nuvem apagados.",
+  "accountSubDeleteCloudDataNothing": "Não havia dados na nuvem para apagar.",
+  "accountSubDeleteCloudDataFailed": "Não foi possível apagar todos os dados na nuvem. Alguns podem já ter sido apagados. Verifique sua conexão e tente novamente.",
+  "accountSubRestoreCloudSettings": "Restaurar configurações",
+  "accountSubRestoreCloudSettingsSubtitle": "Traz de volta as configurações salvas na sua conta. Elas não foram restauradas depois de Apagar dados do app.",
+  "accountSubRestoreCloudSettingsDone": "Restaurando as configurações salvas na sua conta.",
+  "settingsClearAllDataCloudFailed": "Os dados deste dispositivo foram apagados, mas não foi possível excluir a cópia do NodeDex na nuvem. Tente novamente em Configurações, Conta.",
+  "windowGuardOpenElsewhere": "O SocialMesh está aberto em outra janela.",
+  "nodesPaneNoSelection": "Nenhum nó selecionado",
+  "messagesPaneNoSelection": "Nenhuma conversa selecionada",
+  "settingsPaneNoSelection": "Nenhuma configuração selecionada",
+  "telemetryPaneNoSelection": "Nenhum log selecionado",
+  "nodeGroupsPaneNoSelection": "Nenhum grupo selecionado",
+  "meshcoreFrequencyScanTitle": "Varredura de frequências",
+  "meshcoreFrequencyScanToolSubtitle": "Encontrar predefinições com tráfego",
+  "meshcoreFrequencyScanPresetsHeader": "Predefinições",
+  "meshcoreFrequencyScanListenTimeHeader": "Tempo de escuta por predefinição",
+  "meshcoreFrequencyScanMinutes": "{minutes} min",
+  "meshcoreFrequencyScanEstimatedTotal": "Total estimado: {minutes} min",
+  "meshcoreFrequencyScanNotice": "Você pode perder mensagens nas suas configurações atuais durante a varredura.",
+  "meshcoreFrequencyScanStart": "Iniciar varredura",
+  "meshcoreFrequencyScanStop": "Parar",
+  "meshcoreFrequencyScanProgress": "Predefinição {current} de {total}",
+  "meshcoreFrequencyScanListening": "Escutando",
+  "meshcoreFrequencyScanPackets": "{count, plural, =1{1 pacote} other{{count} pacotes}}",
+  "meshcoreFrequencyScanRestoring": "Restaurando as configurações do rádio",
+  "meshcoreFrequencyScanNew": "Nova varredura",
+  "meshcoreFrequencyScanCountsUnavailable": "Não foi possível ler os contadores de pacotes do rádio",
+  "meshcoreFrequencyScanRestoreUnconfirmed": "Não foi possível confirmar a restauração das configurações do rádio",
+  "automationTriggerAddNode": "Adicionar nó",
   "handshakeSectionRequests": "Pedidos",
   "handshakeSectionPeopleNearby": "Pessoas por perto",
   "handshakeSectionSharedNearby": "Compartilhado por perto",

@@ -1062,6 +1062,19 @@ class MeshCoreDeviceInfo {
   /// Whether the radio accepts [MeshCoreCommands.runCliCommand].
   bool get supportsCliCommands =>
       firmwareVerCode >= MeshCoreFirmware.cliMinVerCode;
+
+  /// This identity with [clientRepeat] replaced, after the radio has
+  /// acknowledged a new value.
+  MeshCoreDeviceInfo withClientRepeat(bool clientRepeat) => MeshCoreDeviceInfo(
+    firmwareVerCode: firmwareVerCode,
+    maxContacts: maxContacts,
+    maxGroupChannels: maxGroupChannels,
+    buildDate: buildDate,
+    manufacturer: manufacturer,
+    firmwareVersion: firmwareVersion,
+    clientRepeat: clientRepeat,
+    pathHashMode: pathHashMode,
+  );
 }
 
 /// Parse a DEVICE_INFO response payload.

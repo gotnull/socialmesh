@@ -86,11 +86,7 @@ class TappableSigilAvatar extends StatelessWidget {
           onTapOverride!();
           return;
         }
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => NodeDexDetailScreen(nodeNum: nodeNum),
-          ),
-        );
+        Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
       },
       child: avatar,
     );

@@ -99,6 +99,7 @@ void main() {
     supportsSecureStorage: false,
     supportsLocalDatabase: false,
     supportsWebBridge: false,
+    supportsBackupExclusion: false,
   );
 
   late _FakeDeviceConnectionNotifier fake;

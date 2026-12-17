@@ -3,6 +3,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/features/nodedex/providers/node_groups_provider.dart';
 import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_database.dart';
@@ -15,6 +16,9 @@ void main() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   });
+
+  // The NodeDex store reads the history-limits preference on start.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   ProviderContainer makeContainer() {
     return ProviderContainer(

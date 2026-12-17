@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../theme.dart';
 import 'app_bottom_sheet.dart';
+import 'whole_word_text.dart';
 
 /// A single row item for the InfoTable
 class InfoTableRow {
@@ -111,8 +112,10 @@ class InfoTable extends StatelessWidget {
                               ),
                               const SizedBox(width: AppTheme.spacing8),
                             ],
+                            // A label word wider than its cell shrinks
+                            // instead of breaking between letters.
                             Expanded(
-                              child: Text(
+                              child: WholeWordText(
                                 item.label,
                                 style: TextStyle(
                                   fontSize: 14,

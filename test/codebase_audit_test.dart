@@ -590,4 +590,26 @@ void main() {
       );
     });
   });
+
+  group('Audit 10: Localisation lookups', () {
+    test('no raw platform-locale lookup outside l10n_utils', () {
+      // lookupAppLocalizations throws for a locale the app does not ship
+      // (pl_PL, for one). Context-free code resolves through safeL10n().
+      final violations = <String>[];
+      for (final file in getAllDartFiles(libDir)) {
+        if (file.path.contains('/l10n/')) continue;
+        if (readFile(file)
+            .contains('lookupAppLocalizations(PlatformDispatcher')) {
+          violations.add(file.path);
+        }
+      }
+      expect(
+        violations,
+        isEmpty,
+        reason:
+            'Use safeL10n() from lib/l10n/l10n_utils.dart: '
+            '${violations.join(', ')}',
+      );
+    });
+  });
 }

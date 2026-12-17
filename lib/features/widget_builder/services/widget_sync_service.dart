@@ -402,12 +402,15 @@ class WidgetSyncService {
 
         if (op == 'delete') {
           _syncLog('Drain: UPLOADING delete for $docId to $collectionPath');
+          // The marker replaces the whole document, so the deleted item's
+          // content does not stay in the cloud. Other devices still learn of
+          // the deletion from it.
           await collection.doc(docId).set({
             'deleted': true,
             'updated_at_ms': nowMs,
             'entity_type': entityType,
             'entity_id': entityId,
-          }, SetOptions(merge: true));
+          });
         } else {
           _syncLog(
             'Drain: UPLOADING upsert for $docId to $collectionPath ' // lint-allow: hardcoded-string

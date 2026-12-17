@@ -11,6 +11,7 @@ import '../../utils/time_format.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../../core/l10n/l10n_extension.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/chart_legend_header.dart';
@@ -25,6 +26,7 @@ import '../../providers/splash_mesh_provider.dart';
 import '../../providers/telemetry_providers.dart';
 import '../../providers/app_providers.dart';
 import 'metric_chart_tooltip.dart';
+import 'metric_line_chart.dart';
 
 // =============================================================================
 // Filter enum
@@ -280,6 +282,9 @@ class _DeviceMetricsLogScreenState extends ConsumerState<DeviceMetricsLogScreen>
             final filtered = _applySearch(_applyMetricFilter(dateLogs), nodes)
               ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
+            // Large windows show each metric on its own chart.
+            final chartGrid = windowLayout(context)?.panes == 2;
+
             return [
               // Top padding below the glass app bar
               const SliverToBoxAdapter(
@@ -418,7 +423,8 @@ class _DeviceMetricsLogScreenState extends ConsumerState<DeviceMetricsLogScreen>
                     pinned: true,
                     delegate: ChartLegendHeaderDelegate.measure(
                       context: context,
-                      entries: legendEntries,
+                      // Charts side by side are named one by one.
+                      entries: chartGrid ? const [] : legendEntries,
                       trailingText: context.l10n.telemetryReadingsCount(
                         filtered.length,
                       ),
@@ -429,7 +435,9 @@ class _DeviceMetricsLogScreenState extends ConsumerState<DeviceMetricsLogScreen>
               // Chart - always visible when there is data (matches
               // Android BaseMetricScreen / iOS DeviceMetricsLog).
               if (filtered.isNotEmpty)
-                SliverToBoxAdapter(child: _DeviceMetricsChart(logs: filtered)),
+                SliverToBoxAdapter(
+                  child: _DeviceMetricsChart(logs: filtered, grid: chartGrid),
+                ),
 
               // Content - empty state or list
               if (filtered.isEmpty)
@@ -548,7 +556,10 @@ class _DeviceMetricsLogScreenState extends ConsumerState<DeviceMetricsLogScreen>
 class _DeviceMetricsChart extends StatelessWidget {
   final List<DeviceMetricsLog> logs;
 
-  const _DeviceMetricsChart({required this.logs});
+  /// Each metric on its own chart, side by side, instead of the overlay.
+  final bool grid;
+
+  const _DeviceMetricsChart({required this.logs, required this.grid});
 
   @override
   Widget build(BuildContext context) {
@@ -597,6 +608,56 @@ class _DeviceMetricsChart extends StatelessWidget {
 
     if (!hasLeftAxis && !hasRightAxis) return const SizedBox.shrink();
 
+    if (grid) {
+      final l10n = context.l10n;
+      String percent(double v) => '${v.toInt()}%';
+      String percentTip(double v) => '${v.toStringAsFixed(1)}%';
+      MetricSeries percentSeries(String label, Color color, List<FlSpot> s) =>
+          MetricSeries(
+            label: label,
+            color: color,
+            spots: s,
+            formatAxis: percent,
+            formatTooltip: percentTip,
+            percent: true,
+          );
+      // Every chart spans the same time range so the charts line up.
+      return MetricChartGrid(
+        xDomain: TimeSeriesAxis.domainOf(
+          sorted.first.timestamp,
+          sorted.last.timestamp,
+        ),
+        series: [
+          if (batterySpots.isNotEmpty)
+            percentSeries(
+              l10n.telemetryDeviceLegendBattery,
+              AccentColors.green,
+              batterySpots,
+            ),
+          if (voltageSpots.isNotEmpty)
+            MetricSeries(
+              label: l10n.telemetryDeviceLegendVoltage,
+              color: AppTheme.warningYellow,
+              spots: voltageSpots,
+              formatAxis: (v) => '${v.toStringAsFixed(2)}V',
+              formatTooltip: (v) => '${v.toStringAsFixed(2)}V',
+            ),
+          if (chUtilSpots.isNotEmpty)
+            percentSeries(
+              l10n.telemetryDeviceLegendChUtil,
+              AppTheme.primaryBlue,
+              chUtilSpots,
+            ),
+          if (airUtilSpots.isNotEmpty)
+            percentSeries(
+              l10n.telemetryDeviceLegendAirUtil,
+              AppTheme.primaryMagenta,
+              airUtilSpots,
+            ),
+        ],
+      );
+    }
+
     // Four equal intervals use the smallest whole-tenth step that contains
     // the readings. Tiny protobuf float errors at a tick boundary must not
     // double the step. Spare ticks provide headroom without extra padding
@@ -624,13 +685,13 @@ class _DeviceMetricsChart extends StatelessWidget {
     // visible, not silently hidden until a second one arrives.
     final lineBars = <LineChartBarData>[
       if (batterySpots.isNotEmpty)
-        _line(batterySpots, AccentColors.green, true),
+        metricLineBar(batterySpots, AccentColors.green, true),
       if (chUtilSpots.isNotEmpty)
-        _line(chUtilSpots, AppTheme.primaryBlue, false),
+        metricLineBar(chUtilSpots, AppTheme.primaryBlue, false),
       if (airUtilSpots.isNotEmpty)
-        _line(airUtilSpots, AppTheme.primaryMagenta, false),
+        metricLineBar(airUtilSpots, AppTheme.primaryMagenta, false),
       if (normVoltageSpots.isNotEmpty)
-        _line(normVoltageSpots, AppTheme.warningYellow, true),
+        metricLineBar(normVoltageSpots, AppTheme.warningYellow, true),
     ];
 
     if (lineBars.isEmpty) return const SizedBox.shrink();
@@ -743,43 +804,6 @@ class _DeviceMetricsChart extends StatelessWidget {
           const SizedBox(height: AppTheme.spacing8),
         ],
       ),
-    );
-  }
-
-  /// Builds a [LineChartBarData] for a metric series.
-  static LineChartBarData _line(
-    List<FlSpot> spots,
-    Color color,
-    bool showArea,
-  ) {
-    return LineChartBarData(
-      spots: spots,
-      isCurved: false,
-      color: color,
-      barWidth: 2.5,
-      isStrokeCapRound: true,
-      dotData: FlDotData(
-        show: spots.length < 30,
-        getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-          radius: 2,
-          color: Colors.white,
-          strokeWidth: 1.5,
-          strokeColor: color,
-        ),
-      ),
-      belowBarData: showArea
-          ? BarAreaData(
-              show: true,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  color.withValues(alpha: 0.2),
-                  color.withValues(alpha: 0.0),
-                ],
-              ),
-            )
-          : BarAreaData(show: false),
     );
   }
 }

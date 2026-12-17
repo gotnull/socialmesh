@@ -369,100 +369,51 @@ void main() {
     });
   });
 
-  group('meshCoreIsTerminalDeliveryStatus (D14 idempotent failure)', () {
-    test('sent is terminal: a late timeout must not flip sent -> failed', () {
-      // The iPhone bridge log showed 0x82 arriving BEFORE the 5s
-      // timeout fired. Pre-D14, _markMessageFailed unconditionally
-      // overwrote the bubble to failed, clobbering the just-confirmed
-      // delivery. With this predicate guarding _markMessageFailed,
-      // sent (and delivered) are protected.
-      expect(
-        meshCoreIsTerminalDeliveryStatus(MeshCoreMessageDeliveryStatus.sent),
-        isTrue,
-      );
+  group('meshCoreOutgoingStatusMayMove', () {
+    const pending = MeshCoreMessageDeliveryStatus.pending;
+    const sent = MeshCoreMessageDeliveryStatus.sent;
+    const delivered = MeshCoreMessageDeliveryStatus.delivered;
+    const failed = MeshCoreMessageDeliveryStatus.failed;
+    bool may(
+      MeshCoreMessageDeliveryStatus from,
+      MeshCoreMessageDeliveryStatus to,
+    ) => meshCoreOutgoingStatusMayMove(from, to);
+
+    test(
+      'a late timeout never fails a message the radio or peer confirmed',
+      () {
+        expect(may(sent, failed), isFalse);
+        expect(may(delivered, failed), isFalse);
+      },
+    );
+
+    test('a real timeout still fails a pending message', () {
+      expect(may(pending, failed), isTrue);
     });
 
-    test('delivered is terminal: routed-ack must not regress to failed', () {
-      expect(
-        meshCoreIsTerminalDeliveryStatus(
-          MeshCoreMessageDeliveryStatus.delivered,
-        ),
-        isTrue,
-      );
+    test('the peer confirmation marks pending and sent messages delivered', () {
+      expect(may(pending, delivered), isTrue);
+      expect(may(sent, delivered), isTrue);
     });
 
-    test('pending is NOT terminal: real timeout must still fail it', () {
-      // Real failures (firmware never acks, transport drops) need to
-      // surface as failed. Pending is the only non-terminal state for
-      // outgoing messages.
-      expect(
-        meshCoreIsTerminalDeliveryStatus(MeshCoreMessageDeliveryStatus.pending),
-        isFalse,
-      );
+    test('a second confirmation is a no-op', () {
+      expect(may(delivered, delivered), isFalse);
     });
 
-    test('failed is NOT terminal: a retry path can re-flip it', () {
-      // Failed is a terminal *sad* state but not a *success* state,
-      // so the predicate returns false. This means a manual retry
-      // could in theory flip a failed bubble back to sent / delivered
-      // without _markMessageFailed re-blocking; the helper only
-      // guards against downgrading SUCCESS, not against flipping
-      // failed -> failed.
-      expect(
-        meshCoreIsTerminalDeliveryStatus(MeshCoreMessageDeliveryStatus.failed),
-        isFalse,
-      );
-    });
-  });
-
-  group('meshCoreIsUnconfirmedOutgoingStatus (D14 routed-ack flip)', () {
-    test('pending is unconfirmed: 0x82 flips it to delivered', () {
-      // The pre-D14 behaviour: only matched pending. Kept here as a
-      // regression pin so anyone tightening the predicate has to
-      // explicitly justify it.
-      expect(
-        meshCoreIsUnconfirmedOutgoingStatus(
-          MeshCoreMessageDeliveryStatus.pending,
-        ),
-        isTrue,
-      );
+    test('a confirmation does not silently reverse a failure', () {
+      expect(may(failed, delivered), isFalse);
     });
 
-    test('sent is unconfirmed: 0x82 flips sent -> delivered (D14)', () {
-      // Post-D14 contact sends transition pending -> sent immediately
-      // on RESP_CODE_SENT. The routed-ack 0x82 may arrive later. The
-      // delivery confirmation handler MUST accept sent as a
-      // candidate for the flip; pre-D14 it silently dropped these.
-      expect(
-        meshCoreIsUnconfirmedOutgoingStatus(MeshCoreMessageDeliveryStatus.sent),
-        isTrue,
-      );
+    test('the radio accepting a send never steps a message back', () {
+      expect(may(pending, sent), isTrue);
+      expect(may(delivered, sent), isFalse);
+      expect(may(failed, sent), isFalse);
     });
 
-    test('delivered is NOT unconfirmed: a second 0x82 is a no-op', () {
-      // A duplicate routed-ack (e.g. firmware retry, routing churn)
-      // must not re-flip an already-delivered message. The handler's
-      // lastIndexWhere skips delivered.
-      expect(
-        meshCoreIsUnconfirmedOutgoingStatus(
-          MeshCoreMessageDeliveryStatus.delivered,
-        ),
-        isFalse,
-      );
-    });
-
-    test('failed is NOT unconfirmed: routed-ack does not resurrect a fail', () {
-      // If we already gave up and showed the user a failure, a
-      // late routed-ack must not silently flip the bubble back to
-      // delivered. (Edge case: if D14 idempotent-failure is working
-      // correctly we should never reach failed when an ack arrives,
-      // but this defends if the idempotency is regressed.)
-      expect(
-        meshCoreIsUnconfirmedOutgoingStatus(
-          MeshCoreMessageDeliveryStatus.failed,
-        ),
-        isFalse,
-      );
+    test('nothing moves to pending; the retry path sets that itself', () {
+      for (final from in MeshCoreMessageDeliveryStatus.values) {
+        expect(may(from, pending), isFalse);
+      }
     });
   });
 

@@ -13,6 +13,7 @@
 import 'package:flutter/material.dart';
 
 import '../interfaces/event_signal_interface.dart';
+import '../node_silent_steps.dart';
 import '../vs_node_view/common.dart';
 import '../vs_node_view/data/vs_subgroup.dart';
 import '../vs_node_view/special_nodes/vs_widget_node.dart';
@@ -348,11 +349,18 @@ Widget _buildSilentWidget(_SilentConfig config) {
         _ThresholdSlider(
           label: 'Silent for', // lint-allow: hardcoded-string
           suffix: 'min',
-          value: config.silentMinutes.toDouble(),
-          min: 5,
-          max: 120,
-          divisions: 23,
-          onChanged: (v) => config.silentMinutes = v.round(),
+          value: nodeSilentStepIndex(config.silentMinutes).toDouble(),
+          min: 0,
+          max: (kNodeSilentMinuteSteps.length - 1).toDouble(),
+          divisions: kNodeSilentMinuteSteps.length - 1,
+          format: (v) {
+            final minutes = kNodeSilentMinuteSteps[v.round()];
+            return minutes < 120
+                ? '$minutes min' // lint-allow: hardcoded-string
+                : '${minutes ~/ 60} h'; // lint-allow: hardcoded-string
+          },
+          onChanged: (v) =>
+              config.silentMinutes = kNodeSilentMinuteSteps[v.round()],
         ),
       ],
     ),
@@ -1002,10 +1010,14 @@ class _ThresholdSlider extends StatefulWidget {
     required this.max,
     required this.divisions,
     required this.onChanged,
+    this.format,
   });
 
   final String label;
   final String suffix;
+
+  /// Text for the current value; `<value> <suffix>` when null.
+  final String Function(double value)? format;
   final double value;
   final double min;
   final double max;
@@ -1045,7 +1057,8 @@ class _ThresholdSliderState extends State<_ThresholdSlider> {
                 ),
               ),
               Text(
-                '${_currentValue.round()} ${widget.suffix}',
+                widget.format?.call(_currentValue) ??
+                    '${_currentValue.round()} ${widget.suffix}',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,

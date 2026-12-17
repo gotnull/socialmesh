@@ -10,6 +10,70 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get nodedexHistoryAppliedNote =>
+      'Теперь эти ограничения действуют для всей вашей истории NodeDex, включая записанную до этого обновления.';
+
+  @override
+  String get nodedexHistoryApplyExisting => 'Применить к текущей истории';
+
+  @override
+  String get nodedexHistoryAreasLabel => 'Посещённые области';
+
+  @override
+  String get nodedexHistoryAreasValue =>
+      'Хранятся 12 месяцев с последнего обнаружения';
+
+  @override
+  String get nodedexHistoryConfirmDeletesAreas =>
+      'Области, не замеченные 12 месяцев';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPositions => 'Позиции старше 90 дней';
+
+  @override
+  String get nodedexHistoryConfirmDeletesPresence =>
+      'История присутствия старше 30 дней';
+
+  @override
+  String get nodedexHistoryConfirmDeletesRounding =>
+      'Точные старые позиции округляются примерно до 110 м';
+
+  @override
+  String get nodedexHistoryConfirmKeepsEncounters =>
+      'Время встреч, показания сигнала и история в пределах ограничений';
+
+  @override
+  String get nodedexHistoryConfirmKeepsNodes =>
+      'Ваши узлы, метки, заметки и группы';
+
+  @override
+  String get nodedexHistoryConfirmMessage =>
+      'Это касается истории, записанной до этого обновления. Отменить нельзя.';
+
+  @override
+  String get nodedexHistoryConfirmTitle =>
+      'Применить ограничения к текущей истории?';
+
+  @override
+  String get nodedexHistoryExistingNote =>
+      'История, записанная до этого обновления, не затрагивается, если вы не примените к ней эти ограничения.';
+
+  @override
+  String get nodedexHistoryIntro =>
+      'Это ограничения, которые NodeDex теперь использует для истории о радиостанциях других людей. Они автоматически применяются к новой истории.';
+
+  @override
+  String get nodedexHistoryLatestLabel => 'Последняя позиция';
+
+  @override
+  String get nodedexHistoryLatestValue =>
+      'Точное местоположение, удаляется через 90 дней';
+
+  @override
+  String get nodedexHistoryLimitsApplied =>
+      'Ограничения применены ко всей истории NodeDex.';
+
+  @override
   String get radioConfigFemLna => 'FEM LNA';
 
   @override
@@ -14064,9 +14128,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nodedexActivityTimelineTitle => 'Хронология активности';
 
   @override
-  String get nodedexAddToAppleWallet => 'Добавить в Apple Wallet';
-
-  @override
   String get nodedexAdditionalTraits => 'Дополнительные характеристики';
 
   @override
@@ -15497,6 +15558,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nodedexMapTitle => 'Карта NodeDex';
 
   @override
+  String get nodedexMapOffTitlePrefix => '';
+
+  @override
+  String get nodedexMapOffTitleKeyword => 'Запись';
+
+  @override
+  String get nodedexMapOffTitleSuffix => ' позиций выключена';
+
+  @override
+  String get nodedexMapOffTagline1 =>
+      'NodeDex сохраняет позиции узлов, только если вы включите запись.';
+
+  @override
+  String get nodedexMapOffTagline2 =>
+      'Включите «Записывать позиции узлов» в данных NodeDex, чтобы видеть здесь узлы.';
+
+  @override
+  String get nodedexMapOpenData => 'Открыть данные NodeDex';
+
+  @override
+  String get nodedexMapNoneTitlePrefix => 'Пока нет ';
+
+  @override
+  String get nodedexMapNoneTitleKeyword => 'позиций';
+
+  @override
+  String get nodedexMapNoneTitleSuffix => ' узлов';
+
+  @override
+  String get nodedexMapNoneTagline =>
+      'Узлы появятся здесь, когда ваша радиостанция услышит, как они передают позицию.';
+
+  @override
   String get nodedexMenuHelp => 'Справка';
 
   @override
@@ -16277,16 +16371,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nodedexViewProfile => 'Просмотреть профиль';
-
-  @override
-  String get nodedexWalletCouldNotAdd => 'Не удалось добавить в Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotOpen => 'Не удалось открыть Apple Wallet';
-
-  @override
-  String get nodedexWalletCouldNotPublish =>
-      'Не удалось опубликовать карточку Sigil';
 
   @override
   String get nodesScreenConnectedDevice => 'Подключённое устройство';
@@ -17161,6 +17245,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get profileDeletionFailed =>
       'Удаление не удалось. Попробуйте ещё раз или обратитесь в поддержку.';
+
+  @override
+  String get profileDeletionIncomplete =>
+      'Ваша учётная запись не удалена, потому что не удалось удалить часть ваших данных на наших серверах. Часть из них, возможно, уже удалена. Учётная запись и данные на этом телефоне не изменились. Попробуйте ещё раз.';
 
   @override
   String get profileDetailsSection => 'Сведения';
@@ -18557,17 +18645,57 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsClearAllDataLabel => 'Очистить всё';
+  String get settingsClearAllDataLabel => 'Очистить';
 
   @override
-  String get settingsClearAllDataMessage =>
-      'Будут удалены ВСЕ данные приложения: сообщения, узлы, каналы, настройки, ключи, сигналы, закладки, автоматизации, виджеты и сохранённые параметры. Это действие нельзя отменить.';
+  String get settingsClearAllDataSuccess =>
+      'Данные приложения удалены с этого телефона, облачная копия NodeDex удалена.';
 
   @override
-  String get settingsClearAllDataSuccess => 'Все данные успешно очищены';
+  String get settingsClearAllDataTitle => 'Очистить данные приложения';
 
   @override
-  String get settingsClearAllDataTitle => 'Очистить все данные';
+  String get settingsClearAppDataDeleteKeysOption =>
+      'Также удалить ключи и учётные данные';
+
+  @override
+  String get settingsClearAppDataDeletesAutomations => 'Автоматизации';
+
+  @override
+  String get settingsClearAppDataDeletesMessages =>
+      'Сообщения, узлы и каналы используемой радиостанции';
+
+  @override
+  String get settingsClearAppDataDeletesNodeDex =>
+      'NodeDex всех радиостанций и его копия в Cloud Sync';
+
+  @override
+  String get settingsClearAppDataDeletesSettings =>
+      'Настройки и параметры приложения. Начальная настройка запустится снова при следующем открытии приложения.';
+
+  @override
+  String get settingsClearAppDataDoneSignedOut =>
+      'Данные приложения удалены с этого телефона. Вы не вошли в систему, поэтому в облаке ничего не изменилось.';
+
+  @override
+  String get settingsClearAppDataIntro =>
+      'Удаляет эти данные с этого телефона. На радиостанции ничего не меняется.';
+
+  @override
+  String get settingsClearAppDataKeepsAccount =>
+      'Ваша учётная запись, подписка и настройки радиостанции';
+
+  @override
+  String get settingsClearAppDataKeepsCloudSettings =>
+      'Настройки, сохранённые в учётной записи. Они вернутся, только если выбрать «Восстановить настройки» в разделе «Аккаунт».';
+
+  @override
+  String get settingsClearAppDataKeepsKeys =>
+      'Ключи и учётные данные, если вы не решите удалить их ниже';
+
+  @override
+  String get settingsClearAppDataKeepsOther =>
+      'Всё остальное на этом телефоне, включая сообщения и узлы других радиостанций, телеметрию, маршруты, путевые точки, TAK, передачу файлов, данные MeshCore, инциденты, задачи и виджеты';
 
   @override
   String get settingsClearMessagesLabel => 'Очистить';
@@ -18581,6 +18709,38 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsClearMessagesTitle => 'Очистить сообщения';
+
+  @override
+  String get settingsDeleteKeysApiKeys => 'Ключи API перевода и IFTTT';
+
+  @override
+  String get settingsDeleteKeysConfirm => 'Удалить ключи';
+
+  @override
+  String get settingsDeleteKeysDmBackups =>
+      'Резервные копии закрытого ключа личных сообщений каждой радиостанции';
+
+  @override
+  String get settingsDeleteKeysIdentity => 'Ключи идентификации SocialMesh';
+
+  @override
+  String get settingsDeleteKeysIntro =>
+      'Они хранятся только на этом телефоне, и после удаления их нельзя восстановить. Ключи API и учётные данные нужно будет ввести снова.';
+
+  @override
+  String get settingsDeleteKeysMqtt => 'Учётные данные сервера MQTT';
+
+  @override
+  String get settingsDeleteKeysTak => 'Сертификаты TAK';
+
+  @override
+  String get settingsDeleteKeysTitle => 'Удалить ключи и учётные данные?';
+
+  @override
+  String get settingsDeletionDeletesHeading => 'Удаляется';
+
+  @override
+  String get settingsDeletionKeepsHeading => 'Сохраняется';
 
   @override
   String get settingsDeviceInfoConnection => 'Подключение';
@@ -18757,18 +18917,38 @@ class AppLocalizationsRu extends AppLocalizations {
       'Удалённое администрирование требует, чтобы ваш публичный ключ был добавлен в список Admin Keys целевого узла.';
 
   @override
+  String get settingsResetLocalDataDeletes =>
+      'Сообщения и список узлов используемой радиостанции';
+
+  @override
+  String get settingsResetLocalDataFailed =>
+      'Не удалось полностью сбросить сообщения и узлы. Попробуйте ещё раз.';
+
+  @override
+  String get settingsResetLocalDataFootnote =>
+      'Узлы и каналы загрузятся с радиостанции при следующем подключении.';
+
+  @override
+  String get settingsResetLocalDataIntro =>
+      'Используйте, если узлы показывают неверный статус или сообщения выглядят неправильно.';
+
+  @override
+  String get settingsResetLocalDataKeepsOther =>
+      'NodeDex, автоматизации, ключи и всё для других радиостанций';
+
+  @override
+  String get settingsResetLocalDataKeepsSettings =>
+      'Настройки, тема и параметры';
+
+  @override
   String get settingsResetLocalDataLabel => 'Сбросить';
 
   @override
-  String get settingsResetLocalDataMessage =>
-      'Все сообщения и данные узлов будут удалены, что приведёт к принудительной синхронизации с устройством при следующем подключении.\n\nНастройки, тема и параметры будут сохранены.\n\nИспользуйте этот вариант, если узлы отображают некорректный статус или сообщения выглядят неправильно.';
-
-  @override
   String get settingsResetLocalDataSuccess =>
-      'Локальные данные сброшены. Подключитесь повторно для синхронизации актуальных данных.';
+      'Сообщения и узлы сброшены. Переподключитесь, чтобы загрузить узлы с радиостанции.';
 
   @override
-  String get settingsResetLocalDataTitle => 'Сбросить локальные данные';
+  String get settingsResetLocalDataTitle => 'Сбросить сообщения и узлы';
 
   @override
   String get settingsSearchAutoAcceptTransfersSubtitle =>
@@ -18809,7 +18989,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSearchClearAllDataSubtitle =>
-      'Удалить сообщения, настройки и ключи';
+      'Сообщения, NodeDex, автоматизации и настройки';
 
   @override
   String get settingsSearchClearAllMessagesSubtitle =>
@@ -18928,10 +19108,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSearchResetLocalDataSubtitle =>
-      'Очистить все локальные данные приложения';
+      'Для используемой радиостанции. Узлы загрузятся с неё заново.';
 
   @override
-  String get settingsSearchResetLocalDataTitle => 'Сбросить локальные данные';
+  String get settingsSearchResetLocalDataTitle => 'Сбросить сообщения и узлы';
 
   @override
   String get settingsSearchRingtonePackSubtitle =>
@@ -19117,10 +19297,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsTileClearAllDataSubtitle =>
-      'Удалить сообщения, настройки и ключи';
+      'Сообщения, NodeDex, автоматизации и настройки';
 
   @override
-  String get settingsTileClearAllDataTitle => 'Очистить все данные';
+  String get settingsTileClearAllDataTitle => 'Очистить данные приложения';
 
   @override
   String get settingsTileClearMessageHistorySubtitle =>
@@ -19433,10 +19613,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsTileResetLocalDataSubtitle =>
-      'Очистить сообщения и узлы, сохранить настройки';
+      'Для используемой радиостанции. Узлы загрузятся с неё заново.';
 
   @override
-  String get settingsTileResetLocalDataTitle => 'Сбросить локальные данные';
+  String get settingsTileResetLocalDataTitle => 'Сбросить сообщения и узлы';
 
   @override
   String get settingsTileRoutesSubtitle => 'Запись и управление GPS-маршрутами';
@@ -22935,55 +23115,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deepLinkFlightNotFound => 'Рейс не найден';
 
   @override
-  String get deepLinkImportChannel => 'Импортировать канал';
-
-  @override
-  String deepLinkErrorLoadingChannel(String error) {
-    return 'Ошибка загрузки канала: $error';
-  }
-
-  @override
-  String get deepLinkChannelNotAvailable => 'Канал недоступен';
-
-  @override
-  String get deepLinkChannelNotAvailableDescription =>
-      'Возможно, у вас нет доступа к этому каналу,\nили владелец должен заново поделиться им.';
-
-  @override
-  String get deepLinkJoinChannel => 'Войти в канал';
-
-  @override
-  String get deepLinkJoiningChannel => 'Вход в канал...';
-
-  @override
-  String get deepLinkInviteExpired => 'Срок действия приглашения истёк';
-
-  @override
-  String get deepLinkInviteRevoked => 'Это приглашение было отозвано';
-
-  @override
-  String get deepLinkInviteUsageLimitReached =>
-      'Исчерпан лимит использования приглашения';
-
-  @override
-  String get deepLinkInviteLinkInvalid => 'Недействительная ссылка-приглашение';
-
-  @override
-  String get deepLinkChannelNoLongerExists => 'Этот канал больше не существует';
-
-  @override
-  String get deepLinkInviteNotFound => 'Приглашение не найдено';
-
-  @override
-  String get deepLinkPleaseSignIn => 'Войдите в систему, чтобы присоединиться';
-
-  @override
-  String get deepLinkFailedToJoinChannel => 'Не удалось войти в канал';
-
-  @override
-  String get deepLinkAlreadyHaveChannel => 'Этот канал у вас уже есть';
-
-  @override
   String get qrSharePreparingLink => 'Подготовка ссылки для sharing...';
 
   @override
@@ -25066,10 +25197,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Идентификаторы покупок, статус подписки';
 
   @override
-  String get privacySettingsSigilCategories =>
-      'Хешированные идентификаторы узлов для генерации изображений';
-
-  @override
   String get appearanceTitle => 'Внешний вид и доступность';
 
   @override
@@ -27111,6 +27238,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountSubMonthlySubscription => 'Ежемесячная подписка';
 
   @override
+  String get accountSubYearlySubscription => 'Ежегодная подписка';
+
+  @override
+  String get accountSubIncludedWithAccount => 'Входит в ваш аккаунт';
+
+  @override
   String get accountSubSubscriptionExpired => 'Подписка истекла';
 
   @override
@@ -27447,9 +27580,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dataExportSectionCompleteExport => 'Полный экспорт';
 
   @override
-  String get dataExportSectionClearData => 'Очистить данные';
-
-  @override
   String get dataExportAllMessages => 'Все сообщения';
 
   @override
@@ -27528,13 +27658,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Полная резервная копия всех данных приложения';
 
   @override
-  String get dataExportClearAll => 'Очистить все данные';
-
-  @override
-  String get dataExportClearAllSubtitle =>
-      'Удалить всю сохранённую телеметрию, маршруты и журналы';
-
-  @override
   String get dataExportInfoText =>
       'Экспортированные файлы можно отправить по электронной почте, через AirDrop или сохранить в Файлах. Нажмите значок корзины, чтобы очистить определённые данные.';
 
@@ -27567,16 +27690,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dataExportClearConfirmBtn => 'Удалить';
 
   @override
-  String get dataExportClearAllConfirmTitle => 'Очистить все данные?';
-
-  @override
-  String get dataExportClearAllConfirmMsg =>
-      'Это безвозвратно удалит ВСЕ сохранённые данные, включая телеметрию, маршруты и журналы автоматизации. Действие нельзя отменить.';
-
-  @override
-  String get dataExportClearAllConfirmBtn => 'Удалить всё';
-
-  @override
   String dataExportExportFailed(String error) {
     return 'Ошибка экспорта: $error';
   }
@@ -27588,9 +27701,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String dataExportClearFailed(String error) {
     return 'Не удалось очистить данные: $error';
   }
-
-  @override
-  String get dataExportAllDataCleared => 'Все данные очищены';
 
   @override
   String get dataExportClearAllMessages => 'все сообщения';
@@ -30164,10 +30274,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get privacySettingsRevenueCatTitle => 'RevenueCat';
 
   @override
-  String get privacySettingsSigilTitle => 'Sigil API (SocialMesh)';
+  String get profileDeleteConfirmLabel => 'Удалить';
 
   @override
-  String get profileDeleteConfirmLabel => 'Удалить';
+  String get profileDeleteSubscriptionTitle => 'Подписка продолжит списываться';
+
+  @override
+  String get profileDeleteSubscriptionMessage =>
+      'Удаление аккаунта не отменяет подписку Cloud Sync. App Store или Google Play продолжат списывать оплату, пока вы не отмените её там.';
+
+  @override
+  String get profileDeleteSubscriptionContinue => 'Продолжить';
+
+  @override
+  String get profileDeleteSubscriptionOpenStore => 'Открыть магазин';
 
   @override
   String get scannerFilteringByUuid => 'Фильтрация по UUID Meshtastic';
@@ -30936,7 +31056,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpSettingsCloudBubble =>
-      '**Cloud Sync** - это премиум-подписка, синхронизирующая ваш **NodeDex**, **автоматизации**, **виджеты** и **профиль** на всех устройствах. Она также служит **резервной копией**: если вы удалите приложение или смените телефон, Cloud Sync восстановит всё. Без неё все данные существуют только на этом устройстве и будут потеряны при удалении приложения.';
+      '**Cloud Sync** - это премиум-подписка, которая синхронизирует ваши **автоматизации**, **виджеты** и **профиль** между устройствами и восстанавливает их после переустановки или на новом телефоне. Всё остальное, включая NodeDex, хранится только на этом устройстве.';
 
   @override
   String get helpProfileIntroBubble =>
@@ -30952,7 +31072,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpProfileCloudBubble =>
-      '**Cloud Sync** - это премиум-функция, создающая резервные копии вашего профиля, NodeDex, автоматизаций и виджетов в облаке. Она защищает ваши данные: если вы удалите приложение или смените телефон, всё **восстановится автоматически** при повторном входе. Без неё данные существуют только на этом устройстве.';
+      '**Cloud Sync** - это премиум-функция, которая создаёт резервные копии вашего профиля, автоматизаций и виджетов и восстанавливает их, когда вы входите на новом телефоне или после переустановки. Остальные данные, включая NodeDex, есть только на этом устройстве.';
 
   @override
   String get helpTimelineIntroBubble =>
@@ -31120,11 +31240,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpNodedexCloudSyncBubble =>
-      'Ваш NodeDex хранится локально в SQLite и сохраняется при перезапуске приложения - но **не** при удалении. Если вы удалите приложение или смените телефон, локальный NodeDex будет потерян. При наличии подписки **Cloud Sync** весь ваш журнал - сигилы, встречи, социальные теги, заметки и связи совместных наблюдений - создаёт резервную копию в облаке и **восстанавливается автоматически** на любом устройстве при входе.';
-
-  @override
-  String get helpNodedexExportBubble =>
-      'Используйте **меню** для **экспорта** NodeDex в виде JSON-файла для резервного копирования или **импорта** с другого устройства. Ваш полевой журнал всегда с вами - даже без Cloud Sync!';
+      'Ваш NodeDex хранится на этом устройстве и сохраняется при перезапуске приложения. Он не входит в Cloud Sync и резервные копии устройства, а при удалении приложения удаляется. Чтобы перенести его на новый телефон, используйте «Экспортировать NodeDex» в данных NodeDex.';
 
   @override
   String get helpNodedexSigilBubble =>
@@ -31160,11 +31276,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpNodedexRegionsBubble =>
-      '**История регионов** фиксирует каждый регуляторный регион, где наблюдался этот узел. Полезно для отслеживания мобильных узлов в разных зонах.';
+      '**История регионов** показывает области шириной около 110 км, где этот узел передавал позицию, пока ваша радиостанция принимала его в реальном времени. Области записываются, только пока в данных NodeDex включено «Записывать позиции узлов». Полезно для отслеживания мобильных узлов. Сколько хранятся области, определяют ограничения истории NodeDex.';
 
   @override
   String get helpNodedexEncountersBubble =>
-      '**Недавние встречи** - хронология появлений этого узла в вашей меш-сети. Каждая запись содержит временную метку, качество сигнала и расстояние, если GPS был доступен.';
+      '**Недавние встречи**: хронология того, когда ваша радиостанция принимала этот узел. В каждой записи указаны время, качество сигнала и расстояние. Если в данных NodeDex включено «Записывать позиции узлов», NodeDex также сохраняет переданную узлом позицию, если он её отправлял. Сколько хранятся позиции, определяют ограничения истории.';
 
   @override
   String get helpNodedexActivityTimelineBubble =>
@@ -31244,7 +31360,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpCloudSyncWhatSyncsBubble =>
-      'Cloud Sync создаёт резервные копии вашего **NodeDex** (сигилы, встречи, социальные теги, заметки, связи совместных наблюдений), **автоматизаций**, **пользовательских виджетов** и **профиля**. Переустановите приложение, смените телефон или войдите на втором устройстве - вся ваша меш-идентичность восстанавливается автоматически.';
+      'Cloud Sync создаёт резервные копии ваших **автоматизаций**, **пользовательских виджетов** и **профиля**. Переустановите приложение, смените телефон или войдите на втором устройстве, и они восстановятся автоматически. NodeDex остаётся на этом устройстве.';
 
   @override
   String get helpCloudSyncOfflineFirstBubble =>
@@ -31252,7 +31368,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpCloudSyncConflictBubble =>
-      'Если вы редактируете один и тот же узел на двух устройствах, Cloud Sync использует разрешение конфликтов **«побеждает последняя запись»** с временными метками по полям. Социальные теги и заметки разрешаются независимо, так что вы никогда не потеряете оба изменения.';
+      'Если вы редактируете одну и ту же автоматизацию или виджет на двух устройствах, Cloud Sync сохраняет самое последнее изменение (**«побеждает последняя запись»**).';
 
   @override
   String get helpCloudSyncSubscriptionBubble =>
@@ -31260,7 +31376,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpCloudSyncWithoutBubble =>
-      'Без Cloud Sync все данные хранятся только на устройстве. Они сохраняются при перезапуске, но **не** после удаления приложения или сброса телефона. Вы можете **экспортировать** NodeDex как JSON для ручного резервного копирования. Cloud Sync автоматизирует это и добавляет восстановление на другом устройстве - но приложение полностью работает офлайн и без него.';
+      'Без Cloud Sync ваши данные хранятся только на этом устройстве. Они сохраняются при перезапуске приложения, но **не** после его удаления или сброса телефона. Приложение в любом случае полностью работает офлайн.';
 
   @override
   String get helpAetherIntroBubble =>
@@ -31444,19 +31560,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionSocialTag =>
-      'Личная метка для классификации узла. Социальные теги хранятся локально и включаются в экспорты NodeDex, но никогда не передаются по меш-сети. Используйте их для отметки друзей, ретрансляторов, базовых станций или любых категорий для организации сети.';
+      'Личная метка, которую вы назначаете, чтобы классифицировать этот узел. Социальные метки хранятся только на этом устройстве и никогда не передаются по сети. Используйте их, чтобы отмечать друзей, ретрансляторы, базовые станции или любую категорию, которая помогает упорядочить вашу сеть.';
 
   @override
   String get helpNodeDexSectionNote =>
-      'Произвольная заметка для всего, что вы хотите запомнить об этом узле. Заметки приватны, хранятся локально и включаются в экспорт NodeDex.';
+      'Произвольная заметка для всего, что вы хотите запомнить об этом узле. Заметки приватны и хранятся только на этом устройстве.';
 
   @override
   String get helpNodeDexSectionRegions =>
-      'Все регуляторные регионы, где наблюдался данный узел. Данные о регионе записываются из конфигурационных пакетов узла и помогают отслеживать мобильные узлы в разных географических зонах.';
+      'Области шириной около 110 км, где этот узел передавал позицию, пока ваша радиостанция принимала его в реальном времени. Помогает отслеживать мобильные узлы в разных областях. Сколько хранятся области, определяют ограничения истории NodeDex.';
 
   @override
   String get helpNodeDexSectionEncounters =>
-      'Хронологическая история появления данного узла в вашей сети. Каждая встреча фиксирует временную метку, качество сигнала (SNR/RSSI) и расстояние, если GPS-координаты были доступны на обеих сторонах. Отображаются последние 10 встреч.';
+      'Хронология того, когда ваша радиостанция принимала этот узел. Каждая встреча фиксирует время, качество сигнала (SNR/RSSI), расстояние между радиостанциями, если были известны обе позиции, и позицию, переданную узлом, если она была. NodeDex хранит до 50 встреч и показывает последние 10. Сколько хранятся позиции, определяют ограничения истории.';
 
   @override
   String get helpNodeDexSectionActivityTimeline =>
@@ -31523,7 +31639,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpNodeDexSectionAlbumCloudSync =>
-      'При наличии подписки Cloud Sync весь ваш альбом NodeDex создаёт резервную копию в облаке и синхронизируется между устройствами: сигилы, встречи, социальные теги, заметки, связи совместных наблюдений и прогресс коллекции. При удалении приложения или смене телефона всё восстановится при повторном входе. Без Cloud Sync коллекция существует только на этом устройстве и будет потеряна при удалении приложения. Вы всё равно можете экспортировать/импортировать JSON для ручного резервного копирования.';
+      'Ваш альбом NodeDex находится на этом устройстве и не входит в Cloud Sync. Он сохраняется при перезапуске приложения, а удаление приложения удаляет и его.';
 
   @override
   String get helpTakSectionStatus =>
@@ -38502,6 +38618,253 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nodedexObservationSourceLabel => 'Наблюдался через';
 
   @override
+  String get nodedexHistoryLimitsApply => 'Применить';
+
+  @override
+  String get nodedexHistoryLimitsKeep => 'Оставить текущую историю';
+
+  @override
+  String get nodedexHistoryLimitsMenu => 'Ограничения истории';
+
+  @override
+  String get nodedexDataTitle => 'Данные NodeDex';
+
+  @override
+  String get nodedexDataRecordingHeading => 'Запись';
+
+  @override
+  String get nodedexRecordPositionsTitle => 'Записывать позиции узлов';
+
+  @override
+  String get nodedexRecordPositionsSubtitle =>
+      'Сохраняет, где находились другие радиостанции, когда их было слышно, и в какой области была ваша радиостанция. Эти данные используют карта NodeDex, области и черты перемещения.';
+
+  @override
+  String get nodedexRecordPositionsOn => 'Запись позиций включена';
+
+  @override
+  String get nodedexRecordPositionsOff =>
+      'Запись позиций выключена. Уже сохранённые позиции остаются.';
+
+  @override
+  String get nodedexDataHistoryHeading => 'История';
+
+  @override
+  String get nodedexHistoryLimitsSubtitle =>
+      'Как долго хранятся присутствие, позиции и области';
+
+  @override
+  String get nodedexForgetNodeMenu => 'Забыть этот узел';
+
+  @override
+  String nodedexForgetTitle(String name) {
+    return 'Забыть $name?';
+  }
+
+  @override
+  String get nodedexForgetIntro =>
+      'Удаляет всё, что NodeDex сохранил об этом узле на этом телефоне. Отменить это нельзя. Если ваша радиостанция снова услышит узел, NodeDex создаст новую запись.';
+
+  @override
+  String get nodedexForgetDeletesHistory => 'Встречи, позиции и области';
+
+  @override
+  String get nodedexForgetDeletesPresence =>
+      'История присутствия и смены идентичности';
+
+  @override
+  String get nodedexForgetDeletesYours =>
+      'Ваши метка, заметка, псевдоним и участие в группах';
+
+  @override
+  String get nodedexForgetKeeps => 'Сообщения и узел в вашем списке узлов';
+
+  @override
+  String get nodedexForgetConfirm => 'Забыть узел';
+
+  @override
+  String get nodedexForgetDone => 'Узел забыт';
+
+  @override
+  String get nodedexForgetFailed =>
+      'Не удалось забыть этот узел. Попробуйте ещё раз.';
+
+  @override
+  String get nodedexDataDeleteHeading => 'Удаление';
+
+  @override
+  String get nodedexClearLocationTitle => 'Очистить историю местоположений';
+
+  @override
+  String get nodedexClearLocationSubtitle =>
+      'Удаляет сохранённые позиции и области для используемой радиостанции';
+
+  @override
+  String get nodedexClearLocationConfirmTitle =>
+      'Очистить историю местоположений?';
+
+  @override
+  String get nodedexClearLocationIntro =>
+      'Для используемой радиостанции. Отменить это нельзя.';
+
+  @override
+  String get nodedexClearLocationDeletesPositions =>
+      'Позиции, сохранённые при каждой встрече';
+
+  @override
+  String get nodedexClearLocationDeletesAreas =>
+      'Области, откуда передавали узлы, и области, где была ваша радиостанция';
+
+  @override
+  String get nodedexKeepsNodesAndNotes =>
+      'Узлы, метки, заметки, псевдонимы и группы';
+
+  @override
+  String get nodedexClearLocationKeepsEncounters =>
+      'Время, показания сигнала и расстояния встреч';
+
+  @override
+  String get nodedexKeepsOtherRadios => 'NodeDex других радиостанций';
+
+  @override
+  String get nodedexClearLocationConfirm => 'Очистить историю';
+
+  @override
+  String get nodedexClearLocationDone => 'История местоположений очищена';
+
+  @override
+  String get nodedexClearLocationFailed =>
+      'Не удалось очистить историю местоположений. Попробуйте ещё раз.';
+
+  @override
+  String get nodedexClearTitle => 'Очистить NodeDex';
+
+  @override
+  String get nodedexClearSubtitle =>
+      'Удаляет все узлы, сохранённые NodeDex для используемой радиостанции';
+
+  @override
+  String get nodedexClearConfirmTitle => 'Очистить NodeDex?';
+
+  @override
+  String get nodedexClearIntro =>
+      'Отменить это нельзя. Узлы, которые ваша радиостанция услышит после этого, получат новые записи.';
+
+  @override
+  String get nodedexClearDeletesNodes =>
+      'Все узлы со встречами, позициями и областями';
+
+  @override
+  String get nodedexClearDeletesYours =>
+      'Ваши метки, заметки, псевдонимы и группы';
+
+  @override
+  String get nodedexClearDeletesPresence => 'История присутствия';
+
+  @override
+  String get nodedexClearKeepsOther => 'Сообщения, список узлов и настройки';
+
+  @override
+  String get nodedexKeepsOtherRadiosUnlessChosen =>
+      'NodeDex других радиостанций, если вы не выберете иное ниже';
+
+  @override
+  String get nodedexClearOtherRadiosOption =>
+      'Также очистить NodeDex для других радиостанций';
+
+  @override
+  String get nodedexClearConfirm => 'Очистить NodeDex';
+
+  @override
+  String get nodedexClearDone => 'NodeDex очищен';
+
+  @override
+  String get nodedexClearFailed =>
+      'Не удалось очистить NodeDex. Попробуйте ещё раз.';
+
+  @override
+  String get nodedexDataBackupHeading => 'Экспорт и импорт';
+
+  @override
+  String get nodedexExportTitle => 'Экспортировать NodeDex';
+
+  @override
+  String get nodedexExportSubtitle =>
+      'Сохраняет защищённый паролем файл, чтобы перенести NodeDex на другой телефон';
+
+  @override
+  String get nodedexImportTitle => 'Импортировать NodeDex';
+
+  @override
+  String get nodedexImportSubtitle =>
+      'Добавляет узлы, метки, заметки и группы из экспорта NodeDex';
+
+  @override
+  String get nodedexBackupPasswordTitleExport => 'Защитить экспорт';
+
+  @override
+  String get nodedexBackupPasswordIntroExport =>
+      'Выберите пароль для этого файла. Он понадобится, чтобы импортировать файл на другом телефоне.';
+
+  @override
+  String get nodedexBackupPasswordWarning =>
+      'Забытый пароль нельзя восстановить, а без него файл не открыть.';
+
+  @override
+  String get nodedexBackupPasswordTitleImport => 'Введите пароль экспорта';
+
+  @override
+  String get nodedexBackupPasswordIntroImport =>
+      'Этот экспорт NodeDex защищён паролем.';
+
+  @override
+  String get nodedexBackupPasswordLabel => 'Пароль';
+
+  @override
+  String get nodedexBackupPasswordConfirmLabel => 'Повторите пароль';
+
+  @override
+  String nodedexBackupPasswordTooShort(int count) {
+    return 'Используйте не менее $count символов';
+  }
+
+  @override
+  String get nodedexBackupPasswordMismatch => 'Пароли не совпадают';
+
+  @override
+  String get nodedexBackupPasswordWrong => 'Неверный пароль или файл повреждён';
+
+  @override
+  String get nodedexBackupExportButton => 'Экспортировать';
+
+  @override
+  String get nodedexBackupOpenButton => 'Открыть';
+
+  @override
+  String get nodedexImportNotNodeDex =>
+      'Этот файл не является экспортом NodeDex.';
+
+  @override
+  String get nodedexImportUnsupported =>
+      'Для этого экспорта нужна более новая версия SocialMesh.';
+
+  @override
+  String get nodedexHistoryLimitsTitle => 'Ваша история NodeDex';
+
+  @override
+  String get nodedexHistoryOlderLabel => 'Более старые позиции';
+
+  @override
+  String get nodedexHistoryOlderValue =>
+      'Приблизительные (около 110 м), удаляются через 90 дней';
+
+  @override
+  String get nodedexHistoryPresenceLabel => 'История присутствия';
+
+  @override
+  String get nodedexHistoryPresenceValue => '30 дней';
+
+  @override
   String get nodedexHopsAwayLabel => 'Хопов до узла';
 
   @override
@@ -40846,6 +41209,195 @@ class AppLocalizationsRu extends AppLocalizations {
   String mqttTopicFinderRungTitle(String level, String place) {
     return '$level: $place';
   }
+
+  @override
+  String get settingsTileProvideLocationIntervalTitle =>
+      'Интервал обновления местоположения';
+
+  @override
+  String get settingsProvideLocationIntervalHint =>
+      'Как часто телефон отправляет своё местоположение на радио. Настройки позиции радио определяют, как часто оно передаётся в сеть.';
+
+  @override
+  String settingsProvideLocationIntervalSeconds(int seconds) {
+    return '$seconds секунд';
+  }
+
+  @override
+  String settingsProvideLocationIntervalMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes минуты',
+      many: '$minutes минут',
+      few: '$minutes минуты',
+      one: '1 минута',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String positionConfigPhoneFeedRadioNote(String interval) {
+    return 'Телефон передаёт местоположение этого радио каждые $interval. Настройки ниже определяют, как часто радио его транслирует. Новые прошивки выдерживают не менее 5 минут между трансляциями, если позиция передаётся по стандартному каналу.';
+  }
+
+  @override
+  String get positionConfigPhoneFeedAppNote =>
+      'Телефон передаёт местоположение этого радио, а SocialMesh транслирует его не чаще раза в 5 минут после перемещения на 150 м. Настройки ниже на это не влияют.';
+
+  @override
+  String get accountSubDeleteCloudData => 'Удалить данные в облаке';
+
+  @override
+  String get accountSubDeleteCloudDataSubtitle =>
+      'То, что Cloud Sync и ваши сохранённые настройки хранят на наших серверах. Работает без подписки.';
+
+  @override
+  String get accountSubDeleteCloudDataRequiresInternet =>
+      'Для удаления данных в облаке нужно подключение к интернету.';
+
+  @override
+  String get accountSubDeleteCloudDataConfirmTitle =>
+      'Удалить данные в облаке?';
+
+  @override
+  String get accountSubDeleteCloudDataIntro =>
+      'Удаляет эти данные с наших серверов. Отменить это нельзя. На этом телефоне и вашей радиостанции ничего не меняется.';
+
+  @override
+  String get accountSubDeleteCloudDataDeletesSync =>
+      'Всё, что хранит Cloud Sync, включая NodeDex, автоматизации и виджеты';
+
+  @override
+  String get accountSubDeleteCloudDataDeletesSettings =>
+      'Настройки приложения, сохранённые в вашем аккаунте';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsAccount =>
+      'Ваш аккаунт, вход, подписка и публичный профиль';
+
+  @override
+  String get accountSubDeleteCloudDataKeepsLocal =>
+      'Всё на этом телефоне и копии на других ваших устройствах';
+
+  @override
+  String get accountSubDeleteCloudDataFootnote =>
+      'Пока Cloud Sync включён, изменения, сделанные после этого, снова синхронизируются.';
+
+  @override
+  String get accountSubDeleteCloudDataDone => 'Данные в облаке удалены.';
+
+  @override
+  String get accountSubDeleteCloudDataNothing =>
+      'Данных в облаке для удаления не было.';
+
+  @override
+  String get accountSubDeleteCloudDataFailed =>
+      'Не удалось полностью удалить данные в облаке. Часть могла уже удалиться. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get accountSubRestoreCloudSettings => 'Восстановить настройки';
+
+  @override
+  String get accountSubRestoreCloudSettingsSubtitle =>
+      'Возвращает настройки, сохранённые в аккаунте. После «Очистить данные приложения» они не восстанавливались.';
+
+  @override
+  String get accountSubRestoreCloudSettingsDone =>
+      'Восстанавливаем настройки, сохранённые в аккаунте.';
+
+  @override
+  String get settingsClearAllDataCloudFailed =>
+      'Данные на этом устройстве удалены, но облачную копию NodeDex удалить не удалось. Повторите попытку в разделе Настройки, Аккаунт.';
+
+  @override
+  String get windowGuardOpenElsewhere => 'SocialMesh открыт в другом окне.';
+
+  @override
+  String get nodesPaneNoSelection => 'Узел не выбран';
+
+  @override
+  String get messagesPaneNoSelection => 'Разговор не выбран';
+
+  @override
+  String get settingsPaneNoSelection => 'Настройка не выбрана';
+
+  @override
+  String get telemetryPaneNoSelection => 'Журнал не выбран';
+
+  @override
+  String get nodeGroupsPaneNoSelection => 'Группа не выбрана';
+
+  @override
+  String get meshcoreFrequencyScanTitle => 'Сканирование частот';
+
+  @override
+  String get meshcoreFrequencyScanToolSubtitle => 'Найти пресеты с трафиком';
+
+  @override
+  String get meshcoreFrequencyScanPresetsHeader => 'Пресеты';
+
+  @override
+  String get meshcoreFrequencyScanListenTimeHeader =>
+      'Время прослушивания на пресет';
+
+  @override
+  String meshcoreFrequencyScanMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String meshcoreFrequencyScanEstimatedTotal(int minutes) {
+    return 'Примерно всего: $minutes мин';
+  }
+
+  @override
+  String get meshcoreFrequencyScanNotice =>
+      'Во время сканирования можно пропустить сообщения на текущих настройках.';
+
+  @override
+  String get meshcoreFrequencyScanStart => 'Начать сканирование';
+
+  @override
+  String get meshcoreFrequencyScanStop => 'Стоп';
+
+  @override
+  String meshcoreFrequencyScanProgress(int current, int total) {
+    return 'Пресет $current из $total';
+  }
+
+  @override
+  String get meshcoreFrequencyScanListening => 'Прослушивание';
+
+  @override
+  String meshcoreFrequencyScanPackets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пакета',
+      many: '$count пакетов',
+      few: '$count пакета',
+      one: '$count пакет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get meshcoreFrequencyScanRestoring => 'Восстановление настроек радио';
+
+  @override
+  String get meshcoreFrequencyScanNew => 'Новое сканирование';
+
+  @override
+  String get meshcoreFrequencyScanCountsUnavailable =>
+      'Не удалось прочитать счётчики пакетов рации';
+
+  @override
+  String get meshcoreFrequencyScanRestoreUnconfirmed =>
+      'Не удалось подтвердить восстановление настроек радио';
+
+  @override
+  String get automationTriggerAddNode => 'Добавить узел';
 
   @override
   String get handshakeSectionRequests => 'Запросы';

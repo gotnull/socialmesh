@@ -78,9 +78,28 @@ class LocationService {
   /// most ticks for stationary users, preventing airtime waste.
   static const int positionUpdateIntervalSeconds = 30;
 
+  /// Feed intervals the user can pick when the phone-to-radio feed is on.
+  /// The default is 30 s ([positionUpdateIntervalSeconds]).
+  static const List<int> feedIntervalOptionsSeconds = [
+    10,
+    15,
+    30,
+    45,
+    60,
+    300,
+    600,
+    900,
+  ];
+
+  /// Seconds until the next timer tick, read before every wait so a changed
+  /// setting applies from the next tick. When `null`, ticks every
+  /// [positionUpdateIntervalSeconds].
+  final int Function()? tickIntervalSeconds;
+
   LocationService(
     ProtocolService protocolService, {
     this.isLocationSharingEnabled,
+    this.tickIntervalSeconds,
     PhonePositionGovernor? governor,
   }) : _governor =
            governor ??
@@ -220,11 +239,21 @@ class LocationService {
     // unconditional immediate send that caused burst-on-resume.
     await _governedTick(PositionPublishReason.lifecycleResume);
 
-    // Then poll every N seconds - governor decides on each tick.
-    _locationTimer = Timer.periodic(
-      Duration(seconds: positionUpdateIntervalSeconds),
-      (_) => _governedTick(PositionPublishReason.timerTick),
-    );
+    // Then poll on the tick interval - governor decides on each tick.
+    _scheduleNextTick();
+  }
+
+  void _scheduleNextTick() {
+    final seconds =
+        tickIntervalSeconds?.call() ?? positionUpdateIntervalSeconds;
+    late final Timer timer;
+    timer = Timer(Duration(seconds: seconds), () async {
+      await _governedTick(PositionPublishReason.timerTick);
+      // A stop and restart during the tick replaces the timer; only the
+      // chain that owns the current timer may continue.
+      if (_isRunning && identical(_locationTimer, timer)) _scheduleNextTick();
+    });
+    _locationTimer = timer;
   }
 
   /// Stop periodic location updates.
@@ -275,6 +304,30 @@ class LocationService {
       reason: reason,
     );
   }
+
+  /// Ground speed in km/h (the unit firmware GPS puts on the wire), or
+  /// `null` when the fix carries no valid speed reading. Zero is a reading.
+  static int? groundSpeedKmh(Position position) {
+    final speed = position.speed;
+    if (!position.hasSpeed || !speed.isFinite || speed < 0) return null;
+    if (position.hasSpeedAccuracy && position.speedAccuracy < 0) return null;
+    return (speed * 3.6).round();
+  }
+
+  /// Ground track in 1e-5 degrees (0 to 35,999,999, the unit firmware GPS
+  /// puts on the wire), or `null` when the fix carries no valid course.
+  static int? groundTrack(Position position) {
+    final course = position.heading;
+    if (!position.hasHeading || !course.isFinite || course < 0) return null;
+    if (position.hasHeadingAccuracy && position.headingAccuracy < 0) {
+      return null;
+    }
+    return (course * _groundTrackUnitsPerDegree).round() %
+        _groundTrackFullCircle;
+  }
+
+  static const int _groundTrackUnitsPerDegree = 100000;
+  static const int _groundTrackFullCircle = 36000000;
 
   /// Dispose resources.
   void dispose() {
@@ -343,6 +396,9 @@ class LocationService {
         latitude: position.latitude,
         longitude: position.longitude,
         altitude: position.altitude.toInt(),
+        fixTime: position.timestamp,
+        groundSpeedKmh: groundSpeedKmh(position),
+        groundTrack: groundTrack(position),
         reason: reason,
       );
     } catch (e) {

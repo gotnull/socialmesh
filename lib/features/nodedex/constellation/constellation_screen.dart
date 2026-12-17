@@ -883,11 +883,7 @@ class _ConstellationScreenState extends ConsumerState<ConstellationScreen>
       'Constellation -> detail for '
       '!${nodeNum.toRadixString(16).toUpperCase().padLeft(4, '0')}',
     );
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NodeDexDetailScreen(nodeNum: nodeNum),
-      ),
-    );
+    Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
   }
 
   // =========================================================================

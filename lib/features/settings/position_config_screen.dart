@@ -12,6 +12,8 @@ import '../../core/widgets/animations.dart';
 import '../../core/widgets/chip_selector.dart';
 import '../../core/widgets/settings_primitives.dart';
 import '../../core/widgets/status_banner.dart';
+import '../../core/constants.dart';
+import 'widgets/phone_location_interval.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -417,6 +419,11 @@ class _PositionConfigScreenState extends ConsumerState<PositionConfigScreen>
     final remoteTarget = ref.watch(remoteAdminTargetProvider);
     final isRemote = remoteTarget != null;
     final configuredNodeNum = remoteTarget ?? ref.watch(myNodeNumProvider);
+    final settingsService = ref.watch(settingsServiceProvider).value;
+    final phoneSuppliesLocation =
+        !isRemote &&
+        !_isGpsEnabled &&
+        (settingsService?.providePhoneLocation ?? false);
     // A board whose maker wires the GPS has no pins to choose. An unknown
     // model keeps the settings, so nothing is hidden on a guess.
     final hasFixedGpsPins = ref.watch(
@@ -464,6 +471,25 @@ class _PositionConfigScreenState extends ConsumerState<PositionConfigScreen>
                   SettingsSectionHeader(
                     title: context.l10n.positionConfigSectionBroadcast,
                   ),
+                  if (phoneSuppliesLocation && settingsService != null)
+                    StatusBanner(
+                      icon: Icons.phone_iphone,
+                      title: AppFeatureFlags.isPhonePositionToRadioEnabled
+                          ? context.l10n.positionConfigPhoneFeedRadioNote(
+                              phoneLocationIntervalLabel(
+                                context,
+                                settingsService
+                                    .providePhoneLocationIntervalSeconds,
+                              ),
+                            )
+                          : context.l10n.positionConfigPhoneFeedAppNote,
+                      margin: const EdgeInsets.fromLTRB(
+                        AppTheme.spacing16,
+                        0,
+                        AppTheme.spacing16,
+                        AppTheme.spacing8,
+                      ),
+                    ),
                   SettingsTile(
                     icon: Icons.tune,
                     iconColor: _smartBroadcastEnabled

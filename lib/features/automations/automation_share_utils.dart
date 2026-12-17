@@ -56,7 +56,7 @@ Future<QrShareData> _uploadAndGetShareData(
   Automation automation,
   String userId,
 ) async {
-  final exportData = _createExportData(automation);
+  final exportData = createAutomationShareExport(automation);
   final docId = await _uploader.uploadOrReuse(
     userId: userId,
     exportData: exportData,
@@ -83,13 +83,21 @@ List<Map<String, dynamic>> _sanitizeActions(List<AutomationAction> actions) {
 }
 
 /// Create export data for sharing (removes user-specific fields).
-Map<String, dynamic> _createExportData(Automation automation) {
+///
+/// Shared automations are world-readable, so a geofence keeps its radius but
+/// never its centre: the centre is usually the sharer's home or a node's
+/// position. The recipient picks their own location, as they pick their own
+/// nodes, before the imported automation can be enabled.
+@visibleForTesting
+Map<String, dynamic> createAutomationShareExport(Automation automation) {
   // Sanitize trigger config - remove user-specific data
   final sanitizedTriggerConfig = Map<String, dynamic>.from(
     automation.trigger.config,
   );
   sanitizedTriggerConfig.remove('nodeNum');
   sanitizedTriggerConfig.remove('channelIndex');
+  sanitizedTriggerConfig.remove('geofenceLat');
+  sanitizedTriggerConfig.remove('geofenceLon');
 
   // Sanitize actions - remove user-specific data
   final sanitizedActions = _sanitizeActions(automation.actions);
@@ -106,6 +114,8 @@ Map<String, dynamic> _createExportData(Automation automation) {
   final sanitizedConditions = automation.conditions?.map((condition) {
     final sanitizedConfig = Map<String, dynamic>.from(condition.config);
     sanitizedConfig.remove('nodeNum');
+    sanitizedConfig.remove('geofenceLat');
+    sanitizedConfig.remove('geofenceLon');
     return {'type': condition.type.name, 'config': sanitizedConfig};
   }).toList();
 

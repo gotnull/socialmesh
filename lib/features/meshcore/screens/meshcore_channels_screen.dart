@@ -28,6 +28,8 @@ import '../../../providers/meshcore_channel_sort_mode_provider.dart';
 import '../../../providers/meshcore_message_providers.dart';
 import '../../../providers/meshcore_providers.dart';
 import '../meshcore_channel_slots.dart';
+import '../meshcore_messages_pane.dart';
+import '../../../core/layout/adaptive_layout_scope.dart';
 import '../../../utils/snackbar.dart';
 import '../../navigation/meshcore_shell.dart';
 import '../widgets/meshcore_channel_edit_sheet.dart';
@@ -71,6 +73,23 @@ class _MeshCoreChannelsScreenState extends ConsumerState<MeshCoreChannelsScreen>
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  // Beside a detail pane, shows the channel there instead of opening it
+  // full screen.
+  void _openChannel(MeshCoreChannel channel) {
+    if (AdaptiveLayoutScope.maybeOf(context)?.panes == 2) {
+      ref
+          .read(meshCoreMessagesPaneSelectionProvider.notifier)
+          .select(MeshCoreMessagesPaneSelection.channel(channel.index));
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => MeshCoreChatScreen.channel(channel: channel),
+        settings: RouteSettings(name: meshCoreChannelRouteName(channel.index)),
+      ),
+    );
   }
 
   @override
@@ -538,15 +557,7 @@ class _MeshCoreChannelsScreenState extends ConsumerState<MeshCoreChannelsScreen>
                         channel: channel,
                         reorderEnabled: true,
                         reorderIndex: index,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                MeshCoreChatScreen.channel(channel: channel),
-                            settings: RouteSettings(
-                              name: meshCoreChannelRouteName(channel.index),
-                            ),
-                          ),
-                        ),
+                        onTap: () => _openChannel(channel),
                         onLongPress: () => _showChannelOptions(channel),
                       );
                     },
@@ -556,15 +567,7 @@ class _MeshCoreChannelsScreenState extends ConsumerState<MeshCoreChannelsScreen>
                       final channel = channels[index];
                       return _ChannelCard(
                         channel: channel,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                MeshCoreChatScreen.channel(channel: channel),
-                            settings: RouteSettings(
-                              name: meshCoreChannelRouteName(channel.index),
-                            ),
-                          ),
-                        ),
+                        onTap: () => _openChannel(channel),
                         onLongPress: () => _showChannelOptions(channel),
                       );
                     }, childCount: channels.length),
@@ -1263,17 +1266,7 @@ class _MeshCoreChannelsScreenState extends ConsumerState<MeshCoreChannelsScreen>
           icon: Icons.chat_rounded,
           iconColor: context.accentColor,
           label: context.l10n.meshcoreOpenChannel,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) =>
-                    MeshCoreChatScreen.channel(channel: channel),
-                settings: RouteSettings(
-                  name: meshCoreChannelRouteName(channel.index),
-                ),
-              ),
-            );
-          },
+          onTap: () => _openChannel(channel),
         ),
         BottomSheetAction(
           icon: isMuted
@@ -1522,8 +1515,18 @@ class _ChannelCard extends ConsumerWidget {
     final isMuted = ref
         .watch(meshCoreChannelMutedSetProvider)
         .contains(channel.index);
+    // Shown in the detail pane beside the list: marked with an accent
+    // outline drawn over the card, not colour alone, and selected for
+    // VoiceOver.
+    final isPicked =
+        AdaptiveLayoutScope.maybeOf(context)?.panes == 2 &&
+        ref.watch(
+          meshCoreMessagesPaneSelectionProvider.select(
+            (s) => s?.channelIndex == channel.index,
+          ),
+        );
 
-    return BouncyTap(
+    final card = BouncyTap(
       onTap: () {
         HapticFeedback.lightImpact();
         onTap();
@@ -1537,6 +1540,12 @@ class _ChannelCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppTheme.radius12),
           border: Border.all(color: context.border, width: 1),
         ),
+        foregroundDecoration: isPicked
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(AppTheme.radius12),
+                border: Border.all(color: context.accentColor, width: 2),
+              )
+            : null,
         child: Padding(
           padding: const EdgeInsets.all(AppTheme.spacing16),
           child: Row(
@@ -1698,5 +1707,6 @@ class _ChannelCard extends ConsumerWidget {
         ),
       ),
     );
+    return Semantics(selected: isPicked, child: card);
   }
 }

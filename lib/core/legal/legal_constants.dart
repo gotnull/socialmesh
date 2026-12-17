@@ -16,7 +16,7 @@ class LegalConstants {
 
   /// Current Privacy Policy version (matches "Last Updated" on website).
   /// Bump this value when Privacy Policy content changes materially.
-  static const String privacyVersion = '2026-11-07';
+  static const String privacyVersion = '2026-12-08';
 
   /// Age eligibility policy version. Increment to force re-confirmation
   /// from all users (e.g. when the minimum age or legal posture changes).

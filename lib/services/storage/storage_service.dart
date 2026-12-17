@@ -222,12 +222,30 @@ class SettingsService {
 
   int? get lastMyNodeNum => _preferences.getInt('last_my_node_num');
 
-  // Auto-reconnect
-  Future<void> setAutoReconnect(bool enabled) async {
-    await _preferences.setBool('auto_reconnect', enabled);
+  // Set by Clear app data: settings saved to the account are not written
+  // back into this phone until the user asks to restore them.
+  bool get cloudSettingsRestorePaused =>
+      _preferences.getBool('cloud_settings_restore_paused') ?? false;
+
+  Future<void> setCloudSettingsRestorePaused(bool paused) async {
+    await _preferences.setBool('cloud_settings_restore_paused', paused);
   }
 
-  bool get autoReconnect => _preferences.getBool('auto_reconnect') ?? true;
+  // Auto-reconnect
+  static const String _autoReconnectKey = 'auto_reconnect';
+
+  Future<void> setAutoReconnect(bool enabled) async {
+    await _preferences.setBool(_autoReconnectKey, enabled);
+  }
+
+  bool get autoReconnect => _preferences.getBool(_autoReconnectKey) ?? true;
+
+  /// The stored auto-reconnect setting, for code below the provider layer
+  /// (the BLE transport) that has no [SettingsService] instance.
+  static Future<bool> isAutoReconnectEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_autoReconnectKey) ?? true;
+  }
 
   // SIP auto-scan
   Future<void> setSipAutoScanEnabled(bool enabled) async {
@@ -1329,6 +1347,16 @@ class SettingsService {
 
   bool get providePhoneLocation =>
       _preferences.getBool('provide_phone_location') ?? false;
+
+  // Seconds between phone GPS feeds to the connected radio, used when the
+  // phone-to-radio feed is enabled. One of
+  // LocationService.feedIntervalOptionsSeconds.
+  Future<void> setProvidePhoneLocationIntervalSeconds(int seconds) async {
+    await _preferences.setInt('provide_phone_location_interval_s', seconds);
+  }
+
+  int get providePhoneLocationIntervalSeconds =>
+      _preferences.getInt('provide_phone_location_interval_s') ?? 30;
 }
 
 /// Device favorites storage service - persists favorite node numbers

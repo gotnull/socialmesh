@@ -25,15 +25,6 @@ class AppUrls {
   static String get worldMeshApiUrl =>
       dotenv.env['WORLD_MESH_API_URL'] ?? 'https://api.socialmesh.app';
 
-  /// Sigil API URL - node identity card snapshots (NodeDex backend).
-  /// Default: api.socialmesh.app. Override via .env to Railway domain
-  /// until the API gateway is deployed.
-  static String get sigilApiUrl =>
-      dotenv.env['SIGIL_API_URL'] ?? 'https://api.socialmesh.app';
-
-  /// Sigil API key (authenticates POST requests)
-  static String get sigilApiKey => dotenv.env['SIGIL_API_KEY'] ?? '';
-
   /// Aether API URL - shared flight snapshots.
   /// Default: api.socialmesh.app. Override via .env to Railway domain
   /// until the API gateway is deployed.
@@ -98,7 +89,6 @@ class AppUrls {
 
   // Share link URLs - these point to public web portals, never API domains.
   // Portal domains (socialmesh.app/*) serve HTML; API domains serve JSON.
-  static String shareSigilUrl(String id) => 'https://socialmesh.app/sigil/$id';
   static String shareFlightUrl(String id) =>
       'https://socialmesh.app/aether/flight/$id';
   static String shareNodeUrl(String id) => '$baseUrl/share/node/$id';
@@ -129,7 +119,6 @@ class AppUrls {
 
 /// Database and storage constants
 class StorageConstants {
-  static const String databaseName = 'socialmesh.db';
   static const int databaseVersion = 1;
   static const int maxCacheSizeMb = 500;
   static const int defaultMessageTtlHours = 72;
@@ -361,6 +350,24 @@ class AppFeatureFlags {
     }
   }
 
+  /// Whether automatic phone GPS positions are fed only to the connected
+  /// radio instead of being broadcast by the app. When on, the radio adopts
+  /// the phone position as its own and its Position config (Smart Broadcast
+  /// distance and interval) decides what goes over the air. Manual shares
+  /// still broadcast. Default: true. Set `PHONE_POSITION_TO_RADIO_ENABLED=false`
+  /// in `.env` to go back to the app broadcasting phone positions itself.
+  /// Never remotely overridable (communications flag).
+  static bool get isPhonePositionToRadioEnabled {
+    try {
+      final raw = dotenv.env['PHONE_POSITION_TO_RADIO_ENABLED']
+          ?.toLowerCase()
+          .trim();
+      return raw != 'false' && raw != '0';
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// Whether the message timeline / week view is enabled.
   /// Set `MESSAGE_TIMELINE_ENABLED=true` in `.env` to enable.
   /// Default: false - the experimental message timeline is hidden.
@@ -404,6 +411,19 @@ class AppFeatureFlags {
   static bool get isMapboxEnabled {
     try {
       final raw = dotenv.env['MAPBOX_ENABLED']?.toLowerCase().trim();
+      return raw == 'true' || raw == '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether large windows (tablets, unfolded foldables) get the adaptive
+  /// layout: a navigation rail instead of the bottom bar, and readable-width
+  /// content. Off, every window uses the phone layout.
+  /// Set `ADAPTIVE_LAYOUT_ENABLED=true` in `.env` to enable.
+  static bool get isAdaptiveLayoutEnabled {
+    try {
+      final raw = dotenv.env['ADAPTIVE_LAYOUT_ENABLED']?.toLowerCase().trim();
       return raw == 'true' || raw == '1';
     } catch (_) {
       return false;
@@ -462,6 +482,27 @@ class AppFeatureFlags {
     }
   }
 
+  /// Whether NodeDex entries are uploaded to Cloud Sync.
+  ///
+  /// When false the app sends no NodeDex entry content to the cloud:
+  /// nothing new is queued, queued uploads are discarded, and only
+  /// deletions of the user's own cloud documents are sent. Pulling
+  /// existing cloud data is unaffected. Set
+  /// `NODEDEX_CLOUD_UPLOAD_ENABLED=true` in `.env` to upload again.
+  /// Default: false. Deliberately absent from
+  /// `RemoteFlagOverridesService.allowedKeys`: no remote document may
+  /// start uploading NodeDex data from fielded apps.
+  static bool get isNodeDexCloudUploadEnabled {
+    try {
+      final raw = dotenv.env['NODEDEX_CLOUD_UPLOAD_ENABLED']
+          ?.toLowerCase()
+          .trim();
+      return raw == 'true' || raw == '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Whether the TAK Mesh Bridge (on-device TAK server) is enabled.
   /// Set `TAK_MESH_BRIDGE_ENABLED=true` in `.env` to enable.
   /// Default: false - bridge functionality is off unless explicitly enabled.
@@ -480,19 +521,6 @@ class AppFeatureFlags {
   static bool get isSocialEnabled {
     try {
       final raw = dotenv.env['SOCIAL_ENABLED']?.toLowerCase().trim();
-      return raw == 'true' || raw == '1';
-    } catch (_) {
-      return false;
-    }
-  }
-
-  /// Whether the Apple Wallet sigil card feature is enabled.
-  /// Set `APPLE_WALLET_ENABLED=true` in `.env` to enable.
-  /// Default: false - wallet button is hidden until the Sigil API
-  /// wallet endpoint is production-ready.
-  static bool get isAppleWalletEnabled {
-    try {
-      final raw = dotenv.env['APPLE_WALLET_ENABLED']?.toLowerCase().trim();
       return raw == 'true' || raw == '1';
     } catch (_) {
       return false;

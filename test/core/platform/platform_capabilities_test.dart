@@ -36,6 +36,7 @@ void main() {
       expect(caps.supportsSecureStorage, isTrue);
       expect(caps.supportsLocalDatabase, isTrue);
       expect(caps.supportsWebBridge, isFalse);
+      expect(caps.supportsBackupExclusion, isTrue);
     });
 
     test('Android bundle adds USB serial to the mobile baseline', () {
@@ -56,6 +57,11 @@ void main() {
       expect(caps.supportsSecureStorage, isTrue);
       expect(caps.supportsLocalDatabase, isTrue);
       expect(caps.supportsWebBridge, isFalse);
+      expect(
+        caps.supportsBackupExclusion,
+        isFalse,
+        reason: 'app backup is off in the Android manifest',
+      );
     });
 
     test(
@@ -131,6 +137,7 @@ void main() {
         supportsSecureStorage: false,
         supportsLocalDatabase: false,
         supportsWebBridge: false,
+        supportsBackupExclusion: false,
       );
 
       expect(caps.platformFamily, PlatformFamily.web);
@@ -153,6 +160,7 @@ void main() {
         supportsSecureStorage: true,
         supportsLocalDatabase: true,
         supportsWebBridge: false,
+        supportsBackupExclusion: false,
       );
       final b = PlatformCapabilities.forTesting(
         platformFamily: PlatformFamily.desktop,
@@ -167,6 +175,7 @@ void main() {
         supportsSecureStorage: true,
         supportsLocalDatabase: true,
         supportsWebBridge: false,
+        supportsBackupExclusion: false,
       );
 
       expect(a, equals(b));

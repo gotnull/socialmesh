@@ -212,8 +212,15 @@ abstract final class TimeSeriesAxis {
       interval: labelIntervalMs(minX, maxX),
       minIncluded: false,
       maxIncluded: false,
-      getTitlesWidget: (value, meta) => Padding(
-        padding: const EdgeInsets.only(top: _labelTopPadding),
+      // A label near the end of a chart with no right-hand axis would
+      // run past the chart's edge; fitInside moves it back within.
+      getTitlesWidget: (value, meta) => SideTitleWidget(
+        meta: meta,
+        space: _labelTopPadding,
+        fitInside: SideTitleFitInsideData.fromTitleMeta(
+          meta,
+          distanceFromEdge: 0,
+        ),
         child: Text(
           formatLabel(context, value, labelStyle),
           style: style,

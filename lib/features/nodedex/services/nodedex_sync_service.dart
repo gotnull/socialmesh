@@ -118,7 +118,12 @@ class NodeDexSyncService {
   /// Sync interval for periodic drain and pull.
   static const Duration _syncInterval = Duration(minutes: 2);
 
-  NodeDexSyncService(this._store);
+  /// Whether entry content may be uploaded. When false only deletions of
+  /// the user's own cloud documents are sent (see
+  /// `AppFeatureFlags.isNodeDexCloudUploadEnabled`).
+  final bool uploadsEnabled;
+
+  NodeDexSyncService(this._store, {required this.uploadsEnabled});
 
   /// Diagnostics tracker for sync observability.
   final SyncDiagnostics _diagnostics = SyncDiagnostics.instance;
@@ -131,7 +136,12 @@ class NodeDexSyncService {
     final wasEnabled = _enabled;
     _enabled = enabled;
     _store.syncEnabled = enabled;
+    _store.uploadsEnabled = uploadsEnabled;
     _diagnostics.recordEntitlementState(enabled);
+
+    if (enabled && !uploadsEnabled) {
+      unawaited(_purgeQueuedUploads());
+    }
 
     _syncLog(
       'setEnabled: $wasEnabled → $enabled ' // lint-allow: hardcoded-string
@@ -149,6 +159,17 @@ class NodeDexSyncService {
 
   /// Whether sync is currently enabled.
   bool get isEnabled => _enabled;
+
+  /// Discard queued uploads so no entry payload written before uploads
+  /// were turned off can leave the device later.
+  Future<void> _purgeQueuedUploads() async {
+    try {
+      final removed = await _store.purgeQueuedUploads();
+      _syncLog('Uploads off: discarded $removed queued uploads');
+    } catch (e, stack) {
+      _syncLogError('Discarding queued uploads failed', e, stack);
+    }
+  }
 
   /// Trigger a one-shot sync cycle (drain outbox + pull updates).
   Future<void> syncNow() async {
@@ -322,6 +343,14 @@ class NodeDexSyncService {
 
       final docId = _entityIdToDocId(entityType, entityId);
 
+      if (op != 'delete' && !uploadsEnabled) {
+        // Uploads are off: an entry payload never leaves the device, even
+        // one queued before uploads were turned off.
+        await _store.removeOutboxEntry(id);
+        skippedCount++;
+        continue;
+      }
+
       _syncLog(
         'Drain: pushing outbox[$id] op=$op type=$entityType ' // lint-allow: hardcoded-string
         'id=$entityId → doc=$docId attempt=${attemptCount + 1}/$_maxOutboxRetries '
@@ -333,14 +362,11 @@ class NodeDexSyncService {
         final nowMs = DateTime.now().millisecondsSinceEpoch;
 
         if (op == 'delete') {
-          await collection.doc(docId).set({
-            'deleted': true,
-            'updated_at_ms': nowMs,
-            'entity_type': entityType,
-            'entity_id': entityId,
-          }, SetOptions(merge: true));
+          // Remove the whole document, payload included. Pull never acted
+          // on tombstones, so other devices see the same result as before.
+          await collection.doc(docId).delete();
           _syncLog(
-            'Drain: DELETE success doc=$docId updated_at_ms=$nowMs', // lint-allow: hardcoded-string
+            'Drain: DELETE success doc=$docId', // lint-allow: hardcoded-string
             verbose: true,
           );
         } else {
@@ -563,6 +589,16 @@ class NodeDexSyncService {
     if (!_enabled) {
       probeLog('Stage A: FAIL - sync not enabled (entitlement=$_enabled)');
       stages['A'] = 'FAIL: sync not enabled';
+      return SyncProbeResult(
+        ok: false,
+        failedStage: 'A',
+        stages: stages,
+        logs: logs,
+      );
+    }
+    if (!uploadsEnabled) {
+      probeLog('Stage A: FAIL - NodeDex uploads are off');
+      stages['A'] = 'FAIL: uploads off';
       return SyncProbeResult(
         ok: false,
         failedStage: 'A',

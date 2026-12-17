@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/features/automations/automation_share_utils.dart';
 import 'package:socialmesh/features/automations/models/automation.dart';
 
 /// Tests for automation sharing sanitization logic.
@@ -40,25 +41,40 @@ void main() {
       expect(sanitized.containsKey('channelIndex'), false);
     });
 
-    test('sanitizes trigger config - keeps geofence coordinates', () {
-      final automation = Automation(
-        name: 'Geofence Alert',
-        trigger: const AutomationTrigger(
-          type: TriggerType.geofenceEnter,
-          config: {
-            'geofenceLat': 37.7749,
-            'geofenceLon': -122.4194,
-            'geofenceRadius': 500.0,
-          },
-        ),
-        actions: const [AutomationAction(type: ActionType.pushNotification)],
-      );
+    test(
+      'sanitizes trigger config - removes geofence centre, keeps radius',
+      () {
+        final automation = Automation(
+          name: 'Geofence Alert',
+          trigger: const AutomationTrigger(
+            type: TriggerType.geofenceEnter,
+            config: {
+              'geofenceLat': 37.7749,
+              'geofenceLon': -122.4194,
+              'geofenceRadius': 500.0,
+            },
+          ),
+          actions: const [AutomationAction(type: ActionType.pushNotification)],
+        );
 
-      final sanitized = _sanitizeTriggerConfig(automation.trigger.config);
+        final sanitized = _sanitizeTriggerConfig(automation.trigger.config);
 
-      expect(sanitized['geofenceLat'], 37.7749);
-      expect(sanitized['geofenceLon'], -122.4194);
-      expect(sanitized['geofenceRadius'], 500.0);
+        expect(sanitized.containsKey('geofenceLat'), false);
+        expect(sanitized.containsKey('geofenceLon'), false);
+        expect(sanitized['geofenceRadius'], 500.0);
+      },
+    );
+
+    test('sanitizes condition config - removes geofence centre', () {
+      final sanitized = _sanitizeConditionConfig({
+        'geofenceLat': -33.8688,
+        'geofenceLon': 151.2093,
+        'geofenceRadius': 250.0,
+      });
+
+      expect(sanitized.containsKey('geofenceLat'), false);
+      expect(sanitized.containsKey('geofenceLon'), false);
+      expect(sanitized['geofenceRadius'], 250.0);
     });
 
     test('sanitizes trigger config - keeps battery threshold', () {
@@ -245,54 +261,49 @@ void main() {
   });
 }
 
-// Helper functions that mirror the sanitization logic in automation_share_utils.dart
-// These are duplicated here for testing purposes
+// Helpers that run the real export and pick out one config.
 
 Map<String, dynamic> _sanitizeTriggerConfig(Map<String, dynamic> config) {
-  final sanitized = Map<String, dynamic>.from(config);
-  sanitized.remove('nodeNum');
-  sanitized.remove('channelIndex');
-  return sanitized;
+  final export = createAutomationShareExport(
+    Automation(
+      name: 'Test',
+      trigger: AutomationTrigger(type: TriggerType.nodeOnline, config: config),
+      actions: const [],
+    ),
+  );
+  return (export['trigger'] as Map<String, dynamic>)['config']
+      as Map<String, dynamic>;
 }
 
 Map<String, dynamic> _sanitizeActionConfig(Map<String, dynamic> config) {
-  final sanitized = Map<String, dynamic>.from(config);
-  sanitized.remove('targetNodeNum');
-  sanitized.remove('targetChannelIndex');
-  sanitized.remove('webhookUrl');
-  sanitized.remove('webhookEventName');
-  return sanitized;
+  final export = createAutomationShareExport(
+    Automation(
+      name: 'Test',
+      trigger: const AutomationTrigger(type: TriggerType.nodeOnline),
+      actions: [
+        AutomationAction(type: ActionType.pushNotification, config: config),
+      ],
+    ),
+  );
+  return ((export['actions'] as List).single as Map<String, dynamic>)['config']
+      as Map<String, dynamic>;
 }
 
 Map<String, dynamic> _sanitizeConditionConfig(Map<String, dynamic> config) {
-  final sanitized = Map<String, dynamic>.from(config);
-  sanitized.remove('nodeNum');
-  return sanitized;
-}
-
-Map<String, dynamic> _buildSanitizedExport(Automation automation) {
-  final sanitizedTriggerConfig = _sanitizeTriggerConfig(
-    automation.trigger.config,
+  final export = createAutomationShareExport(
+    Automation(
+      name: 'Test',
+      trigger: const AutomationTrigger(type: TriggerType.nodeOnline),
+      actions: const [],
+      conditions: [
+        AutomationCondition(type: ConditionType.withinGeofence, config: config),
+      ],
+    ),
   );
-
-  final sanitizedActions = automation.actions.map((action) {
-    final sanitizedConfig = _sanitizeActionConfig(action.config);
-    return {'type': action.type.name, 'config': sanitizedConfig};
-  }).toList();
-
-  final sanitizedConditions = automation.conditions?.map((condition) {
-    final sanitizedConfig = _sanitizeConditionConfig(condition.config);
-    return {'type': condition.type.name, 'config': sanitizedConfig};
-  }).toList();
-
-  return {
-    'name': automation.name,
-    'description': automation.description,
-    'trigger': {
-      'type': automation.trigger.type.name,
-      'config': sanitizedTriggerConfig,
-    },
-    'actions': sanitizedActions,
-    if (sanitizedConditions != null) 'conditions': sanitizedConditions,
-  };
+  return ((export['conditions'] as List).single
+          as Map<String, dynamic>)['config']
+      as Map<String, dynamic>;
 }
+
+Map<String, dynamic> _buildSanitizedExport(Automation automation) =>
+    createAutomationShareExport(automation);

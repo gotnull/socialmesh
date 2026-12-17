@@ -2196,6 +2196,21 @@ void dispatchReconnectMeshCoreAware(Ref ref, String deviceId) {
   _dispatchReconnect(ref, deviceId);
 }
 
+/// Reconnects to the saved MeshCore radio at the user's request, from the
+/// shell banner or the device sheet: clears an earlier user disconnect so
+/// recovery may run again, then dispatches the reconnect. Returns false
+/// when no radio is saved.
+bool reconnectSavedMeshCoreRadio(WidgetRef ref) {
+  final deviceId = ref.read(settingsServiceProvider).asData?.value.lastDeviceId;
+  if (deviceId == null) return false;
+  ref.read(userDisconnectedProvider.notifier).setUserDisconnected(false);
+  ref
+      .read(autoReconnectStateProvider.notifier)
+      .setState(AutoReconnectState.scanning);
+  dispatchReconnectMeshCoreAwareForWidget(ref, deviceId);
+  return true;
+}
+
 /// WidgetRef variant of [dispatchReconnectMeshCoreAware]. Mirrors the
 /// `prepareForDeviceTransition` pattern: a thin wrapper for widget-layer
 /// callers (banner Reconnect tap, etc.) that re-uses the same routing
@@ -3658,13 +3673,9 @@ Future<void> _performReconnect(Ref ref, String deviceId) async {
               .read(deviceConnectionProvider.notifier)
               .restoreSessionForAutoReconnect();
           AppLogging.connection('Protocol service started!');
-          if (ref
-              .read(platformCapabilitiesProvider)
-              .supportsForegroundService) {
-            ref
-                .read(deviceConnectionProvider.notifier)
-                .observeBackgroundReconnect(foundDevice);
-          }
+          ref
+              .read(deviceConnectionProvider.notifier)
+              .observeBackgroundReconnect(foundDevice);
 
           // Check if cancelled after protocol start
           if (ref.read(autoReconnectStateProvider) == AutoReconnectState.idle) {
@@ -4165,6 +4176,7 @@ final phonePositionGovernorProvider = Provider<PhonePositionGovernor>((ref) {
     isLocationSharingEnabled: () {
       return _cachedSettingsService?.providePhoneLocation ?? false;
     },
+    isRadioFeedEnabled: () => AppFeatureFlags.isPhonePositionToRadioEnabled,
   );
   return governor;
 });
@@ -4186,6 +4198,13 @@ final locationServiceProvider = Provider<LocationService>((ref) {
       // mirroring the standard Meshtastic companion app pattern where
       // the location-sharing preference is checked on every tick.
       return _cachedSettingsService?.providePhoneLocation ?? false;
+    },
+    tickIntervalSeconds: () {
+      if (!AppFeatureFlags.isPhonePositionToRadioEnabled) {
+        return LocationService.positionUpdateIntervalSeconds;
+      }
+      return _cachedSettingsService?.providePhoneLocationIntervalSeconds ??
+          LocationService.positionUpdateIntervalSeconds;
     },
     governor: governor,
   );
@@ -8581,7 +8600,13 @@ class NotificationBatchNotifier extends Notifier<NotificationBatchState> {
   static const _maxBatchSize = 50;
 
   @override
-  NotificationBatchState build() => const NotificationBatchState();
+  NotificationBatchState build() {
+    ref.onDispose(() {
+      _flushTimer?.cancel();
+      _flushTimer = null;
+    });
+    return const NotificationBatchState();
+  }
 
   /// Queue a message notification for batching
   void queueMessage(PendingMessageNotification message) {

@@ -1,22 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
-// lint-allow: scaffold - InAppWebView browser, glass blur would obscure web content
+// lint-allow: scaffold - WebView browser, glass blur would obscure web content
 import '../feedback/my_bug_reports_tile.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/l10n/l10n_extension.dart';
 import '../../core/logging.dart';
+import '../../core/net/web_page_load_error.dart';
 import '../../core/safety/lifecycle_mixin.dart';
 import '../../config/revenuecat_config.dart';
 import '../../core/transport.dart' show DeviceConnectionState;
 import '../../models/user_profile.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/cloud_settings_restore_provider.dart';
 import '../../utils/version_compare.dart';
 import '../../providers/age_eligibility_provider.dart';
 import '../../core/legal/age_group.dart';
@@ -28,6 +30,8 @@ import '../../models/subscription_models.dart';
 import '../../services/storage/storage_service.dart';
 import '../../services/nodes/stale_node_cleanup.dart';
 import '../../services/haptic_service.dart';
+import '../../services/sync/nodedex_cloud_data_service.dart';
+import '../../services/location/location_service.dart';
 import 'background_connection_screen.dart';
 import '../../core/theme.dart';
 import '../../core/units/byte_format.dart';
@@ -44,6 +48,7 @@ import '../../core/widgets/remote_admin_selector_sheet.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../core/widgets/verified_badge.dart';
 import '../../providers/help_providers.dart';
+import '../../providers/nodedex_data_providers.dart';
 import '../../services/telemetry/telemetry_export_service.dart';
 import '../../utils/snackbar.dart';
 import '../../generated/meshtastic/config.pbenum.dart' as config_pbenum;
@@ -75,6 +80,7 @@ import 'external_notification_config_screen.dart';
 import 'account_subscriptions_screen.dart';
 import 'linked_devices_screen.dart';
 import 'data_export_screen.dart';
+import 'widgets/phone_location_interval.dart';
 import 'widgets/stale_node_days_slider.dart';
 import '../device/serial_config_screen.dart';
 import 'traffic_management_config_screen.dart';
@@ -99,6 +105,8 @@ import 'screens/help_center_screen.dart';
 import '../../core/whats_new/whats_new_sheet.dart';
 import '../../core/widgets/loading_indicator.dart';
 import '../../core/constants.dart';
+import '../../core/layout/adaptive_layout_scope.dart';
+import '../../core/widgets/menu_split_view.dart';
 import '../../providers/reticulum_providers.dart';
 import '../mesh_services/rns_companion_services_screen.dart';
 import '../tak/screens/tak_settings_screen.dart';
@@ -111,7 +119,7 @@ import 'watch_companion_settings_screen.dart';
 import '../map/offline_tiles/offline_storage_location_notifier.dart';
 import '../map/offline_tiles/offline_storage_picker.dart';
 
-class SettingsScreen extends ConsumerStatefulWidget {
+class SettingsScreen extends StatelessWidget {
   /// Optional search query to pre-fill on open, allowing callers to
   /// deep-link directly to a specific setting (e.g. "phone location").
   final String? initialSearchQuery;
@@ -119,11 +127,39 @@ class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key, this.initialSearchQuery});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+  Widget build(BuildContext context) {
+    // Settings opens over the shell, outside its layout scope, so it decides
+    // its own layout from the window.
+    final decision = windowLayout(context);
+    if (decision == null || decision.panes != 2) {
+      return _SettingsMenu(initialSearchQuery: initialSearchQuery);
+    }
+    return MenuSplitView(
+      menuWidth: decision.listPaneWidth!,
+      placeholderLabel: context.l10n.settingsPaneNoSelection,
+      menu: _SettingsMenu(
+        initialSearchQuery: initialSearchQuery,
+        inSplitView: true,
+      ),
+    );
+  }
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen>
-    with LifecycleSafeMixin<SettingsScreen> {
+// The settings menu. In the split view it is the first page of the menu
+// column's navigator, so the pages it opens from its own context go to the
+// page column.
+class _SettingsMenu extends ConsumerStatefulWidget {
+  const _SettingsMenu({this.initialSearchQuery, this.inSplitView = false});
+
+  final String? initialSearchQuery;
+  final bool inSplitView;
+
+  @override
+  ConsumerState<_SettingsMenu> createState() => _SettingsMenuState();
+}
+
+class _SettingsMenuState extends ConsumerState<_SettingsMenu>
+    with LifecycleSafeMixin<_SettingsMenu> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -2521,6 +2557,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             MediaQuery.textScalerOf(context),
           ),
           title: context.l10n.settingsTitle,
+          // Inside the split view the menu is the first page of its own
+          // navigator, so it has no automatic back button; this one closes
+          // Settings.
+          leading: widget.inSplitView ? const BackButton() : null,
           actions: [
             IconButton(
               icon: const Icon(Icons.help_outline),
@@ -2787,6 +2827,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                               },
                             ),
                           ),
+                          if (AppFeatureFlags.isPhonePositionToRadioEnabled &&
+                              settingsService.providePhoneLocation)
+                            SettingsNavTile(
+                              icon: Icons.timer_outlined,
+                              title: context
+                                  .l10n
+                                  .settingsTileProvideLocationIntervalTitle,
+                              subtitle: phoneLocationIntervalLabel(
+                                context,
+                                settingsService
+                                    .providePhoneLocationIntervalSeconds,
+                              ),
+                              onTap: () => _showLocationIntervalPicker(
+                                context,
+                                settingsService,
+                              ),
+                            ),
 
                           const SizedBox(height: AppTheme.spacing16),
 
@@ -4069,6 +4126,78 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     );
   }
 
+  void _showLocationIntervalPicker(
+    BuildContext context,
+    SettingsService settingsService,
+  ) {
+    final current = settingsService.providePhoneLocationIntervalSeconds;
+
+    AppBottomSheet.show<void>(
+      context: context,
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.spacing16,
+              AppTheme.spacing16,
+              AppTheme.spacing16,
+              AppTheme.spacing4,
+            ),
+            child: Text(
+              context.l10n.settingsTileProvideLocationIntervalTitle,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: context.textPrimary,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacing16),
+            child: Text(
+              context.l10n.settingsProvideLocationIntervalHint,
+              style: TextStyle(color: context.textTertiary, fontSize: 12),
+            ),
+          ),
+          for (final seconds in LocationService.feedIntervalOptionsSeconds)
+            ListTile(
+              leading: Icon(
+                seconds == current
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: seconds == current
+                    ? context.accentColor
+                    : context.textTertiary,
+              ),
+              title: Text(
+                phoneLocationIntervalLabel(context, seconds),
+                style: TextStyle(
+                  color: seconds == current
+                      ? context.textPrimary
+                      : context.textSecondary,
+                  fontWeight: seconds == current
+                      ? FontWeight.w600
+                      : FontWeight.normal,
+                ),
+              ),
+              onTap: () async {
+                HapticFeedback.selectionClick();
+                await settingsService.setProvidePhoneLocationIntervalSeconds(
+                  seconds,
+                );
+                safeSetState(() {});
+                if (context.mounted) Navigator.pop(context);
+              },
+            ),
+          const SizedBox(height: AppTheme.spacing16),
+        ],
+      ),
+    );
+  }
+
   String _hapticIntensityDescription(HapticIntensity intensity) {
     switch (intensity) {
       case HapticIntensity.light:
@@ -4139,37 +4268,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final messagesNotifier = ref.read(messagesProvider.notifier);
     final nodesNotifier = ref.read(nodesProvider.notifier);
     final channelsNotifier = ref.read(channelsProvider.notifier);
-    final confirmed = await AppBottomSheet.showConfirm(
+    final messageStorageFuture = ref.read(messageStorageProvider.future);
+    final nodeStorageFuture = ref.read(nodeStorageProvider.future);
+    final l10n = context.l10n;
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
       context: context,
-      title: context.l10n.settingsResetLocalDataTitle,
-      message: context.l10n.settingsResetLocalDataMessage,
-      confirmLabel: context.l10n.settingsResetLocalDataLabel,
-      isDestructive: true,
+      title: l10n.settingsResetLocalDataTitle,
+      intro: l10n.settingsResetLocalDataIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [l10n.settingsResetLocalDataDeletes],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [
+        l10n.settingsResetLocalDataKeepsSettings,
+        l10n.settingsResetLocalDataKeepsOther,
+      ],
+      footnote: l10n.settingsResetLocalDataFootnote,
+      confirmLabel: l10n.settingsResetLocalDataLabel,
+      cancelLabel: l10n.commonCancel,
     );
+    if (confirmed != true || !context.mounted) return;
 
-    if (confirmed == true && context.mounted) {
-      // Clear messages
+    try {
       messagesNotifier.clearMessages();
-
-      // Clear nodes
       nodesNotifier.clearNodes();
-
-      // Clear channels (will be re-synced from device)
+      // Channels are re-synced from the radio on the next connection.
       channelsNotifier.clearChannels();
-
-      // Clear message storage
-      final messageStorage = await ref.read(messageStorageProvider.future);
-      await messageStorage.clearMessages();
-
-      // Clear node storage
-      final nodeStorage = await ref.read(nodeStorageProvider.future);
-      await nodeStorage.clearNodes();
-
+      await (await messageStorageFuture).clearMessages();
+      await (await nodeStorageFuture).clearNodes();
       if (context.mounted) {
-        showSuccessSnackBar(
-          context,
-          context.l10n.settingsResetLocalDataSuccess,
-        );
+        showSuccessSnackBar(context, l10n.settingsResetLocalDataSuccess);
+      }
+    } catch (e) {
+      AppLogging.app('Error resetting messages and nodes: $e');
+      if (context.mounted) {
+        showErrorSnackBar(context, l10n.settingsResetLocalDataFailed);
       }
     }
   }
@@ -4264,62 +4396,112 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   Future<void> _confirmClearData(BuildContext context, WidgetRef ref) async {
     // Capture provider refs before await
     final secureStorage = ref.read(secureStorageProvider);
-    final settingsServiceAsync = ref.read(settingsServiceProvider);
+    final settingsServiceFuture = ref.read(settingsServiceProvider.future);
     final messagesNotifier = ref.read(messagesProvider.notifier);
     final nodesNotifier = ref.read(nodesProvider.notifier);
     final channelsNotifier = ref.read(channelsProvider.notifier);
     final automationsNotifier = ref.read(automationsProvider.notifier);
     final automations = ref.read(automationsProvider).value ?? [];
-    final confirmed = await AppBottomSheet.showConfirm(
-      context: context,
-      title: context.l10n.settingsClearAllDataTitle,
-      message: context.l10n.settingsClearAllDataMessage,
-      confirmLabel: context.l10n.settingsClearAllDataLabel,
-      isDestructive: true,
+    final clearLocalNodeDex = ref.read(clearLocalNodeDexProvider);
+    final nodeDexCloud = ref.read(nodeDexCloudDataServiceProvider);
+    final cloudSettingsRestore = ref.read(
+      cloudSettingsRestoreProvider.notifier,
     );
+    final l10n = context.l10n;
+    final deleteKeys = ValueNotifier<bool>(false);
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
+      context: context,
+      title: l10n.settingsClearAllDataTitle,
+      intro: l10n.settingsClearAppDataIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [
+        l10n.settingsClearAppDataDeletesMessages,
+        l10n.settingsClearAppDataDeletesNodeDex,
+        l10n.settingsClearAppDataDeletesAutomations,
+        l10n.settingsClearAppDataDeletesSettings,
+      ],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [
+        l10n.settingsClearAppDataKeepsAccount,
+        l10n.settingsClearAppDataKeepsKeys,
+        l10n.settingsClearAppDataKeepsOther,
+        l10n.settingsClearAppDataKeepsCloudSettings,
+      ],
+      optionLabel: l10n.settingsClearAppDataDeleteKeysOption,
+      option: deleteKeys,
+      confirmLabel: l10n.settingsClearAllDataLabel,
+      cancelLabel: l10n.commonCancel,
+    );
+    final alsoDeleteKeys = deleteKeys.value;
+    deleteKeys.dispose();
+    if (confirmed != true || !context.mounted) return;
 
-    if (confirmed == true && context.mounted) {
-      try {
-        // Secure storage (channel keys, device info)
+    // Keys and credentials need their own, explicit confirmation. Cancelling
+    // it cancels the whole clear, so nothing is deleted by accident.
+    if (alsoDeleteKeys) {
+      final keysConfirmed = await AppBottomSheet.showDeletionConfirm(
+        context: context,
+        title: l10n.settingsDeleteKeysTitle,
+        intro: l10n.settingsDeleteKeysIntro,
+        deletesTitle: l10n.settingsDeletionDeletesHeading,
+        deletes: [
+          l10n.settingsDeleteKeysDmBackups,
+          l10n.settingsDeleteKeysIdentity,
+          l10n.settingsDeleteKeysApiKeys,
+          l10n.settingsDeleteKeysTak,
+          l10n.settingsDeleteKeysMqtt,
+        ],
+        confirmLabel: l10n.settingsDeleteKeysConfirm,
+        cancelLabel: l10n.commonCancel,
+      );
+      if (keysConfirmed != true || !context.mounted) return;
+    }
+
+    try {
+      // NodeDex on this device, then its Cloud Sync copy. Signed out means
+      // there is no account to reach, which is reported as such.
+      await clearLocalNodeDex();
+      final nodeDexCloudResult = await nodeDexCloud.deleteAll();
+
+      if (alsoDeleteKeys) {
         await secureStorage.clearAll();
+      }
 
-        // Settings service
-        settingsServiceAsync.whenData((settingsService) {
-          settingsService.clearAll();
-        });
+      final settingsService = await settingsServiceFuture;
+      await settingsService.clearAll();
 
-        // Messages, nodes, channels
-        messagesNotifier.clearMessages();
-        nodesNotifier.clearNodes();
-        channelsNotifier.clearChannels();
+      // Messages, nodes, channels
+      messagesNotifier.clearMessages();
+      nodesNotifier.clearNodes();
+      channelsNotifier.clearChannels();
 
-        // Automations - delete all one by one
-        try {
-          for (final automation in automations) {
-            await automationsNotifier.deleteAutomation(automation.id);
-          }
-        } catch (e) {
-          AppLogging.app('Failed to clear automations: $e');
-        }
+      for (final automation in automations) {
+        await automationsNotifier.deleteAutomation(automation.id);
+      }
 
-        // SharedPreferences (all other cached data)
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.clear();
+      // SharedPreferences (all other cached data)
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+      // Settings saved to the account stay there but are not written back
+      // until the user restores them from Account.
+      await cloudSettingsRestore.pause();
 
-        if (context.mounted) {
-          showSuccessSnackBar(
-            context,
-            context.l10n.settingsClearAllDataSuccess,
-          );
-        }
-      } catch (e) {
-        AppLogging.app('Error clearing data: $e');
-        if (context.mounted) {
-          showErrorSnackBar(
-            context,
-            context.l10n.settingsClearAllDataFailed(e.toString()),
-          );
-        }
+      if (!context.mounted) return;
+      switch (nodeDexCloudResult.status) {
+        case NodeDexCloudDeleteStatus.failed:
+          showErrorSnackBar(context, l10n.settingsClearAllDataCloudFailed);
+        case NodeDexCloudDeleteStatus.signedOut:
+          showSuccessSnackBar(context, l10n.settingsClearAppDataDoneSignedOut);
+        case NodeDexCloudDeleteStatus.deleted:
+          showSuccessSnackBar(context, l10n.settingsClearAllDataSuccess);
+      }
+    } catch (e) {
+      AppLogging.app('Error clearing data: $e');
+      if (context.mounted) {
+        showErrorSnackBar(
+          context,
+          l10n.settingsClearAllDataFailed(e.toString()),
+        );
       }
     }
   }
@@ -4481,105 +4663,86 @@ class _PremiumFeatureTile extends ConsumerWidget {
     // When upsell is enabled, non-owned features should look explorable (not locked)
     final isExplorable = hasFeature || upsellEnabled;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      decoration: BoxDecoration(
-        color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTheme.radius12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  color: isExplorable
-                      ? (iconColor ?? accentColor)
-                      : context.textTertiary,
-                ),
-                SizedBox(width: AppTheme.spacing16),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: context.bodySecondaryStyle!.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: isExplorable
-                          ? context.textPrimary
-                          : context.textSecondary,
-                    ),
-                  ),
-                ),
-                // Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: hasFeature
-                        ? accentColor.withValues(alpha: 0.2)
-                        : upsellEnabled
-                        ? AppTheme.warningYellow.withValues(alpha: 0.2)
-                        : context.textTertiary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(AppTheme.radius12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!hasFeature && !upsellEnabled) ...[
-                        // Show locked badge when upsell is disabled (not owned)
-                        Icon(Icons.lock, size: 12, color: context.textTertiary),
-                        SizedBox(width: AppTheme.spacing4),
-                        Text(
-                          priceLabel ?? context.l10n.settingsPremiumBadgeLocked,
-                          style: context.captionStyle!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: context.textTertiary,
-                          ),
-                        ),
-                      ] else if (!hasFeature && upsellEnabled) ...[
-                        // Show "TRY IT" badge when upsell is enabled but not owned
-                        Icon(
-                          Icons.star,
-                          size: 12,
-                          color: AppTheme.warningYellow,
-                        ),
-                        SizedBox(width: AppTheme.spacing4),
-                        Text(
-                          context.l10n.settingsPremiumBadgeTry,
-                          style: context.captionStyle!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.warningYellow,
-                          ),
-                        ),
-                      ] else ...[
-                        // Show OWNED badge when user has the feature
-                        Text(
-                          context.l10n.settingsPremiumBadgeOwned,
-                          style: context.captionStyle!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: accentColor,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                SizedBox(width: AppTheme.spacing8),
-                Icon(
-                  Icons.chevron_right,
-                  color: isExplorable ? accentColor : context.textTertiary,
-                ),
-              ],
+    return SettingsRowCard(
+      id: title,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: isExplorable
+                  ? (iconColor ?? accentColor)
+                  : context.textTertiary,
             ),
-          ),
+            SizedBox(width: AppTheme.spacing16),
+            Expanded(
+              child: Text(
+                title,
+                style: context.bodySecondaryStyle!.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: isExplorable
+                      ? context.textPrimary
+                      : context.textSecondary,
+                ),
+              ),
+            ),
+            // Badge
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: hasFeature
+                    ? accentColor.withValues(alpha: 0.2)
+                    : upsellEnabled
+                    ? AppTheme.warningYellow.withValues(alpha: 0.2)
+                    : context.textTertiary.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppTheme.radius12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!hasFeature && !upsellEnabled) ...[
+                    // Show locked badge when upsell is disabled (not owned)
+                    Icon(Icons.lock, size: 12, color: context.textTertiary),
+                    SizedBox(width: AppTheme.spacing4),
+                    Text(
+                      priceLabel ?? context.l10n.settingsPremiumBadgeLocked,
+                      style: context.captionStyle!.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: context.textTertiary,
+                      ),
+                    ),
+                  ] else if (!hasFeature && upsellEnabled) ...[
+                    // Show "TRY IT" badge when upsell is enabled but not owned
+                    Icon(Icons.star, size: 12, color: AppTheme.warningYellow),
+                    SizedBox(width: AppTheme.spacing4),
+                    Text(
+                      context.l10n.settingsPremiumBadgeTry,
+                      style: context.captionStyle!.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.warningYellow,
+                      ),
+                    ),
+                  ] else ...[
+                    // Show OWNED badge when user has the feature
+                    Text(
+                      context.l10n.settingsPremiumBadgeOwned,
+                      style: context.captionStyle!.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: accentColor,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            SizedBox(width: AppTheme.spacing8),
+            Icon(
+              Icons.chevron_right,
+              color: isExplorable ? accentColor : context.textTertiary,
+            ),
+          ],
         ),
       ),
     );
@@ -4610,128 +4773,116 @@ class _ProfileTile extends ConsumerWidget {
           );
         }
 
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          decoration: BoxDecoration(
-            color: context.card,
-            borderRadius: BorderRadius.circular(AppTheme.radius12),
-            border: Border.all(color: context.border.withValues(alpha: 0.3)),
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(AppTheme.radius12),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(AppTheme.radius12),
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.spacing12),
-                child: Row(
-                  children: [
-                    // Avatar
-                    UserAvatar(
-                      imageUrl: profile.avatarUrl,
-                      initials: profile.initials,
-                      size: 48,
-                      borderWidth: 2,
-                      borderColor: accentColor.withValues(alpha: 0.5),
-                      foregroundColor: accentColor,
-                      backgroundColor: context.surface,
-                    ),
-                    SizedBox(width: AppTheme.spacing12),
-                    // Info
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+        return SettingsRowCard(
+          id: context.l10n.settingsProfileTitle,
+          onTap: onTap,
+          border: Border.all(color: context.border.withValues(alpha: 0.3)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppTheme.spacing12),
+            child: Row(
+              children: [
+                // Avatar
+                UserAvatar(
+                  imageUrl: profile.avatarUrl,
+                  initials: profile.initials,
+                  size: 48,
+                  borderWidth: 2,
+                  borderColor: accentColor.withValues(alpha: 0.5),
+                  foregroundColor: accentColor,
+                  backgroundColor: context.surface,
+                ),
+                SizedBox(width: AppTheme.spacing12),
+                // Info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  profile.displayName,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: context.textPrimary,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                          Flexible(
+                            child: Text(
+                              profile.displayName,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: context.textPrimary,
                               ),
-                              if (profile.callsign != null) ...[
-                                const SizedBox(width: AppTheme.spacing8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: accentColor.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(
-                                      AppTheme.radius8,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    profile.callsign!,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      color: accentColor,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          const SizedBox(height: AppTheme.spacing4),
-                          Row(
-                            children: [
-                              Icon(
-                                isSignedIn ? Icons.cloud_done : Icons.cloud_off,
-                                size: 12,
-                                color: isSignedIn
-                                    ? AccentColors.green
-                                    : context.textTertiary,
+                          if (profile.callsign != null) ...[
+                            const SizedBox(width: AppTheme.spacing8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
                               ),
-                              SizedBox(width: AppTheme.spacing4),
-                              Text(
-                                isSignedIn
-                                    ? context.l10n.settingsProfileSynced
-                                    : context.l10n.settingsProfileLocalOnly,
+                              decoration: BoxDecoration(
+                                color: accentColor.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.radius8,
+                                ),
+                              ),
+                              child: Text(
+                                profile.callsign!,
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  color: context.textSecondary,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: accentColor,
                                 ),
                               ),
-                              if (profile.bio != null &&
-                                  profile.bio!.isNotEmpty) ...[
-                                Text(
-                                  ' • ',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: context.textTertiary,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    profile.bio!,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: context.textTertiary,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                            ),
+                          ],
                         ],
                       ),
-                    ),
-                    Icon(Icons.chevron_right, color: context.textTertiary),
-                  ],
+                      const SizedBox(height: AppTheme.spacing4),
+                      Row(
+                        children: [
+                          Icon(
+                            isSignedIn ? Icons.cloud_done : Icons.cloud_off,
+                            size: 12,
+                            color: isSignedIn
+                                ? AccentColors.green
+                                : context.textTertiary,
+                          ),
+                          SizedBox(width: AppTheme.spacing4),
+                          Text(
+                            isSignedIn
+                                ? context.l10n.settingsProfileSynced
+                                : context.l10n.settingsProfileLocalOnly,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.textSecondary,
+                            ),
+                          ),
+                          if (profile.bio != null &&
+                              profile.bio!.isNotEmpty) ...[
+                            Text(
+                              ' • ',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.textTertiary,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                profile.bio!,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: context.textTertiary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                Icon(Icons.chevron_right, color: context.textTertiary),
+              ],
             ),
           ),
         );
@@ -4830,12 +4981,56 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
     with StatefulLifecycleSafeMixin<MeshtasticWebViewScreen> {
   double _progress = 0;
   String _title = '';
-  InAppWebViewController? _webViewController;
+  late final WebViewController _webViewController;
   bool _canGoBack = false;
   bool _hasLoadError = false;
   String _errorDescription = '';
 
   static const _initialUrl = 'https://meshtastic.org';
+
+  @override
+  void initState() {
+    super.initState();
+    _webViewController = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.transparent)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            safeSetState(() {
+              _progress = 0;
+              _hasLoadError = false;
+              _errorDescription = '';
+            });
+          },
+          onProgress: (progress) {
+            safeSetState(() => _progress = progress / 100);
+          },
+          onPageFinished: (_) async {
+            safeSetState(() => _progress = 1.0);
+            final canGoBack = await _webViewController.canGoBack();
+            final title = await _webViewController.getTitle();
+            safeSetState(() {
+              _canGoBack = canGoBack;
+              if (title != null && title.isNotEmpty) _title = title;
+            });
+          },
+          onWebResourceError: (error) {
+            AppLogging.settings(
+              'MeshtasticWebView error: type=${error.errorType}, '
+              'description=${error.description}, url=${error.url}',
+            );
+            if (isPageLoadFailure(error)) {
+              safeSetState(() {
+                _hasLoadError = true;
+                _errorDescription = error.description;
+              });
+            }
+          },
+        ),
+      )
+      ..loadRequest(Uri.parse(_initialUrl));
+  }
 
   void _retry() {
     safeSetState(() {
@@ -4843,9 +5038,7 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
       _errorDescription = '';
       _progress = 0;
     });
-    _webViewController?.loadUrl(
-      urlRequest: URLRequest(url: WebUri(_initialUrl)),
-    );
+    _webViewController.loadRequest(Uri.parse(_initialUrl));
   }
 
   Widget _buildOfflinePlaceholder(BuildContext context) {
@@ -4931,14 +5124,14 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
           if (_canGoBack)
             IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => _webViewController?.goBack(),
+              onPressed: () => _webViewController.goBack(),
               tooltip: context.l10n.settingsMeshtasticGoBack,
             ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _hasLoadError
                 ? _retry
-                : () => _webViewController?.reload(),
+                : () => _webViewController.reload(),
             tooltip: context.l10n.settingsMeshtasticRefresh,
           ),
         ],
@@ -4953,74 +5146,21 @@ class _MeshtasticWebViewScreenState extends State<MeshtasticWebViewScreen>
               valueColor: AlwaysStoppedAnimation<Color>(accentColor),
               minHeight: 2,
             ),
-          // Content: either the WebView or the offline placeholder
+          // The web view stays mounted so a retry reuses its controller;
+          // the offline placeholder covers it while the load has failed.
           Expanded(
-            child: _hasLoadError
-                ? _buildOfflinePlaceholder(context)
-                : InAppWebView(
-                    initialUrlRequest: URLRequest(url: WebUri(_initialUrl)),
-                    initialSettings: InAppWebViewSettings(
-                      transparentBackground: true,
-                      javaScriptEnabled: true,
-                      useShouldOverrideUrlLoading: false,
-                      mediaPlaybackRequiresUserGesture: false,
-                      allowsInlineMediaPlayback: true,
-                      iframeAllowFullscreen: true,
+            child: Stack(
+              children: [
+                WebViewWidget(controller: _webViewController),
+                if (_hasLoadError)
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: context.background,
+                      child: _buildOfflinePlaceholder(context),
                     ),
-                    onWebViewCreated: (controller) {
-                      _webViewController = controller;
-                    },
-                    onLoadStart: (controller, url) {
-                      if (mounted) {
-                        safeSetState(() {
-                          _progress = 0;
-                          _hasLoadError = false;
-                          _errorDescription = '';
-                        });
-                      }
-                    },
-                    onProgressChanged: (controller, progress) {
-                      safeSetState(() => _progress = progress / 100);
-                    },
-                    onLoadStop: (controller, url) async {
-                      safeSetState(() => _progress = 1.0);
-                      final canGoBack = await controller.canGoBack();
-                      safeSetState(() => _canGoBack = canGoBack);
-                    },
-                    onTitleChanged: (controller, title) {
-                      if (title != null && title.isNotEmpty) {
-                        safeSetState(() => _title = title);
-                      }
-                    },
-                    onReceivedError: (controller, request, error) {
-                      AppLogging.settings(
-                        'MeshtasticWebView error: type=${error.type}, '
-                        'description=${error.description}, '
-                        'url=${request.url}',
-                      );
-
-                      final isMainFrame = request.url.toString() == _initialUrl;
-
-                      final isConnectivityError =
-                          error.type == WebResourceErrorType.HOST_LOOKUP ||
-                          error.type ==
-                              WebResourceErrorType.CANNOT_CONNECT_TO_HOST ||
-                          error.type ==
-                              WebResourceErrorType.NOT_CONNECTED_TO_INTERNET ||
-                          error.type == WebResourceErrorType.TIMEOUT ||
-                          error.type ==
-                              WebResourceErrorType.NETWORK_CONNECTION_LOST;
-
-                      if (isMainFrame || isConnectivityError) {
-                        if (mounted) {
-                          safeSetState(() {
-                            _hasLoadError = true;
-                            _errorDescription = error.description;
-                          });
-                        }
-                      }
-                    },
                   ),
+              ],
+            ),
           ),
         ],
       ),

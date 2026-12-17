@@ -285,6 +285,48 @@ void main() {
   });
 
   group('AutomationEngine - Battery Triggers', () {
+    test('one trigger watches several nodes and fires for each', () async {
+      final automation = Automation(
+        id: 'test-battery-family',
+        name: 'Family battery',
+        trigger: const AutomationTrigger(
+          type: TriggerType.batteryLow,
+          config: {
+            'batteryThreshold': 20,
+            'nodeNum': 101,
+            'nodeNums': [101, 102],
+          },
+        ),
+        actions: const [
+          AutomationAction(
+            type: ActionType.sendMessage,
+            config: {'targetNodeNum': 999, 'messageText': '{{node.name}} low'},
+          ),
+        ],
+      );
+      mockRepository.addTestAutomation(automation);
+
+      Future<void> drain(int nodeNum, String name) async {
+        for (final level in [30, 10]) {
+          await engine.processNodeUpdate(
+            MeshNode(
+              nodeNum: nodeNum,
+              shortName: name,
+              longName: name,
+              batteryLevel: level,
+              lastHeard: DateTime.now(),
+            ),
+          );
+        }
+      }
+
+      await drain(101, 'Mum');
+      await drain(102, 'Dad');
+      await drain(103, 'Neighbour');
+
+      expect(sentMessages.map((m) => m.$2), ['Mum low', 'Dad low']);
+    });
+
     test('triggers batteryLow when battery drops below threshold', () async {
       final automation = Automation(
         id: 'test-battery-low',

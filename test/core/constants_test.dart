@@ -4,6 +4,7 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/core/constants.dart';
+import 'package:socialmesh/services/config/remote_flag_overrides_service.dart';
 
 void main() {
   setUpAll(() {
@@ -93,23 +94,6 @@ void main() {
       test('worldMeshApiUrl defaults to api subdomain', () {
         expect(AppUrls.worldMeshApiUrl, 'https://api.socialmesh.app');
       });
-
-      test('sigilApiUrl defaults to sigil subdomain', () {
-        expect(AppUrls.sigilApiUrl, 'https://api.socialmesh.app');
-      });
-    });
-
-    group('Sigil URLs', () {
-      test('shareSigilUrl generates correct URL', () {
-        final url = AppUrls.shareSigilUrl('aBcDeFgHiJ');
-        expect(url, 'https://socialmesh.app/sigil/aBcDeFgHiJ');
-      });
-
-      test('shareSigilUrl with different ID', () {
-        final url = AppUrls.shareSigilUrl('xyz_123-456');
-        expect(url, contains('/sigil/xyz_123-456'));
-        expect(url, startsWith('https://'));
-      });
     });
 
     group('App identifiers', () {
@@ -144,10 +128,6 @@ void main() {
   });
 
   group('StorageConstants', () {
-    test('has correct database name', () {
-      expect(StorageConstants.databaseName, 'socialmesh.db');
-    });
-
     test('has correct database version', () {
       expect(StorageConstants.databaseVersion, 1);
     });
@@ -187,6 +167,45 @@ void main() {
   });
 
   group('AppFeatureFlags', () {
+    test('NodeDex cloud upload defaults to off', () {
+      dotenv.loadFromString(envString: 'TEST_MODE=true');
+      expect(AppFeatureFlags.isNodeDexCloudUploadEnabled, isFalse);
+    });
+
+    test('NodeDex cloud upload turns on only from env', () {
+      dotenv.loadFromString(
+        envString: 'TEST_MODE=true\nNODEDEX_CLOUD_UPLOAD_ENABLED=true',
+      );
+      expect(AppFeatureFlags.isNodeDexCloudUploadEnabled, isTrue);
+    });
+
+    test('NodeDex cloud upload is not remotely overridable', () {
+      expect(
+        RemoteFlagOverridesService.allowedKeys,
+        isNot(contains('NODEDEX_CLOUD_UPLOAD_ENABLED')),
+      );
+    });
+
+    test('adaptive layout defaults to off', () {
+      dotenv.loadFromString(envString: 'TEST_MODE=true');
+      expect(AppFeatureFlags.isAdaptiveLayoutEnabled, isFalse);
+    });
+
+    test('adaptive layout can be switched off remotely', () {
+      expect(
+        RemoteFlagOverridesService.allowedKeys,
+        contains('ADAPTIVE_LAYOUT_ENABLED'),
+      );
+      dotenv.loadFromString(
+        envString: 'TEST_MODE=true\nADAPTIVE_LAYOUT_ENABLED=true',
+      );
+      expect(AppFeatureFlags.isAdaptiveLayoutEnabled, isTrue);
+      // The override service writes its value into dotenv.env, and the
+      // getter reads it on every call.
+      dotenv.env['ADAPTIVE_LAYOUT_ENABLED'] = 'false';
+      expect(AppFeatureFlags.isAdaptiveLayoutEnabled, isFalse);
+    });
+
     test('message timeline defaults to disabled', () {
       dotenv.loadFromString(envString: 'TEST_MODE=true');
       expect(AppFeatureFlags.isMessageTimelineEnabled, isFalse);

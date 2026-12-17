@@ -113,16 +113,15 @@ Future<void> recordDatabaseOpenFailure({
   }
 }
 
-/// Reported when an encrypted database could not be opened with the current
-/// key and was set aside for a fresh one.
+/// Reported when a database could not be read (an encrypted file the current
+/// key cannot open, or a damaged file) and was set aside for a fresh one.
 class DatabaseSetAsideException implements Exception {
   final String dbName;
 
   const DatabaseSetAsideException(this.dbName);
 
   @override
-  String toString() =>
-      'DatabaseSetAsideException($dbName unreadable with the current key)';
+  String toString() => 'DatabaseSetAsideException($dbName unreadable)';
 }
 
 /// Reports a set-aside database as a non-fatal, carrying the custom keys

@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:socialmesh/features/nodes/node_display_name_resolver.dart';
 
+import '../../core/layout/adaptive_layout_scope.dart';
 import '../../core/logging.dart';
 import '../../core/l10n/l10n_extension.dart';
 import '../../core/routing/conversation_routes.dart';
@@ -76,10 +77,12 @@ import '../nodes/nodes_screen.dart';
 import '../nodes/role_filter.dart';
 import '../navigation/main_shell.dart';
 import 'conversation_timeline.dart';
+import 'messages_pane.dart';
 import 'relay_node_label.dart';
 import 'widgets/message_context_menu.dart';
 import '../../core/widgets/tapback_widget.dart';
 import '../../core/widgets/loading_indicator.dart';
+import '../../core/widgets/list_detail_panes.dart';
 import '../../models/subscription_models.dart';
 import '../../providers/subscription_providers.dart';
 import '../../providers/translation_providers.dart';
@@ -220,6 +223,14 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen>
 
   @override
   Widget build(BuildContext context) {
+    // The DM shown in the detail pane beside this list, marked in the list;
+    // null without a detail pane.
+    final paneSelection = AdaptiveLayoutScope.maybeOf(context)?.panes == 2
+        ? ref.watch(messagesPaneSelectionProvider)
+        : null;
+    _paneNodeNum = paneSelection?.type == ConversationType.directMessage
+        ? paneSelection!.nodeNum
+        : null;
     final nodes = ref.watch(nodesProvider);
     final presenceMap = ref.watch(presenceMapProvider);
     final myNodeNum = ref.watch(myNodeNumProvider);
@@ -561,8 +572,25 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen>
   /// top-level [CustomScrollView].
   // Picks the card or compact row for [contact] based on the shared
   // Messages view mode; tap and long-press behave identically in both.
+  int? _paneNodeNum;
+
   Widget _contactListTile(_Contact contact, {required bool compact}) {
     void openChat() {
+      // Beside a detail pane, a tap shows the conversation there instead of
+      // opening it full screen.
+      if (AdaptiveLayoutScope.maybeOf(context)?.panes == 2) {
+        ref
+            .read(messagesPaneSelectionProvider.notifier)
+            .select(
+              MessagesPaneSelection(
+                type: ConversationType.directMessage,
+                nodeNum: contact.nodeNum,
+                title: contact.displayName,
+                avatarColor: contact.avatarColor,
+              ),
+            );
+        return;
+      }
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -580,11 +608,13 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen>
     return compact
         ? _CompactContactTile(
             contact: contact,
+            isPicked: contact.nodeNum == _paneNodeNum,
             onTap: openChat,
             onLongPress: () => _openContactQuickActions(contact),
           )
         : _ContactTile(
             contact: contact,
+            isPicked: contact.nodeNum == _paneNodeNum,
             onTap: openChat,
             onLongPress: () => _openContactQuickActions(contact),
           );
@@ -731,10 +761,15 @@ class _Contact {
 /// so the two lists read consistently when densified.
 class _CompactContactTile extends StatelessWidget {
   final _Contact contact;
+
+  /// Shown in the detail pane beside the list: a tinted row with a bar down
+  /// the leading edge, so the mark does not rely on colour alone.
+  final bool isPicked;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
   const _CompactContactTile({
+    this.isPicked = false,
     required this.contact,
     required this.onTap,
     this.onLongPress,
@@ -742,105 +777,112 @@ class _CompactContactTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: AppTheme.spacing8,
-        ),
-        child: Row(
-          children: [
-            Stack(
-              children: [
-                NodeAvatar(
-                  text:
-                      contact.shortName ?? safeTruncate(contact.displayName, 2),
-                  color: resolveNodeColor(
-                    nodeNum: contact.nodeNum,
-                    avatarColor: contact.avatarColor,
+    return PickedRow(
+      picked: isPicked,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: AppTheme.spacing8,
+          ),
+          child: Row(
+            children: [
+              Stack(
+                children: [
+                  NodeAvatar(
+                    text:
+                        contact.shortName ??
+                        safeTruncate(contact.displayName, 2),
+                    color: resolveNodeColor(
+                      nodeNum: contact.nodeNum,
+                      avatarColor: contact.avatarColor,
+                    ),
+                    // The circle follows the user's text size, matching the
+                    // Nodes list so the two surfaces read consistently.
+                    size: NodeAvatar.scaledSize(context, 36),
                   ),
-                  // The circle follows the user's text size, matching the
-                  // Nodes list so the two surfaces read consistently.
-                  size: NodeAvatar.scaledSize(context, 36),
-                ),
-                if (contact.presence.isActive)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: AppTheme.successGreen,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: context.card, width: 1.5),
+                  if (contact.presence.isActive)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: AppTheme.successGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: context.card, width: 1.5),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(width: AppTheme.spacing12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    contact.displayName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: context.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    contact.lastMessage ??
-                        presenceStatusText(
-                          contact.presence,
-                          contact.lastHeardAge,
-                        ),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: contact.lastMessage != null
-                          ? context.textSecondary
-                          : (contact.presence.isActive
-                                ? AppTheme.successGreen
-                                : context.textTertiary),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                 ],
               ),
-            ),
-            if (contact.unreadCount > 0) ...[
-              const SizedBox(width: AppTheme.spacing8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: context.accentColor,
-                  borderRadius: BorderRadius.circular(AppTheme.radius10),
-                ),
-                child: Text(
-                  context.formatCount(contact.unreadCount),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+              const SizedBox(width: AppTheme.spacing12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      contact.displayName,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: context.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      contact.lastMessage ??
+                          presenceStatusText(
+                            contact.presence,
+                            contact.lastHeardAge,
+                          ),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: contact.lastMessage != null
+                            ? context.textSecondary
+                            : (contact.presence.isActive
+                                  ? AppTheme.successGreen
+                                  : context.textTertiary),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-            ],
-            if (contact.isFavorite) ...[
+              if (contact.unreadCount > 0) ...[
+                const SizedBox(width: AppTheme.spacing8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.accentColor,
+                    borderRadius: BorderRadius.circular(AppTheme.radius10),
+                  ),
+                  child: Text(
+                    context.formatCount(contact.unreadCount),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+              if (contact.isFavorite) ...[
+                const SizedBox(width: AppTheme.spacing8),
+                Icon(Icons.star, color: AccentColors.yellow, size: 16),
+              ],
               const SizedBox(width: AppTheme.spacing8),
-              Icon(Icons.star, color: AccentColors.yellow, size: 16),
+              Icon(Icons.chevron_right, color: context.textTertiary, size: 16),
             ],
-            const SizedBox(width: AppTheme.spacing8),
-            Icon(Icons.chevron_right, color: context.textTertiary, size: 16),
-          ],
+          ),
         ),
       ),
     );
@@ -849,10 +891,15 @@ class _CompactContactTile extends StatelessWidget {
 
 class _ContactTile extends StatelessWidget {
   final _Contact contact;
+
+  /// Shown in the detail pane beside the list: a thicker accent border, so
+  /// the mark does not rely on colour alone.
+  final bool isPicked;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
   const _ContactTile({
+    this.isPicked = false,
     required this.contact,
     required this.onTap,
     this.onLongPress,
@@ -968,7 +1015,7 @@ class _ContactTile extends StatelessWidget {
                               ? AppTheme.successGreen
                               : context.textTertiary),
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -986,56 +1033,61 @@ class _ContactTile extends StatelessWidget {
       ),
     );
 
-    return BouncyTap(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      scaleFactor: 0.98,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppTheme.radius12),
-          child: Stack(
-            children: [
-              // Layer 1: Flat card surface, matches the canonical
-              // settings tile so the bulk of the card reads as neutral.
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: context.card,
-                    borderRadius: BorderRadius.circular(AppTheme.radius12),
-                  ),
-                ),
-              ),
-              // Layer 2: Soft-light category tint. Composites blendColor
-              // into the surface via BlendMode.softLight so saturated
-              // states (favorite / active) pick up a subtle hue while
-              // the inactive gray collapses to no visible change.
-              Positioned.fill(
-                child: IgnorePointer(
+    return Semantics(
+      selected: isPicked,
+      child: BouncyTap(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        scaleFactor: 0.98,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radius12),
+            child: Stack(
+              children: [
+                // Layer 1: Flat card surface, matches the canonical
+                // settings tile so the bulk of the card reads as neutral.
+                Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
-                      color: blendColor.withValues(alpha: 0.5),
-                      backgroundBlendMode: BlendMode.softLight,
+                      color: context.card,
                       borderRadius: BorderRadius.circular(AppTheme.radius12),
                     ),
                   ),
                 ),
-              ),
-              // Layer 3: Category-coloured border. blendColor encodes
-              // favorite / active / inactive.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTheme.radius12),
-                      border: Border.all(color: blendColor),
+                // Layer 2: Soft-light category tint. Composites blendColor
+                // into the surface via BlendMode.softLight so saturated
+                // states (favorite / active) pick up a subtle hue while
+                // the inactive gray collapses to no visible change.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: blendColor.withValues(alpha: 0.5),
+                        backgroundBlendMode: BlendMode.softLight,
+                        borderRadius: BorderRadius.circular(AppTheme.radius12),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              // Layer 4: Content
-              cardContent,
-            ],
+                // Layer 3: Category-coloured border. blendColor encodes
+                // favorite / active / inactive.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppTheme.radius12),
+                        border: isPicked
+                            ? Border.all(color: context.accentColor, width: 2)
+                            : Border.all(color: blendColor),
+                      ),
+                    ),
+                  ),
+                ),
+                // Layer 4: Content
+                cardContent,
+              ],
+            ),
           ),
         ),
       ),
@@ -1051,6 +1103,15 @@ class ChatScreen extends ConsumerStatefulWidget {
   final String title;
   final int? avatarColor;
 
+  /// True when shown in the detail pane beside the conversation list rather
+  /// than as its own route: no back button, and on leaving the pane the chat
+  /// hands its draft and position to a full-screen successor.
+  final bool inPane;
+
+  /// Draft, reply target, position and focus taken over from the pane chat
+  /// this screen replaces when two panes become one.
+  final ChatHandoff? handoff;
+
   const ChatScreen({
     super.key,
     required this.type,
@@ -1058,7 +1119,13 @@ class ChatScreen extends ConsumerStatefulWidget {
     this.nodeNum,
     required this.title,
     this.avatarColor,
+    this.inPane = false,
+    this.handoff,
   });
+
+  String get _routeTag => type == ConversationType.directMessage
+      ? meshtasticDmRouteName(nodeNum!)
+      : meshtasticChannelRouteName(channelIndex!);
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -1123,6 +1190,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   @override
   void initState() {
     super.initState();
+    final handoff = widget.handoff;
+    if (handoff != null) {
+      _messageController.value = handoff.draft;
+      final replyId = handoff.replyToMessageId;
+      if (replyId != null) {
+        _replyingTo = ref
+            .read(messagesProvider)
+            .firstWhereOrNull((m) => m.id == replyId);
+      }
+      if (handoff.composerFocused) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _messageFocusNode.requestFocus();
+        });
+      }
+    }
     WidgetsBinding.instance.addObserver(this);
     _itemPositionsListener.itemPositions.addListener(
       _onTimelineViewportChanged,
@@ -1254,6 +1336,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (node != null) {
       showNodeDetailsSheet(context, node, false);
     }
+  }
+
+  @override
+  void deactivate() {
+    // A pane chat leaving the tree hands its state to a successor, which the
+    // messages workspace opens full screen when two panes become one. Focus
+    // is read here, before the focus tree is torn down.
+    if (widget.inPane) {
+      final query = _activeTimelineQuery;
+      ref
+          .read(chatHandoffSlotProvider)
+          .put(
+            widget._routeTag,
+            ChatHandoff(
+              draft: _messageController.value,
+              replyToMessageId: _replyingTo?.id,
+              readPosition: query == null ? null : _captureReadPosition(query),
+              composerFocused: _messageFocusNode.hasFocus,
+            ),
+          );
+    }
+    super.deactivate();
   }
 
   @override
@@ -1563,7 +1667,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       if (timelineController == null) {
         return;
       }
-      target = await timelineController.resolveInitialRestoreTarget(query);
+      target = await timelineController.resolveInitialRestoreTarget(
+        query,
+        preferredPosition: widget.handoff?.readPosition,
+      );
       if (!mounted || _activeTimelineQuery != query) {
         return;
       }
@@ -2686,24 +2793,29 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         },
         child: GlassScaffold.body(
           hasScrollBody: true,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: context.textPrimary),
-            onPressed: () {
-              _dismissKeyboard();
-              if (_isSearching) {
-                _toggleSearch();
-                return;
-              }
-              // Pop synchronously. The PopScope above this scaffold
-              // already calls _persistReadingPositionNow() after the
-              // pop completes - awaiting before popping risked the
-              // tap appearing dead if the storage write was slow or
-              // wedged. Every other caller of _persistReadingPositionNow
-              // in this file uses `unawaited()`; the back button now
-              // matches that pattern.
-              Navigator.of(context).pop();
-            },
-          ),
+          // In the pane there is no route to leave; the arrow only closes
+          // search there.
+          automaticallyImplyLeading: !widget.inPane,
+          leading: widget.inPane && !_isSearching
+              ? null
+              : IconButton(
+                  icon: Icon(Icons.arrow_back, color: context.textPrimary),
+                  onPressed: () {
+                    _dismissKeyboard();
+                    if (_isSearching) {
+                      _toggleSearch();
+                      return;
+                    }
+                    // Pop synchronously. The PopScope above this scaffold
+                    // already calls _persistReadingPositionNow() after the
+                    // pop completes - awaiting before popping risked the
+                    // tap appearing dead if the storage write was slow or
+                    // wedged. Every other caller of _persistReadingPositionNow
+                    // in this file uses `unawaited()`; the back button now
+                    // matches that pattern.
+                    Navigator.of(context).pop();
+                  },
+                ),
           titleWidget: GestureDetector(
             onTap: widget.type == ConversationType.directMessage
                 ? _showNodeDetails

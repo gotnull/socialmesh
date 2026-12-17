@@ -34,6 +34,12 @@ class NodeDexSqliteStore {
   /// Whether sync outbox enqueuing is enabled.
   bool syncEnabled = false;
 
+  /// Whether entry content may be queued for upload.
+  ///
+  /// When false, only deletions are queued: no entry payload enters the
+  /// outbox, so nothing about an observed node can leave the device.
+  bool uploadsEnabled = false;
+
   /// Debounce timer for batched writes.
   Timer? _saveTimer;
 
@@ -60,8 +66,58 @@ class NodeDexSqliteStore {
   /// Initialize the store by opening the database.
   Future<void> init() async {
     await _database.open();
+    await _loadReAddCutoffs();
     AppLogging.storage('NodeDexSqliteStore: Initialized');
   }
+
+  // ---------------------------------------------------------------------------
+  // Clear and forget cutoffs
+  // ---------------------------------------------------------------------------
+
+  // When NodeDex was last cleared and when each node was forgotten. Kept in
+  // sync_state, which survives a clear. A removed node is added again only
+  // if the radio hears it after that time; otherwise the radio's stored node
+  // list would bring every cleared or forgotten node straight back.
+  static const String clearedAtKey = 'nodedex_cleared_at_ms';
+  static const String forgottenKeyPrefix = 'nodedex_forgotten_ms:';
+  DateTime? _clearedAt;
+  final Map<int, DateTime> _forgottenAt = {};
+
+  Future<void> _loadReAddCutoffs() async {
+    _clearedAt = null;
+    _forgottenAt.clear();
+    final rows = await _db.query(
+      NodeDexTables.syncState,
+      where:
+          '${NodeDexTables.colSyncKey} = ? OR ${NodeDexTables.colSyncKey} LIKE ?',
+      whereArgs: [clearedAtKey, '$forgottenKeyPrefix%'],
+    );
+    for (final row in rows) {
+      final key = row[NodeDexTables.colSyncKey] as String;
+      final ms = int.tryParse(row[NodeDexTables.colSyncValue] as String? ?? '');
+      if (ms == null) continue;
+      final at = DateTime.fromMillisecondsSinceEpoch(ms);
+      if (key == clearedAtKey) {
+        _clearedAt = at;
+      } else {
+        final nodeNum = int.tryParse(key.substring(forgottenKeyPrefix.length));
+        if (nodeNum != null) _forgottenAt[nodeNum] = at;
+      }
+    }
+  }
+
+  /// The time after which the radio must have heard [nodeNum] for NodeDex to
+  /// add it again, or null when it was never cleared or forgotten.
+  DateTime? reAddCutoff(int nodeNum) {
+    final forgotten = _forgottenAt[nodeNum];
+    final cleared = _clearedAt;
+    if (forgotten == null) return cleared;
+    if (cleared == null) return forgotten;
+    return forgotten.isAfter(cleared) ? forgotten : cleared;
+  }
+
+  bool _isRemoved(int nodeNum) =>
+      reAddCutoff(nodeNum) != null && !(_cache?.containsKey(nodeNum) ?? true);
 
   /// Whether the database is open and ready.
   bool get isReady => _database.isOpen;
@@ -182,11 +238,13 @@ class NodeDexSqliteStore {
     }
   }
 
-  /// Clear all NodeDex entries (hard delete everything).
-  Future<void> clearAll() async {
+  /// Hard delete every NodeDex table in this database: entries and their
+  /// history, the presence log, groups and sync bookkeeping.
+  Future<void> clearAll({DateTime? now}) async {
     _cache = {};
     _pendingSaves.clear();
     _cancelPendingSave();
+    final clearedAt = now ?? DateTime.now();
 
     try {
       await _db.transaction((txn) async {
@@ -197,16 +255,244 @@ class NodeDexSqliteStore {
         await txn.delete(NodeDexTables.encounters);
         await txn.delete(NodeDexTables.identityChanges);
         await txn.delete(NodeDexTables.entries);
+        await txn.delete(NodeDexTables.presenceTransitions);
+        await txn.delete(NodeDexTables.nodeGroups);
+        await txn.delete(NodeDexTables.groups);
+        // syncState is kept: the pull watermark stops cloud copies written
+        // before this clear from being pulled back into the empty store.
+        await txn.delete(
+          NodeDexTables.syncState,
+          where: '${NodeDexTables.colSyncKey} LIKE ?',
+          whereArgs: ['$forgottenKeyPrefix%'],
+        );
+        await txn.insert(NodeDexTables.syncState, {
+          NodeDexTables.colSyncKey: clearedAtKey,
+          NodeDexTables.colSyncValue: clearedAt.millisecondsSinceEpoch
+              .toString(),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       });
+      _clearedAt = clearedAt;
+      _forgottenAt.clear();
       AppLogging.storage('NodeDexSqliteStore: Cleared all entries');
     } catch (e) {
       AppLogging.storage('NodeDexSqliteStore: Error clearing: $e');
     }
   }
 
+  /// Hard delete everything NodeDex recorded about [nodeNum]: the entry, its
+  /// encounters, areas, co-seen links, presence history, identity changes
+  /// and group membership. The caller flushes pending saves first and
+  /// reloads its entries after, so nothing in memory writes them back.
+  Future<void> forgetNode(int nodeNum, {DateTime? now}) async {
+    final forgottenAt = now ?? DateTime.now();
+    _pendingSaves.remove(nodeNum);
+    final byNode = '${NodeDexTables.colNodeNum} = ?';
+    try {
+      await _db.transaction((txn) async {
+        for (final table in [
+          NodeDexTables.encounters,
+          NodeDexTables.seenRegions,
+          NodeDexTables.observedFromRegions,
+          NodeDexTables.identityChanges,
+          NodeDexTables.nodeGroups,
+          NodeDexTables.entries,
+        ]) {
+          await txn.delete(table, where: byNode, whereArgs: [nodeNum]);
+        }
+        await txn.delete(
+          NodeDexTables.presenceTransitions,
+          where: '${NodeDexTables.colPtNodeNum} = ?',
+          whereArgs: [nodeNum],
+        );
+        await txn.delete(
+          NodeDexTables.coSeenEdges,
+          where:
+              '${NodeDexTables.colEdgeA} = ? OR ${NodeDexTables.colEdgeB} = ?',
+          whereArgs: [nodeNum, nodeNum],
+        );
+        await txn.delete(
+          NodeDexTables.syncOutbox,
+          where: '${NodeDexTables.colOutboxEntityId} = ?',
+          whereArgs: ['node:$nodeNum'], // lint-allow: hardcoded-string
+        );
+        await txn.insert(NodeDexTables.syncState, {
+          NodeDexTables.colSyncKey: '$forgottenKeyPrefix$nodeNum',
+          NodeDexTables.colSyncValue: forgottenAt.millisecondsSinceEpoch
+              .toString(),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      });
+      _forgottenAt[nodeNum] = forgottenAt;
+      _cache = null;
+      await loadAll();
+      AppLogging.storage('NodeDexSqliteStore: Forgot node $nodeNum');
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Error forgetting node: $e');
+      rethrow;
+    }
+  }
+
+  /// Delete every saved position and area: encounter coordinates, the areas
+  /// nodes broadcast from and the areas this radio was in. Encounters keep
+  /// their time, signal and distance. The caller flushes pending saves first
+  /// and reloads its entries after.
+  Future<void> clearLocationHistory() async {
+    try {
+      late int positions, regions, observedFrom;
+      await _db.transaction((txn) async {
+        positions = await txn.rawUpdate(
+          'UPDATE $_enc SET $_lat = NULL, $_lon = NULL ' // lint-allow: hardcoded-string
+          'WHERE $_lat IS NOT NULL OR $_lon IS NOT NULL', // lint-allow: hardcoded-string
+        );
+        regions = await txn.delete(NodeDexTables.seenRegions);
+        observedFrom = await txn.delete(NodeDexTables.observedFromRegions);
+      });
+      _cache = null;
+      await loadAll();
+      AppLogging.storage(
+        'NodeDexSqliteStore: Cleared $positions positions and '
+        '${regions + observedFrom} areas',
+      );
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Error clearing locations: $e');
+      rethrow;
+    }
+  }
+
   /// Auto-prune to keep at most [maxEntries] rows, deleting oldest by
   /// updated_at_ms. Call on app launch to bound storage growth.
   static const int maxEntries = 10000;
+
+  // Retention for observation history about other people's radios (owner
+  // decision, 8th Dec 2026). Each node keeps its newest sighting position at
+  // full precision for the map; older positions are rounded to about 110 m,
+  // which the traits and map do not need finer than, and dropped after 90
+  // days. The sighting itself (time, signal, distance) is kept.
+  static const Duration presenceRetention = Duration(days: 30);
+  static const Duration sightingPositionRetention = Duration(days: 90);
+  static const Duration regionRetention = Duration(days: 365);
+  static const int olderPositionDecimals = 3;
+
+  // Rows written before [protectBefore] are left exactly as they are: the
+  // user decides once whether history recorded before the limits existed is
+  // trimmed (owner decision, 8th Dec 2026: never silently delete or modify
+  // existing local history).
+  String get _enc => NodeDexTables.encounters;
+  String get _lat => NodeDexTables.colEncLat;
+  String get _lon => NodeDexTables.colEncLon;
+  String get _ts => NodeDexTables.colEncTsMs;
+
+  // Sightings whose position is not the newest one recorded for the node.
+  String get _notNewestPosition =>
+      '${NodeDexTables.colEncId} NOT IN (SELECT e.${NodeDexTables.colEncId} ' // lint-allow: hardcoded-string
+      'FROM $_enc e WHERE e.$_ts = (SELECT MAX(n.$_ts) FROM $_enc n ' // lint-allow: hardcoded-string
+      'WHERE n.${NodeDexTables.colNodeNum} = e.${NodeDexTables.colNodeNum} ' // lint-allow: hardcoded-string
+      'AND n.$_lat IS NOT NULL AND n.$_lon IS NOT NULL))'; // lint-allow: hardcoded-string
+
+  String get _unrounded =>
+      '($_lat != ROUND($_lat, $olderPositionDecimals) ' // lint-allow: hardcoded-string
+      'OR $_lon != ROUND($_lon, $olderPositionDecimals))'; // lint-allow: hardcoded-string
+
+  /// Apply the retention limits above to rows recorded at or after
+  /// [protectBefore], or to every row when it is null. Call on app launch,
+  /// before entries are loaded, and through [NodeDexNotifier] when the user
+  /// applies the limits to older history: saves rewrite child rows from the
+  /// in-memory entries, so the limits must reach the database before
+  /// anything is cached.
+  Future<void> applyRetentionLimits({
+    DateTime? now,
+    DateTime? protectBefore,
+  }) async {
+    final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    final fromMs = protectBefore?.millisecondsSinceEpoch ?? 0;
+    try {
+      late int presence, dropped, rounded, regions, observedFrom;
+      await _db.transaction((txn) async {
+        presence = await txn.delete(
+          NodeDexTables.presenceTransitions,
+          where:
+              '${NodeDexTables.colPtTsMs} < ? AND ${NodeDexTables.colPtTsMs} >= ?',
+          whereArgs: [nowMs - presenceRetention.inMilliseconds, fromMs],
+        );
+        dropped = await txn.rawUpdate(
+          'UPDATE $_enc SET $_lat = NULL, $_lon = NULL ' // lint-allow: hardcoded-string
+          'WHERE $_ts < ? AND $_ts >= ? ' // lint-allow: hardcoded-string
+          'AND ($_lat IS NOT NULL OR $_lon IS NOT NULL)', // lint-allow: hardcoded-string
+          [nowMs - sightingPositionRetention.inMilliseconds, fromMs],
+        );
+        rounded = await txn.rawUpdate(
+          'UPDATE $_enc SET $_lat = ROUND($_lat, ?), $_lon = ROUND($_lon, ?) ' // lint-allow: hardcoded-string
+          'WHERE $_ts >= ? AND $_lat IS NOT NULL AND $_lon IS NOT NULL ' // lint-allow: hardcoded-string
+          'AND $_unrounded AND $_notNewestPosition', // lint-allow: hardcoded-string
+          [olderPositionDecimals, olderPositionDecimals, fromMs],
+        );
+        final regionCutoff = nowMs - regionRetention.inMilliseconds;
+        final regionWhere =
+            '${NodeDexTables.colRegionLastSeenMs} < ? AND ${NodeDexTables.colRegionLastSeenMs} >= ?';
+        regions = await txn.delete(
+          NodeDexTables.seenRegions,
+          where: regionWhere,
+          whereArgs: [regionCutoff, fromMs],
+        );
+        observedFrom = await txn.delete(
+          NodeDexTables.observedFromRegions,
+          where: regionWhere,
+          whereArgs: [regionCutoff, fromMs],
+        );
+      });
+      // Reload the cache now rather than leaving it empty: a save arriving
+      // while it is empty would rebuild it with that one entry, and every
+      // reader would then see a NodeDex holding only that node.
+      _cache = null;
+      await loadAll();
+      AppLogging.storage(
+        'NodeDexSqliteStore: Retention removed $presence presence rows, '
+        'dropped $dropped and rounded $rounded sighting positions, '
+        'expired ${regions + observedFrom} regions',
+      );
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Retention error: $e');
+    }
+  }
+
+  /// How many rows recorded before [before] the retention limits would
+  /// delete or round if the user applied them to that older history.
+  Future<int> countHistoryOutsideLimits({
+    required DateTime before,
+    DateTime? now,
+  }) async {
+    final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    final beforeMs = before.millisecondsSinceEpoch;
+    try {
+      Future<int> count(String sql, List<Object> args) async =>
+          (await _db.rawQuery(sql, args)).first.values.first as int? ?? 0;
+      final regionCutoff = nowMs - regionRetention.inMilliseconds;
+      final last = NodeDexTables.colRegionLastSeenMs;
+      return await count(
+            'SELECT COUNT(*) FROM ${NodeDexTables.presenceTransitions} ' // lint-allow: hardcoded-string
+            'WHERE ${NodeDexTables.colPtTsMs} < ? AND ${NodeDexTables.colPtTsMs} < ?', // lint-allow: hardcoded-string
+            [nowMs - presenceRetention.inMilliseconds, beforeMs],
+          ) +
+          await count(
+            'SELECT COUNT(*) FROM $_enc WHERE $_ts < ? ' // lint-allow: hardcoded-string
+            'AND $_lat IS NOT NULL AND $_lon IS NOT NULL ' // lint-allow: hardcoded-string
+            'AND ($_ts < ? OR ($_unrounded AND $_notNewestPosition))', // lint-allow: hardcoded-string
+            [beforeMs, nowMs - sightingPositionRetention.inMilliseconds],
+          ) +
+          await count(
+            'SELECT COUNT(*) FROM ${NodeDexTables.seenRegions} ' // lint-allow: hardcoded-string
+            'WHERE $last < ? AND $last < ?', // lint-allow: hardcoded-string
+            [regionCutoff, beforeMs],
+          ) +
+          await count(
+            'SELECT COUNT(*) FROM ${NodeDexTables.observedFromRegions} ' // lint-allow: hardcoded-string
+            'WHERE $last < ? AND $last < ?', // lint-allow: hardcoded-string
+            [regionCutoff, beforeMs],
+          );
+    } catch (e) {
+      AppLogging.storage('NodeDexSqliteStore: Retention count error: $e');
+      return 0;
+    }
+  }
 
   Future<int> pruneExcessEntries() async {
     try {
@@ -606,7 +892,7 @@ class NodeDexSqliteStore {
     }
 
     // Enqueue sync outbox if enabled.
-    if (syncEnabled) {
+    if (syncEnabled && uploadsEnabled) {
       final payload = jsonEncode(entry.toJson());
       await _enqueueOutboxInTxn(
         txn,
@@ -922,6 +1208,18 @@ class NodeDexSqliteStore {
     });
   }
 
+  /// Remove every queued upload (any outbox row that is not a delete).
+  ///
+  /// Queued deletions are kept so the user's own cloud documents can
+  /// still be removed. Returns the number of rows removed.
+  Future<int> purgeQueuedUploads() async {
+    return _db.delete(
+      NodeDexTables.syncOutbox,
+      where: '${NodeDexTables.colOutboxOp} != ?',
+      whereArgs: ['delete'],
+    );
+  }
+
   /// Read pending outbox entries for sync drain.
   Future<List<Map<String, Object?>>> readOutbox({int limit = 100}) async {
     return _db.query(
@@ -1089,15 +1387,12 @@ class NodeDexSqliteStore {
 
   /// Apply a batch of remote entries from Cloud Sync pull.
   ///
-  /// Uses conflict resolution rules:
-  /// - firstSeen: min
-  /// - lastSeen: max
-  /// - encounterCount: max
-  /// - userNote/socialTag: last-write-wins by updatedAtMs,
-  ///   but prefer non-empty over empty when timestamps are equal
-  /// - encounters: append-only, deduplicate by timestamp
-  /// - regions: merge counts and min/max times
-  /// - edges: merge counts and max lastSeen
+  /// The cloud copy is untrusted input. Only the user-authored fields (social
+  /// tag, note, local nickname) are applied, by last-write-wins on their
+  /// per-field timestamps ([NodeDexEntry.withSyncedUserFields]). A remote
+  /// entry for a node this device has never observed is skipped: an entry is
+  /// created only from this device's own radio observations. Returns the
+  /// number of local entries updated.
   ///
   /// IMPORTANT: Outbox enqueuing is disabled during pull to prevent
   /// a sync loop where pulled entries are re-uploaded, generating
@@ -1109,17 +1404,20 @@ class NodeDexSqliteStore {
     // re-enqueued, otherwise it creates an infinite push/pull loop:
     //   pull → enqueue → drain (new timestamp) → pull again → ...
     // This mirrors the same guard used by bulkInsert().
+    // Pruning drops the cache; reload it so known nodes are not skipped.
+    await loadAll();
+
     final prevSync = syncEnabled;
     syncEnabled = false;
 
-    _cache ??= {};
     int appliedCount = 0;
 
     try {
       await _db.transaction((txn) async {
         for (final remote in remoteEntries) {
           final local = _cache![remote.nodeNum];
-          final merged = local != null ? local.mergeWith(remote) : remote;
+          if (local == null) continue;
+          final merged = local.withSyncedUserFields(remote);
 
           _cache![merged.nodeNum] = merged;
           await _upsertEntryInTxn(txn, merged);
@@ -1128,7 +1426,8 @@ class NodeDexSqliteStore {
       });
 
       AppLogging.storage(
-        'NodeDexSqliteStore: Sync pull applied $appliedCount entries',
+        'NodeDexSqliteStore: Sync pull applied $appliedCount entries, '
+        'skipped ${remoteEntries.length - appliedCount} unknown nodes',
       );
     } finally {
       syncEnabled = prevSync;
@@ -1185,6 +1484,7 @@ class NodeDexSqliteStore {
       );
       return;
     }
+    if (_isRemoved(nodeNum)) return;
     await _db.insert(NodeDexTables.presenceTransitions, {
       NodeDexTables.colPtNodeNum: nodeNum,
       NodeDexTables.colPtFromState: fromState,

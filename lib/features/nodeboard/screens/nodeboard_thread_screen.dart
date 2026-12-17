@@ -257,12 +257,7 @@ class _ThreadOpCard extends StatelessWidget {
                 onTap: tappable
                     ? () {
                         HapticFeedback.selectionClick();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                NodeDexDetailScreen(nodeNum: nodeNum),
-                          ),
-                        );
+                        Navigator.of(context).push(nodeDexDetailRoute(nodeNum));
                       }
                     : null,
                 child: SigilWidget(

@@ -2,11 +2,13 @@
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/nodedex/models/nodedex_entry.dart';
 import 'package:socialmesh/l10n/app_localizations_en.dart';
+import 'package:socialmesh/services/protocol/sip/sip_types.dart';
 
 void main() {
   // ===========================================================================
@@ -2985,6 +2987,120 @@ void main() {
 
       // v2 entry should have its own timestamps
       expect(entry.coSeenNodes[200]!.firstSeen, equals(DateTime(2024, 2, 1)));
+    });
+  });
+
+  group('NodeDexEntry.withSyncedUserFields', () {
+    NodeDexEntry local() => NodeDexEntry(
+      nodeNum: 42,
+      firstSeen: DateTime(2024, 1, 1),
+      lastSeen: DateTime(2024, 3, 1),
+      encounterCount: 3,
+      messageCount: 2,
+      lastKnownName: 'LOCAL',
+      socialTag: NodeSocialTag.contact,
+      socialTagUpdatedAtMs: 1000,
+      userNote: 'local note',
+      userNoteUpdatedAtMs: 1000,
+      localNickname: 'Home',
+      localNicknameUpdatedAtMs: 1000,
+      sipPubkey: Uint8List.fromList(List.filled(32, 1)),
+      sipIdentityState: SipIdentityState.verifiedTofu,
+      identityPubkey: Uint8List.fromList(List.filled(32, 2)),
+      identityObservedAt: DateTime(2024, 3, 1),
+    );
+
+    test('never takes identity, SIP state, counts or observations', () {
+      final remote = NodeDexEntry(
+        nodeNum: 42,
+        firstSeen: DateTime(2020, 1, 1),
+        lastSeen: DateTime(2025, 1, 1),
+        encounterCount: 999,
+        messageCount: 999,
+        lastKnownName: 'REMOTE',
+        sipPubkey: Uint8List.fromList(List.filled(32, 9)),
+        sipIdentityState: SipIdentityState.pinned,
+        identityPubkey: Uint8List.fromList(List.filled(32, 9)),
+        identityObservedAt: DateTime(2025, 1, 1),
+        identityChangeCount: 7,
+        encounters: [EncounterRecord(timestamp: DateTime(2025, 1, 1))],
+        coSeenNodes: {
+          7: CoSeenRelationship.initial(timestamp: DateTime(2025, 1, 1)),
+        },
+      );
+
+      final merged = local().withSyncedUserFields(remote);
+
+      expect(merged.firstSeen, DateTime(2024, 1, 1));
+      expect(merged.lastSeen, DateTime(2024, 3, 1));
+      expect(merged.encounterCount, 3);
+      expect(merged.messageCount, 2);
+      expect(merged.lastKnownName, 'LOCAL');
+      expect(merged.sipPubkey, local().sipPubkey);
+      expect(merged.sipIdentityState, SipIdentityState.verifiedTofu);
+      expect(merged.identityPubkey, local().identityPubkey);
+      expect(merged.identityChangeCount, 0);
+      expect(merged.encounters, isEmpty);
+      expect(merged.coSeenNodes, isEmpty);
+    });
+
+    test('takes newer user-authored fields with their timestamps', () {
+      final remote = NodeDexEntry(
+        nodeNum: 42,
+        firstSeen: DateTime(2024, 1, 1),
+        lastSeen: DateTime(2024, 1, 1),
+        socialTag: NodeSocialTag.trustedNode,
+        socialTagUpdatedAtMs: 2000,
+        userNote: 'remote note',
+        userNoteUpdatedAtMs: 2000,
+        localNickname: 'Roof',
+        localNicknameUpdatedAtMs: 2000,
+      );
+
+      final merged = local().withSyncedUserFields(remote);
+
+      expect(merged.socialTag, NodeSocialTag.trustedNode);
+      expect(merged.socialTagUpdatedAtMs, 2000);
+      expect(merged.userNote, 'remote note');
+      expect(merged.userNoteUpdatedAtMs, 2000);
+      expect(merged.localNickname, 'Roof');
+      expect(merged.localNicknameUpdatedAtMs, 2000);
+    });
+
+    test('keeps newer local fields and their timestamps', () {
+      final remote = NodeDexEntry(
+        nodeNum: 42,
+        firstSeen: DateTime(2024, 1, 1),
+        lastSeen: DateTime(2024, 1, 1),
+        socialTag: NodeSocialTag.trustedNode,
+        socialTagUpdatedAtMs: 500,
+        userNote: 'old remote',
+        userNoteUpdatedAtMs: 500,
+      );
+
+      final merged = local().withSyncedUserFields(remote);
+
+      expect(merged.socialTag, NodeSocialTag.contact);
+      expect(merged.socialTagUpdatedAtMs, 1000);
+      expect(merged.userNote, 'local note');
+      expect(merged.userNoteUpdatedAtMs, 1000);
+      expect(merged.localNickname, 'Home');
+      expect(merged.localNicknameUpdatedAtMs, 1000);
+    });
+
+    test('a newer remote clear removes the local value', () {
+      final remote = NodeDexEntry(
+        nodeNum: 42,
+        firstSeen: DateTime(2024, 1, 1),
+        lastSeen: DateTime(2024, 1, 1),
+        userNoteUpdatedAtMs: 3000,
+      );
+
+      final merged = local().withSyncedUserFields(remote);
+
+      expect(merged.userNote, isNull);
+      expect(merged.userNoteUpdatedAtMs, 3000);
+      expect(merged.socialTag, NodeSocialTag.contact);
     });
   });
 }

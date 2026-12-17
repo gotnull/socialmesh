@@ -2678,10 +2678,7 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
           .read(autoReconnectStateProvider.notifier)
           .setState(AutoReconnectState.success);
       _resetInvalidationTracking();
-      if (transport.type == TransportType.ble &&
-          ref.read(platformCapabilitiesProvider).supportsForegroundService) {
-        observeBackgroundReconnect(device);
-      }
+      observeBackgroundReconnect(device);
 
       // Start location updates after signalling connection
       final locationService = ref.read(locationServiceProvider);
@@ -3083,13 +3080,19 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
 
   /// Wire the background reconnect manager to the Meshtastic [device] just
   /// connected. It provides backoff BLE reconnection when the OS drops the
-  /// link, so on platforms with a foreground service every successful
-  /// connect calls this, whichever path made it: a radio picked in the
-  /// Scanner, a startup or resume reconnect, or the scan-based reconnect
-  /// loop. The callbacks close over the provider-layer state so the manager
-  /// remains Riverpod-free.
+  /// link, so every successful connect calls this, whichever path made it:
+  /// a radio picked in the Scanner, a startup or resume reconnect, or the
+  /// scan-based reconnect loop. It wires nothing unless the link is BLE on a
+  /// platform with a foreground service: elsewhere the transport's own
+  /// reconnect paths apply, and they honour the auto-reconnect setting. The
+  /// callbacks close over the provider-layer state so the manager remains
+  /// Riverpod-free.
   void observeBackgroundReconnect(DeviceInfo device) {
     final transport = ref.read(transportProvider);
+    if (transport.type != TransportType.ble ||
+        !ref.read(platformCapabilitiesProvider).supportsForegroundService) {
+      return;
+    }
     BackgroundBleService.instance.reconnectManager.observe(
       transportStateStream: transport.stateStream,
       reconnect: () async {
@@ -3108,6 +3111,8 @@ class DeviceConnectionNotifier extends Notifier<DeviceConnectionState2> {
         }
       },
       isUserDisconnected: () => _userDisconnected,
+      isAutoReconnectEnabled: () =>
+          ref.read(settingsServiceProvider).value?.autoReconnect ?? true,
       isRebootExpected: () => ref.read(rebootExpectedProvider),
       deviceName: device.name,
     );

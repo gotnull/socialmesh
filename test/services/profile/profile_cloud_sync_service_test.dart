@@ -438,6 +438,39 @@ void main() {
     });
   });
 
+  group('keepRealDisplayName', () {
+    test('a reset device never replaces the account name with Guest', () {
+      expect(keepRealDisplayName('Guest', 'gotnull'), 'gotnull');
+      expect(keepRealDisplayName('New User', 'gotnull'), 'gotnull');
+    });
+
+    test('a real name is kept whatever the other copy holds', () {
+      expect(keepRealDisplayName('gotnull', 'Guest'), 'gotnull');
+      expect(keepRealDisplayName('gotnull', 'other_name'), 'gotnull');
+      expect(keepRealDisplayName('gotnull', null), 'gotnull');
+    });
+
+    test('a placeholder stays when no real name exists', () {
+      expect(keepRealDisplayName('Guest', null), 'Guest');
+      expect(keepRealDisplayName('Guest', ''), 'Guest');
+      expect(keepRealDisplayName('Guest', 'New User'), 'Guest');
+    });
+  });
+
+  group('keepEarliestCreatedAt', () {
+    final accountStart = DateTime(2026, 1, 7, 16, 38);
+    final resetDay = DateTime(2026, 12, 9, 22, 37);
+
+    test('a reset device never moves the account start later', () {
+      expect(keepEarliestCreatedAt(resetDay, accountStart), accountStart);
+    });
+
+    test('an earlier date is kept whatever the other copy holds', () {
+      expect(keepEarliestCreatedAt(accountStart, resetDay), accountStart);
+      expect(keepEarliestCreatedAt(accountStart, null), accountStart);
+    });
+  });
+
   group('mergePublicMirrorIntoCloud - drift recovery', () {
     test('returns identical cloud profile when public mirror is empty', () {
       final cloud = _createProfile(

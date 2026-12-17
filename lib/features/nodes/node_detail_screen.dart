@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/l10n_extension.dart';
 import '../../core/logging.dart';
 import '../../core/routing/conversation_routes.dart';
+import '../../core/routing/notification_routes.dart';
+import 'nodes_pane_providers.dart';
 import '../../utils/time_format.dart';
 import '../../utils/timestamp_validation.dart';
 import '../../core/safety/lifecycle_mixin.dart';
@@ -66,6 +68,9 @@ void showNodeDetails(BuildContext context, MeshNode node, bool isMyNode) {
   Navigator.push(
     context,
     MaterialPageRoute(
+      // The tag lets the node list's detail pane step aside while this
+      // node is open full screen.
+      settings: RouteSettings(name: nodeDetailRouteName(node.nodeNum)),
       builder: (_) => NodeDetailScreen(node: node, isMyNode: isMyNode),
     ),
   );
@@ -79,10 +84,16 @@ class NodeDetailScreen extends ConsumerStatefulWidget {
   final MeshNode node;
   final bool isMyNode;
 
+  /// True when shown in the detail pane beside the node list rather than as
+  /// its own route: no back button, and actions that would close the screen
+  /// clear the pane instead.
+  final bool inPane;
+
   const NodeDetailScreen({
     super.key,
     required this.node,
     required this.isMyNode,
+    this.inPane = false,
   });
 
   @override
@@ -91,6 +102,16 @@ class NodeDetailScreen extends ConsumerStatefulWidget {
 
 class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
     with LifecycleSafeMixin<NodeDetailScreen> {
+  // Leaves the screen: pops its route, or empties the detail pane when the
+  // screen is the pane's content and has no route of its own to pop.
+  void _close() {
+    if (widget.inPane) {
+      ref.read(nodesPaneSelectionProvider.notifier).clear();
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
   bool _isTogglingFavorite = false;
   bool _isTogglingMute = false;
   bool _isSendingTraceroute = false;
@@ -300,7 +321,7 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
           .read(countdownProvider.notifier)
           .startDeviceRebootCountdown(reason: 'reboot');
       if (context.mounted) {
-        Navigator.pop(context);
+        _close();
         showInfoSnackBar(context, context.l10n.nodeDetailRebootingSnackbar);
       }
     } catch (e) {
@@ -426,7 +447,7 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
       await protocol.shutdown();
       if (!mounted) return;
       if (context.mounted) {
-        Navigator.pop(context);
+        _close();
         showInfoSnackBar(context, context.l10n.nodeDetailShuttingDownSnackbar);
       }
     } catch (e) {
@@ -1022,12 +1043,7 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
         '[NodeDexPreview] open full NodeDex nodeNum=${node.nodeNum} '
         'hasEntry=${entry != null}',
       );
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-        ),
-      );
+      Navigator.push(context, nodeDexDetailRoute(node.nodeNum));
     }
 
     Future<void> openClassifySheet() async {
@@ -1766,6 +1782,7 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
 
     return GlassScaffold(
       controller: _scrollController,
+      automaticallyImplyLeading: !widget.inPane,
       titleWidget: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         child: _showAppBarIdentity
@@ -1971,12 +1988,7 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
                   ),
                 );
               case 'nodedex':
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => NodeDexDetailScreen(nodeNum: node.nodeNum),
-                  ),
-                );
+                Navigator.push(context, nodeDexDetailRoute(node.nodeNum));
               case 'device_settings':
                 _configureLocally(context);
               case 'traceroute_history':
@@ -2542,17 +2554,22 @@ class _NodeDexActionChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.radius14),
         border: Border.all(color: color.withValues(alpha: 0.25), width: 0.5),
       ),
+      // The label wraps inside the pill rather than overflowing it: longer
+      // translations at larger text sizes exceed the table cell's width.
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: AppTheme.spacing5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color,
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
             ),
           ),
         ],

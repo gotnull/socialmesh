@@ -84,8 +84,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -93,9 +92,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -109,6 +106,108 @@ abstract class AppLocalizations {
     Locale('ru'),
     Locale('uk'),
   ];
+
+  /// Shown once the limits apply to all NodeDex history
+  ///
+  /// In en, this message translates to:
+  /// **'These limits now apply to all of your NodeDex history, including history recorded before this update.'**
+  String get nodedexHistoryAppliedNote;
+
+  /// Button: apply the limits to history recorded before the update
+  ///
+  /// In en, this message translates to:
+  /// **'Apply limits to existing history'**
+  String get nodedexHistoryApplyExisting;
+
+  /// Row label: areas where nodes were seen
+  ///
+  /// In en, this message translates to:
+  /// **'Visited areas'**
+  String get nodedexHistoryAreasLabel;
+
+  /// Row value: areas are kept for 12 months after a node was last seen there
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for 12 months after last seen'**
+  String get nodedexHistoryAreasValue;
+
+  /// Final confirm deletes: areas not seen for 12 months
+  ///
+  /// In en, this message translates to:
+  /// **'Areas not seen for 12 months'**
+  String get nodedexHistoryConfirmDeletesAreas;
+
+  /// Final confirm deletes: positions older than 90 days
+  ///
+  /// In en, this message translates to:
+  /// **'Positions older than 90 days'**
+  String get nodedexHistoryConfirmDeletesPositions;
+
+  /// Final confirm deletes: old presence history
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history older than 30 days'**
+  String get nodedexHistoryConfirmDeletesPresence;
+
+  /// Final confirm changes: older exact positions are rounded
+  ///
+  /// In en, this message translates to:
+  /// **'Exact older positions, rounded to about 110 m'**
+  String get nodedexHistoryConfirmDeletesRounding;
+
+  /// Final confirm keeps: encounter times and signal readings
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter times, signal readings and history inside the limits'**
+  String get nodedexHistoryConfirmKeepsEncounters;
+
+  /// Final confirm keeps: nodes, tags, notes, groups
+  ///
+  /// In en, this message translates to:
+  /// **'Your nodes, tags, notes and groups'**
+  String get nodedexHistoryConfirmKeepsNodes;
+
+  /// Final confirmation explaining the irreversible deletion
+  ///
+  /// In en, this message translates to:
+  /// **'This applies to history recorded before this update. It cannot be undone.'**
+  String get nodedexHistoryConfirmMessage;
+
+  /// Final confirmation title before permanently applying the limits
+  ///
+  /// In en, this message translates to:
+  /// **'Apply limits to existing history?'**
+  String get nodedexHistoryConfirmTitle;
+
+  /// Explains that history recorded before the update is unchanged unless the user applies the limits
+  ///
+  /// In en, this message translates to:
+  /// **'History recorded before this update is not affected unless you apply these limits to it.'**
+  String get nodedexHistoryExistingNote;
+
+  /// Introduction in the NodeDex history sheet
+  ///
+  /// In en, this message translates to:
+  /// **'These are the limits NodeDex now uses for history about other people\'s radios. They apply automatically to new history.'**
+  String get nodedexHistoryIntro;
+
+  /// Row label: each node's latest position
+  ///
+  /// In en, this message translates to:
+  /// **'Latest position'**
+  String get nodedexHistoryLatestLabel;
+
+  /// Row value: the latest position is exact and removed after 90 days
+  ///
+  /// In en, this message translates to:
+  /// **'Exact location, removed after 90 days'**
+  String get nodedexHistoryLatestValue;
+
+  /// Confirmation after the history limits were applied to all NodeDex history
+  ///
+  /// In en, this message translates to:
+  /// **'History limits applied to all NodeDex history.'**
+  String get nodedexHistoryLimitsApplied;
 
   /// External front-end low-noise amplifier setting
   ///
@@ -23023,12 +23122,6 @@ abstract class AppLocalizations {
   /// Text displayed in node management
   ///
   /// In en, this message translates to:
-  /// **'Add to Apple Wallet'**
-  String get nodedexAddToAppleWallet;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
   /// **'Additional Traits'**
   String get nodedexAdditionalTraits;
 
@@ -25042,6 +25135,66 @@ abstract class AppLocalizations {
   /// **'NodeDex Map'**
   String get nodedexMapTitle;
 
+  /// NodeDex map empty state while position recording is off: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'Position '**
+  String get nodedexMapOffTitlePrefix;
+
+  /// NodeDex map empty state while position recording is off: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'recording'**
+  String get nodedexMapOffTitleKeyword;
+
+  /// NodeDex map empty state while position recording is off: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' is off'**
+  String get nodedexMapOffTitleSuffix;
+
+  /// NodeDex map empty state tagline while position recording is off
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex saves node positions only when you turn recording on.'**
+  String get nodedexMapOffTagline1;
+
+  /// NodeDex map empty state tagline saying where to turn position recording on
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Record node positions in NodeDex data to see nodes here.'**
+  String get nodedexMapOffTagline2;
+
+  /// Button on the NodeDex map empty state that opens the NodeDex data screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open NodeDex data'**
+  String get nodedexMapOpenData;
+
+  /// NodeDex map empty state while recording is on but nothing is recorded yet: text before the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'No node '**
+  String get nodedexMapNoneTitlePrefix;
+
+  /// NodeDex map empty state while recording is on but nothing is recorded yet: highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **'positions'**
+  String get nodedexMapNoneTitleKeyword;
+
+  /// NodeDex map empty state while recording is on but nothing is recorded yet: text after the highlighted word
+  ///
+  /// In en, this message translates to:
+  /// **' yet'**
+  String get nodedexMapNoneTitleSuffix;
+
+  /// NodeDex map empty state tagline while recording is on but nothing is recorded yet
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes appear here when your radio hears them sharing a position.'**
+  String get nodedexMapNoneTagline;
+
   /// Help item in the NodeDex header overflow menu
   ///
   /// In en, this message translates to:
@@ -26305,24 +26458,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View profile'**
   String get nodedexViewProfile;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
-  /// **'Could not add to Apple Wallet'**
-  String get nodedexWalletCouldNotAdd;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open Apple Wallet'**
-  String get nodedexWalletCouldNotOpen;
-
-  /// Text displayed in node management
-  ///
-  /// In en, this message translates to:
-  /// **'Could not publish sigil card'**
-  String get nodedexWalletCouldNotPublish;
 
   /// Label in long-press menu for the connected device.
   ///
@@ -27883,6 +28018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deletion failed. Please try again or contact support.'**
   String get profileDeletionFailed;
+
+  /// Account deletion stopped because some server data could not be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was not deleted, because some of your data on our servers could not be removed. Part of it may already be gone. Your account and the data on this phone are unchanged. Try again.'**
+  String get profileDeletionIncomplete;
 
   /// Text displayed in user profile
   ///
@@ -30299,26 +30440,86 @@ abstract class AppLocalizations {
   /// Confirm label for the clear all data sheet.
   ///
   /// In en, this message translates to:
-  /// **'Clear All'**
+  /// **'Clear data'**
   String get settingsClearAllDataLabel;
-
-  /// Body of the clear all data confirmation sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'This will delete ALL app data: messages, nodes, channels, settings, keys, signals, bookmarks, automations, widgets, and saved preferences. This action cannot be undone.'**
-  String get settingsClearAllDataMessage;
 
   /// Success snackbar after clearing all app data.
   ///
   /// In en, this message translates to:
-  /// **'All data cleared successfully'**
+  /// **'App data cleared from this phone, and the NodeDex cloud copy deleted.'**
   String get settingsClearAllDataSuccess;
 
   /// Title of the clear all data confirmation sheet.
   ///
   /// In en, this message translates to:
-  /// **'Clear All Data'**
+  /// **'Clear app data'**
   String get settingsClearAllDataTitle;
+
+  /// Opt-in switch to also delete keys and credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete keys and credentials'**
+  String get settingsClearAppDataDeleteKeysOption;
+
+  /// Clear app data deletes: automations
+  ///
+  /// In en, this message translates to:
+  /// **'Automations'**
+  String get settingsClearAppDataDeletesAutomations;
+
+  /// Clear app data deletes: messages, nodes and channels of the current radio
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, nodes and channels for the radio in use'**
+  String get settingsClearAppDataDeletesMessages;
+
+  /// Clear app data deletes: NodeDex on every radio and its cloud copy
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex for every radio, and its Cloud Sync copy'**
+  String get settingsClearAppDataDeletesNodeDex;
+
+  /// Clear app data deletes: app settings; setup runs again
+  ///
+  /// In en, this message translates to:
+  /// **'App settings and preferences. Setup runs again the next time you open the app.'**
+  String get settingsClearAppDataDeletesSettings;
+
+  /// Result when cleared while signed out
+  ///
+  /// In en, this message translates to:
+  /// **'App data cleared from this phone. You\'re signed out, so nothing in the cloud was changed.'**
+  String get settingsClearAppDataDoneSignedOut;
+
+  /// Introduction of the Clear app data confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes this data from this phone. Nothing on your radio changes.'**
+  String get settingsClearAppDataIntro;
+
+  /// Clear app data keeps: account, subscription and radio settings
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, subscription and the settings on your radio'**
+  String get settingsClearAppDataKeepsAccount;
+
+  /// Clear app data keeps: settings saved to the account, which return
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved to your account. They come back only if you choose Restore settings in Account.'**
+  String get settingsClearAppDataKeepsCloudSettings;
+
+  /// Clear app data keeps: keys and credentials unless the option is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Keys and credentials, unless you choose to delete them below'**
+  String get settingsClearAppDataKeepsKeys;
+
+  /// Clear app data keeps: everything else on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else on this phone, including messages and nodes of other radios, telemetry, routes, waypoints, TAK, file transfers, MeshCore data, incidents, tasks and widgets'**
+  String get settingsClearAppDataKeepsOther;
 
   /// Confirm label for the clear messages sheet.
   ///
@@ -30343,6 +30544,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear Messages'**
   String get settingsClearMessagesTitle;
+
+  /// Keys deleted: translation and IFTTT API keys
+  ///
+  /// In en, this message translates to:
+  /// **'Translation and IFTTT API keys'**
+  String get settingsDeleteKeysApiKeys;
+
+  /// Button that confirms deleting keys
+  ///
+  /// In en, this message translates to:
+  /// **'Delete keys'**
+  String get settingsDeleteKeysConfirm;
+
+  /// Keys deleted: direct-message private key backups
+  ///
+  /// In en, this message translates to:
+  /// **'Backups of each radio\'s direct-message private key'**
+  String get settingsDeleteKeysDmBackups;
+
+  /// Keys deleted: SocialMesh identity keys
+  ///
+  /// In en, this message translates to:
+  /// **'SocialMesh identity keys'**
+  String get settingsDeleteKeysIdentity;
+
+  /// Warning that deleted keys cannot be recovered
+  ///
+  /// In en, this message translates to:
+  /// **'These are stored only on this phone and cannot be recovered once deleted. You\'ll need to enter API keys and credentials again.'**
+  String get settingsDeleteKeysIntro;
+
+  /// Keys deleted: MQTT server credentials
+  ///
+  /// In en, this message translates to:
+  /// **'MQTT server credentials'**
+  String get settingsDeleteKeysMqtt;
+
+  /// Keys deleted: TAK certificates
+  ///
+  /// In en, this message translates to:
+  /// **'TAK certificates'**
+  String get settingsDeleteKeysTak;
+
+  /// Title of the separate confirmation for deleting keys
+  ///
+  /// In en, this message translates to:
+  /// **'Delete keys and credentials?'**
+  String get settingsDeleteKeysTitle;
+
+  /// Heading for the list of what a deletion removes
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get settingsDeletionDeletesHeading;
+
+  /// Heading for the list of what a deletion keeps
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get settingsDeletionKeepsHeading;
 
   /// Row label in the device information sheet.
   ///
@@ -30650,28 +30911,58 @@ abstract class AppLocalizations {
   /// **'Remote admin requires the target node to have your public key in its Admin Keys list.'**
   String get settingsRemoteAdminWarning;
 
+  /// Reset deletes: messages and node list of the current radio
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and the node list for the radio in use'**
+  String get settingsResetLocalDataDeletes;
+
+  /// Error when resetting messages and nodes fails
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and nodes could not be fully reset. Try again.'**
+  String get settingsResetLocalDataFailed;
+
+  /// Explains that nodes and channels reload from the radio
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes and channels reload from your radio the next time it connects.'**
+  String get settingsResetLocalDataFootnote;
+
+  /// When to reset messages and nodes
+  ///
+  /// In en, this message translates to:
+  /// **'Use this when nodes show the wrong status or messages look wrong.'**
+  String get settingsResetLocalDataIntro;
+
+  /// Reset keeps: everything else
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex, automations, keys and everything for other radios'**
+  String get settingsResetLocalDataKeepsOther;
+
+  /// Reset keeps: settings and preferences
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, theme and preferences'**
+  String get settingsResetLocalDataKeepsSettings;
+
   /// Confirm label for the reset local data sheet.
   ///
   /// In en, this message translates to:
   /// **'Reset'**
   String get settingsResetLocalDataLabel;
 
-  /// Body of the reset local data confirmation sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'This will clear all messages and node data, forcing a fresh sync from your device on next connection.\n\nYour settings, theme, and preferences will be kept.\n\nUse this if nodes show incorrect status or messages appear wrong.'**
-  String get settingsResetLocalDataMessage;
-
   /// Success snackbar after resetting local data.
   ///
   /// In en, this message translates to:
-  /// **'Local data reset. Reconnect to sync fresh data.'**
+  /// **'Messages and nodes reset. Reconnect to reload nodes from your radio.'**
   String get settingsResetLocalDataSuccess;
 
   /// Title of the reset local data confirmation sheet.
   ///
   /// In en, this message translates to:
-  /// **'Reset Local Data'**
+  /// **'Reset messages and nodes'**
   String get settingsResetLocalDataTitle;
 
   /// Subtitle for the auto-accept transfers search item.
@@ -30737,7 +31028,7 @@ abstract class AppLocalizations {
   /// Subtitle for the clear all data search item.
   ///
   /// In en, this message translates to:
-  /// **'Delete messages, settings, and keys'**
+  /// **'Messages, NodeDex, automations and settings'**
   String get settingsSearchClearAllDataSubtitle;
 
   /// Subtitle for the clear all messages search item.
@@ -30935,13 +31226,13 @@ abstract class AppLocalizations {
   /// Subtitle for the reset local data search item.
   ///
   /// In en, this message translates to:
-  /// **'Clear all local app data'**
+  /// **'For the radio in use. Nodes reload from your radio.'**
   String get settingsSearchResetLocalDataSubtitle;
 
   /// Title for the reset local data search item.
   ///
   /// In en, this message translates to:
-  /// **'Reset local data'**
+  /// **'Reset messages and nodes'**
   String get settingsSearchResetLocalDataTitle;
 
   /// Subtitle for the ringtone pack search item.
@@ -31271,13 +31562,13 @@ abstract class AppLocalizations {
   /// Subtitle of the clear all data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Delete messages, settings, and keys'**
+  /// **'Messages, NodeDex, automations and settings'**
   String get settingsTileClearAllDataSubtitle;
 
   /// Title of the clear all data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Clear all data'**
+  /// **'Clear app data'**
   String get settingsTileClearAllDataTitle;
 
   /// Subtitle of the clear message history settings tile.
@@ -31799,13 +32090,13 @@ abstract class AppLocalizations {
   /// Subtitle of the reset local data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Clear messages and nodes, keep settings'**
+  /// **'For the radio in use. Nodes reload from your radio.'**
   String get settingsTileResetLocalDataSubtitle;
 
   /// Title of the reset local data settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Reset local data'**
+  /// **'Reset messages and nodes'**
   String get settingsTileResetLocalDataTitle;
 
   /// Subtitle of the routes tools tile.
@@ -37816,96 +38107,6 @@ abstract class AppLocalizations {
   /// **'Flight not found'**
   String get deepLinkFlightNotFound;
 
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Import Channel'**
-  String get deepLinkImportChannel;
-
-  /// Error message in deep link handling Parameters: {error} = error/status message.
-  ///
-  /// In en, this message translates to:
-  /// **'Error loading channel: {error}'**
-  String deepLinkErrorLoadingChannel(String error);
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Channel not available'**
-  String get deepLinkChannelNotAvailable;
-
-  /// Description text in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'You may not have access to this channel,\nor the owner needs to re-share it.'**
-  String get deepLinkChannelNotAvailableDescription;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Join Channel'**
-  String get deepLinkJoinChannel;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Joining channel...'**
-  String get deepLinkJoiningChannel;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'This invite has expired'**
-  String get deepLinkInviteExpired;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'This invite has been revoked'**
-  String get deepLinkInviteRevoked;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'This invite has reached its usage limit'**
-  String get deepLinkInviteUsageLimitReached;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid invite link'**
-  String get deepLinkInviteLinkInvalid;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'This channel no longer exists'**
-  String get deepLinkChannelNoLongerExists;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Invite not found'**
-  String get deepLinkInviteNotFound;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Please sign in to join'**
-  String get deepLinkPleaseSignIn;
-
-  /// Error message in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to join channel'**
-  String get deepLinkFailedToJoinChannel;
-
-  /// Text displayed in deep link handling
-  ///
-  /// In en, this message translates to:
-  /// **'You already have this channel'**
-  String get deepLinkAlreadyHaveChannel;
-
   /// Text displayed in QR code scanner
   ///
   /// In en, this message translates to:
@@ -41421,12 +41622,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purchase identifiers, subscription status'**
   String get privacySettingsRevenueCatCategories;
-
-  /// UI text: privacy settings sigil categories
-  ///
-  /// In en, this message translates to:
-  /// **'Hashed node identifiers for artwork generation'**
-  String get privacySettingsSigilCategories;
 
   /// Title for the appearance settings screen
   ///
@@ -45040,6 +45235,18 @@ abstract class AppLocalizations {
   /// **'Monthly subscription'**
   String get accountSubMonthlySubscription;
 
+  /// Cloud Sync card subtitle for an active yearly subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly subscription'**
+  String get accountSubYearlySubscription;
+
+  /// Cloud Sync card subtitle when access comes with the account rather than a purchase
+  ///
+  /// In en, this message translates to:
+  /// **'Included with your account'**
+  String get accountSubIncludedWithAccount;
+
   /// Text displayed in account management
   ///
   /// In en, this message translates to:
@@ -45634,12 +45841,6 @@ abstract class AppLocalizations {
   /// **'Complete Export'**
   String get dataExportSectionCompleteExport;
 
-  /// UI text: data export section clear data
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Data'**
-  String get dataExportSectionClearData;
-
   /// UI text: data export all messages
   ///
   /// In en, this message translates to:
@@ -45784,18 +45985,6 @@ abstract class AppLocalizations {
   /// **'Complete backup of all app data'**
   String get dataExportExportAllSubtitle;
 
-  /// UI text: data export clear all
-  ///
-  /// In en, this message translates to:
-  /// **'Clear All Data'**
-  String get dataExportClearAll;
-
-  /// Subtitle or secondary text
-  ///
-  /// In en, this message translates to:
-  /// **'Delete all stored telemetry, routes, and logs'**
-  String get dataExportClearAllSubtitle;
-
   /// UI text: data export info text
   ///
   /// In en, this message translates to:
@@ -45850,24 +46039,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get dataExportClearConfirmBtn;
 
-  /// Screen or section title
-  ///
-  /// In en, this message translates to:
-  /// **'Clear All Data?'**
-  String get dataExportClearAllConfirmTitle;
-
-  /// Confirmation dialog text
-  ///
-  /// In en, this message translates to:
-  /// **'This will permanently delete ALL stored data including telemetry, routes, and automation logs. This action cannot be undone.'**
-  String get dataExportClearAllConfirmMsg;
-
-  /// Confirmation dialog text
-  ///
-  /// In en, this message translates to:
-  /// **'Delete All'**
-  String get dataExportClearAllConfirmBtn;
-
   /// Error message Parameters: {error} = error/status message.
   ///
   /// In en, this message translates to:
@@ -45885,12 +46056,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to clear data: {error}'**
   String dataExportClearFailed(String error);
-
-  /// UI text: data export all data cleared
-  ///
-  /// In en, this message translates to:
-  /// **'All data cleared'**
-  String get dataExportAllDataCleared;
 
   /// UI text: data export clear all messages
   ///
@@ -50198,17 +50363,35 @@ abstract class AppLocalizations {
   /// **'RevenueCat'**
   String get privacySettingsRevenueCatTitle;
 
-  /// Screen or section title
-  ///
-  /// In en, this message translates to:
-  /// **'Sigil API (SocialMesh)'**
-  String get privacySettingsSigilTitle;
-
   /// Label in user profile
   ///
   /// In en, this message translates to:
   /// **'Delete'**
   String get profileDeleteConfirmLabel;
+
+  /// Title of the warning before account deletion when a store subscription renews
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription keeps billing'**
+  String get profileDeleteSubscriptionTitle;
+
+  /// Explains that deleting the account does not cancel the store subscription
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account does not cancel your Cloud Sync subscription. The App Store or Google Play keeps charging until you cancel it there.'**
+  String get profileDeleteSubscriptionMessage;
+
+  /// Button that continues to account deletion after the subscription warning
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get profileDeleteSubscriptionContinue;
+
+  /// Button on the subscription warning that opens the store's subscription page; kept short to fit beside Continue
+  ///
+  /// In en, this message translates to:
+  /// **'Open store'**
+  String get profileDeleteSubscriptionOpenStore;
 
   /// Text displayed in BLE scanner
   ///
@@ -51443,7 +51626,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step settings_cloud
   ///
   /// In en, this message translates to:
-  /// **'**Cloud Sync** is a premium subscription that syncs your **NodeDex**, **automations**, **widgets**, and **profile** across all your devices. It also serves as your **backup** - if you ever delete the app or switch phones, Cloud Sync restores everything. Without it, all data lives only on this device and is lost if the app is removed.'**
+  /// **'**Cloud Sync** is a premium subscription that syncs your **automations**, **widgets** and **profile** across your devices and restores them after a reinstall or on a new phone. Everything else, NodeDex included, lives only on this device.'**
   String get helpSettingsCloudBubble;
 
   /// Help bubble text for step profile_intro
@@ -51467,7 +51650,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step profile_cloud
   ///
   /// In en, this message translates to:
-  /// **'**Cloud Sync** is a premium feature that backs up your profile, NodeDex, automations, and widgets to the cloud. It protects your data - if you delete the app or get a new phone, everything **restores automatically** when you sign back in. Without it, your data exists only on this device.'**
+  /// **'**Cloud Sync** is a premium feature that backs up your profile, automations and widgets, and restores them when you sign in on a new phone or after a reinstall. Other data, NodeDex included, exists only on this device.'**
   String get helpProfileCloudBubble;
 
   /// Help bubble text for step timeline_intro
@@ -51719,14 +51902,8 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_cloud_sync
   ///
   /// In en, this message translates to:
-  /// **'Your NodeDex is stored locally in SQLite and survives app restarts - but **not** app deletion. If you uninstall the app or switch phones, your local NodeDex is gone. With a **Cloud Sync** subscription, your entire journal - sigils, encounters, social tags, notes, and co-seen links - backs up to the cloud and **restores automatically** on any device you sign into.'**
+  /// **'Your NodeDex is stored on this device and survives app restarts. It is not part of Cloud Sync or device backups, and deleting the app deletes it. To move it to a new phone, use Export NodeDex in NodeDex data.'**
   String get helpNodedexCloudSyncBubble;
-
-  /// Help bubble text for step nodedex_export
-  ///
-  /// In en, this message translates to:
-  /// **'Use the **menu** to **export** your NodeDex as a JSON file for backup, or **import** one from another device. Your field journal travels with you - even without Cloud Sync!'**
-  String get helpNodedexExportBubble;
 
   /// Help bubble text for step nodedex_sigil
   ///
@@ -51779,13 +51956,13 @@ abstract class AppLocalizations {
   /// Help bubble text for step nodedex_regions
   ///
   /// In en, this message translates to:
-  /// **'**Region History** records every regulatory region where this node has been observed. Useful for tracking mobile nodes across different areas.'**
+  /// **'**Region History** lists the areas, about 110 km across, where this node broadcast a position while your radio heard it live. Areas are recorded only while Record node positions is on in NodeDex data. Useful for tracking mobile nodes. NodeDex\'s history limits decide how long areas are kept.'**
   String get helpNodedexRegionsBubble;
 
   /// Help bubble text for step nodedex_encounters
   ///
   /// In en, this message translates to:
-  /// **'**Recent Encounters** is a timeline of when this node appeared on your mesh. Each entry shows the timestamp, signal quality, and range if GPS was available.'**
+  /// **'**Recent Encounters** is a timeline of when your radio heard this node. Each entry shows the time, signal quality and distance. With Record node positions on in NodeDex data, NodeDex also stores the position the node broadcast, if it sent one. History limits decide how long positions are kept.'**
   String get helpNodedexEncountersBubble;
 
   /// Help bubble text for step nodedex_activity_timeline
@@ -51905,7 +52082,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step cloud_sync_what_syncs
   ///
   /// In en, this message translates to:
-  /// **'Cloud Sync backs up your **NodeDex** (sigils, encounters, social tags, notes, co-seen links), **automations**, **custom widgets**, and **profile**. Reinstall the app, switch phones, or sign in on a second device - your entire mesh identity restores automatically.'**
+  /// **'Cloud Sync backs up your **automations**, **custom widgets** and **profile**. Reinstall the app, switch phones or sign in on a second device, and they restore automatically. NodeDex stays on this device.'**
   String get helpCloudSyncWhatSyncsBubble;
 
   /// Help bubble text for step cloud_sync_offline_first
@@ -51917,7 +52094,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step cloud_sync_conflict
   ///
   /// In en, this message translates to:
-  /// **'If you edit the same node on two devices, Cloud Sync uses **last-write-wins** conflict resolution with per-field timestamps. Social tags and notes resolve independently so you never lose both edits.'**
+  /// **'If you edit the same automation or widget on two devices, Cloud Sync keeps the most recent change (**last-write-wins**).'**
   String get helpCloudSyncConflictBubble;
 
   /// Help bubble text for step cloud_sync_subscription
@@ -51929,7 +52106,7 @@ abstract class AppLocalizations {
   /// Help bubble text for step cloud_sync_without
   ///
   /// In en, this message translates to:
-  /// **'Without Cloud Sync, all your data stays on-device only. It survives app restarts, but **not** app deletion or a phone reset. You can **export** your NodeDex as JSON for manual backup. Cloud Sync automates this and adds cross-device restore - but the app works fully offline without it.'**
+  /// **'Without Cloud Sync, your data stays on this device only. It survives app restarts, but **not** deleting the app or a phone reset. The app works fully offline either way.'**
   String get helpCloudSyncWithoutBubble;
 
   /// Help bubble text for step aether_intro
@@ -52205,25 +52382,25 @@ abstract class AppLocalizations {
   /// Section help text for social_tag in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A personal label you assign to categorise this node. Social tags are stored locally and included in NodeDex exports, but never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.'**
+  /// **'A personal label you assign to categorise this node. Social tags are stored only on this device and never transmitted over the mesh. Use them to mark friends, relays, base stations, or any category that helps you organise your network.'**
   String get helpNodeDexSectionSocialTag;
 
   /// Section help text for note in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A free-text note for anything you want to remember about this node. Notes are private, stored locally, and included in NodeDex exports.'**
+  /// **'A free-text note for anything you want to remember about this node. Notes are private and stored only on this device.'**
   String get helpNodeDexSectionNote;
 
   /// Section help text for regions in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'Every regulatory region where this node has been observed. Region data is recorded from the node\'s configuration packets and helps track mobile nodes across different geographic areas.'**
+  /// **'The areas, about 110 km across, where this node broadcast a position while your radio heard it live. It helps track mobile nodes across different areas. NodeDex\'s history limits decide how long areas are kept.'**
   String get helpNodeDexSectionRegions;
 
   /// Section help text for encounters in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'A chronological timeline of when this node appeared on your mesh. Each encounter records the timestamp, signal quality (SNR/RSSI), and distance if GPS coordinates were available on both sides. The most recent 10 encounters are shown.'**
+  /// **'A timeline of when your radio heard this node. Each encounter records the time, signal quality (SNR/RSSI), the distance between the radios when both positions were known, and the position the node broadcast, if any. NodeDex keeps up to 50 encounters and shows the most recent 10. History limits decide how long positions are kept.'**
   String get helpNodeDexSectionEncounters;
 
   /// Section help text for activity_timeline in nodeDexSectionHelp
@@ -52325,7 +52502,7 @@ abstract class AppLocalizations {
   /// Section help text for album_cloud_sync in nodeDexSectionHelp
   ///
   /// In en, this message translates to:
-  /// **'With a Cloud Sync subscription, your entire NodeDex album backs up to the cloud and syncs across devices - sigils, encounters, social tags, notes, co-seen links, and collection progress. If you delete the app or get a new phone, everything restores when you sign back in. Without Cloud Sync, your collection exists only on this device and is lost if the app is removed. You can still export/import as JSON for manual backups.'**
+  /// **'Your NodeDex album lives on this device and is not part of Cloud Sync. It survives app restarts, and deleting the app deletes it.'**
   String get helpNodeDexSectionAlbumCloudSync;
 
   /// Section help text for status in takSectionHelp
@@ -63981,6 +64158,432 @@ abstract class AppLocalizations {
   /// **'Observed via'**
   String get nodedexObservationSourceLabel;
 
+  /// Confirm button that applies the history limits to existing NodeDex history
+  ///
+  /// In en, this message translates to:
+  /// **'Apply limits'**
+  String get nodedexHistoryLimitsApply;
+
+  /// Button that keeps existing NodeDex history unchanged
+  ///
+  /// In en, this message translates to:
+  /// **'Keep existing history'**
+  String get nodedexHistoryLimitsKeep;
+
+  /// NodeDex menu item that opens the history limits sheet
+  ///
+  /// In en, this message translates to:
+  /// **'History limits'**
+  String get nodedexHistoryLimitsMenu;
+
+  /// Title of the NodeDex data screen and its NodeDex menu item
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex data'**
+  String get nodedexDataTitle;
+
+  /// Section heading on the NodeDex data screen for what NodeDex records
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get nodedexDataRecordingHeading;
+
+  /// Switch on the NodeDex data screen that turns position recording on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Record node positions'**
+  String get nodedexRecordPositionsTitle;
+
+  /// Explains what the Record node positions switch saves and what uses it
+  ///
+  /// In en, this message translates to:
+  /// **'Saves where other radios were when they were heard, and the area your radio was in. The NodeDex map, areas and movement traits use these.'**
+  String get nodedexRecordPositionsSubtitle;
+
+  /// Snackbar after turning position recording on
+  ///
+  /// In en, this message translates to:
+  /// **'Position recording is on'**
+  String get nodedexRecordPositionsOn;
+
+  /// Snackbar after turning position recording off; saved positions stay until cleared
+  ///
+  /// In en, this message translates to:
+  /// **'Position recording is off. Positions already saved are kept.'**
+  String get nodedexRecordPositionsOff;
+
+  /// Section heading on the NodeDex data screen for history retention
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get nodedexDataHistoryHeading;
+
+  /// Subtitle of the History limits row on the NodeDex data screen
+  ///
+  /// In en, this message translates to:
+  /// **'How long presence, positions and areas are kept'**
+  String get nodedexHistoryLimitsSubtitle;
+
+  /// Menu item on a NodeDex node page that forgets the node
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this node'**
+  String get nodedexForgetNodeMenu;
+
+  /// Title of the confirmation for forgetting a NodeDex node. {name} = node name
+  ///
+  /// In en, this message translates to:
+  /// **'Forget {name}?'**
+  String nodedexForgetTitle(String name);
+
+  /// Explains what forgetting a NodeDex node does
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes what NodeDex recorded about this node on this phone. This cannot be undone. If your radio hears the node again, NodeDex starts a new entry.'**
+  String get nodedexForgetIntro;
+
+  /// Forget node confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Encounters, positions and areas'**
+  String get nodedexForgetDeletesHistory;
+
+  /// Forget node confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history and identity changes'**
+  String get nodedexForgetDeletesPresence;
+
+  /// Forget node confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Your tag, note, nickname and group membership'**
+  String get nodedexForgetDeletesYours;
+
+  /// Forget node confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, and the node in your node list'**
+  String get nodedexForgetKeeps;
+
+  /// Confirm button for forgetting a NodeDex node
+  ///
+  /// In en, this message translates to:
+  /// **'Forget node'**
+  String get nodedexForgetConfirm;
+
+  /// Snackbar after a NodeDex node was forgotten
+  ///
+  /// In en, this message translates to:
+  /// **'Node forgotten'**
+  String get nodedexForgetDone;
+
+  /// Snackbar when forgetting a NodeDex node failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not forget this node. Try again.'**
+  String get nodedexForgetFailed;
+
+  /// Section heading on the NodeDex data screen for deleting NodeDex data
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get nodedexDataDeleteHeading;
+
+  /// NodeDex data row that clears saved positions and areas
+  ///
+  /// In en, this message translates to:
+  /// **'Clear location history'**
+  String get nodedexClearLocationTitle;
+
+  /// Subtitle of the Clear location history row
+  ///
+  /// In en, this message translates to:
+  /// **'Removes saved positions and areas for the radio in use'**
+  String get nodedexClearLocationSubtitle;
+
+  /// Title of the Clear location history confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Clear location history?'**
+  String get nodedexClearLocationConfirmTitle;
+
+  /// Intro of the Clear location history confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'For the radio in use. This cannot be undone.'**
+  String get nodedexClearLocationIntro;
+
+  /// Clear location history confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Positions saved with each encounter'**
+  String get nodedexClearLocationDeletesPositions;
+
+  /// Clear location history confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Areas nodes broadcast from, and areas your radio was in'**
+  String get nodedexClearLocationDeletesAreas;
+
+  /// NodeDex deletion confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes, tags, notes, nicknames and groups'**
+  String get nodedexKeepsNodesAndNotes;
+
+  /// Clear location history confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter times, signal readings and distances'**
+  String get nodedexClearLocationKeepsEncounters;
+
+  /// NodeDex deletion confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex for other radios'**
+  String get nodedexKeepsOtherRadios;
+
+  /// Confirm button for clearing location history
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get nodedexClearLocationConfirm;
+
+  /// Snackbar after location history was cleared
+  ///
+  /// In en, this message translates to:
+  /// **'Location history cleared'**
+  String get nodedexClearLocationDone;
+
+  /// Snackbar when clearing location history failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear location history. Try again.'**
+  String get nodedexClearLocationFailed;
+
+  /// NodeDex data row that clears NodeDex
+  ///
+  /// In en, this message translates to:
+  /// **'Clear NodeDex'**
+  String get nodedexClearTitle;
+
+  /// Subtitle of the Clear NodeDex row
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes every node NodeDex recorded for the radio in use'**
+  String get nodedexClearSubtitle;
+
+  /// Title of the Clear NodeDex confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Clear NodeDex?'**
+  String get nodedexClearConfirmTitle;
+
+  /// Intro of the Clear NodeDex confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. Nodes your radio hears after this start new entries.'**
+  String get nodedexClearIntro;
+
+  /// Clear NodeDex confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Every node, with its encounters, positions and areas'**
+  String get nodedexClearDeletesNodes;
+
+  /// Clear NodeDex confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Your tags, notes, nicknames and groups'**
+  String get nodedexClearDeletesYours;
+
+  /// Clear NodeDex confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history'**
+  String get nodedexClearDeletesPresence;
+
+  /// Clear NodeDex confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, the node list and settings'**
+  String get nodedexClearKeepsOther;
+
+  /// Clear NodeDex confirmation: kept item, unless the option below is turned on
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex for other radios, unless you choose below'**
+  String get nodedexKeepsOtherRadiosUnlessChosen;
+
+  /// Option on the Clear NodeDex confirmation, off by default
+  ///
+  /// In en, this message translates to:
+  /// **'Also clear NodeDex for other radios'**
+  String get nodedexClearOtherRadiosOption;
+
+  /// Confirm button for clearing NodeDex
+  ///
+  /// In en, this message translates to:
+  /// **'Clear NodeDex'**
+  String get nodedexClearConfirm;
+
+  /// Snackbar after NodeDex was cleared
+  ///
+  /// In en, this message translates to:
+  /// **'NodeDex cleared'**
+  String get nodedexClearDone;
+
+  /// Snackbar when clearing NodeDex failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear NodeDex. Try again.'**
+  String get nodedexClearFailed;
+
+  /// Section heading on the NodeDex data screen for export and import
+  ///
+  /// In en, this message translates to:
+  /// **'Export and import'**
+  String get nodedexDataBackupHeading;
+
+  /// NodeDex data row that exports NodeDex to a password-protected file
+  ///
+  /// In en, this message translates to:
+  /// **'Export NodeDex'**
+  String get nodedexExportTitle;
+
+  /// Subtitle of the Export NodeDex row
+  ///
+  /// In en, this message translates to:
+  /// **'Save a password-protected file to move NodeDex to another phone'**
+  String get nodedexExportSubtitle;
+
+  /// NodeDex data row that imports a NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'Import NodeDex'**
+  String get nodedexImportTitle;
+
+  /// Subtitle of the Import NodeDex row
+  ///
+  /// In en, this message translates to:
+  /// **'Add nodes, tags, notes and groups from a NodeDex export'**
+  String get nodedexImportSubtitle;
+
+  /// Title of the sheet that asks for the export password
+  ///
+  /// In en, this message translates to:
+  /// **'Protect the export'**
+  String get nodedexBackupPasswordTitleExport;
+
+  /// Explains the export password
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password for this file. You need it to import the file on another phone.'**
+  String get nodedexBackupPasswordIntroExport;
+
+  /// Warns that a forgotten export password cannot be recovered
+  ///
+  /// In en, this message translates to:
+  /// **'A forgotten password cannot be recovered, and without it the file cannot be opened.'**
+  String get nodedexBackupPasswordWarning;
+
+  /// Title of the sheet that asks for the password of an export being imported
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the export password'**
+  String get nodedexBackupPasswordTitleImport;
+
+  /// Says the picked NodeDex export is password-protected
+  ///
+  /// In en, this message translates to:
+  /// **'This NodeDex export is password-protected.'**
+  String get nodedexBackupPasswordIntroImport;
+
+  /// Label of the export password field
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get nodedexBackupPasswordLabel;
+
+  /// Label of the field that repeats the export password
+  ///
+  /// In en, this message translates to:
+  /// **'Password again'**
+  String get nodedexBackupPasswordConfirmLabel;
+
+  /// Error when the export password is too short. {count} = minimum length
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters'**
+  String nodedexBackupPasswordTooShort(int count);
+
+  /// Error when the two export passwords differ
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match'**
+  String get nodedexBackupPasswordMismatch;
+
+  /// Error when an export cannot be opened with the password given
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password, or the file is damaged'**
+  String get nodedexBackupPasswordWrong;
+
+  /// Confirm button that writes the NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get nodedexBackupExportButton;
+
+  /// Confirm button that opens a password-protected NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get nodedexBackupOpenButton;
+
+  /// Error when the picked file is not a NodeDex export
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a NodeDex export.'**
+  String get nodedexImportNotNodeDex;
+
+  /// Error when a NodeDex export was written by a newer version
+  ///
+  /// In en, this message translates to:
+  /// **'This export needs a newer version of SocialMesh.'**
+  String get nodedexImportUnsupported;
+
+  /// Title of the one-time sheet about NodeDex history limits
+  ///
+  /// In en, this message translates to:
+  /// **'Your NodeDex history'**
+  String get nodedexHistoryLimitsTitle;
+
+  /// Row label: older positions
+  ///
+  /// In en, this message translates to:
+  /// **'Older positions'**
+  String get nodedexHistoryOlderLabel;
+
+  /// Row value: older positions are approximate and removed after 90 days
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate (about 110 m), removed after 90 days'**
+  String get nodedexHistoryOlderValue;
+
+  /// Row label: presence history retention
+  ///
+  /// In en, this message translates to:
+  /// **'Presence history'**
+  String get nodedexHistoryPresenceLabel;
+
+  /// Row value: presence history is kept for 30 days
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get nodedexHistoryPresenceValue;
+
   /// Row label in the Radio Compatibility card showing relay distance. Value uses nodedexHopsAwayValue.
   ///
   /// In en, this message translates to:
@@ -67532,6 +68135,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{level}: {place}'**
   String mqttTopicFinderRungTitle(String level, String place);
+
+  /// Title of the settings tile and picker sheet for how often the phone sends its GPS position to the connected radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Location update interval'**
+  String get settingsTileProvideLocationIntervalTitle;
+
+  /// Explanation at the top of the location update interval picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'How often your phone sends its location to your radio. Your radio\'s Position settings decide how often it goes out on the mesh.'**
+  String get settingsProvideLocationIntervalHint;
+
+  /// Location update interval shorter than a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds'**
+  String settingsProvideLocationIntervalSeconds(int seconds);
+
+  /// Location update interval in whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String settingsProvideLocationIntervalMinutes(int minutes);
+
+  /// Position config note shown when the phone feeds its location to a radio without GPS and the radio decides broadcasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone supplies this radio\'s location every {interval}. The settings below decide how often the radio broadcasts it. Recent firmware waits at least 5 minutes between broadcasts when your position is shared on a default channel.'**
+  String positionConfigPhoneFeedRadioNote(String interval);
+
+  /// Position config note shown when the phone supplies location to a radio without GPS and the app broadcasts it itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone supplies this radio\'s location, and SocialMesh broadcasts it at most every 5 minutes after you move 150 m. The settings below do not change that.'**
+  String get positionConfigPhoneFeedAppNote;
+
+  /// Account row and confirm button that deletes the user's cloud data
+  ///
+  /// In en, this message translates to:
+  /// **'Delete cloud data'**
+  String get accountSubDeleteCloudData;
+
+  /// Subtitle of the Delete cloud data row
+  ///
+  /// In en, this message translates to:
+  /// **'What Cloud Sync and your saved settings keep on our servers. Works without a subscription.'**
+  String get accountSubDeleteCloudDataSubtitle;
+
+  /// Error when deleting cloud data while offline
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting cloud data needs an internet connection.'**
+  String get accountSubDeleteCloudDataRequiresInternet;
+
+  /// Title of the Delete cloud data confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Delete cloud data?'**
+  String get accountSubDeleteCloudDataConfirmTitle;
+
+  /// Intro of the Delete cloud data confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes this data from our servers. It cannot be undone. Nothing on this phone or your radio changes.'**
+  String get accountSubDeleteCloudDataIntro;
+
+  /// Delete cloud data confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'Everything Cloud Sync stores, including NodeDex, automations and widgets'**
+  String get accountSubDeleteCloudDataDeletesSync;
+
+  /// Delete cloud data confirmation: deleted item
+  ///
+  /// In en, this message translates to:
+  /// **'App settings saved to your account'**
+  String get accountSubDeleteCloudDataDeletesSettings;
+
+  /// Delete cloud data confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, sign-in, subscription and public profile'**
+  String get accountSubDeleteCloudDataKeepsAccount;
+
+  /// Delete cloud data confirmation: kept item
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this phone, and the copies on your other devices'**
+  String get accountSubDeleteCloudDataKeepsLocal;
+
+  /// Footnote on the Delete cloud data confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'While Cloud Sync is on, changes you make after this are synced again.'**
+  String get accountSubDeleteCloudDataFootnote;
+
+  /// Snackbar after cloud data was deleted and the server found nothing left
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud data deleted.'**
+  String get accountSubDeleteCloudDataDone;
+
+  /// Snackbar when there was no cloud data to delete
+  ///
+  /// In en, this message translates to:
+  /// **'There was no cloud data to delete.'**
+  String get accountSubDeleteCloudDataNothing;
+
+  /// Error when cloud data could not be fully deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud data could not be fully deleted. Some may already be gone. Check your connection and try again.'**
+  String get accountSubDeleteCloudDataFailed;
+
+  /// Account row, shown after Clear app data, that restores the settings saved to the account
+  ///
+  /// In en, this message translates to:
+  /// **'Restore settings'**
+  String get accountSubRestoreCloudSettings;
+
+  /// Subtitle of the Restore settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the settings saved to your account. They were not restored after Clear app data.'**
+  String get accountSubRestoreCloudSettingsSubtitle;
+
+  /// Snackbar when restoring the saved settings starts
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring the settings saved to your account.'**
+  String get accountSubRestoreCloudSettingsDone;
+
+  /// Error snackbar after Clear All Data when local data was cleared but the NodeDex cloud copy could not be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Data on this device was cleared, but the NodeDex cloud copy could not be deleted. Try again from Settings, Account.'**
+  String get settingsClearAllDataCloudFailed;
+
+  /// Shown in a second app window on iPad or iPhone Duo; the app runs in one window at a time
+  ///
+  /// In en, this message translates to:
+  /// **'SocialMesh is open in another window.'**
+  String get windowGuardOpenElsewhere;
+
+  /// Detail pane beside the node list on wide screens while no node is selected
+  ///
+  /// In en, this message translates to:
+  /// **'No node selected'**
+  String get nodesPaneNoSelection;
+
+  /// Detail pane beside the conversation list on wide screens while no conversation is selected
+  ///
+  /// In en, this message translates to:
+  /// **'No conversation selected'**
+  String get messagesPaneNoSelection;
+
+  /// Page column beside the settings menu on wide screens while no page is open
+  ///
+  /// In en, this message translates to:
+  /// **'No setting selected'**
+  String get settingsPaneNoSelection;
+
+  /// Page column beside the telemetry menu on wide screens while no log is open
+  ///
+  /// In en, this message translates to:
+  /// **'No log selected'**
+  String get telemetryPaneNoSelection;
+
+  /// Detail pane beside the NodeDex groups list on wide screens while no group is picked
+  ///
+  /// In en, this message translates to:
+  /// **'No group selected'**
+  String get nodeGroupsPaneNoSelection;
+
+  /// MeshCore Tools row title and screen title for the scan that listens on each region preset in turn
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency scan'**
+  String get meshcoreFrequencyScanTitle;
+
+  /// MeshCore Tools row subtitle for the frequency scan
+  ///
+  /// In en, this message translates to:
+  /// **'Find presets with traffic'**
+  String get meshcoreFrequencyScanToolSubtitle;
+
+  /// Frequency scan - section header above the list of region presets to scan
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get meshcoreFrequencyScanPresetsHeader;
+
+  /// Frequency scan - section header above the choice of how long the radio listens on each preset
+  ///
+  /// In en, this message translates to:
+  /// **'Listening time per preset'**
+  String get meshcoreFrequencyScanListenTimeHeader;
+
+  /// Frequency scan - listening time option in whole minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String meshcoreFrequencyScanMinutes(int minutes);
+
+  /// Frequency scan - estimated duration of the whole scan for the chosen presets and listening time
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated total: {minutes} min'**
+  String meshcoreFrequencyScanEstimatedTotal(int minutes);
+
+  /// Frequency scan - notice shown before starting, because the radio leaves its own settings while it scans
+  ///
+  /// In en, this message translates to:
+  /// **'You may miss messages on your current settings during the scan.'**
+  String get meshcoreFrequencyScanNotice;
+
+  /// Frequency scan - primary button that starts the scan
+  ///
+  /// In en, this message translates to:
+  /// **'Start scan'**
+  String get meshcoreFrequencyScanStart;
+
+  /// Frequency scan - button that ends a running scan
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get meshcoreFrequencyScanStop;
+
+  /// Frequency scan - which preset is being listened to, out of how many were chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Preset {current} of {total}'**
+  String meshcoreFrequencyScanProgress(int current, int total);
+
+  /// Frequency scan - status of the preset the radio is tuned to right now
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get meshcoreFrequencyScanListening;
+
+  /// Frequency scan - packets the radio received on one preset
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 packet} other{{count} packets}}'**
+  String meshcoreFrequencyScanPackets(int count);
+
+  /// Frequency scan - status while the radio is returned to the settings it had before the scan
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring radio settings'**
+  String get meshcoreFrequencyScanRestoring;
+
+  /// Frequency scan - button shown after a scan that returns to the preset and time choices
+  ///
+  /// In en, this message translates to:
+  /// **'New scan'**
+  String get meshcoreFrequencyScanNew;
+
+  /// Frequency scan - error when the radio does not report packet counts or stops answering
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read packet counts from the radio'**
+  String get meshcoreFrequencyScanCountsUnavailable;
+
+  /// Frequency scan - error when the radio did not acknowledge its own settings after a scan; shown with a Retry action
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm that radio settings were restored'**
+  String get meshcoreFrequencyScanRestoreUnconfirmed;
+
+  /// Automation trigger node filter - row that adds another node to the nodes the trigger watches
+  ///
+  /// In en, this message translates to:
+  /// **'Add node'**
+  String get automationTriggerAddNode;
 
   /// Handshake screen section header for incoming and outgoing connection requests.
   ///

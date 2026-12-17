@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants.dart';
 import '../../core/l10n/l10n_extension.dart';
@@ -25,9 +24,15 @@ import '../../models/user_profile.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/cloud_sync_entitlement_providers.dart';
 import '../../providers/connectivity_providers.dart';
+import '../../providers/cloud_data_providers.dart';
+import '../../providers/cloud_settings_restore_provider.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/subscription_providers.dart';
+import '../../services/haptic_service.dart';
 import '../../services/subscription/cloud_sync_entitlement_service.dart';
+import '../../services/subscription/subscription_management.dart';
+import '../../generated/product_catalog.g.dart';
+import '../../services/sync/cloud_data_service.dart';
 import '../../utils/snackbar.dart';
 import '../auth/mfa_management_screen.dart';
 import '../auth/mfa_verification_dialog.dart';
@@ -52,6 +57,7 @@ class _AccountSubscriptionsScreenState
   bool _isSigningIn = false;
   bool _isPurchasing = false;
   bool _isRestoringPurchases = false;
+  bool _isDeletingCloudData = false;
 
   @override
   Widget build(BuildContext context) {
@@ -530,7 +536,15 @@ class _AccountSubscriptionsScreenState
           borderColor = AccentColors.green.withValues(alpha: 0.3);
           badgeText = context.l10n.accountSubBadgeActive;
         } else if (hasAccess) {
-          subtitle = context.l10n.accountSubMonthlySubscription;
+          // Name the plan the access actually comes from. Store product IDs
+          // can carry a base-plan suffix (cloud_yearly:yearly on Play).
+          final productId = entitlement.productId ?? '';
+          subtitle =
+              entitlement.state == CloudSyncEntitlementState.grandfathered
+              ? context.l10n.accountSubIncludedWithAccount
+              : productId.startsWith(ProductCatalog.cloudYearly.id)
+              ? context.l10n.accountSubYearlySubscription
+              : context.l10n.accountSubMonthlySubscription;
           subtitleColor = context.textSecondary;
           borderColor = AccentColors.green.withValues(alpha: 0.3);
           badgeText = context.l10n.accountSubBadgeActive;
@@ -651,10 +665,11 @@ class _AccountSubscriptionsScreenState
                   ),
                   child: Column(
                     children: [
-                      _FeatureRow(
-                        icon: Icons.hexagon_outlined,
-                        text: context.l10n.accountSubFeatureNodedex,
-                      ),
+                      if (AppFeatureFlags.isNodeDexCloudUploadEnabled)
+                        _FeatureRow(
+                          icon: Icons.hexagon_outlined,
+                          text: context.l10n.accountSubFeatureNodedex,
+                        ),
                       _FeatureRow(
                         icon: Icons.auto_awesome,
                         text: context.l10n.accountSubFeatureAutomations,
@@ -925,6 +940,9 @@ class _AccountSubscriptionsScreenState
   // ═══════════════════════════════════════════════════════════════════════════
 
   Widget _buildManageCard() {
+    final isSignedIn = ref.watch(isSignedInProvider);
+    final restorePaused =
+        ref.watch(cloudSettingsRestoreProvider).asData?.value ?? false;
     return Container(
       decoration: BoxDecoration(
         color: context.card,
@@ -1009,6 +1027,26 @@ class _AccountSubscriptionsScreenState
               },
               isFirst: true,
             ),
+            if (isSignedIn && restorePaused) ...[
+              Divider(height: 1, color: context.border),
+              _ManageListTile(
+                icon: Icons.settings_backup_restore,
+                title: context.l10n.accountSubRestoreCloudSettings,
+                subtitle: context.l10n.accountSubRestoreCloudSettingsSubtitle,
+                onTap: _restoreCloudSettings,
+              ),
+            ],
+            if (isSignedIn) ...[
+              Divider(height: 1, color: context.border),
+              _ManageListTile(
+                icon: Icons.delete_outline,
+                title: context.l10n.accountSubDeleteCloudData,
+                subtitle: context.l10n.accountSubDeleteCloudDataSubtitle,
+                enabled: !_isDeletingCloudData,
+                loading: _isDeletingCloudData,
+                onTap: _deleteCloudData,
+              ),
+            ],
             Divider(height: 1, color: context.border),
             _ManageListTile(
               icon: Icons.description_outlined,
@@ -1026,6 +1064,70 @@ class _AccountSubscriptionsScreenState
         ),
       ),
     );
+  }
+
+  /// End the pause Clear app data set; the app shell then restores the
+  /// settings saved to the account.
+  Future<void> _restoreCloudSettings() async {
+    ref.read(hapticServiceProvider).trigger(HapticType.selection);
+    final l10n = context.l10n;
+    await ref.read(cloudSettingsRestoreProvider.notifier).resume();
+    if (!mounted) return;
+    showInfoSnackBar(context, l10n.accountSubRestoreCloudSettingsDone);
+  }
+
+  /// Delete what Cloud Sync and the saved settings keep on the server.
+  /// Works without a subscription: removing stored data never requires
+  /// paying. Success is reported only when the server finds nothing left.
+  Future<void> _deleteCloudData() async {
+    if (_isDeletingCloudData) return;
+    ref.read(hapticServiceProvider).trigger(HapticType.selection);
+    final l10n = context.l10n;
+    if (!ref.read(isOnlineProvider)) {
+      showErrorSnackBar(
+        context,
+        l10n.accountSubDeleteCloudDataRequiresInternet,
+      );
+      return;
+    }
+    final service = ref.read(cloudDataServiceProvider);
+
+    final confirmed = await AppBottomSheet.showDeletionConfirm(
+      context: context,
+      title: l10n.accountSubDeleteCloudDataConfirmTitle,
+      intro: l10n.accountSubDeleteCloudDataIntro,
+      deletesTitle: l10n.settingsDeletionDeletesHeading,
+      deletes: [
+        l10n.accountSubDeleteCloudDataDeletesSync,
+        l10n.accountSubDeleteCloudDataDeletesSettings,
+      ],
+      keepsTitle: l10n.settingsDeletionKeepsHeading,
+      keeps: [
+        l10n.accountSubDeleteCloudDataKeepsAccount,
+        l10n.accountSubDeleteCloudDataKeepsLocal,
+      ],
+      footnote: l10n.accountSubDeleteCloudDataFootnote,
+      confirmLabel: l10n.accountSubDeleteCloudData,
+      cancelLabel: l10n.commonCancel,
+    );
+    if (confirmed != true || !mounted) return;
+
+    safeSetState(() => _isDeletingCloudData = true);
+    final result = await service.deleteAll();
+    if (!mounted) return;
+    safeSetState(() => _isDeletingCloudData = false);
+
+    switch (result.status) {
+      case CloudDataDeleteStatus.deleted:
+        if (result.deletedCount == 0) {
+          showInfoSnackBar(context, l10n.accountSubDeleteCloudDataNothing);
+        } else {
+          showSuccessSnackBar(context, l10n.accountSubDeleteCloudDataDone);
+        }
+      case CloudDataDeleteStatus.signedOut:
+      case CloudDataDeleteStatus.failed:
+        showErrorSnackBar(context, l10n.accountSubDeleteCloudDataFailed);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1733,50 +1835,7 @@ class _AccountSubscriptionsScreenState
       return;
     }
 
-    // RevenueCat provides a direct URL to the App Store/Play Store subscription management
-    final managementURL = entitlement.managementURL;
-
-    if (managementURL != null && managementURL.isNotEmpty) {
-      // Open the management URL directly
-      final uri = Uri.parse(managementURL);
-      try {
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-          return;
-        }
-      } catch (e) {
-        AppLogging.subscriptions('Error launching management URL: $e');
-      }
-    }
-
-    // Fallback: Open the platform-specific subscription settings
-    if (Platform.isIOS) {
-      // Deep link to iOS subscription settings
-      const iosUrl = 'https://apps.apple.com/account/subscriptions';
-      final uri = Uri.parse(iosUrl);
-      try {
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-          return;
-        }
-      } catch (e) {
-        AppLogging.subscriptions('Error launching iOS subscription URL: $e');
-      }
-    } else if (Platform.isAndroid) {
-      // Deep link to Google Play subscription settings
-      const androidUrl = 'https://play.google.com/store/account/subscriptions';
-      final uri = Uri.parse(androidUrl);
-      try {
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-          return;
-        }
-      } catch (e) {
-        AppLogging.subscriptions(
-          'Error launching Android subscription URL: $e',
-        );
-      }
-    }
+    if (await openSubscriptionManagement(entitlement.managementURL)) return;
 
     // Last resort: Show instructions
     if (mounted) {
@@ -2826,11 +2885,13 @@ class _CloudSyncPaywallSheetState extends ConsumerState<_CloudSyncPaywallSheet>
           ),
           SizedBox(height: AppTheme.spacing24),
 
-          // Features - list actual premium sync types
-          _FeatureRow(
-            icon: Icons.hexagon_outlined,
-            text: context.l10n.accountSubFeatureNodedex,
-          ),
+          // Features - list actual premium sync types. NodeDex is listed
+          // only while its entries are actually uploaded.
+          if (AppFeatureFlags.isNodeDexCloudUploadEnabled)
+            _FeatureRow(
+              icon: Icons.hexagon_outlined,
+              text: context.l10n.accountSubFeatureNodedex,
+            ),
           _FeatureRow(
             icon: Icons.auto_awesome,
             text: context.l10n.accountSubFeatureAutomations,
@@ -2958,6 +3019,7 @@ class _ManageListTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(icon, color: context.textSecondary, size: 24),
                 SizedBox(width: AppTheme.spacing16),

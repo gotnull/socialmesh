@@ -23,6 +23,8 @@ import '../../core/widgets/verified_badge.dart';
 import '../../providers/help_providers.dart';
 import '../../models/user_profile.dart';
 import '../../providers/auth_providers.dart';
+import '../../services/subscription/subscription_management.dart';
+import '../../providers/cloud_sync_entitlement_providers.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/social_providers.dart';
 import '../../providers/splash_mesh_provider.dart';
@@ -1033,6 +1035,25 @@ class _CloudBackupSectionState extends ConsumerState<_CloudBackupSection>
       return;
     }
 
+    // Deleting the account does not cancel a store subscription, so say so
+    // while it still renews and offer the store's page first.
+    final entitlement = ref.read(cloudSyncEntitlementProvider).asData?.value;
+    if (entitlement != null && entitlement.willRenew) {
+      final choice = await AppBottomSheet.showConfirm(
+        context: context,
+        title: context.l10n.profileDeleteSubscriptionTitle,
+        message: context.l10n.profileDeleteSubscriptionMessage,
+        confirmLabel: context.l10n.profileDeleteSubscriptionContinue,
+        cancelLabel: context.l10n.profileDeleteSubscriptionOpenStore,
+        isDestructive: true,
+      );
+      if (choice == false) {
+        await openSubscriptionManagement(entitlement.managementURL);
+        return;
+      }
+      if (choice != true || !context.mounted) return;
+    }
+
     final confirmed = await AppBottomSheet.showConfirm(
       context: context,
       title: context.l10n.profileDeleteAccount,
@@ -1137,6 +1158,12 @@ class _CloudBackupSectionState extends ConsumerState<_CloudBackupSection>
       // the full fresh-install flow: onboarding → terms → scanner → main.
       AppLogging.auth('deleteAccount - Re-initializing app state');
       appInitNotifier.initialize();
+    } on AccountDeletionIncompleteException catch (e) {
+      AppLogging.auth('deleteAccount - incomplete on server: $e');
+      if (context.mounted) {
+        Navigator.pop(context); // dismiss progress dialog
+        showErrorSnackBar(context, context.l10n.profileDeletionIncomplete);
+      }
     } on FirebaseAuthException catch (e) {
       if (context.mounted) {
         Navigator.pop(context); // dismiss progress dialog

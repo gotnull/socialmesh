@@ -42,7 +42,7 @@ class MeshCoreRadioTuning {
   static Future<MeshCoreRadioTuning?> read(MeshCoreCliRunner run) async {
     final cad = _value(await run('get cad'));
     final thresh = int.tryParse(_value(await run('get int.thresh')) ?? '');
-    final agc = int.tryParse(_value(await run('get agc.reset.interval')) ?? '');
+    final agc = await readAgcResetInterval(run);
     final flood = double.tryParse(_value(await run('get txdelay')) ?? '');
     final direct = double.tryParse(
       _value(await run('get direct.txdelay')) ?? '',
@@ -61,6 +61,21 @@ class MeshCoreRadioTuning {
       floodTxDelay: flood,
       directTxDelay: direct,
     );
+  }
+
+  /// Reads the AGC reset interval alone, in seconds; null when the reply is
+  /// missing or cannot be parsed.
+  static Future<int?> readAgcResetInterval(MeshCoreCliRunner run) async {
+    return int.tryParse(_value(await run('get agc.reset.interval')) ?? '');
+  }
+
+  /// Sets the AGC reset interval alone. Returns whether the radio accepted
+  /// it.
+  static Future<bool> writeAgcResetInterval(
+    MeshCoreCliRunner run,
+    int secs,
+  ) async {
+    return isOk(await run('set agc.reset.interval $secs'));
   }
 
   /// "set" commands for every value that differs from [current]. Delay

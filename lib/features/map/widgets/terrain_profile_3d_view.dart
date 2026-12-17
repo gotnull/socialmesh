@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/logging.dart';
 import '../../../core/los_analysis.dart';
@@ -44,8 +44,35 @@ class TerrainProfile3DView extends StatefulWidget {
 }
 
 class _TerrainProfile3DViewState extends State<TerrainProfile3DView> {
-  InAppWebViewController? _controller;
+  late final WebViewController _controller;
   bool _isReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.transparent)
+      ..addJavaScriptChannel(
+        'TerrainBridge', // lint-allow: hardcoded-string
+        onMessageReceived: (_) {
+          AppLogging.map('[Terrain3D] JS ready');
+          _markReady();
+        },
+      )
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (url) {
+            AppLogging.map('[Terrain3D] onPageFinished: $url');
+            // Fallback if the page never posts its ready message.
+            if (!_isReady) {
+              Future.delayed(const Duration(milliseconds: 500), _markReady);
+            }
+          },
+        ),
+      )
+      ..loadFlutterAsset('assets/terrain/terrain_3d.html');
+  }
 
   void _markReady() {
     if (!_isReady && mounted) {
@@ -64,43 +91,12 @@ class _TerrainProfile3DViewState extends State<TerrainProfile3DView> {
         borderRadius: BorderRadius.circular(AppTheme.radius12),
         child: Stack(
           children: [
-            InAppWebView(
-              initialFile: 'assets/terrain/terrain_3d.html',
+            WebViewWidget(
+              controller: _controller,
               gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
                 Factory<OneSequenceGestureRecognizer>(
                   () => EagerGestureRecognizer(),
                 ),
-              },
-              initialSettings: InAppWebViewSettings(
-                javaScriptEnabled: true,
-                transparentBackground: true,
-                supportZoom: false,
-                disableHorizontalScroll: false,
-                disableVerticalScroll: false,
-                useHybridComposition: true,
-                allowFileAccessFromFileURLs: true,
-                allowUniversalAccessFromFileURLs: true,
-                mediaPlaybackRequiresUserGesture: false,
-              ),
-              onWebViewCreated: (controller) {
-                _controller = controller;
-                controller.addJavaScriptHandler(
-                  handlerName: 'onTerrainReady',
-                  callback: (args) {
-                    AppLogging.map('[Terrain3D] JS ready');
-                    _markReady();
-                    return null;
-                  },
-                );
-              },
-              onLoadStop: (controller, url) {
-                AppLogging.map('[Terrain3D] onLoadStop: $url');
-                // Fallback if JS handler not called.
-                if (!_isReady) {
-                  Future.delayed(const Duration(milliseconds: 500), () {
-                    _markReady();
-                  });
-                }
               },
             ),
             // Loading overlay - visible until Three.js signals ready.
@@ -124,7 +120,7 @@ class _TerrainProfile3DViewState extends State<TerrainProfile3DView> {
   }
 
   void _sendData() {
-    if (!_isReady || _controller == null) return;
+    if (!_isReady) return;
 
     final samples = widget.samples;
     final los = widget.losResult;
@@ -176,6 +172,6 @@ class _TerrainProfile3DViewState extends State<TerrainProfile3DView> {
     // lint-allow: hardcoded-string
     final js = 'setTerrainData($jsonStr);';
     AppLogging.map('[Terrain3D] Sending ${samples.length} samples to JS');
-    _controller?.evaluateJavascript(source: js);
+    _controller.runJavaScript(js);
   }
 }

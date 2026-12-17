@@ -176,6 +176,56 @@ void main() {
       expect(wire[11], 1);
     });
 
+    test(
+      'setRadioParams sends an explicit repeat value and keeps it',
+      () async {
+        final t = _FakeTransport();
+        addTearDown(t.dispose);
+        final session = await _handshake(
+          t,
+          deviceInfo: _deviceInfo(14, repeat: 1),
+        );
+        t.sentData.clear();
+        final pending = session.setRadioParams(
+          freqKhz: 869618,
+          bandwidthHz: 62500,
+          spreadingFactor: 8,
+          codingRate: 8,
+          repeat: false,
+          timeout: const Duration(seconds: 2),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        t.receive(MeshCoreResponses.ok, const []);
+        expect(await pending, isTrue);
+        final wire = t.sentData.singleWhere(
+          (f) => f.isNotEmpty && f[0] == MeshCoreCommands.setRadioParams,
+        );
+        expect(wire.length, 12);
+        expect(wire[11], 0);
+        // The next call without a value sends what the radio now holds.
+        expect(session.deviceInfo!.clientRepeat, isFalse);
+      },
+    );
+
+    test('setRadioParams sends no repeat byte when none is reported', () async {
+      final t = _FakeTransport();
+      addTearDown(t.dispose);
+      final session = await _handshake(t);
+      t.sentData.clear();
+      await session.setRadioParams(
+        freqKhz: 869618,
+        bandwidthHz: 62500,
+        spreadingFactor: 8,
+        codingRate: 8,
+        repeat: false,
+        timeout: const Duration(milliseconds: 5),
+      );
+      final wire = t.sentData.singleWhere(
+        (f) => f.isNotEmpty && f[0] == MeshCoreCommands.setRadioParams,
+      );
+      expect(wire.length, 11);
+    });
+
     test('a v13 radio does not', () async {
       final t = _FakeTransport();
       addTearDown(t.dispose);

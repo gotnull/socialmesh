@@ -21,6 +21,7 @@ PlatformCapabilities _webBundle() => PlatformCapabilities.forTesting(
   supportsSecureStorage: false,
   supportsLocalDatabase: false,
   supportsWebBridge: false,
+  supportsBackupExclusion: false,
 );
 
 PlatformCapabilities _desktopBundle() => PlatformCapabilities.forTesting(
@@ -36,6 +37,7 @@ PlatformCapabilities _desktopBundle() => PlatformCapabilities.forTesting(
   supportsSecureStorage: true,
   supportsLocalDatabase: true,
   supportsWebBridge: false,
+  supportsBackupExclusion: false,
 );
 
 void main() {

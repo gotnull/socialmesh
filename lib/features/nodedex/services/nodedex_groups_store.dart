@@ -147,6 +147,47 @@ class NodeGroupsStore {
     );
   }
 
+  /// Add the groups and memberships from a NodeDex export. A group that
+  /// already exists here keeps its local name and look; membership is added
+  /// only for nodes in [nodeNums] and groups that exist after the import.
+  /// Returns the number of groups added.
+  Future<int> importGroups({
+    required List<NodeGroup> groups,
+    required Map<int, Set<String>> membership,
+    required Set<int> nodeNums,
+    required int nowMs,
+  }) async {
+    var added = 0;
+    await _db.transaction((txn) async {
+      final existing = {
+        for (final row in await txn.query(
+          NodeDexTables.groups,
+          columns: [NodeDexTables.colGroupId],
+        ))
+          row[NodeDexTables.colGroupId] as String,
+      };
+      for (final group in groups) {
+        if (existing.contains(group.id)) continue;
+        await txn.insert(NodeDexTables.groups, _groupToRow(group));
+        existing.add(group.id);
+        added++;
+      }
+      for (final entry in membership.entries) {
+        if (!nodeNums.contains(entry.key)) continue;
+        for (final groupId in entry.value) {
+          if (!existing.contains(groupId)) continue;
+          await txn.insert(NodeDexTables.nodeGroups, {
+            NodeDexTables.colNodeNum: entry.key,
+            NodeDexTables.colNgGroupId: groupId,
+            NodeDexTables.colNgAssignedAtMs: nowMs,
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        }
+      }
+    });
+    AppLogging.storage('NodeGroupsStore: imported $added groups');
+    return added;
+  }
+
   // ---------------------------------------------------------------------------
   // Row mapping
   // ---------------------------------------------------------------------------

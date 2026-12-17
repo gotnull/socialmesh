@@ -233,5 +233,64 @@ void main() {
         greaterThan(TimeSeriesAxis.bottomReservedSize),
       );
     });
+
+    testWidgets('a label at the end of the axis stays inside the chart', (
+      tester,
+    ) async {
+      // The 11:00 label sits four minutes from the end of the range, on a
+      // chart with no right-hand axis to give it room.
+      final minX = TimeSeriesAxis.xOf(DateTime(2026, 12, 10, 9));
+      final maxX = TimeSeriesAxis.xOf(DateTime(2026, 12, 10, 11, 4));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 300,
+              height: 200,
+              child: Builder(
+                builder: (context) => LineChart(
+                  LineChartData(
+                    minX: minX,
+                    maxX: maxX,
+                    minY: 0,
+                    maxY: 1,
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: [FlSpot(minX, 0), FlSpot(maxX, 1)],
+                      ),
+                    ],
+                    titlesData: FlTitlesData(
+                      leftTitles: const AxisTitles(),
+                      topTitles: const AxisTitles(),
+                      rightTitles: const AxisTitles(),
+                      bottomTitles: AxisTitles(
+                        sideTitles: TimeSeriesAxis.bottomTitles(
+                          context,
+                          minX: minX,
+                          maxX: maxX,
+                          style: const TextStyle(fontSize: 10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      // Labels measure themselves after their first frame.
+      await tester.pump();
+      final chart = tester.getRect(find.byType(LineChart));
+      final labels = find.descendant(
+        of: find.byType(LineChart),
+        matching: find.byType(Text),
+      );
+      expect(labels, findsWidgets);
+      for (final label in labels.evaluate()) {
+        final rect = tester.getRect(find.byWidget(label.widget));
+        expect(rect.right, lessThanOrEqualTo(chart.right));
+      }
+    });
   });
 }

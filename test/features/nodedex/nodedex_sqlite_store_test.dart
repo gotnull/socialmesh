@@ -5,8 +5,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/nodedex/models/import_preview.dart';
+import 'package:socialmesh/features/nodedex/models/node_group.dart';
 import 'package:socialmesh/features/nodedex/models/nodedex_entry.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_database.dart';
+import 'package:socialmesh/features/nodedex/services/nodedex_groups_store.dart';
 import 'package:socialmesh/features/nodedex/services/nodedex_sqlite_store.dart';
 import 'package:socialmesh/features/nodedex/services/sigil_generator.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -522,7 +524,9 @@ void main() {
     });
 
     test('outbox enqueues on write when sync enabled', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
 
       final count = await store.outboxCount;
@@ -536,7 +540,9 @@ void main() {
     });
 
     test('outbox deduplicates on repeated writes', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
       await store.saveEntryImmediate(
         makeEntry(nodeNum: 100, encounterCount: 2),
@@ -548,7 +554,9 @@ void main() {
     });
 
     test('removeOutboxEntry removes specific entry', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
 
       final entries = await store.readOutbox();
@@ -559,7 +567,9 @@ void main() {
     });
 
     test('markOutboxAttemptFailed increments count', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.saveEntryImmediate(makeEntry(nodeNum: 100));
 
       final entries = await store.readOutbox();
@@ -601,16 +611,15 @@ void main() {
   // ===========================================================================
 
   group('sync pull', () {
-    test('applySyncPull adds new entries', () async {
-      final remote = [makeEntry(nodeNum: 100)];
+    test('applySyncPull skips nodes this device has never observed', () async {
+      final remote = [makeEntry(nodeNum: 100, userNote: 'remote note')];
       final count = await store.applySyncPull(remote);
 
-      expect(count, equals(1));
-      final loaded = await store.getEntry(100);
-      expect(loaded, isNotNull);
+      expect(count, equals(0));
+      expect(await store.getEntry(100), isNull);
     });
 
-    test('applySyncPull merges with existing', () async {
+    test('applySyncPull keeps local observations of a known node', () async {
       await store.saveEntryImmediate(
         makeEntry(
           nodeNum: 100,
@@ -625,25 +634,43 @@ void main() {
         makeEntry(
           nodeNum: 100,
           encounterCount: 5,
-          firstSeen: DateTime(2024, 2, 1),
+          firstSeen: DateTime(2023, 2, 1),
           lastSeen: DateTime(2024, 6, 1),
         ),
       ];
 
-      await store.applySyncPull(remote);
+      final count = await store.applySyncPull(remote);
 
+      expect(count, equals(1));
       final loaded = await store.getEntry(100);
-      // firstSeen: min
       expect(loaded!.firstSeen, equals(DateTime(2024, 1, 1)));
-      // lastSeen: max
-      expect(loaded.lastSeen, equals(DateTime(2024, 6, 1)));
-      // encounterCount: max
-      expect(loaded.encounterCount, equals(5));
-      // userNote: local wins (mergeWith prefers local)
+      expect(loaded.lastSeen, equals(DateTime(2024, 3, 1)));
+      expect(loaded.encounterCount, equals(3));
       expect(loaded.userNote, equals('local note'));
     });
 
-    test('applySyncPull merge keeps broadest co-seen', () async {
+    test('applySyncPull applies a newer remote note to a known node', () async {
+      await store.saveEntryImmediate(
+        makeEntry(nodeNum: 100)
+            .copyWith(userNote: 'old note', userNoteUpdatedAtMs: 1000),
+      );
+
+      await store.applySyncPull([
+        makeEntry(nodeNum: 100).copyWith(
+          userNote: 'new note',
+          userNoteUpdatedAtMs: 2000,
+          socialTag: NodeSocialTag.contact,
+          socialTagUpdatedAtMs: 2000,
+        ),
+      ]);
+
+      final loaded = await store.getEntry(100);
+      expect(loaded!.userNote, equals('new note'));
+      expect(loaded.userNoteUpdatedAtMs, equals(2000));
+      expect(loaded.socialTag, equals(NodeSocialTag.contact));
+    });
+
+    test('applySyncPull ignores remote co-seen edges', () async {
       final localCoSeen = {
         200: CoSeenRelationship(
           count: 3,
@@ -674,13 +701,9 @@ void main() {
       ]);
 
       final loaded = await store.getEntry(100);
-      // Merged edge 200: count=max(3,5)=5, firstSeen=min, lastSeen=max
-      expect(loaded!.coSeenNodes[200]!.count, equals(5));
-      expect(loaded.coSeenNodes[200]!.firstSeen, equals(DateTime(2024, 1, 1)));
-      expect(loaded.coSeenNodes[200]!.lastSeen, equals(DateTime(2024, 6, 1)));
-      // New edge 300 from remote.
-      expect(loaded.coSeenNodes[300], isNotNull);
-      expect(loaded.coSeenNodes[300]!.count, equals(1));
+      expect(loaded!.coSeenNodes[200]!.count, equals(3));
+      expect(loaded.coSeenNodes[200]!.lastSeen, equals(DateTime(2024, 3, 1)));
+      expect(loaded.coSeenNodes.containsKey(300), isFalse);
     });
   });
 
@@ -698,7 +721,9 @@ void main() {
     });
 
     test('bulkInsert does not enqueue outbox', () async {
-      store.syncEnabled = true;
+      store
+        ..syncEnabled = true
+        ..uploadsEnabled = true;
       await store.bulkInsert([makeEntry(nodeNum: 100)]);
 
       final outbox = await store.outboxCount;
@@ -920,6 +945,379 @@ void main() {
         }),
         throwsA(isA<DatabaseException>()),
       );
+    });
+  });
+
+  // ===========================================================================
+  // Clear all and retention limits
+  // ===========================================================================
+
+  Future<int> rowCount(String table) async {
+    final rows = await database.database.rawQuery(
+      'SELECT COUNT(*) AS n FROM $table',
+    );
+    return rows.first['n'] as int;
+  }
+
+  group('clearAll', () {
+    test('empties every NodeDex table and keeps the pull watermark', () async {
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 1,
+          encounters: [
+            EncounterRecord(
+              timestamp: DateTime(2024, 1, 1),
+              latitude: -33.86,
+              longitude: 151.2,
+            ),
+          ],
+          seenRegions: [
+            SeenRegion(
+              regionId: 'g-34_151',
+              label: '34S 151E',
+              firstSeen: DateTime(2024, 1, 1),
+              lastSeen: DateTime(2024, 1, 1),
+              encounterCount: 1,
+            ),
+          ],
+        ),
+      );
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'active',
+        toState: 'stale',
+        timestamp: DateTime(2024, 1, 1),
+      );
+      final groups = NodeGroupsStore(database);
+      await groups.upsertGroup(
+        const NodeGroup(
+          id: 'g1',
+          name: 'Roof',
+          colorValue: 0,
+          iconKey: 'star',
+          createdAtMs: 1,
+          updatedAtMs: 1,
+        ),
+      );
+      await groups.setNodeGroups(1, {'g1'}, nowMs: 1);
+      await store.setSyncState('watermark', '1');
+
+      await store.clearAll();
+
+      for (final table in [
+        NodeDexTables.entries,
+        NodeDexTables.encounters,
+        NodeDexTables.seenRegions,
+        NodeDexTables.observedFromRegions,
+        NodeDexTables.coSeenEdges,
+        NodeDexTables.identityChanges,
+        NodeDexTables.presenceTransitions,
+        NodeDexTables.groups,
+        NodeDexTables.nodeGroups,
+        NodeDexTables.syncOutbox,
+      ]) {
+        expect(await rowCount(table), 0, reason: table);
+      }
+      expect(await store.getSyncState('watermark'), '1');
+    });
+  });
+
+  group('forgetNode', () {
+    NodeDexEntry positioned(
+      int nodeNum, {
+      Map<int, CoSeenRelationship>? coSeen,
+    }) => makeEntry(
+      nodeNum: nodeNum,
+      encounters: [
+        EncounterRecord(
+          timestamp: DateTime(2026, 12, 1),
+          latitude: -33.86,
+          longitude: 151.2,
+        ),
+      ],
+      seenRegions: [
+        SeenRegion(
+          regionId: 'g-34_151',
+          label: '34S 151E',
+          firstSeen: DateTime(2026, 12, 1),
+          lastSeen: DateTime(2026, 12, 1),
+          encounterCount: 1,
+        ),
+      ],
+      coSeenNodes: coSeen ?? const {},
+    );
+
+    test('removes the node and every row about it, and nothing else', () async {
+      final link = CoSeenRelationship.initial(timestamp: DateTime(2026, 12, 1));
+      await store.saveEntryImmediate(positioned(1, coSeen: {2: link}));
+      await store.saveEntryImmediate(positioned(2, coSeen: {1: link}));
+      for (final nodeNum in [1, 2]) {
+        await store.insertPresenceTransition(
+          nodeNum: nodeNum,
+          fromState: 'active',
+          toState: 'stale',
+          timestamp: DateTime(2026, 12, 1),
+        );
+      }
+
+      await store.forgetNode(1, now: DateTime(2026, 12, 9));
+
+      expect(await store.getEntry(1), isNull);
+      final kept = await store.getEntry(2);
+      expect(kept, isNotNull);
+      expect(kept!.coSeenNodes, isEmpty);
+      expect(kept.encounters, hasLength(1));
+      expect(await rowCount(NodeDexTables.coSeenEdges), 0);
+      expect(await rowCount(NodeDexTables.encounters), 1);
+      expect(await rowCount(NodeDexTables.seenRegions), 1);
+      expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+      expect(store.reAddCutoff(1), DateTime(2026, 12, 9));
+      expect(store.reAddCutoff(2), isNull);
+    });
+
+    test(
+      'ignores presence changes for the node until it is added again',
+      () async {
+        await store.saveEntryImmediate(positioned(1));
+        await store.forgetNode(1, now: DateTime(2026, 12, 9));
+
+        await store.insertPresenceTransition(
+          nodeNum: 1,
+          fromState: 'stale',
+          toState: 'active',
+          timestamp: DateTime(2026, 12, 10),
+        );
+        expect(await rowCount(NodeDexTables.presenceTransitions), 0);
+
+        await store.saveEntryImmediate(positioned(1));
+        await store.insertPresenceTransition(
+          nodeNum: 1,
+          fromState: 'stale',
+          toState: 'active',
+          timestamp: DateTime(2026, 12, 11),
+        );
+        expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+      },
+    );
+
+    test(
+      'the cutoff survives reopening the store and a later clear wins',
+      () async {
+        await store.saveEntryImmediate(positioned(1));
+        await store.forgetNode(1, now: DateTime(2026, 12, 9));
+
+        final reopened = NodeDexSqliteStore(database);
+        await reopened.init();
+        expect(reopened.reAddCutoff(1), DateTime(2026, 12, 9));
+
+        await reopened.clearAll(now: DateTime(2026, 12, 10));
+        expect(reopened.reAddCutoff(1), DateTime(2026, 12, 10));
+        expect(reopened.reAddCutoff(7), DateTime(2026, 12, 10));
+      },
+    );
+  });
+
+  group('clearLocationHistory', () {
+    test('removes positions and areas and keeps the encounters', () async {
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 1,
+          userNote: 'roof node',
+          encounters: [
+            EncounterRecord(
+              timestamp: DateTime(2026, 12, 1),
+              distanceMeters: 1200,
+              snr: 5,
+              latitude: -33.86,
+              longitude: 151.2,
+            ),
+          ],
+          seenRegions: [
+            SeenRegion(
+              regionId: 'g-34_151',
+              label: '34S 151E',
+              firstSeen: DateTime(2026, 12, 1),
+              lastSeen: DateTime(2026, 12, 1),
+              encounterCount: 1,
+            ),
+          ],
+        ),
+      );
+
+      await store.clearLocationHistory();
+
+      final entry = (await store.getEntry(1))!;
+      expect(entry.userNote, 'roof node');
+      expect(entry.encounters, hasLength(1));
+      expect(entry.encounters.single.latitude, isNull);
+      expect(entry.encounters.single.longitude, isNull);
+      expect(entry.encounters.single.distanceMeters, 1200);
+      expect(entry.seenRegions, isEmpty);
+      expect(await rowCount(NodeDexTables.seenRegions), 0);
+      expect(await rowCount(NodeDexTables.observedFromRegions), 0);
+    });
+  });
+
+  group('applyRetentionLimits', () {
+    final now = DateTime(2026, 12, 8, 12);
+
+    test('removes presence rows older than 30 days only', () async {
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'active',
+        toState: 'stale',
+        timestamp: now.subtract(const Duration(days: 31)),
+      );
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'stale',
+        toState: 'active',
+        timestamp: now.subtract(const Duration(days: 29)),
+      );
+
+      await store.applyRetentionLimits(now: now);
+
+      expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+    });
+
+    test('keeps the newest position exact, rounds older ones and drops '
+        'positions older than 90 days', () async {
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 7,
+          encounters: [
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 120)),
+              latitude: -33.123456,
+              longitude: 151.654321,
+              snr: 5,
+            ),
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 10)),
+              latitude: -33.123456,
+              longitude: 151.654321,
+            ),
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 1)),
+              latitude: -33.987654,
+              longitude: 151.111111,
+            ),
+          ],
+        ),
+      );
+
+      await store.applyRetentionLimits(now: now);
+
+      final loaded = (await store.getEntry(7))!.encounters
+        ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      expect(loaded, hasLength(3));
+      expect(loaded[0].latitude, isNull);
+      expect(loaded[0].longitude, isNull);
+      expect(loaded[0].snr, 5, reason: 'the sighting itself is kept');
+      expect(loaded[1].latitude, -33.123);
+      expect(loaded[1].longitude, 151.654);
+      expect(loaded[2].latitude, -33.987654);
+      expect(loaded[2].longitude, 151.111111);
+    });
+
+    test(
+      'a save straight after the limits never leaves a partial cache',
+      () async {
+        for (var n = 1; n <= 5; n++) {
+          await store.saveEntryImmediate(makeEntry(nodeNum: n));
+        }
+        await store.loadAll();
+
+        await store.applyRetentionLimits(now: now);
+        store.saveEntry(makeEntry(nodeNum: 3, encounterCount: 9));
+        final all = await store.loadAllAsMap();
+
+        expect(all.keys, unorderedEquals([1, 2, 3, 4, 5]));
+        expect(all[3]!.encounterCount, 9);
+      },
+    );
+
+    test('leaves history recorded before protectBefore untouched', () async {
+      final limitsStart = now.subtract(const Duration(days: 5));
+      await store.insertPresenceTransition(
+        nodeNum: 1,
+        fromState: 'active',
+        toState: 'stale',
+        timestamp: now.subtract(const Duration(days: 60)),
+      );
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 8,
+          encounters: [
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 120)),
+              latitude: -33.123456,
+              longitude: 151.654321,
+            ),
+            EncounterRecord(
+              timestamp: now.subtract(const Duration(days: 1)),
+              latitude: -33.5,
+              longitude: 151.5,
+            ),
+          ],
+          seenRegions: [
+            SeenRegion(
+              regionId: 'old',
+              label: 'old',
+              firstSeen: now.subtract(const Duration(days: 400)),
+              lastSeen: now.subtract(const Duration(days: 400)),
+              encounterCount: 1,
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        await store.countHistoryOutsideLimits(before: limitsStart, now: now),
+        3,
+        reason: 'one presence row, one old position, one old region',
+      );
+
+      await store.applyRetentionLimits(now: now, protectBefore: limitsStart);
+
+      expect(await rowCount(NodeDexTables.presenceTransitions), 1);
+      final entry = (await store.getEntry(8))!;
+      final oldest = entry.encounters.reduce(
+        (a, b) => a.timestamp.isBefore(b.timestamp) ? a : b,
+      );
+      expect(oldest.latitude, -33.123456);
+      expect(entry.seenRegions.map((r) => r.regionId), ['old']);
+
+      await store.applyRetentionLimits(now: now);
+
+      expect(
+        await store.countHistoryOutsideLimits(before: limitsStart, now: now),
+        0,
+      );
+    });
+
+    test('expires regions last seen more than 12 months ago', () async {
+      SeenRegion region(String id, DateTime lastSeen) => SeenRegion(
+        regionId: id,
+        label: id,
+        firstSeen: lastSeen,
+        lastSeen: lastSeen,
+        encounterCount: 1,
+      );
+      await store.saveEntryImmediate(
+        makeEntry(
+          nodeNum: 9,
+          seenRegions: [
+            region('old', now.subtract(const Duration(days: 400))),
+            region('recent', now.subtract(const Duration(days: 30))),
+          ],
+        ),
+      );
+
+      await store.applyRetentionLimits(now: now);
+
+      final regions = (await store.getEntry(9))!.seenRegions;
+      expect(regions.map((r) => r.regionId), ['recent']);
     });
   });
 }

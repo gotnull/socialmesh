@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/layout/adaptive_layout_scope.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/animated_empty_state.dart';
@@ -14,6 +15,7 @@ import '../../../core/widgets/glass_scaffold.dart';
 import '../../../providers/splash_mesh_provider.dart';
 import '../models/node_group.dart';
 import '../providers/node_groups_provider.dart';
+import '../providers/nodedex_pane_providers.dart';
 import '../widgets/node_group_edit_sheet.dart';
 import 'group_nodes_screen.dart';
 
@@ -40,11 +42,18 @@ class _ManageNodeGroupsScreenState extends ConsumerState<ManageNodeGroupsScreen>
     );
   }
 
+  bool _besideDetailPane(BuildContext context) =>
+      AdaptiveLayoutScope.maybeOf(context)?.panes == 2;
+
+  // Beside a detail pane, shows the group's nodes there instead of opening
+  // its page full screen.
   void _openMembers(NodeGroup group) {
     HapticFeedback.selectionClick();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => GroupNodesScreen(group: group)),
-    );
+    if (_besideDetailPane(context)) {
+      ref.read(nodeGroupPaneSelectionProvider.notifier).select(group.id);
+      return;
+    }
+    Navigator.of(context).push(groupNodesRoute(group));
   }
 
   void _openEdit(NodeGroup group) {
@@ -85,6 +94,9 @@ class _ManageNodeGroupsScreenState extends ConsumerState<ManageNodeGroupsScreen>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final groupsAsync = ref.watch(nodeGroupsProvider);
+    final pickedId = _besideDetailPane(context)
+        ? ref.watch(nodeGroupPaneSelectionProvider)
+        : null;
 
     return GlassScaffold(
       title: l10n.nodeGroupsManageTitle,
@@ -144,6 +156,7 @@ class _ManageNodeGroupsScreenState extends ConsumerState<ManageNodeGroupsScreen>
                   return _GroupCard(
                     group: group,
                     nodeCount: state.nodeCount(group.id),
+                    isPicked: group.id == pickedId,
                     onOpen: () => _openMembers(group),
                     onEdit: () => _openEdit(group),
                     onDelete: () => _confirmDelete(group),
@@ -161,6 +174,10 @@ class _ManageNodeGroupsScreenState extends ConsumerState<ManageNodeGroupsScreen>
 class _GroupCard extends StatelessWidget {
   final NodeGroup group;
   final int nodeCount;
+
+  /// Shown in the pane beside the list: marked with an accent outline, not
+  /// colour alone, and selected for VoiceOver.
+  final bool isPicked;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -168,6 +185,7 @@ class _GroupCard extends StatelessWidget {
   const _GroupCard({
     required this.group,
     required this.nodeCount,
+    required this.isPicked,
     required this.onOpen,
     required this.onEdit,
     required this.onDelete,
@@ -175,12 +193,19 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       margin: const EdgeInsets.only(bottom: AppTheme.spacing12),
       decoration: BoxDecoration(
         color: context.card,
         borderRadius: BorderRadius.circular(AppTheme.radius12),
       ),
+      // Painted over the card, so marking it never moves its content.
+      foregroundDecoration: isPicked
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(AppTheme.radius12),
+              border: Border.all(color: context.accentColor, width: 2),
+            )
+          : null,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,
@@ -238,5 +263,6 @@ class _GroupCard extends StatelessWidget {
         ),
       ),
     );
+    return Semantics(selected: isPicked, child: card);
   }
 }

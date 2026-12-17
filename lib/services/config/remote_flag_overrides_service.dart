@@ -59,7 +59,6 @@ class RemoteFlagOverridesService {
     'TAK_VIDEO_ENABLED',
     'NODEDEX_CONSTELLATION_ENABLED',
     'SOCIAL_ENABLED',
-    'APPLE_WALLET_ENABLED',
     'MESH_EXPLORER_ENABLED',
     'NODEBOARD_ENABLED',
     'PET_ENABLED',
@@ -68,6 +67,7 @@ class RemoteFlagOverridesService {
     'BMC_PURCHASE_ENABLED',
     'LICENSE_ORG_FLEET_ENABLED',
     'TEAMS_ENABLED',
+    'ADAPTIVE_LAYOUT_ENABLED',
     // AppLogging (lib/core/logging.dart)
     'BLE_LOGGING_ENABLED',
     'MAP_LOGGING_ENABLED',
