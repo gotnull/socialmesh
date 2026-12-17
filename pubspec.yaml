@@ -80,7 +80,7 @@ dependencies:
   url_launcher: ^6.3.3
   open_mail_launcher: 0.3.1
   connectivity_plus: ^7.3.1
-  http: ^1.2.2
+  http: ^1.7.0
   flutter_dotenv: ^6.0.2
   flutter_local_notifications: ^22.3.3
   just_audio: ^0.10.6
