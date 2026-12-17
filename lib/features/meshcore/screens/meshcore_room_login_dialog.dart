@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
-// D49-A: room (room-server contact) login dialog. Wire-identical to
-// the repeater admin login dialog (`CMD_SEND_LOGIN 0x1A` is
-// overloaded by target contact type) but launched from a
-// room-server contact. Closes parity audit Row 21.
-//
-// Differences vs the repeater dialog:
-//   - copy is room-flavoured ("Join", "Room password", etc.)
-//   - on success the dialog closes without navigating anywhere;
-//     the caller surfaces the snackbar.
+// Room server login sheet. `CMD_SEND_LOGIN 0x1A` is the same request
+// the repeater admin login sends; the room answers with the access it
+// grants. An empty password is valid: a room with no guest password
+// accepts it, and so does a room that still lists this client.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,18 +13,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
+import '../../../core/widgets/animations.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/primary_gradient_button.dart';
 import '../../../models/meshcore_contact.dart';
+import '../../../providers/app_providers.dart';
 import '../../../providers/meshcore_providers.dart';
 import '../../../services/meshcore/protocol/meshcore_messages.dart';
 import '../../../utils/snackbar.dart';
+import '../providers/meshcore_room_access_provider.dart';
 
 const int _kMeshCoreRoomPasswordMaxLength = 64;
 
-/// D49-A: open the room login dialog. Returns `true` on successful
-/// authentication (admin or guest), `false` on cancel / fail /
-/// timeout. The caller owns post-login UX.
+/// Opens the room login sheet. Returns `true` when the room accepted the
+/// login, at any access level, and `false` on cancel, refusal or timeout.
 Future<bool> showMeshCoreRoomLoginDialog(
   BuildContext context, {
   required MeshCoreContact contact,
@@ -45,7 +42,12 @@ Future<bool> showMeshCoreRoomLoginDialog(
     showErrorSnackBar(context, l10n.meshcoreRepeaterAdminLoginFailed);
     return false;
   }
-  showSuccessSnackBar(context, l10n.meshcoreRoomLoginSuccess(contact.name));
+  showSuccessSnackBar(
+    context,
+    result.canPost
+        ? l10n.meshcoreRoomLoginSuccess(contact.name)
+        : l10n.meshcoreRoomLoginReadOnly(contact.name),
+  );
   return true;
 }
 
@@ -63,6 +65,31 @@ class _MeshCoreRoomLoginSheetState
     with LifecycleSafeMixin<_MeshCoreRoomLoginSheet> {
   final TextEditingController _passwordController = TextEditingController();
   bool _busy = false;
+  bool _remember = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedPassword();
+  }
+
+  Future<void> _loadRememberedPassword() async {
+    final saved = await ref
+        .read(secureStorageProvider)
+        .getMeshCoreRoomPassword(widget.contact.publicKeyHex);
+    if (!mounted || saved == null) return;
+    // A password typed while the keychain read was in flight wins.
+    if (_passwordController.text.isNotEmpty) return;
+    setState(() {
+      _passwordController.text = saved;
+      _remember = true;
+    });
+  }
+
+  void _setRemember(bool value) {
+    HapticFeedback.selectionClick();
+    setState(() => _remember = value);
+  }
 
   @override
   void dispose() {
@@ -72,23 +99,22 @@ class _MeshCoreRoomLoginSheetState
 
   Future<void> _onSubmit() async {
     final l10n = context.l10n;
-    final password = _passwordController.text;
-    if (password.isEmpty) {
-      showErrorSnackBar(context, l10n.meshcoreRepeaterAdminLoginEmptyPassword);
-      return;
-    }
-    final session = ref.read(meshCoreSessionProvider);
-    if (session == null) {
+    if (ref.read(meshCoreSessionProvider) == null) {
       showErrorSnackBar(context, l10n.meshcoreNotConnectedToDevice);
       return;
     }
+    HapticFeedback.lightImpact();
     setState(() => _busy = true);
     final navigator = Navigator.of(context);
-    final result = await session.sendLogin(
-      pubKey: widget.contact.publicKey,
-      password: password,
-    );
+    final result = await ref
+        .read(meshCoreRoomAccessProvider.notifier)
+        .login(widget.contact, _passwordController.text, remember: _remember);
     if (!mounted) return;
+    if (result == null) {
+      setState(() => _busy = false);
+      showErrorSnackBar(context, l10n.meshcoreNotConnectedToDevice);
+      return;
+    }
     navigator.pop(result);
   }
 
@@ -146,6 +172,26 @@ class _MeshCoreRoomLoginSheetState
               color: context.textSecondary,
             ),
             counterText: '',
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacing8),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _busy ? null : () => _setRemember(!_remember),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.meshcoreRoomLoginRememberPassword,
+                  style: TextStyle(color: context.textPrimary),
+                ),
+              ),
+              ThemedSwitch(
+                key: const ValueKey('meshcore-room-login-remember'),
+                value: _remember,
+                onChanged: _busy ? null : _setRemember,
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppTheme.spacing16),

@@ -13689,6 +13689,24 @@ abstract class AppLocalizations {
   /// **'Joined {name}'**
   String meshcoreRoomLoginSuccess(String name);
 
+  /// Snackbar after a room login that grants reading but not posting
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {name} with read-only access'**
+  String meshcoreRoomLoginReadOnly(String name);
+
+  /// Switch in the room login sheet; stores the room password on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Remember password'**
+  String get meshcoreRoomLoginRememberPassword;
+
+  /// Banner above the disabled composer of a room joined without posting access; tapping it opens the room login
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only access'**
+  String get meshcoreRoomReadOnlyAccess;
+
   /// D48-A1 - displayed value next to each slider; the value is already formatted by the caller
   ///
   /// In en, this message translates to:
@@ -30580,6 +30598,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MQTT server credentials'**
   String get settingsDeleteKeysMqtt;
+
+  /// Keys deleted: passwords remembered for MeshCore room servers
+  ///
+  /// In en, this message translates to:
+  /// **'MeshCore room passwords'**
+  String get settingsDeleteKeysMeshCoreRooms;
 
   /// Keys deleted: TAK certificates
   ///

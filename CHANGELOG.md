@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- MeshCore room login can remember the room's password on this device. Opening the room's chat then logs in with it, and logs in again after the radio reconnects. Clear app data with keys and credentials removes remembered room passwords.
+
+### Fixed
+
+- A MeshCore room with no password can be joined with the password left empty.
+- A room's chat shows whether you have joined it, with a banner that opens the room login. When the room grants read-only access, the banner says so and the message field is disabled. The login message also states read-only access instead of only "Joined".
+
 ## [2.0.1] - 2026-12-17
 
 ### Fixed

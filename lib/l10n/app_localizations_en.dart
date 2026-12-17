@@ -8160,6 +8160,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String meshcoreRoomLoginReadOnly(String name) {
+    return 'Joined $name with read-only access';
+  }
+
+  @override
+  String get meshcoreRoomLoginRememberPassword => 'Remember password';
+
+  @override
+  String get meshcoreRoomReadOnlyAccess => 'Read-only access';
+
+  @override
   String meshcoreAutoRouteSliderValue(String value) {
     return '$value';
   }
@@ -18526,6 +18537,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteKeysMqtt => 'MQTT server credentials';
+
+  @override
+  String get settingsDeleteKeysMeshCoreRooms => 'MeshCore room passwords';
 
   @override
   String get settingsDeleteKeysTak => 'TAK certificates';
