@@ -22,6 +22,7 @@ PlatformCapabilities _webBundle() => PlatformCapabilities.forTesting(
   supportsLocalDatabase: false,
   supportsWebBridge: false,
   supportsBackupExclusion: false,
+  supportsAppleWatchAndCarPlay: false,
 );
 
 PlatformCapabilities _desktopBundle() => PlatformCapabilities.forTesting(
@@ -38,6 +39,7 @@ PlatformCapabilities _desktopBundle() => PlatformCapabilities.forTesting(
   supportsLocalDatabase: true,
   supportsWebBridge: false,
   supportsBackupExclusion: false,
+  supportsAppleWatchAndCarPlay: false,
 );
 
 void main() {

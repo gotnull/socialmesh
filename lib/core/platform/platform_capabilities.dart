@@ -76,6 +76,11 @@ class PlatformCapabilities {
   /// in its manifest, so nothing needs marking there.
   final bool supportsBackupExclusion;
 
+  /// The device can pair with an Apple Watch and appear in CarPlay. Both
+  /// exist only on an iPhone; [forAppleDevice] turns this off for an iPad,
+  /// or for a Mac running the iOS app.
+  final bool supportsAppleWatchAndCarPlay;
+
   const PlatformCapabilities({
     required this.platformFamily,
     required this.supportsBle,
@@ -90,6 +95,7 @@ class PlatformCapabilities {
     required this.supportsLocalDatabase,
     required this.supportsWebBridge,
     required this.supportsBackupExclusion,
+    required this.supportsAppleWatchAndCarPlay,
   });
 
   /// Resolve the capability bundle for the current build.
@@ -143,6 +149,34 @@ class PlatformCapabilities {
     return bundle;
   }
 
+  /// This bundle refined for the Apple device the iOS build runs on.
+  ///
+  /// [model] is `UIDevice.model` ("iPhone", "iPad", "iPod touch").
+  /// [isiOSAppOnMac] is true when a Mac runs the iOS build.
+  PlatformCapabilities forAppleDevice({
+    required String model,
+    required bool isiOSAppOnMac,
+  }) {
+    final isIPhone = model == 'iPhone' && !isiOSAppOnMac;
+    if (isIPhone || !supportsAppleWatchAndCarPlay) return this;
+    return PlatformCapabilities(
+      platformFamily: platformFamily,
+      supportsBle: supportsBle,
+      supportsTcp: supportsTcp,
+      supportsMqtt: supportsMqtt,
+      supportsSerial: supportsSerial,
+      supportsNotifications: supportsNotifications,
+      supportsBackgroundLocation: supportsBackgroundLocation,
+      supportsForegroundService: supportsForegroundService,
+      supportsFileExport: supportsFileExport,
+      supportsSecureStorage: supportsSecureStorage,
+      supportsLocalDatabase: supportsLocalDatabase,
+      supportsWebBridge: supportsWebBridge,
+      supportsBackupExclusion: supportsBackupExclusion,
+      supportsAppleWatchAndCarPlay: false,
+    );
+  }
+
   /// Build a synthetic capability bundle for tests. Every field is named
   /// and required so the test author makes an explicit choice per axis -
   /// no silent defaults that hide a regression.
@@ -160,6 +194,7 @@ class PlatformCapabilities {
     required bool supportsLocalDatabase,
     required bool supportsWebBridge,
     required bool supportsBackupExclusion,
+    required bool supportsAppleWatchAndCarPlay,
   }) {
     return PlatformCapabilities(
       platformFamily: platformFamily,
@@ -175,6 +210,7 @@ class PlatformCapabilities {
       supportsLocalDatabase: supportsLocalDatabase,
       supportsWebBridge: supportsWebBridge,
       supportsBackupExclusion: supportsBackupExclusion,
+      supportsAppleWatchAndCarPlay: supportsAppleWatchAndCarPlay,
     );
   }
 
@@ -225,6 +261,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: true,
     supportsWebBridge: false,
     supportsBackupExclusion: true,
+    supportsAppleWatchAndCarPlay: true,
   );
 
   static const PlatformCapabilities _androidBundle = PlatformCapabilities(
@@ -241,6 +278,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: true,
     supportsWebBridge: false,
     supportsBackupExclusion: false,
+    supportsAppleWatchAndCarPlay: false,
   );
 
   static const PlatformCapabilities _desktopBundle = PlatformCapabilities(
@@ -257,6 +295,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: true,
     supportsWebBridge: false,
     supportsBackupExclusion: false,
+    supportsAppleWatchAndCarPlay: false,
   );
 
   static const PlatformCapabilities _webBundle = PlatformCapabilities(
@@ -273,6 +312,7 @@ class PlatformCapabilities {
     supportsLocalDatabase: false,
     supportsWebBridge: false,
     supportsBackupExclusion: false,
+    supportsAppleWatchAndCarPlay: false,
   );
 
   @override
@@ -292,7 +332,8 @@ class PlatformCapabilities {
           supportsSecureStorage == other.supportsSecureStorage &&
           supportsLocalDatabase == other.supportsLocalDatabase &&
           supportsWebBridge == other.supportsWebBridge &&
-          supportsBackupExclusion == other.supportsBackupExclusion;
+          supportsBackupExclusion == other.supportsBackupExclusion &&
+          supportsAppleWatchAndCarPlay == other.supportsAppleWatchAndCarPlay;
 
   @override
   int get hashCode => Object.hash(
@@ -309,6 +350,7 @@ class PlatformCapabilities {
     supportsLocalDatabase,
     supportsWebBridge,
     supportsBackupExclusion,
+    supportsAppleWatchAndCarPlay,
   );
 
   @override
@@ -319,5 +361,6 @@ class PlatformCapabilities {
       'bgLoc: $supportsBackgroundLocation, fgSvc: $supportsForegroundService, '
       'fileExport: $supportsFileExport, '
       'secStore: $supportsSecureStorage, localDb: $supportsLocalDatabase, '
-      'webBridge: $supportsWebBridge, backupExclusion: $supportsBackupExclusion)';
+      'webBridge: $supportsWebBridge, backupExclusion: $supportsBackupExclusion, '
+      'watchAndCarPlay: $supportsAppleWatchAndCarPlay)';
 }

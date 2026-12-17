@@ -52,6 +52,7 @@ void main() {
             supportsLocalDatabase: false,
             supportsWebBridge: false,
             supportsBackupExclusion: false,
+            supportsAppleWatchAndCarPlay: false,
           ),
         ),
         usbDevicesProvider.overrideWith((ref) => devices.stream),

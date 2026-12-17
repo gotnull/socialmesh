@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The MeshCore Frequency scan updates the packet count while it listens on a preset. Before, the count often stayed at 0 until the preset finished.
 - Region presets with the same radio settings, such as EU/UK (Narrow) and Switzerland, are one row in the Frequency scan and are listened to once. Before, the scan listened on the same setting twice and split its traffic across two rows.
+- What's New shows the CarPlay and Apple Watch pages only on iPhone, as neither works on Android or iPad. On those devices a new install opens What's New on the newest page that applies to it.
 
 ## [2.0.0] - 2026-12-16
 

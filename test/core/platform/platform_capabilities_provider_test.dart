@@ -22,6 +22,7 @@ void main() {
         supportsLocalDatabase: true,
         supportsWebBridge: false,
         supportsBackupExclusion: false,
+        supportsAppleWatchAndCarPlay: false,
       );
 
       final container = ProviderContainer(
@@ -47,6 +48,7 @@ void main() {
         supportsLocalDatabase: false,
         supportsWebBridge: false,
         supportsBackupExclusion: false,
+        supportsAppleWatchAndCarPlay: false,
       );
 
       final container = ProviderContainer(
