@@ -28,6 +28,7 @@ import '../../../core/widgets/jump_to_latest_pill.dart';
 import '../../../core/widgets/linkified_text.dart';
 import '../../../core/widgets/node_avatar.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/status_banner.dart';
 import '../../../models/meshcore_contact.dart';
 import '../../../models/meshcore_channel.dart';
 import '../contact_l10n.dart';
@@ -47,7 +48,10 @@ import '../../../services/meshcore/storage/meshcore_chat_text_scale_store.dart';
 import '../../../services/meshcore/storage/meshcore_contact_store.dart';
 import '../../../utils/snackbar.dart';
 import '../meshcore_messages_pane.dart';
+import '../providers/meshcore_room_access_provider.dart';
 import '../widgets/meshcore_chat_unread_divider.dart';
+import '../widgets/meshcore_message_path_sheet.dart';
+import 'meshcore_room_login_dialog.dart';
 import '../widgets/meshcore_sigil_avatar.dart';
 
 /// Types of MeshCore chat conversations.
@@ -244,6 +248,28 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
     }
     _subscribeToIncomingMessages();
     _restoreHandoff();
+    final room = _room;
+    if (room != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(meshCoreRoomAccessProvider.notifier)
+            .joinWithRememberedPassword(room);
+      });
+    }
+  }
+
+  /// The room server this chat is with, or null for any other chat.
+  MeshCoreContact? get _room {
+    final contact = widget.contact;
+    return contact != null && contact.isRoom ? contact : null;
+  }
+
+  void _openRoomLogin() {
+    final room = _room;
+    if (room == null) return;
+    HapticFeedback.selectionClick();
+    showMeshCoreRoomLoginDialog(context, contact: room);
   }
 
   void _restoreHandoff() {
@@ -599,6 +625,9 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       timestamp: parsed.timestamp,
       channelIndex: parsed.channelIndex,
     );
+    final rxPath = ref
+        .read(meshCoreConversationsProvider.notifier)
+        .channelPacketPath(parsed);
 
     final message = MeshCoreMessage(
       id: stableId,
@@ -608,6 +637,8 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       status: MeshCoreMessageDeliveryStatus.delivered,
       senderKey: null,
       pathLength: parsed.pathLen,
+      pathBytes: rxPath?.bytes,
+      pathHashSize: rxPath?.hashSize ?? 1,
       snrQuarter: parsed.snrQuarter,
       mmf: decoration.mmf,
       replyToMmf: decoration.replyToMmf,
@@ -836,6 +867,9 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
     // envelope client-side.
     final canReply =
         AppFeatureFlags.enableMeshCoreReplies && message.mmf != null;
+    final pathBytes = message.pathBytes;
+    final hasPath =
+        !message.isOutgoing && pathBytes != null && pathBytes.isNotEmpty;
 
     final result = await AppBottomSheet.showActions<String>(
       context: context,
@@ -851,6 +885,12 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
           label: context.l10n.meshcoreChatActionCopy,
           value: 'copy',
         ),
+        if (hasPath)
+          BottomSheetAction<String>(
+            icon: Icons.route_rounded,
+            label: context.l10n.meshcoreChatInfoPath,
+            value: 'path',
+          ),
         if (canRetry)
           BottomSheetAction<String>(
             icon: Icons.refresh_rounded,
@@ -876,6 +916,13 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
         if (mounted) {
           showSuccessSnackBar(context, context.l10n.meshcoreChatMessageCopied);
         }
+        break;
+      case 'path':
+        await showMeshCoreMessagePathSheet(
+          context,
+          pathBytes: pathBytes!,
+          pathHashSize: message.pathHashSize,
+        );
         break;
       case 'retry':
         await _retryFailedMessage(message);
@@ -1288,6 +1335,16 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
   Widget build(BuildContext context) {
     final linkStatus = ref.watch(linkStatusProvider);
     final isConnected = linkStatus.isConnected;
+    final room = _room;
+    if (room != null) {
+      // A new radio session starts with no room logins.
+      ref.listen(meshCoreSessionProvider, (previous, next) {
+        if (next == null || identical(previous, next)) return;
+        ref
+            .read(meshCoreRoomAccessProvider.notifier)
+            .joinWithRememberedPassword(room);
+      });
+    }
 
     // D43-A3: chat history window. The provider owns paging state
     // (initial / older / hasMore) and the deduped message list. The
@@ -1998,8 +2055,39 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
     );
   }
 
+  Widget? _buildRoomAccessBanner(MeshCoreRoomAccess? access) {
+    final l10n = context.l10n;
+    switch (access) {
+      case MeshCoreRoomAccess.readWrite:
+        return null;
+      case MeshCoreRoomAccess.readOnly:
+        return StatusBanner.warning(
+          key: const ValueKey('meshcore-room-access-read-only'),
+          title: l10n.meshcoreRoomReadOnlyAccess,
+          icon: Icons.visibility_outlined,
+          onTap: _openRoomLogin,
+        );
+      case MeshCoreRoomAccess.joining:
+      case null:
+        return StatusBanner.info(
+          key: const ValueKey('meshcore-room-access-join'),
+          title: l10n.meshcoreRoomLoginSubtitle(_title),
+          icon: Icons.lock_outline_rounded,
+          isLoading: access == MeshCoreRoomAccess.joining,
+          onTap: access == null ? _openRoomLogin : null,
+        );
+    }
+  }
+
   Widget _buildMessageInput() {
     final byteLimit = _textByteLimit();
+    final room = _room;
+    final roomAccess = room == null
+        ? null
+        : ref.watch(
+            meshCoreRoomAccessProvider.select((m) => m[room.publicKeyHex]),
+          );
+    final roomBanner = room == null ? null : _buildRoomAccessBanner(roomAccess);
     return Container(
       padding: const EdgeInsets.all(AppTheme.spacing16),
       decoration: BoxDecoration(
@@ -2013,6 +2101,10 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (roomBanner != null) ...[
+              roomBanner,
+              const SizedBox(height: AppTheme.spacing12),
+            ],
             if (_replyingTo != null) _buildReplyComposerChip(_replyingTo!),
             ChatComposer(
               controller: _messageController,
@@ -2020,7 +2112,7 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
               onSend: _sendMessage,
               hintText: context.l10n.meshcoreTypeMessageHint,
               sendTooltip: context.l10n.meshcoreSendMessage,
-              enabled: !_isSending,
+              enabled: !_isSending && roomAccess != MeshCoreRoomAccess.readOnly,
               maxLength: byteLimit,
               budgetResolver: (text) => _measureWireText(text, byteLimit),
               budgetLabelBuilder: (context, budget) =>

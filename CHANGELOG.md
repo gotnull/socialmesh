@@ -20,6 +20,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Primary buttons, red confirm buttons and your Handshake message bubbles use shades of the accent and red that keep white text at 4.5:1 or more, and Cancel and links in messages use readable colours. Links in Handshake messages and the sketch size meter work with screen readers.
 - The moving mesh behind the Handshake introduction keeps moving smoothly for as long as it is on screen, without starting over every 14 seconds.
 - A notification about a Handshake user nearby appears only after you have seen the Handshake introduction, with notifications on, and not while a Handshake screen is open in front of you.
+- Firmware updates recognise the Heltec MeshPocket V2 as an nRF52840 board.
+- The menu button on MeshCore tabs stays a menu button after the theme changes. Before, it could turn into a back arrow that left a blank screen. The Dashboard tab's menu button had the same problem, but its back arrow did nothing.
+- After switching between a MeshCore radio and a Meshtastic radio, screens that need a connected radio see the new connection straight away. Before, some of them, such as Change Region's Save button, treated the radio as disconnected until the app was restarted.
+
+## [2.2.0] - 2026-12-21
+
+### Added
+
+- Long-press a received MeshCore channel message and choose Path to see the repeaters it passed, in order, each named when one known repeater or room server matches its hash. The path is known for messages received while the app is connected to the radio.
+
+### Fixed
+
+- Disconnected from a MeshCore radio, the banner offers Scanner beside Reconnect, and the device sheet offers Scan for Devices (Cancel reconnect while a reconnect runs), so another radio, Meshtastic or MeshCore, can be chosen without waiting for the reconnect to the saved radio to time out.
+- A node that NodeDex first learns of from the radio's stored node list is dated from when the radio last heard it, and is not counted as an encounter. Before, a node silent for months could show as discovered and encountered at the moment the app connected.
+
+## [2.1.0] - 2026-12-18
+
+### Added
+
+- MeshCore room login can remember the room's password on this device. Opening the room's chat then logs in with it, and logs in again after the radio reconnects. Clear app data with keys and credentials removes remembered room passwords.
+
+### Fixed
+
+- A MeshCore room with no password can be joined with the password left empty.
+- A room's chat shows whether you have joined it, with a banner that opens the room login. When the room grants read-only access, the banner says so and the message field is disabled. The login message also states read-only access instead of only "Joined".
+
+## [2.0.1] - 2026-12-17
+
+### Fixed
+
+- The MeshCore Frequency scan updates the packet count while it listens on a preset. Before, the count often stayed at 0 until the preset finished.
+- Region presets with the same radio settings, such as EU/UK (Narrow) and Switzerland, are one row in the Frequency scan and are listened to once. Before, the scan listened on the same setting twice and split its traffic across two rows.
+- What's New shows the CarPlay and Apple Watch pages only on iPhone, as neither works on Android or iPad. On those devices a new install opens What's New on the newest page that applies to it.
 
 ## [2.0.0] - 2026-12-16
 

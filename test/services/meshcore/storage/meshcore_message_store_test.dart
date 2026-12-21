@@ -333,6 +333,7 @@ void main() {
           tripTimeMs: 5000,
           pathLength: 3,
           pathBytes: pathBytes,
+          pathHashSize: 2,
           isChannelMessage: false,
           channelIndex: null,
         );
@@ -351,6 +352,7 @@ void main() {
         expect(loaded.tripTimeMs, equals(5000));
         expect(loaded.pathLength, equals(3));
         expect(loaded.pathBytes, equals(pathBytes));
+        expect(loaded.pathHashSize, equals(2));
       });
 
       test('handles null optional fields', () async {
@@ -375,6 +377,7 @@ void main() {
         expect(loaded.tripTimeMs, isNull);
         expect(loaded.pathLength, isNull);
         expect(loaded.pathBytes, isEmpty);
+        expect(loaded.pathHashSize, equals(1));
       });
     });
 

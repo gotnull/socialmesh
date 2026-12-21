@@ -1086,29 +1086,21 @@ final connectionStateProvider = StreamProvider<DeviceConnectionState>((
 ///
 /// This provider should be used by UI components that need to know if ANY
 /// protocol is connected, not just Meshtastic. It checks:
-/// 1. If lastDeviceProtocol is 'meshcore', returns connected if MeshCore coordinator
-///    reports an active connection (not just DevicePairingState)
+/// 1. If MeshCore is the active protocol, returns the MeshCore coordinator
+///    state (not DevicePairingState) as carried by [linkStatusProvider]
 /// 2. Otherwise, returns the Meshtastic transport state
 ///
-/// This prevents the UI from showing "Disconnected" when MeshCore is actually connected,
-/// and also prevents showing "Connected" when MeshCore has actually disconnected but
-/// DevicePairingState wasn't updated yet.
+/// The active protocol comes from [activeProtocolProvider], which follows
+/// both connection streams, so a switch between a MeshCore and a Meshtastic
+/// radio in one session is picked up without a restart.
 final unifiedConnectionStateProvider = Provider<DeviceConnectionState>((ref) {
-  // Check if we should be using MeshCore
-  final settingsAsync = ref.watch(settingsServiceProvider);
-  final settings = settingsAsync.asData?.value;
-
-  if (settings?.lastDeviceProtocol == 'meshcore') {
-    // For MeshCore, check the actual coordinator connection state
-    // This is more reliable than DevicePairingState which can be stale
-    final coordinator = ref.watch(connectionCoordinatorProvider);
-    if (coordinator.isConnected) {
-      return DeviceConnectionState.connected;
-    }
-    if (coordinator.isConnecting) {
-      return DeviceConnectionState.connecting;
-    }
-    return DeviceConnectionState.disconnected;
+  if (ref.watch(activeProtocolProvider) == ActiveProtocol.meshcore) {
+    final status = ref.watch(linkStatusProvider.select((link) => link.status));
+    return switch (status) {
+      LinkConnectionStatus.connected => DeviceConnectionState.connected,
+      LinkConnectionStatus.connecting => DeviceConnectionState.connecting,
+      LinkConnectionStatus.disconnected => DeviceConnectionState.disconnected,
+    };
   }
 
   // For Meshtastic, use the transport state
@@ -1186,9 +1178,7 @@ enum MeshtasticBannerState {
 /// always return [MeshtasticBannerState.passthrough] so the existing
 /// banner logic remains unchanged for that protocol.
 final meshtasticBannerStateProvider = Provider<MeshtasticBannerState>((ref) {
-  final settingsAsync = ref.watch(settingsServiceProvider);
-  final settings = settingsAsync.asData?.value;
-  if (settings?.lastDeviceProtocol == 'meshcore') {
+  if (ref.watch(activeProtocolProvider) == ActiveProtocol.meshcore) {
     return MeshtasticBannerState.passthrough;
   }
 
@@ -1217,54 +1207,25 @@ final meshtasticBannerStateProvider = Provider<MeshtasticBannerState>((ref) {
   return MeshtasticBannerState.configuring;
 });
 
-/// Whether the active protocol link is connected.
+/// Whether the active protocol link is connected: the MeshCore coordinator
+/// or the Meshtastic transport, whichever radio is in use.
 ///
-/// This checks the correct state source based on the active protocol:
-/// - For MeshCore: checks ConnectionCoordinator.isConnected
-/// - For Meshtastic: checks the Meshtastic transport state
+/// Derived from [linkStatusProvider], which follows both connection
+/// streams, so it stays correct when the user switches between a MeshCore
+/// and a Meshtastic radio in one session. The saved protocol preference is
+/// not watched: SharedPreferences writes notify no provider.
 ///
 /// Use this in resume/reconnect logic to avoid reconnecting while connected.
 final isLinkConnectedProvider = Provider<bool>((ref) {
-  final settingsAsync = ref.watch(settingsServiceProvider);
-  final settings = settingsAsync.asData?.value;
-
-  if (settings?.lastDeviceProtocol == 'meshcore') {
-    final coordinator = ref.watch(connectionCoordinatorProvider);
-    return coordinator.isConnected;
-  }
-
-  // For Meshtastic, check transport state
-  final connectionStateAsync = ref.watch(connectionStateProvider);
-  return connectionStateAsync.when(
-    data: (state) => state == DeviceConnectionState.connected,
-    loading: () => false,
-    error: (_, _) => false,
-  );
+  return ref.watch(linkStatusProvider.select((link) => link.isConnected));
 });
 
-/// Whether the active protocol link is currently connecting.
-///
-/// This checks the correct state source based on the active protocol:
-/// - For MeshCore: checks ConnectionCoordinator.isConnecting
-/// - For Meshtastic: checks transport state == connecting
+/// Whether the active protocol link is currently connecting. Derived from
+/// [linkStatusProvider] for the same reason as [isLinkConnectedProvider].
 ///
 /// Use this in resume/reconnect logic to avoid starting concurrent reconnects.
 final isLinkConnectingProvider = Provider<bool>((ref) {
-  final settingsAsync = ref.watch(settingsServiceProvider);
-  final settings = settingsAsync.asData?.value;
-
-  if (settings?.lastDeviceProtocol == 'meshcore') {
-    final coordinator = ref.watch(connectionCoordinatorProvider);
-    return coordinator.isConnecting;
-  }
-
-  // For Meshtastic, check transport state
-  final connectionStateAsync = ref.watch(connectionStateProvider);
-  return connectionStateAsync.when(
-    data: (state) => state == DeviceConnectionState.connecting,
-    loading: () => false,
-    error: (_, _) => false,
-  );
+  return ref.watch(linkStatusProvider.select((link) => link.isConnecting));
 });
 
 // ============================================================================

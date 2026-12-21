@@ -25,6 +25,7 @@ import '../models/meshcore_contact.dart';
 import '../services/meshcore/protocol/meshcore_chat_meta_envelope.dart';
 import '../services/meshcore/protocol/meshcore_frame.dart';
 import '../services/meshcore/protocol/meshcore_messages.dart' as msgs;
+import '../services/meshcore/protocol/meshcore_rx_group_text.dart';
 import '../services/meshcore/protocol/meshcore_session.dart';
 import '../services/meshcore/routing/meshcore_send_confirmation_router.dart';
 import '../services/meshcore/storage/meshcore_message_store.dart';
@@ -205,6 +206,11 @@ class MeshCoreMessage {
   final String? senderName;
   final int? pathLength;
 
+  /// Repeater hashes an inbound message passed, [pathHashSize] bytes each;
+  /// null when the path is not known.
+  final Uint8List? pathBytes;
+  final int pathHashSize;
+
   /// Signed link SNR encoded by the firmware in quarter-dB units.
   /// Convert with `snrQuarter / 4.0` for dB. Only meaningful for
   /// inbound messages; outbound is always null.
@@ -231,6 +237,8 @@ class MeshCoreMessage {
     this.senderKey,
     this.senderName,
     this.pathLength,
+    this.pathBytes,
+    this.pathHashSize = 1,
     this.snrQuarter,
     this.mmf,
     this.replyToMmf,
@@ -250,6 +258,8 @@ class MeshCoreMessage {
       senderKey: senderKey,
       senderName: senderName,
       pathLength: pathLength,
+      pathBytes: pathBytes,
+      pathHashSize: pathHashSize,
       snrQuarter: snrQuarter,
       mmf: mmf ?? this.mmf,
       replyToMmf: replyToMmf ?? this.replyToMmf,
@@ -920,7 +930,62 @@ class MeshCoreConversationsNotifier
     } else if (frame.command == MeshCorePushCodes.contactsFull) {
       AppLogging.meshcore('event=contacts.storage_full');
       ref.read(meshCoreContactsProvider.notifier).markStorageFull();
+    } else if (frame.command == MeshCorePushCodes.logRxData) {
+      _recordChannelPacketPath(frame);
     }
+  }
+
+  // Paths of channel packets the radio received, keyed by channel,
+  // timestamp and text, for the channel message it queues afterwards. Every
+  // copy is kept so the message can take the one whose hop count it reports.
+  final Map<String, List<({Uint8List bytes, int hashSize})>>
+  _channelPacketPaths = {};
+  static const int _kChannelPacketPathsMax = 64;
+
+  static String _channelPathKey(
+    int channelIndex,
+    int timestampS,
+    String text,
+  ) => '$channelIndex:$timestampS:$text';
+
+  void _recordChannelPacketPath(MeshCoreFrame frame) {
+    final rx = MeshCoreRxGroupText.fromLogRxPayload(
+      frame.payload,
+      ref.read(meshCoreChannelsProvider).channels,
+    );
+    if (rx == null) return;
+    final key = _channelPathKey(
+      rx.channelIndex,
+      rx.timestampS,
+      MeshCoreMessageFrameParser.expandChannelText(rx.text),
+    );
+    _channelPacketPaths.putIfAbsent(key, () => []).add((
+      bytes: rx.pathBytes,
+      hashSize: rx.pathHashSize,
+    ));
+    while (_channelPacketPaths.length > _kChannelPacketPathsMax) {
+      _channelPacketPaths.remove(_channelPacketPaths.keys.first);
+    }
+  }
+
+  /// The path of the received copy of a channel message whose `path_len`
+  /// byte the message reports, or null when no copy was received while the
+  /// radio was connected to the app.
+  ({Uint8List bytes, int hashSize})? channelPacketPath(
+    MeshCoreChannelMessageFrame parsed,
+  ) {
+    final copies =
+        _channelPacketPaths[_channelPathKey(
+          parsed.channelIndex,
+          parsed.timestamp.millisecondsSinceEpoch ~/ 1000,
+          parsed.text,
+        )];
+    if (copies == null) return null;
+    for (final copy in copies) {
+      final hops = copy.bytes.length ~/ copy.hashSize;
+      if (((copy.hashSize - 1) << 6 | hops) == parsed.pathLen) return copy;
+    }
+    return null;
   }
 
   void _handleMsgWaiting(MeshCoreFrame frame) {
@@ -1506,6 +1571,7 @@ class MeshCoreConversationsNotifier
       channelIndex: parsed.channelIndex,
       targetTimestampS: parsed.timestamp.millisecondsSinceEpoch ~/ 1000,
     ).toStableString();
+    final rxPath = channelPacketPath(parsed);
 
     final message = MeshCoreMessage(
       id: stableId,
@@ -1516,6 +1582,8 @@ class MeshCoreConversationsNotifier
       // Channel messages carry no sender identity in firmware.
       senderKey: null,
       pathLength: parsed.pathLen,
+      pathBytes: rxPath?.bytes,
+      pathHashSize: rxPath?.hashSize ?? 1,
       snrQuarter: parsed.snrQuarter,
       mmf: ownMmf,
       replyToMmf: replyToMmf,
@@ -1545,6 +1613,8 @@ class MeshCoreConversationsNotifier
             isOutgoing: false,
             status: MeshCoreMessageStatus.delivered,
             pathLength: parsed.pathLen,
+            pathBytes: rxPath?.bytes,
+            pathHashSize: rxPath?.hashSize ?? 1,
             isChannelMessage: true,
             channelIndex: parsed.channelIndex,
             snrQuarter: parsed.snrQuarter,
@@ -2446,6 +2516,8 @@ MeshCoreMessage _storedToMessage(MeshCoreStoredMessage stored) {
     status: _storedStatusToDelivery(stored.status),
     senderKey: stored.senderKey,
     pathLength: stored.pathLength,
+    pathBytes: stored.pathBytes.isEmpty ? null : stored.pathBytes,
+    pathHashSize: stored.pathHashSize,
     snrQuarter: stored.snrQuarter,
     mmf: stored.mmf,
     replyToMmf: stored.replyToMmf,

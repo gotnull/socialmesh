@@ -8257,6 +8257,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String meshcoreRoomLoginReadOnly(String name) {
+    return 'Вы присоединились к $name только для чтения';
+  }
+
+  @override
+  String get meshcoreRoomLoginRememberPassword => 'Запомнить пароль';
+
+  @override
+  String get meshcoreRoomReadOnlyAccess => 'Только чтение';
+
+  @override
   String meshcoreAutoRouteSliderValue(String value) {
     return '$value';
   }
@@ -18729,6 +18740,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsDeleteKeysMqtt => 'Учётные данные сервера MQTT';
+
+  @override
+  String get settingsDeleteKeysMeshCoreRooms => 'Пароли комнат MeshCore';
 
   @override
   String get settingsDeleteKeysTak => 'Сертификаты TAK';

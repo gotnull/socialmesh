@@ -5,13 +5,16 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socialmesh/core/meshcore_constants.dart';
 import 'package:socialmesh/core/widgets/app_bottom_sheet.dart';
 import 'package:socialmesh/core/widgets/chat_composer.dart';
 import 'package:socialmesh/core/widgets/animated_empty_state.dart';
+import 'package:socialmesh/core/widgets/animations.dart';
 import 'package:socialmesh/core/widgets/jump_to_latest_pill.dart';
+import 'package:socialmesh/features/meshcore/providers/meshcore_room_access_provider.dart';
 import 'package:socialmesh/features/meshcore/screens/meshcore_chat_screen.dart';
 import 'package:socialmesh/l10n/app_localizations.dart';
 import 'package:socialmesh/models/meshcore_channel.dart';
@@ -49,9 +52,34 @@ class _StubConversationsNotifier extends MeshCoreConversationsNotifier {
   }
 }
 
-Widget _wrap(Widget child) {
+class _StubRoomAccessNotifier extends MeshCoreRoomAccessNotifier {
+  _StubRoomAccessNotifier(this._initial);
+  final Map<String, MeshCoreRoomAccess> _initial;
+
+  @override
+  Map<String, MeshCoreRoomAccess> build() => _initial;
+}
+
+MeshCoreContact _testRoom() {
+  return MeshCoreContact(
+    publicKey: Uint8List.fromList(List.generate(32, (i) => 0x60 + i)),
+    name: 'TestRoom',
+    type: MeshCoreAdvType.room,
+    pathLength: 0,
+    path: Uint8List(0),
+    lastSeen: DateTime.now(),
+  );
+}
+
+Widget _wrap(
+  Widget child, {
+  Map<String, MeshCoreRoomAccess> roomAccess = const {},
+}) {
   return ProviderScope(
     overrides: [
+      meshCoreRoomAccessProvider.overrideWith(
+        () => _StubRoomAccessNotifier(roomAccess),
+      ),
       // Stub session/adapter to null so the chat screen's
       // _subscribeToIncomingMessages takes the no-op branch and we don't
       // pull in the connection-coordinator chain.
@@ -797,5 +825,140 @@ void main() {
         expect(flipped.pathLength, equals(3));
       },
     );
+  });
+
+  group('Message path', () {
+    MeshCoreMessage received(String text, {Uint8List? path}) => MeshCoreMessage(
+      id: text,
+      text: text,
+      timestamp: DateTime(2026, 12, 18, 8, 10),
+      isOutgoing: false,
+      status: MeshCoreMessageDeliveryStatus.delivered,
+      pathLength: path?.length,
+      pathBytes: path,
+    );
+
+    testWidgets('long-press offers Path and lists each hop', (tester) async {
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        _wrap(
+          MeshCoreChatScreen.channel(
+            channel: _testChannel(),
+            initialMessages: [
+              received(
+                'Bot: Pong!',
+                path: Uint8List.fromList([0x9d, 0xe2, 0x93]),
+              ),
+            ],
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.longPress(find.text('Pong!'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Path'));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        find.byKey(const ValueKey('meshcore-message-path-list')),
+        findsOneWidget,
+      );
+      expect(find.text('1. 9D'), findsOneWidget);
+      expect(find.text('2. E2'), findsOneWidget);
+      expect(find.text('3. 93'), findsOneWidget);
+      expect(find.text('Unknown repeater'), findsNWidgets(3));
+    });
+
+    testWidgets('no Path action without a known path', (tester) async {
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        _wrap(
+          MeshCoreChatScreen.channel(
+            channel: _testChannel(),
+            initialMessages: [received('Bot: Ping')],
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.longPress(find.text('Ping'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Path'), findsNothing);
+    });
+  });
+
+  group('Room access', () {
+    const joinBanner = ValueKey('meshcore-room-access-join');
+    const readOnlyBanner = ValueKey('meshcore-room-access-read-only');
+
+    bool composerEnabled(WidgetTester tester) =>
+        tester.widget<ChatComposer>(find.byType(ChatComposer)).enabled;
+
+    setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
+    testWidgets('a direct chat shows no room banner', (tester) async {
+      await tester.pumpWidget(
+        _wrap(MeshCoreChatScreen.contact(contact: _testContact())),
+      );
+      await _settle(tester);
+      expect(find.byKey(joinBanner), findsNothing);
+      expect(find.byKey(readOnlyBanner), findsNothing);
+    });
+
+    testWidgets('a room not joined offers the login and keeps the composer', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(MeshCoreChatScreen.contact(contact: _testRoom())),
+      );
+      await _settle(tester);
+      expect(find.byKey(joinBanner), findsOneWidget);
+      expect(composerEnabled(tester), isTrue);
+
+      await tester.tap(find.byKey(joinBanner));
+      await _settle(tester);
+      const remember = ValueKey('meshcore-room-login-remember');
+      expect(tester.widget<ThemedSwitch>(find.byKey(remember)).value, isFalse);
+
+      // The label toggles the switch as well as the switch itself.
+      await tester.tap(find.text('Remember password'));
+      await _settle(tester);
+      expect(tester.widget<ThemedSwitch>(find.byKey(remember)).value, isTrue);
+    });
+
+    testWidgets('read-only access disables the composer', (tester) async {
+      final room = _testRoom();
+      await tester.pumpWidget(
+        _wrap(
+          MeshCoreChatScreen.contact(contact: room),
+          roomAccess: {room.publicKeyHex: MeshCoreRoomAccess.readOnly},
+        ),
+      );
+      await _settle(tester);
+      expect(find.byKey(readOnlyBanner), findsOneWidget);
+      expect(composerEnabled(tester), isFalse);
+    });
+
+    testWidgets('read/write access shows no banner', (tester) async {
+      final room = _testRoom();
+      await tester.pumpWidget(
+        _wrap(
+          MeshCoreChatScreen.contact(contact: room),
+          roomAccess: {room.publicKeyHex: MeshCoreRoomAccess.readWrite},
+        ),
+      );
+      await _settle(tester);
+      expect(find.byKey(joinBanner), findsNothing);
+      expect(find.byKey(readOnlyBanner), findsNothing);
+      expect(composerEnabled(tester), isTrue);
+    });
   });
 }

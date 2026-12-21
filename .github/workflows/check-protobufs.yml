@@ -167,3 +167,92 @@ jobs:
           else
             echo "**Up to date**" >> $GITHUB_STEP_SUMMARY
           fi
+
+  # The hardware table changes upstream between protobuf releases (new boards,
+  # reclassified architectures), so it is compared on its own every week. A
+  # wrong architecture sends the wrong firmware to a board.
+  check-hardware-catalog:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare the bundled catalog with upstream
+        id: compare
+        run: |
+          set -euo pipefail
+          if ! curl -fsS --max-time 60 -o "$RUNNER_TEMP/upstream.json" \
+              https://api.meshtastic.org/resource/deviceHardware; then
+            echo "::error::Could not fetch the upstream hardware catalog"
+            exit 1
+          fi
+          python3 - "$RUNNER_TEMP/upstream.json" assets/device_hardware.json \
+              > "$RUNNER_TEMP/changes.md" <<'PY'
+          import json, sys
+
+          upstream = json.load(open(sys.argv[1]))
+          bundled = json.load(open(sys.argv[2]))
+          if not isinstance(upstream, list) or not upstream:
+              sys.exit("upstream catalog is empty or not a list")
+
+          def by_board(records):
+              return {(r.get("hwModel"), r.get("platformioTarget")): r for r in records}
+
+          up, local = by_board(upstream), by_board(bundled)
+          fields = ("architecture", "hwModelSlug", "activelySupported")
+          lines = []
+          for key in sorted(up.keys() - local.keys(), key=str):
+              r = up[key]
+              lines.append(f"- Added: hwModel {key[0]} `{key[1]}` ({r.get('displayName')}), architecture `{r.get('architecture')}`")
+          for key in sorted(local.keys() - up.keys(), key=str):
+              lines.append(f"- No longer upstream: hwModel {key[0]} `{key[1]}`")
+          for key in sorted(up.keys() & local.keys(), key=str):
+              for f in fields:
+                  if up[key].get(f) != local[key].get(f):
+                      lines.append(f"- Changed: hwModel {key[0]} `{key[1]}` {f} `{local[key].get(f)}` -> `{up[key].get(f)}`")
+          print("\n".join(lines))
+          PY
+          if [ -s "$RUNNER_TEMP/changes.md" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            cat "$RUNNER_TEMP/changes.md"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Bundled hardware catalog matches upstream"
+          fi
+
+      - name: Create issue for catalog changes
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          EXISTING=$(gh issue list --label "hardware-catalog-update" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "Issue #$EXISTING is already open for catalog changes"
+            exit 0
+          fi
+          gh label create "hardware-catalog-update" --description "Meshtastic hardware catalog changed upstream" --color "0366d6" 2>/dev/null || true
+          {
+            echo "## Meshtastic hardware catalog changed upstream"
+            echo
+            echo "\`assets/device_hardware.json\` differs from https://api.meshtastic.org/resource/deviceHardware:"
+            echo
+            cat "$RUNNER_TEMP/changes.md"
+            echo
+            echo "### Checklist"
+            echo
+            echo "- [ ] Run \`./scripts/fetch_device_hardware.sh\` and review any reported architecture mismatches or redundant supplement entries."
+            echo "- [ ] Run \`flutter test test/services/firmware/hardware_architecture_test.dart\`. If a board's architecture is unclear, map it to \`DeviceArchitecture.unknown\`; never guess."
+            echo "- [ ] Commit the refreshed catalog with \`Closes #<issue>\`."
+            echo
+            echo "---"
+            echo "*Filed automatically by the hardware catalog check.*"
+          } > "$RUNNER_TEMP/issue_body.md"
+          gh issue create \
+            --title "Meshtastic hardware catalog changed upstream" \
+            --label "hardware-catalog-update,enhancement" \
+            --body-file "$RUNNER_TEMP/issue_body.md"

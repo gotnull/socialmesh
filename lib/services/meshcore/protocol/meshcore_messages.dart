@@ -245,14 +245,29 @@ class MeshCoreLoginResult {
   final bool delivered;
 
   /// On `delivered`: whether the firmware accepted this client as an
-  /// admin (byte 1 of the 0x85 push = 1) vs a guest (0). Undefined
-  /// when `delivered` is false.
+  /// admin (byte 1 of the 0x85 push = 1). Undefined when `delivered`
+  /// is false.
   final bool isAdmin;
 
-  const MeshCoreLoginResult({required this.delivered, required this.isAdmin});
+  /// On `delivered`: whether the access granted includes posting. A room
+  /// server grants guest (read only) access for a wrong password when it
+  /// allows read-only clients. Undefined when `delivered` is false.
+  final bool canPost;
 
-  const MeshCoreLoginResult.timedOut() : delivered = false, isAdmin = false;
-  const MeshCoreLoginResult.failed() : delivered = false, isAdmin = false;
+  const MeshCoreLoginResult({
+    required this.delivered,
+    required this.isAdmin,
+    this.canPost = true,
+  });
+
+  const MeshCoreLoginResult.timedOut()
+    : delivered = false,
+      isAdmin = false,
+      canPost = false;
+  const MeshCoreLoginResult.failed()
+    : delivered = false,
+      isAdmin = false,
+      canPost = false;
 }
 
 // D49-B: outcome of [MeshCoreSession.sendCliCommand].

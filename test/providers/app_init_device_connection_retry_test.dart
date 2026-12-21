@@ -100,6 +100,7 @@ void main() {
     supportsLocalDatabase: false,
     supportsWebBridge: false,
     supportsBackupExclusion: false,
+    supportsAppleWatchAndCarPlay: false,
   );
 
   late _FakeDeviceConnectionNotifier fake;

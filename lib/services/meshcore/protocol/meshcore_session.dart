@@ -194,6 +194,8 @@ class MeshCoreSession {
     MeshCoreCommands.getContactByKey, // 0x1E
     // Channel PSK
     MeshCoreCommands.setChannel, // 0x20
+    // Repeater and room passwords
+    MeshCoreCommands.sendLogin, // 0x1A
   };
 
   /// Incoming response codes whose payload bytes can carry user-secret
@@ -474,8 +476,17 @@ class MeshCoreSession {
       throw StateError('Session is not active');
     }
 
-    // Record TX if capture is enabled
-    _capture?.recordTx(frame);
+    // Record TX if capture is enabled. A login is captured with its target
+    // key only: captures are exported in diagnostics bundles.
+    _capture?.recordTx(
+      frame.command == MeshCoreCommands.sendLogin &&
+              frame.payload.length > meshCorePubKeySize
+          ? MeshCoreFrame(
+              command: frame.command,
+              payload: frame.payload.sublist(0, meshCorePubKeySize),
+            )
+          : frame,
+    );
 
     final bytes = _codec.encode(frame);
 
@@ -1888,8 +1899,21 @@ class MeshCoreSession {
         return;
       }
       final adminFlag = frame.payload[0];
+      final bool canPost;
+      if (frame.payload.length > MeshCoreLoginAccess.permissionsOffset) {
+        final role =
+            frame.payload[MeshCoreLoginAccess.permissionsOffset] &
+            MeshCoreLoginAccess.roleMask;
+        canPost = role >= MeshCoreLoginAccess.roleReadWrite;
+      } else {
+        canPost = adminFlag != MeshCoreLoginAccess.legacyGuestFlag;
+      }
       completer.complete(
-        MeshCoreLoginResult(delivered: true, isAdmin: adminFlag != 0),
+        MeshCoreLoginResult(
+          delivered: true,
+          isAdmin: adminFlag == 1,
+          canPost: canPost,
+        ),
       );
     });
 
@@ -1914,7 +1938,8 @@ class MeshCoreSession {
         'event=admin.login.completed '
         'target=${AppLogging.publicKeyFingerprint(pubKey)} '
         'result=${result.delivered ? "ok" : "fail"} '
-        'admin=${result.isAdmin ? 1 : 0}',
+        'admin=${result.isAdmin ? 1 : 0} '
+        'post=${result.canPost ? 1 : 0}',
         error: !result.delivered,
       );
       return result;

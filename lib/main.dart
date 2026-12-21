@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart'
     show kDebugMode, kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -181,7 +182,20 @@ Future<void> main() async {
   // downstream init that today assumed mobile is gated on this; the
   // resolved value is also pushed into the ProviderScope override at
   // runApp so Riverpod consumers read the same answer.
-  final platformCapabilities = PlatformCapabilities.detect();
+  var platformCapabilities = PlatformCapabilities.detect();
+  // Apple Watch pairing and CarPlay exist only on an iPhone, which the
+  // target platform alone cannot tell apart from an iPad.
+  if (platformCapabilities.supportsAppleWatchAndCarPlay) {
+    try {
+      final ios = await DeviceInfoPlugin().iosInfo;
+      platformCapabilities = platformCapabilities.forAppleDevice(
+        model: ios.model,
+        isiOSAppOnMac: ios.isiOSAppOnMac,
+      );
+    } catch (e) {
+      AppLogging.platform('boot: iOS device info unavailable: $e');
+    }
+  }
   AppLogging.platform('boot: $platformCapabilities');
 
   // Desktop persistence: sqflite needs the FFI backend before any

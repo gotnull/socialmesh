@@ -99,26 +99,20 @@ final meshCoreShellScaffoldKeyProvider =
 
 /// Context-aware leading button for MeshCore app bars.
 ///
-/// On the MeshCore shell's root tabs (Contacts / Channels / Map /
-/// Tools - i.e. routes where `Navigator.canPop` is `false`), this
-/// renders a hamburger and opens the shell's drawer. On any pushed
-/// route above the shell (Settings, Device Info, etc.) it instead
-/// renders a back arrow and pops the route.
-///
-/// D25: pre-D25 the button always tried to open the drawer via the
-/// shell's scaffold key, which silently failed on pushed routes
-/// because the shell's `Scaffold` is not on top of the navigator
-/// stack - the drawer surface couldn't reach the foreground. Tapping
-/// did nothing visible. Splitting the behaviour by route depth makes
-/// the button do the obviously-correct thing in each context without
-/// touching any callsite.
+/// On the MeshCore shell's own tabs this renders a hamburger and opens
+/// the shell's drawer. On a route pushed above the shell (Settings,
+/// Device Info, etc.) it renders a back arrow and pops that route: the
+/// shell's `Scaffold` is not on top of the navigator there, so its
+/// drawer could not reach the foreground. Which case applies is decided
+/// by [isPushedAboveShell], so a tab never shows a back arrow that would
+/// pop the shell itself.
 class MeshCoreHamburgerMenuButton extends ConsumerWidget {
   const MeshCoreHamburgerMenuButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final canPop = Navigator.canPop(context);
     final scaffoldKey = ref.watch(meshCoreShellScaffoldKeyProvider);
+    final canPop = isPushedAboveShell(context, scaffoldKey);
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
@@ -134,7 +128,7 @@ class MeshCoreHamburgerMenuButton extends ConsumerWidget {
           // Pushed route - back arrow path. Never attempt to open
           // the drawer; the shell's scaffold isn't on top of the
           // navigator stack so `openDrawer` would silently no-op.
-          Navigator.pop(context);
+          Navigator.maybePop(context);
           return;
         }
 
@@ -504,16 +498,28 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
       );
     }
 
-    // idle / disconnected default
+    // idle / disconnected default: reconnect to the saved radio, or go to
+    // the scanner to choose another, as in the failed state.
     return SafeArea(
       bottom: false,
       child: StatusBanner.error(
         title: l10n.meshcoreShellDisconnectedFrom(deviceName),
         icon: Icons.link_off_rounded,
         margin: const EdgeInsets.all(AppTheme.spacing12),
-        trailing: TextButton(
-          onPressed: _reconnect,
-          child: Text(l10n.meshcoreShellReconnectButton),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextButton(
+              key: const ValueKey('meshcore-shell-banner-scanner'),
+              onPressed: _cancelReconnectAndGoToScanner,
+              child: Text(l10n.meshcoreShellGoToScanner),
+            ),
+            const SizedBox(width: AppTheme.spacing4),
+            TextButton(
+              onPressed: _reconnect,
+              child: Text(l10n.meshcoreShellReconnectButton),
+            ),
+          ],
         ),
       ),
     );
@@ -947,34 +953,7 @@ class _MeshCoreShellState extends ConsumerState<MeshCoreShell>
     }
   }
 
-  /// Shared route-replace into the Scanner via the declarative
-  /// `appInitProvider.setNeedsScanner` + global `navigatorKey`.
-  /// Used by the drawer Disconnect, the device-sheet Disconnect, and
-  /// `_goToScanner` (the banner Cancel flow).
-  void _routeToScanner() {
-    // setNeedsScanner triggers the existing home `_AppRouter` to
-    // rebuild and render ScannerScreen via the declarative
-    // `appShellProvider` flow. We only need to pop screens stacked
-    // on top of the AppRouter. `pushNamedAndRemoveUntil('/app', ...)`
-    // would create a SECOND AppRouter on top of the persistent home
-    // route, with its own ScannerScreen, and the two AppRouters would
-    // then diverge as the flow advances.
-    ref.read(appInitProvider.notifier).setNeedsScanner();
-    final nav = navigatorKey.currentState;
-    if (nav != null) {
-      AppLogging.connection(
-        'MESHCORE_DISCONNECT_ROUTE_POP_TO_ROOT source=shell '
-        'method=popUntil(isFirst)',
-      );
-      nav.popUntil((route) => route.isFirst);
-    } else {
-      AppLogging.connection(
-        'MESHCORE_DISCONNECT_ROUTE_POP_TO_ROOT source=shell '
-        'method=local_fallback (navigatorKey.currentState=null)',
-      );
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    }
-  }
+  void _routeToScanner() => routeMeshCoreToScanner(ref, context);
 
   void _showAddContact() {
     ref.read(meshCoreShellIndexProvider.notifier).setIndex(0);
@@ -1088,3 +1067,25 @@ class _MeshCoreSettingsCog extends StatelessWidget {
 }
 
 /// Nav bar item - matches MainShell _NavBarItem styling exactly
+
+/// Leaves the MeshCore shell for the Scanner: `setNeedsScanner` makes the
+/// home `_AppRouter` render ScannerScreen, and only the routes stacked on it
+/// are popped. `pushNamedAndRemoveUntil('/app', ...)` would put a second
+/// AppRouter, with its own Scanner, on top of the home route, and the two
+/// would diverge. Used by the shell banner, the drawer and the device sheet.
+void routeMeshCoreToScanner(WidgetRef ref, BuildContext context) {
+  ref.read(appInitProvider.notifier).setNeedsScanner();
+  final nav = navigatorKey.currentState;
+  if (nav != null) {
+    AppLogging.connection(
+      'MESHCORE_DISCONNECT_ROUTE_POP_TO_ROOT method=popUntil(isFirst)',
+    );
+    nav.popUntil((route) => route.isFirst);
+  } else if (context.mounted) {
+    AppLogging.connection(
+      'MESHCORE_DISCONNECT_ROUTE_POP_TO_ROOT '
+      'method=local_fallback (navigatorKey.currentState=null)',
+    );
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+}

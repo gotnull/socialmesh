@@ -1,12 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/core/platform/platform_capabilities.dart';
 import 'package:socialmesh/core/whats_new/whats_new_registry.dart';
+import 'package:socialmesh/l10n/app_localizations.dart';
 import 'package:socialmesh/providers/whats_new_providers.dart';
 
+PlatformCapabilities _capabilitiesFor(TargetPlatform platform) {
+  debugDefaultTargetPlatformOverride = platform;
+  try {
+    return PlatformCapabilities.detect();
+  } finally {
+    debugDefaultTargetPlatformOverride = null;
+  }
+}
+
 void main() {
+  final iphone = _capabilitiesFor(TargetPlatform.iOS);
+  final android = _capabilitiesFor(TargetPlatform.android);
+  const appleOnlyVersions = {'1.41.0', '1.45.0'};
+
   // ===========================================================================
   // WhatsNewItem
   // ===========================================================================
@@ -186,6 +202,7 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: '1.13.0',
         lastSeenVersion: null,
+        capabilities: iphone,
       );
 
       expect(payload, isNotNull);
@@ -196,6 +213,7 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: '1.13.0',
         lastSeenVersion: '1.1.0',
+        capabilities: iphone,
       );
 
       expect(payload, isNotNull);
@@ -206,6 +224,7 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: '1.13.0',
         lastSeenVersion: '1.13.0',
+        capabilities: iphone,
       );
 
       expect(payload, isNull);
@@ -215,6 +234,7 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: '1.13.0',
         lastSeenVersion: '1.14.0',
+        capabilities: iphone,
       );
 
       expect(payload, isNull);
@@ -224,6 +244,7 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: '0.8.0',
         lastSeenVersion: null,
+        capabilities: iphone,
       );
 
       // 0.8.0 < 0.9.0 (the earliest payload version), so payload should not be shown
@@ -234,6 +255,7 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: '1.13.0',
         lastSeenVersion: '1.0.0',
+        capabilities: iphone,
       );
 
       // User updated from 1.0.0 to 1.13.0, should see the 1.13.0 payload
@@ -245,6 +267,7 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: 'bad',
         lastSeenVersion: null,
+        capabilities: iphone,
       );
 
       expect(payload, isNull);
@@ -254,10 +277,74 @@ void main() {
       final payload = WhatsNewRegistry.getPendingPayload(
         currentVersion: '1.13.0+103',
         lastSeenVersion: '1.1.0+50',
+        capabilities: iphone,
       );
 
       expect(payload, isNotNull);
       expect(payload!.version, '1.13.0');
+    });
+  });
+
+  // ===========================================================================
+  // Platform availability
+  // ===========================================================================
+
+  group('WhatsNew payloads by platform', () {
+    test('Apple Watch and CarPlay payloads need an iPhone', () {
+      final flagged = WhatsNewRegistry.allPayloads
+          .where((p) => p.needsAppleWatchAndCarPlay)
+          .map((p) => p.version)
+          .toSet();
+      expect(flagged, appleOnlyVersions);
+    });
+
+    test('an iPhone fresh install is offered the newest payload', () {
+      final payload = WhatsNewRegistry.getPendingPayload(
+        currentVersion: '2.0.0',
+        lastSeenVersion: null,
+        capabilities: iphone,
+      );
+      expect(payload!.version, WhatsNewRegistry.allPayloads.last.version);
+    });
+
+    test(
+      'an Android fresh install is never offered an iPhone-only payload',
+      () {
+        final payload = WhatsNewRegistry.getPendingPayload(
+          currentVersion: '2.0.0',
+          lastSeenVersion: null,
+          capabilities: android,
+        );
+        final newestAndroid = WhatsNewRegistry.allPayloads.lastWhere(
+          (p) => !appleOnlyVersions.contains(p.version),
+        );
+        expect(payload!.version, newestAndroid.version);
+      },
+    );
+
+    test('Android has nothing pending once past the last shared payload', () {
+      final payload = WhatsNewRegistry.getPendingPayload(
+        currentVersion: '2.0.0',
+        lastSeenVersion: '1.36.0',
+        capabilities: android,
+      );
+      expect(payload, isNull);
+    });
+
+    test('the What\'s New list leaves iPhone-only pages out on Android', () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final androidVersions = WhatsNewRegistry.localizedPayloads(
+        l10n,
+        android,
+      ).map((p) => p.version).toSet();
+      final iphoneVersions = WhatsNewRegistry.localizedPayloads(
+        l10n,
+        iphone,
+      ).map((p) => p.version).toSet();
+
+      expect(androidVersions.intersection(appleOnlyVersions), isEmpty);
+      expect(iphoneVersions, containsAll(appleOnlyVersions));
+      expect(iphoneVersions.length, WhatsNewRegistry.allPayloads.length);
     });
   });
 

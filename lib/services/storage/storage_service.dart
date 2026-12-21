@@ -85,6 +85,48 @@ class SecureStorageService {
     }
   }
 
+  static String _meshCoreRoomPasswordKey(String roomPubKeyHex) =>
+      'meshcore_room_pw_$roomPubKeyHex';
+
+  /// The password remembered for a MeshCore room server, or null. An
+  /// empty string is a remembered open room.
+  Future<String?> getMeshCoreRoomPassword(String roomPubKeyHex) async {
+    try {
+      return await _storage.read(key: _meshCoreRoomPasswordKey(roomPubKeyHex));
+    } catch (e) {
+      AppLogging.storage('Error reading room password: $e');
+      return null;
+    }
+  }
+
+  /// Returns false when the keychain write failed.
+  Future<bool> storeMeshCoreRoomPassword(
+    String roomPubKeyHex,
+    String password,
+  ) async {
+    try {
+      await _storage.write(
+        key: _meshCoreRoomPasswordKey(roomPubKeyHex),
+        value: password,
+      );
+      return true;
+    } catch (e) {
+      AppLogging.storage('Error storing room password: $e');
+      return false;
+    }
+  }
+
+  /// Returns false when the keychain delete failed.
+  Future<bool> deleteMeshCoreRoomPassword(String roomPubKeyHex) async {
+    try {
+      await _storage.delete(key: _meshCoreRoomPasswordKey(roomPubKeyHex));
+      return true;
+    } catch (e) {
+      AppLogging.storage('Error deleting room password: $e');
+      return false;
+    }
+  }
+
   /// Clear all data, except the database key: the encrypted databases
   /// survive this clear and must still open on the next launch.
   Future<void> clearAll() async {

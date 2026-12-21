@@ -34,6 +34,9 @@ class MeshCoreStoredMessage {
   final int? tripTimeMs;
   final int? pathLength;
   final Uint8List pathBytes;
+
+  /// Bytes per repeater hash in [pathBytes].
+  final int pathHashSize;
   final bool isChannelMessage;
   final int? channelIndex;
 
@@ -76,6 +79,7 @@ class MeshCoreStoredMessage {
     this.tripTimeMs,
     this.pathLength,
     Uint8List? pathBytes,
+    this.pathHashSize = 1,
     this.isChannelMessage = false,
     this.channelIndex,
     this.snrQuarter,
@@ -94,6 +98,7 @@ class MeshCoreStoredMessage {
     int? tripTimeMs,
     int? pathLength,
     Uint8List? pathBytes,
+    int? pathHashSize,
     int? snrQuarter,
     String? mmf,
     String? replyToMmf,
@@ -113,6 +118,7 @@ class MeshCoreStoredMessage {
       tripTimeMs: tripTimeMs ?? this.tripTimeMs,
       pathLength: pathLength ?? this.pathLength,
       pathBytes: pathBytes ?? this.pathBytes,
+      pathHashSize: pathHashSize ?? this.pathHashSize,
       isChannelMessage: isChannelMessage,
       channelIndex: channelIndex,
       snrQuarter: snrQuarter ?? this.snrQuarter,
@@ -139,6 +145,7 @@ class MeshCoreStoredMessage {
       'tripTimeMs': tripTimeMs,
       'pathLength': pathLength,
       'pathBytes': pathBytes.isNotEmpty ? base64Encode(pathBytes) : null,
+      'pathHashSize': pathHashSize,
       'isChannelMessage': isChannelMessage,
       'channelIndex': channelIndex,
       'snrQuarter': snrQuarter,
@@ -170,6 +177,7 @@ class MeshCoreStoredMessage {
           : null,
       tripTimeMs: json['tripTimeMs'] as int?,
       pathLength: json['pathLength'] as int?,
+      pathHashSize: json['pathHashSize'] as int? ?? 1,
       pathBytes: json['pathBytes'] != null
           ? Uint8List.fromList(base64Decode(json['pathBytes'] as String))
           : null,

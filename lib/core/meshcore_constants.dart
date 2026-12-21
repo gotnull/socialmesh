@@ -542,6 +542,27 @@ class MeshCoreContactFlags {
   static const int favorite = 0x01;
 }
 
+/// Login reply fields of `PUSH_CODE_LOGIN_SUCCESS 0x85`
+/// (`examples/companion_radio/MyMesh.cpp`) and the server's ACL roles
+/// (`src/helpers/ClientACL.h`).
+class MeshCoreLoginAccess {
+  MeshCoreLoginAccess._();
+
+  /// Byte 0 of the push from a room server for a client with no
+  /// permissions, that is a guest. Repeaters send only 1 (admin) or 0.
+  static const int legacyGuestFlag = 2;
+
+  /// Offset of the ACL permissions byte in the push payload; present
+  /// from companion firmware v7.
+  static const int permissionsOffset = 11;
+
+  /// The role is the low two bits of the permissions byte.
+  static const int roleMask = 0x03;
+
+  /// The lowest role allowed to post in a room.
+  static const int roleReadWrite = 2;
+}
+
 /// MeshCore protocol timeouts.
 class MeshCoreTimeouts {
   MeshCoreTimeouts._();

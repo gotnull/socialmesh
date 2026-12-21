@@ -107,26 +107,52 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text(_l10n.meshcoreFrequencyScanNotice), findsOneWidget);
-    expect(find.byType(Checkbox), findsNWidgets(kMeshCoreRegionPresets.length));
-    // 19 presets at the default two minutes each, plus the five seconds
+    // EU/UK (Narrow) and Switzerland share one setting and one row.
+    expect(
+      find.byType(Checkbox),
+      findsNWidgets(kMeshCoreRegionPresets.length - 1),
+    );
+    // 18 settings at the default two minutes each, plus the five seconds
     // the radio is given to resume receiving after each retune.
     expect(
-      find.text(_l10n.meshcoreFrequencyScanEstimatedTotal(40)),
+      find.text(_l10n.meshcoreFrequencyScanEstimatedTotal(38)),
       findsOneWidget,
     );
 
     await tester.tap(find.text(_preset('cz').label));
     await tester.pump();
     expect(
-      find.text(_l10n.meshcoreFrequencyScanEstimatedTotal(38)),
+      find.text(_l10n.meshcoreFrequencyScanEstimatedTotal(36)),
       findsOneWidget,
     );
 
     await tester.tap(find.text(_l10n.meshcoreRadioStatsDurationSeconds(30)));
     await tester.pump();
     expect(
-      find.text(_l10n.meshcoreFrequencyScanEstimatedTotal(11)),
+      find.text(_l10n.meshcoreFrequencyScanEstimatedTotal(10)),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('presets that share a setting are one row, selected together', (
+    tester,
+  ) async {
+    final scan = await pumpScreen(tester);
+    final shared = '${_preset('eu_uk_narrow').label}, ${_preset('ch').label}';
+
+    expect(find.text(shared), findsOneWidget);
+    expect(find.text(_preset('ch').label), findsNothing);
+
+    await tester.tap(find.text(shared));
+    await tester.pump();
+    await tester.tap(find.text(_l10n.meshcoreFrequencyScanStart));
+    await tester.pump();
+
+    expect(
+      scan.startedPresets!.map((p) => p.id),
+      kMeshCoreRegionPresets
+          .map((p) => p.id)
+          .where((id) => id != 'eu_uk_narrow' && id != 'ch'),
     );
   });
 
@@ -151,8 +177,9 @@ void main() {
   testWidgets('start is off with no preset selected', (tester) async {
     await pumpScreen(tester);
 
-    for (final preset in kMeshCoreRegionPresets) {
-      await tester.tap(find.text(preset.label));
+    final boxes = find.byType(Checkbox);
+    for (var i = 0; i < boxes.evaluate().length; i++) {
+      await tester.tap(boxes.at(i));
     }
     await tester.pump();
 
@@ -171,16 +198,16 @@ void main() {
     final scan = await pumpScreen(tester);
     scan.show(MeshCoreScanPhase.scanning, [
       MeshCoreScanStep(
-        preset: _preset('cz'),
+        presets: [_preset('cz')],
         status: MeshCoreScanStepStatus.done,
         packets: 4,
       ),
       MeshCoreScanStep(
-        preset: _preset('ch'),
+        presets: [_preset('eu_uk_narrow'), _preset('ch')],
         status: MeshCoreScanStepStatus.listening,
         packets: 1,
       ),
-      MeshCoreScanStep(preset: _preset('vn')),
+      MeshCoreScanStep(presets: [_preset('vn')]),
     ]);
     await tester.pump();
 
@@ -192,6 +219,10 @@ void main() {
     expect(find.text(_l10n.meshcoreFrequencyScanPackets(4)), findsOneWidget);
     expect(find.text(_l10n.meshcoreFrequencyScanPackets(1)), findsOneWidget);
     expect(find.text(_preset('vn').label), findsOneWidget);
+    expect(
+      find.text('${_preset('eu_uk_narrow').label}, ${_preset('ch').label}'),
+      findsOneWidget,
+    );
     // Only the preset being listened to carries the progress bar.
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
@@ -205,15 +236,15 @@ void main() {
     final scan = await pumpScreen(tester);
     scan.show(MeshCoreScanPhase.stopped, [
       MeshCoreScanStep(
-        preset: _preset('cz'),
+        presets: [_preset('cz')],
         status: MeshCoreScanStepStatus.done,
       ),
       MeshCoreScanStep(
-        preset: _preset('ch'),
+        presets: [_preset('ch')],
         status: MeshCoreScanStepStatus.done,
         packets: 7,
       ),
-      MeshCoreScanStep(preset: _preset('vn')),
+      MeshCoreScanStep(presets: [_preset('vn')]),
     ]);
     await tester.pump();
 
@@ -243,7 +274,7 @@ void main() {
     final scan = await pumpScreen(tester);
     scan.show(MeshCoreScanPhase.completed, [
       MeshCoreScanStep(
-        preset: _preset('cz'),
+        presets: [_preset('cz')],
         status: MeshCoreScanStepStatus.done,
         packets: 3,
       ),

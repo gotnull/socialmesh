@@ -22,6 +22,7 @@ import '../../services/haptic_service.dart';
 import '../help/help_content.dart';
 import '../l10n/l10n_extension.dart';
 import '../navigation.dart';
+import '../platform/platform_capabilities_provider.dart';
 import '../theme.dart';
 import '../widgets/animations.dart';
 import '../widgets/app_bottom_sheet.dart';
@@ -175,8 +176,10 @@ class _WhatsNewCarouselState extends ConsumerState<_WhatsNewCarousel> {
     if (!_initialized) {
       _initialized = true;
       // All payloads in reverse chronological order (newest first)
-      _payloads = WhatsNewRegistry.localizedPayloads(context.l10n).reversed
-          .toList();
+      _payloads = WhatsNewRegistry.localizedPayloads(
+        context.l10n,
+        ref.read(platformCapabilitiesProvider),
+      ).reversed.toList();
     }
   }
 
