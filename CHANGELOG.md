@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Handshake request that is waiting for airtime reads as waiting for a reply once the radio sends it, and an accepted request stays in Requests as Connecting until the conversation opens. Clearing people nearby says so when it could not run.
 - Handshake games: a refused answer to an offer is retried with Accept or Decline, a refused resignation asks again before it is retried, and a retry is withdrawn once the game moves on. The X on a finished game asks before deleting it from this phone. Show game opens the game you picked and outlines it, and each Connect Four column takes a tap across its full width.
 - Primary buttons, red confirm buttons and your Handshake message bubbles use shades of the accent and red that keep white text at 4.5:1 or more, and Cancel and links in messages use readable colours. Links in Handshake messages and the sketch size meter work with screen readers.
+- The moving mesh behind the Handshake introduction keeps moving smoothly for as long as it is on screen, without starting over every 14 seconds.
+- A notification about a Handshake user nearby appears only after you have seen the Handshake introduction, with notifications on, and not while a Handshake screen is open in front of you.
 
 ## [2.0.0] - 2026-12-16
 

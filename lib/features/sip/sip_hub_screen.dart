@@ -101,9 +101,16 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
   /// while anything covers it.
   bool _showing = true;
 
+  /// Counts this screen as an open Handshake screen, so a newly found
+  /// person is not also announced by notification.
+  late final HandshakeScreensOpen _screensOpen;
+
   @override
   void initState() {
     super.initState();
+    // Provider state cannot change while the tree builds or tears down.
+    _screensOpen = ref.read(handshakeScreensOpenProvider.notifier);
+    Future.microtask(_screensOpen.opened);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -144,6 +151,7 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
   void dispose() {
     _autoScanTimer?.cancel();
     _scanTimeoutTimer?.cancel();
+    Future.microtask(_screensOpen.closed);
     super.dispose();
   }
 

@@ -121,15 +121,23 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
   static const Duration _jumpDuration = Duration(milliseconds: 350);
   static const Duration _highlightDuration = Duration(milliseconds: 1800);
 
+  /// Counts this screen as an open Handshake screen, so a newly found
+  /// person is not also announced by notification.
+  late final HandshakeScreensOpen _screensOpen;
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     _inputFocusNode.addListener(_onInputFocusChanged);
+    // Provider state cannot change while the tree builds or tears down.
+    _screensOpen = ref.read(handshakeScreensOpenProvider.notifier);
+    Future.microtask(_screensOpen.opened);
   }
 
   @override
   void dispose() {
+    Future.microtask(_screensOpen.closed);
     _scrollController.removeListener(_onScroll);
     _inputFocusNode.removeListener(_onInputFocusChanged);
     _messageController.dispose();

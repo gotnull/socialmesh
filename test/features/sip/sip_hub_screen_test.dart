@@ -263,6 +263,22 @@ void main() {
     expect(find.text('People nearby'.toUpperCase()), findsNothing);
   });
 
+  testWidgets('counts as an open Handshake screen while it is there', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SipHubScreen)),
+    );
+    expect(container.read(handshakeScreensOpenProvider), 1);
+    Navigator.of(tester.element(find.byType(SipHubScreen))).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const SizedBox.expand()),
+    );
+    await _frames(tester);
+    expect(find.byType(SipHubScreen), findsNothing);
+    expect(container.read(handshakeScreensOpenProvider), 0);
+  });
+
   group('while the hub is covered', () {
     Future<void> cover(WidgetTester tester) async {
       Navigator.of(

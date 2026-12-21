@@ -41,6 +41,41 @@ import '../services/audio/sip_play_sound_service.dart';
 ///
 /// Override this in tests or from the protocol service's feature flag.
 /// Default: false.
+/// Whether a newly found Handshake peer may be announced with a
+/// notification. Not before the user has seen the Handshake introduction
+/// (they have not taken Handshake up yet), not with notifications off, and
+/// not while a Handshake screen is in front of them: the list and the
+/// unseen-people badge already show the person there.
+bool shouldNotifyHandshakePeerFound({
+  required bool onboardingSeen,
+  required bool notificationsEnabled,
+  required bool appForeground,
+  required bool handshakeOnScreen,
+}) =>
+    onboardingSeen &&
+    notificationsEnabled &&
+    !(appForeground && handshakeOnScreen);
+
+/// Number of Handshake screens open (the hub and conversations). The
+/// introduction and profile sheets only ever open above one of them.
+class HandshakeScreensOpen extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  // Screens report from a microtask, which can run after the whole
+  // container was torn down.
+  void opened() {
+    if (ref.mounted) state = state + 1;
+  }
+
+  void closed() {
+    if (ref.mounted && state > 0) state = state - 1;
+  }
+}
+
+final handshakeScreensOpenProvider =
+    NotifierProvider<HandshakeScreensOpen, int>(HandshakeScreensOpen.new);
+
 final sipEnabledProvider = NotifierProvider<SipEnabledNotifier, bool>(
   SipEnabledNotifier.new,
 );
@@ -175,7 +210,18 @@ final sipDiscoveryProvider = Provider<SipDiscovery?>((ref) {
     Future.microtask(() {
       sipBridgeMarkCapableFromRef(ref, nodeId);
       ref.read(newMeshPeerCountProvider.notifier).bump();
-      NotificationService().showSipPeerFoundNotification(peerNodeId: nodeId);
+      final settings = ref.read(settingsServiceProvider).value;
+      final notify = shouldNotifyHandshakePeerFound(
+        onboardingSeen: settings?.handshakeOnboardingSeen ?? false,
+        notificationsEnabled: settings?.notificationsEnabled ?? true,
+        appForeground: ref.read(appLifecycleProvider),
+        handshakeOnScreen: ref.read(handshakeScreensOpenProvider) > 0,
+      );
+      if (notify) {
+        NotificationService().showSipPeerFoundNotification(peerNodeId: nodeId);
+      } else {
+        AppLogging.notifications('sip_peer_found_notif_suppressed');
+      }
       _drainPendingAutoOpens(ref, discovery, pendingAutoOpens);
     });
   };
