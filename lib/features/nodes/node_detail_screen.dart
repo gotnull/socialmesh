@@ -40,6 +40,7 @@ import '../../utils/version_compare.dart';
 import '../device/device_config_screen.dart';
 import '../map/map_screen.dart';
 import '../messaging/messaging_screen.dart';
+import '../settings/remote_admin_settings_screen.dart';
 import '../nodedex/models/nodedex_entry.dart';
 import '../nodedex/providers/nodedex_providers.dart';
 import '../nodedex/screens/nodedex_detail_screen.dart';
@@ -585,7 +586,9 @@ class _NodeDetailScreenState extends ConsumerState<NodeDetailScreen>
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const DeviceConfigScreen()),
+      MaterialPageRoute(
+        builder: (_) => RemoteAdminSettingsScreen(nodeNum: node.nodeNum),
+      ),
     );
   }
 

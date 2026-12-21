@@ -19,7 +19,6 @@ import '../../core/transport.dart' show DeviceConnectionState;
 import '../../models/user_profile.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/cloud_settings_restore_provider.dart';
-import '../../utils/version_compare.dart';
 import '../../providers/age_eligibility_provider.dart';
 import '../../core/legal/age_group.dart';
 import '../../providers/auth_providers.dart';
@@ -34,7 +33,6 @@ import '../../services/sync/nodedex_cloud_data_service.dart';
 import '../../services/location/location_service.dart';
 import 'background_connection_screen.dart';
 import '../../core/theme.dart';
-import '../../core/units/byte_format.dart';
 import '../../core/widgets/glass_scaffold.dart';
 import '../../core/widgets/settings_primitives.dart';
 import '../../core/widgets/info_table.dart';
@@ -51,8 +49,6 @@ import '../../providers/help_providers.dart';
 import '../../providers/nodedex_data_providers.dart';
 import '../../services/telemetry/telemetry_export_service.dart';
 import '../../utils/snackbar.dart';
-import '../../generated/meshtastic/config.pbenum.dart' as config_pbenum;
-import '../device/region_selection_screen.dart';
 import 'device_management_screen.dart';
 import '../device/device_config_screen.dart';
 import 'radio_config_screen.dart';
@@ -81,6 +77,7 @@ import 'account_subscriptions_screen.dart';
 import 'linked_devices_screen.dart';
 import 'data_export_screen.dart';
 import 'widgets/phone_location_interval.dart';
+import 'widgets/radio_config_sections.dart';
 import 'widgets/stale_node_days_slider.dart';
 import '../device/serial_config_screen.dart';
 import 'traffic_management_config_screen.dart';
@@ -252,42 +249,6 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
           ),
         ),
     ];
-  }
-
-  /// Firmware from which the Range Test module no longer exists. Offering
-  /// its settings to a radio that cannot run it produces a screen whose
-  /// every write is silently dropped, so the entry is hidden instead.
-  static final SemanticVersion _rangeTestRemovedFrom = SemanticVersion(2, 8, 0);
-
-  /// Firmware that introduced the Mesh Beacon module.
-  static final SemanticVersion _meshBeaconAddedIn = SemanticVersion(2, 8, 0);
-
-  /// Firmware version of the connected radio, or null when unknown or
-  /// unparseable. Firmware reports `major.minor.patch.<hash>`; the parser
-  /// wants at most three numeric components.
-  SemanticVersion? _connectedFirmwareVersion(WidgetRef ref) {
-    final myNodeNum = ref.watch(myNodeNumProvider);
-    if (myNodeNum == null) return null;
-    return firmwareSemanticVersion(
-      ref.watch(nodesProvider)[myNodeNum]?.firmwareVersion,
-    );
-  }
-
-  /// Whether the connected radio still ships the Range Test module.
-  /// Unknown or unparseable firmware keeps the entry visible: hiding a
-  /// module on a guess is worse than showing it to a radio that lacks it.
-  bool _rangeTestAvailable(WidgetRef ref) {
-    final version = _connectedFirmwareVersion(ref);
-    if (version == null) return true;
-    return !version.isAtLeast(_rangeTestRemovedFrom);
-  }
-
-  /// Whether the connected radio ships the Mesh Beacon module. Unknown
-  /// firmware keeps the entry visible for the same reason as above.
-  bool _meshBeaconAvailable(WidgetRef ref) {
-    final version = _connectedFirmwareVersion(ref);
-    if (version == null) return true;
-    return version.isAtLeast(_meshBeaconAddedIn);
   }
 
   List<_SearchableSettingItem> _getSearchableSettings(
@@ -1405,7 +1366,7 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
           subtitle: context.l10n.settingsSearchRegionSubtitle,
           keywords: ['region', 'frequency', 'country', 'radio'],
           section: context.l10n.settingsSectionDevice,
-          onTap: () => _openRegionSettings(context, ref),
+          onTap: () => openRegionSettings(context, ref),
         ),
         _SearchableSettingItem(
           icon: Icons.settings,
@@ -1535,7 +1496,7 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
             MaterialPageRoute(builder: (_) => const MqttConfigScreen()),
           ),
         ),
-        if (_rangeTestAvailable(ref))
+        if (rangeTestModuleAvailable(ref))
           _SearchableSettingItem(
             icon: Icons.radar,
             title: context.l10n.settingsTileRangeTestTitle,
@@ -1643,7 +1604,7 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
             ),
           ),
         ),
-        if (_meshBeaconAvailable(ref))
+        if (meshBeaconModuleAvailable(ref))
           _SearchableSettingItem(
             icon: Icons.cell_tower,
             title: context.l10n.settingsTileMeshBeaconTitle,
@@ -2663,50 +2624,6 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
                   final _ =
                       accentColorAsync.asData?.value; // Just to trigger rebuild
 
-                  // Get current region for display
-                  final regionAsync = ref.watch(deviceRegionProvider);
-                  // While remote admin is active the Region tile edits the
-                  // remote node, so the local radio's region and its unset
-                  // warning do not apply to it.
-                  final remoteAdmin = ref.watch(remoteAdminProvider);
-                  final remoteAdminNode = remoteAdmin.targetNodeNum;
-                  final localRegionUnset =
-                      remoteAdminNode == null &&
-                      regionAsync.whenOrNull(
-                            data: (r) =>
-                                r ==
-                                config_pbenum
-                                    .Config_LoRaConfig_RegionCode
-                                    .UNSET,
-                          ) ==
-                          true;
-                  final regionSubtitle = remoteAdminNode != null
-                      ? context.l10n.settingsTileRegionRemoteSubtitle(
-                          remoteAdmin.targetNodeName ??
-                              formatNodeId(remoteAdminNode),
-                        )
-                      : regionAsync.when(
-                          data: (region) {
-                            if (region ==
-                                config_pbenum
-                                    .Config_LoRaConfig_RegionCode
-                                    .UNSET) {
-                              return context.l10n.settingsNotConfigured;
-                            }
-                            // Find the region info for display
-                            final regionInfo = getAvailableRegions(context)
-                                .where((r) => r.code == region)
-                                .firstOrNull;
-                            if (regionInfo != null) {
-                              return '${regionInfo.name} (${regionInfo.frequency})';
-                            }
-                            return region.name;
-                          },
-                          loading: () => context.l10n.settingsLoadingStatus,
-                          error: (e, _) =>
-                              context.l10n.settingsRegionConfigureSubtitle,
-                        );
-
                   return [
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -3481,314 +3398,34 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
                           // Remote Admin Selector
                           _buildRemoteAdminSelector(context, ref),
 
-                          // Device Section
-                          SettingsListSectionHeader(
-                            title: context.l10n.settingsSectionDevice,
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.sync,
-                            title: context.l10n.settingsTileForceSyncTitle,
-                            subtitle:
-                                context.l10n.settingsTileForceSyncSubtitle,
-                            onTap: () => _forceSync(context, ref),
-                          ),
-                          SettingsNavTile(
-                            icon: localRegionUnset
-                                ? Icons.warning_amber_rounded
-                                : Icons.language,
-                            iconColor: localRegionUnset
-                                ? AccentColors.orange
-                                : null,
-                            title: context.l10n.settingsTileRegionTitle,
-                            subtitle: regionSubtitle,
-                            subtitleColor: localRegionUnset
-                                ? AccentColors.orange
-                                : null,
-                            onTap: () => _openRegionSettings(context, ref),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.settings,
-                            title: context.l10n.settingsTileDeviceRoleTitle,
-                            subtitle:
-                                context.l10n.settingsTileDeviceRoleSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const DeviceConfigScreen(),
+                          RadioConfigSections(
+                            deviceLeading: [
+                              SettingsNavTile(
+                                icon: Icons.sync,
+                                title: context.l10n.settingsTileForceSyncTitle,
+                                subtitle:
+                                    context.l10n.settingsTileForceSyncSubtitle,
+                                onTap: () => _forceSync(context, ref),
                               ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.radio,
-                            title: context.l10n.settingsTileRadioConfigTitle,
-                            subtitle:
-                                context.l10n.settingsTileRadioConfigSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const RadioConfigScreen(),
+                            ],
+                            deviceTrailing: [
+                              SettingsNavTile(
+                                icon: Icons.info_outline,
+                                title: context.l10n.settingsTileDeviceInfoTitle,
+                                subtitle:
+                                    context.l10n.settingsTileDeviceInfoSubtitle,
+                                onTap: () => _showDeviceInfo(context, ref),
                               ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.gps_fixed,
-                            title: context.l10n.settingsTilePositionTitle,
-                            subtitle: context.l10n.settingsTilePositionSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const PositionConfigScreen(),
+                              SettingsNavTile(
+                                icon: Icons.qr_code_scanner,
+                                title: context.l10n.settingsTileScanQrCodeTitle,
+                                subtitle:
+                                    context.l10n.settingsTileScanQrCodeSubtitle,
+                                onTap: () =>
+                                    Navigator.pushNamed(context, '/qr-scanner'),
                               ),
-                            ),
+                            ],
                           ),
-                          SettingsNavTile(
-                            icon: Icons.display_settings,
-                            title:
-                                context.l10n.settingsTileDisplaySettingsTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTileDisplaySettingsSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const DisplayConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.bluetooth,
-                            title: context.l10n.settingsTileBluetoothTitle,
-                            subtitle:
-                                context.l10n.settingsTileBluetoothSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const BluetoothConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.wifi,
-                            title: context.l10n.settingsTileNetworkTitle,
-                            subtitle: context.l10n.settingsTileNetworkSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const NetworkConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.battery_full,
-                            title:
-                                context.l10n.settingsTilePowerManagementTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTilePowerManagementSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const PowerConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.security,
-                            title: context.l10n.settingsTileSecurityTitle,
-                            subtitle: context.l10n.settingsTileSecuritySubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const SecurityConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.power_settings_new,
-                            title:
-                                context.l10n.settingsTileDeviceManagementTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTileDeviceManagementSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const DeviceManagementScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.info_outline,
-                            title: context.l10n.settingsTileDeviceInfoTitle,
-                            subtitle:
-                                context.l10n.settingsTileDeviceInfoSubtitle,
-                            onTap: () => _showDeviceInfo(context, ref),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.qr_code_scanner,
-                            title: context.l10n.settingsTileScanQrCodeTitle,
-                            subtitle:
-                                context.l10n.settingsTileScanQrCodeSubtitle,
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/qr-scanner'),
-                          ),
-
-                          const SizedBox(height: AppTheme.spacing16),
-
-                          // Modules Section
-                          SettingsListSectionHeader(
-                            title: context.l10n.settingsSectionModules,
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.cloud,
-                            title: context.l10n.settingsTileMqttTitle,
-                            subtitle: context.l10n.settingsTileMqttSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const MqttConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          if (_rangeTestAvailable(ref))
-                            SettingsNavTile(
-                              icon: Icons.radar,
-                              title: context.l10n.settingsTileRangeTestTitle,
-                              subtitle:
-                                  context.l10n.settingsTileRangeTestSubtitle,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const RangeTestScreen(),
-                                ),
-                              ),
-                            ),
-                          SettingsNavTile(
-                            icon: Icons.storage,
-                            title: context.l10n.settingsTileStoreForwardTitle,
-                            subtitle:
-                                context.l10n.settingsTileStoreForwardSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    const StoreForwardConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.sensors,
-                            title:
-                                context.l10n.settingsTileDetectionSensorTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTileDetectionSensorSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    const DetectionSensorConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.notifications_active,
-                            title: context
-                                .l10n
-                                .settingsTileExternalNotificationTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTileExternalNotificationSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    const ExternalNotificationConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.lightbulb_outline,
-                            title:
-                                context.l10n.settingsTileAmbientLightingTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTileAmbientLightingSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    const AmbientLightingConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.people_outline,
-                            title: context.l10n.settingsTilePaxCounterTitle,
-                            subtitle:
-                                context.l10n.settingsTilePaxCounterSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const PaxCounterConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.analytics_outlined,
-                            title: context
-                                .l10n
-                                .settingsTileTelemetryIntervalsTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTileTelemetryIntervalsSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const TelemetryConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.usb_rounded,
-                            title: context.l10n.settingsTileSerialTitle,
-                            subtitle: context.l10n.settingsTileSerialSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const SerialConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          SettingsNavTile(
-                            icon: Icons.traffic,
-                            title:
-                                context.l10n.settingsTileTrafficManagementTitle,
-                            subtitle: context
-                                .l10n
-                                .settingsTileTrafficManagementSubtitle,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    const TrafficManagementConfigScreen(),
-                              ),
-                            ),
-                          ),
-                          if (_meshBeaconAvailable(ref))
-                            SettingsNavTile(
-                              icon: Icons.cell_tower,
-                              title: context.l10n.settingsTileMeshBeaconTitle,
-                              subtitle:
-                                  context.l10n.settingsTileMeshBeaconSubtitle,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      const MeshBeaconConfigScreen(),
-                                ),
-                              ),
-                            ),
 
                           const SizedBox(height: AppTheme.spacing16),
 
@@ -4304,21 +3941,6 @@ class _SettingsMenuState extends ConsumerState<_SettingsMenu>
         showErrorSnackBar(context, l10n.settingsResetLocalDataFailed);
       }
     }
-  }
-
-  // RegionSelectionScreen always writes to the connected radio and runs its
-  // reboot and reconnect cycle, so while remote admin targets another node
-  // the region is edited in Radio Configuration, which writes to that node.
-  void _openRegionSettings(BuildContext context, WidgetRef ref) {
-    final isRemote = ref.read(remoteAdminProvider).targetNodeNum != null;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => isRemote
-            ? const RadioConfigScreen()
-            : const RegionSelectionScreen(isInitialSetup: false),
-      ),
-    );
   }
 
   Future<void> _forceSync(BuildContext context, WidgetRef ref) async {
