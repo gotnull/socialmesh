@@ -71,7 +71,8 @@ class HandshakeIncomingRequestRow extends ConsumerWidget {
 }
 
 /// The user's request, waiting for the other person's answer, with
-/// Withdraw and what withdrawing does.
+/// Withdraw and what withdrawing does. Also the row of a request either
+/// side accepted, reading "Connecting" until the conversation exists.
 class HandshakeOutgoingRequestRow extends ConsumerWidget {
   const HandshakeOutgoingRequestRow({super.key, required this.peerNodeId});
 

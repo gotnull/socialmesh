@@ -42403,9 +42403,9 @@
   "@sipSignalMorseTapSpace": {
     "description": "Label for the tap-Morse key that finalises the current letter and adds a word gap."
   },
-  "sipSignalMorseTapInvalidNote": "Unknown sequences are shown as ? - they're skipped on send.",
+  "sipSignalMorseTapInvalidNote": "Unrecognised sequences appear as '?'. Delete them to send.",
   "@sipSignalMorseTapInvalidNote": {
-    "description": "Inline notice when the tap-Morse input contains tokens not in the international Morse table."
+    "description": "Inline notice when the tap-Morse input contains tokens not in the international Morse table. Send stays disabled until they are deleted."
   },
   "sipSignalToneExampleCloseEncounters": "Close Encounters",
   "@sipSignalToneExampleCloseEncounters": {
@@ -53082,9 +53082,9 @@
   "@handshakeMorseTypeHint": {
     "description": "Hint under the Handshake typed Morse field."
   },
-  "handshakeMorseUnsupportedNote": "Some characters are not sent. Use letters, digits, spaces and basic punctuation.",
+  "handshakeMorseUnsupportedNote": "Remove unsupported characters to send.",
   "@handshakeMorseUnsupportedNote": {
-    "description": "Warning when the typed Handshake Morse text has characters Morse cannot carry."
+    "description": "Warning when the typed Handshake Morse text has characters Morse cannot carry. Send stays disabled until they are removed."
   },
   "handshakeMorseTypePlaceholder": "Type a message",
   "@handshakeMorseTypePlaceholder": {
@@ -53400,9 +53400,49 @@
       }
     }
   },
-  "handshakeGameDismiss": "Dismiss",
-  "@handshakeGameDismiss": {
-    "description": "Removes a finished or declined game from this conversation on this phone."
+  "handshakeGameDelete": "Delete game",
+  "@handshakeGameDelete": {
+    "description": "Tooltip and screen-reader label of the X button on a finished or declined game card. It asks first, then deletes the game from this phone only."
+  },
+  "handshakeDeleteGameTitle": "Delete this game for you?",
+  "@handshakeDeleteGameTitle": {
+    "description": "Title of the confirmation before a finished game is deleted from this phone. The body says the other person keeps their copy."
+  },
+  "handshakeGameShowNamed": "Show game: {game}",
+  "@handshakeGameShowNamed": {
+    "description": "Screen-reader label of the Show game button beside a game in progress, so two such buttons are told apart. The visible label stays Show game.",
+    "placeholders": {
+      "game": {
+        "type": "String",
+        "example": "Connect Four"
+      }
+    }
+  },
+  "handshakeIdleTitlePrefix": "Find ",
+  "@handshakeIdleTitlePrefix": {
+    "description": "Start of the title of the empty Handshake screen when no scan is running. Joined with sipHubScanningTitleKeyword (highlighted) and handshakeIdleTitleSuffix: 'Find people nearby'. Leave empty if the sentence starts with the keyword."
+  },
+  "handshakeIdleTitleSuffix": "nearby",
+  "@handshakeIdleTitleSuffix": {
+    "description": "End of the title of the empty Handshake screen when no scan is running, after the highlighted keyword: 'Find people nearby'."
+  },
+  "handshakeSettingsClearFailed": "Unable to clear people nearby",
+  "@handshakeSettingsClearFailed": {
+    "description": "Error message in Handshake settings when Clear people nearby could not run because discovery is unavailable."
+  },
+  "handshakeMessageActionOpenLink": "Open {link}",
+  "@handshakeMessageActionOpenLink": {
+    "description": "Screen-reader action on a message, one per web link or map coordinate in it. Opens the link confirmation or the location actions.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "handshakeFillDetailsHide": "Hide exact size",
+  "@handshakeFillDetailsHide": {
+    "description": "Screen-reader hint on the sketch size meter while the exact size is shown; activating it hides the size. Counterpart of handshakeFillDetailsShow."
   },
   "handshakeGameYourMoveSending": "Your move: sending",
   "@handshakeGameYourMoveSending": {

@@ -48,6 +48,8 @@ Future<ProviderContainer> _pump(
       meshPrivacyDiscoverableProvider.overrideWith(_DiscoverableStub.new),
       meshPrivacyProfileSharingProvider.overrideWith(_ProfileSharingStub.new),
       meshPrivacyDmAvailableProvider.overrideWith(_RequestsStub.new),
+      // Discovery is off, as with Handshake turned off.
+      sipDiscoveryProvider.overrideWith((_) => null),
     ],
   );
   addTearDown(container.dispose);
@@ -96,6 +98,23 @@ void main() {
       ),
     );
     handle.dispose();
+  });
+
+  testWidgets('Clear people nearby reports a failure, not success, when '
+      'there is nothing it could clear', (tester) async {
+    await _pump(tester, width: 375);
+    await tester.scrollUntilVisible(
+      find.text('Clear people nearby'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Clear people nearby'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Unable to clear people nearby'), findsOneWidget);
+    expect(find.text('People nearby cleared'), findsNothing);
   });
 
   testWidgets('lays out at the largest text size on a 375pt phone', (

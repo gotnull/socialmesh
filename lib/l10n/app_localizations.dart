@@ -55116,10 +55116,10 @@ abstract class AppLocalizations {
   /// **'Space'**
   String get sipSignalMorseTapSpace;
 
-  /// Inline notice when the tap-Morse input contains tokens not in the international Morse table.
+  /// Inline notice when the tap-Morse input contains tokens not in the international Morse table. Send stays disabled until they are deleted.
   ///
   /// In en, this message translates to:
-  /// **'Unknown sequences are shown as ? - they\'re skipped on send.'**
+  /// **'Unrecognised sequences appear as \'?\'. Delete them to send.'**
   String get sipSignalMorseTapInvalidNote;
 
   /// Label for the example button that loads the iconic 5-note 'Close Encounters of the Third Kind' motif into the Tone phrase composer.
@@ -69120,10 +69120,10 @@ abstract class AppLocalizations {
   /// **'Up to 40 characters: letters, digits, spaces and basic punctuation.'**
   String get handshakeMorseTypeHint;
 
-  /// Warning when the typed Handshake Morse text has characters Morse cannot carry.
+  /// Warning when the typed Handshake Morse text has characters Morse cannot carry. Send stays disabled until they are removed.
   ///
   /// In en, this message translates to:
-  /// **'Some characters are not sent. Use letters, digits, spaces and basic punctuation.'**
+  /// **'Remove unsupported characters to send.'**
   String get handshakeMorseUnsupportedNote;
 
   /// Placeholder of the Handshake typed Morse field.
@@ -69432,11 +69432,53 @@ abstract class AppLocalizations {
   /// **'{name} wants to play {game}'**
   String handshakeGameIncomingTitle(String name, String game);
 
-  /// Removes a finished or declined game from this conversation on this phone.
+  /// Tooltip and screen-reader label of the X button on a finished or declined game card. It asks first, then deletes the game from this phone only.
   ///
   /// In en, this message translates to:
-  /// **'Dismiss'**
-  String get handshakeGameDismiss;
+  /// **'Delete game'**
+  String get handshakeGameDelete;
+
+  /// Title of the confirmation before a finished game is deleted from this phone. The body says the other person keeps their copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this game for you?'**
+  String get handshakeDeleteGameTitle;
+
+  /// Screen-reader label of the Show game button beside a game in progress, so two such buttons are told apart. The visible label stays Show game.
+  ///
+  /// In en, this message translates to:
+  /// **'Show game: {game}'**
+  String handshakeGameShowNamed(String game);
+
+  /// Start of the title of the empty Handshake screen when no scan is running. Joined with sipHubScanningTitleKeyword (highlighted) and handshakeIdleTitleSuffix: 'Find people nearby'. Leave empty if the sentence starts with the keyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Find '**
+  String get handshakeIdleTitlePrefix;
+
+  /// End of the title of the empty Handshake screen when no scan is running, after the highlighted keyword: 'Find people nearby'.
+  ///
+  /// In en, this message translates to:
+  /// **'nearby'**
+  String get handshakeIdleTitleSuffix;
+
+  /// Error message in Handshake settings when Clear people nearby could not run because discovery is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to clear people nearby'**
+  String get handshakeSettingsClearFailed;
+
+  /// Screen-reader action on a message, one per web link or map coordinate in it. Opens the link confirmation or the location actions.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {link}'**
+  String handshakeMessageActionOpenLink(String link);
+
+  /// Screen-reader hint on the sketch size meter while the exact size is shown; activating it hides the size. Counterpart of handshakeFillDetailsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide exact size'**
+  String get handshakeFillDetailsHide;
 
   /// Turn caption while the user's move is being handed to the radio.
   ///

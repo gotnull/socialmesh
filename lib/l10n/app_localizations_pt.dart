@@ -32439,7 +32439,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sipSignalMorseTapInvalidNote =>
-      'Sequências desconhecidas aparecem como ? - são ignoradas no envio.';
+      'Sequências não reconhecidas aparecem como \'?\'. Apague-as para enviar.';
 
   @override
   String get sipSignalToneExampleCloseEncounters => 'Contatos imediatos';
@@ -41088,7 +41088,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get handshakeMorseUnsupportedNote =>
-      'Alguns caracteres não são enviados. Use letras, dígitos, espaços e pontuação básica.';
+      'Remova os caracteres não suportados para enviar.';
 
   @override
   String get handshakeMorseTypePlaceholder => 'Digite uma mensagem';
@@ -41300,7 +41300,33 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get handshakeGameDismiss => 'Dispensar';
+  String get handshakeGameDelete => 'Apagar jogo';
+
+  @override
+  String get handshakeDeleteGameTitle => 'Apagar este jogo para você?';
+
+  @override
+  String handshakeGameShowNamed(String game) {
+    return 'Mostrar jogo: $game';
+  }
+
+  @override
+  String get handshakeIdleTitlePrefix => 'Encontrar ';
+
+  @override
+  String get handshakeIdleTitleSuffix => 'por perto';
+
+  @override
+  String get handshakeSettingsClearFailed =>
+      'Não foi possível limpar as pessoas por perto';
+
+  @override
+  String handshakeMessageActionOpenLink(String link) {
+    return 'Abrir $link';
+  }
+
+  @override
+  String get handshakeFillDetailsHide => 'Ocultar tamanho exato';
 
   @override
   String get handshakeGameYourMoveSending => 'Sua jogada: enviando';

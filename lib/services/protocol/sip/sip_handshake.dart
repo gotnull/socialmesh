@@ -97,6 +97,11 @@ class _HandshakeSession {
   /// the session leaves [SipHandshakeState.helloSent].
   final List<Timer> retransmitTimers = [];
 
+  /// A retransmit of [helloFrame] went out on the radio. The first
+  /// transmission may have been held by the airtime budget; this records
+  /// that the request has since left the phone.
+  bool helloRetransmitted = false;
+
   /// One-shot timer that fails the session at [SipConstants.handshakeTimeout]
   /// if no terminal state has been reached. Without it, a session that
   /// stalls in `helloSent` (peer never responds) lingers forever because
@@ -1164,6 +1169,24 @@ class SipHandshakeManager {
   // ---------------------------------------------------------------------------
   // Query
   // ---------------------------------------------------------------------------
+
+  /// Records that a retransmit of the HS_HELLO to [peerNodeId] went out on
+  /// the radio, and notifies [onStateChanged] the first time. Called by
+  /// the transport after the gated send succeeded.
+  void recordHelloRetransmitted(int peerNodeId) {
+    final session = _sessions[peerNodeId];
+    if (session == null || session.state != SipHandshakeState.helloSent) {
+      return;
+    }
+    if (session.helloRetransmitted) return;
+    session.helloRetransmitted = true;
+    onStateChanged?.call();
+  }
+
+  /// Whether a retransmit of the HS_HELLO to [peerNodeId] has gone out on
+  /// the radio while the request waits for an answer.
+  bool helloRetransmitted(int peerNodeId) =>
+      _sessions[peerNodeId]?.helloRetransmitted ?? false;
 
   /// Get the current handshake state for a peer.
   ///

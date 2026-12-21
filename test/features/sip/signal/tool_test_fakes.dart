@@ -3,6 +3,7 @@
 
 // Fakes shared by the sketch, Morse and tune composer tests.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:socialmesh/providers/sip_dm_secure_router.dart';
@@ -20,12 +21,14 @@ class RecordingHaptics extends HapticService {
 }
 
 /// Router that answers every send with [outcome] and records payloads.
+/// While [hold] is set, each send waits for it before answering.
 class ScriptedRouter extends SipDmRouter {
   ScriptedRouter(super.ref, this.outcome);
 
   final SipDmRouterOutcome outcome;
   final List<Uint8List> signals = [];
   final List<Uint8List> sketches = [];
+  Completer<void>? hold;
 
   @override
   Future<SipDmRouterOutcome> sendSignal({
@@ -33,6 +36,7 @@ class ScriptedRouter extends SipDmRouter {
     required Uint8List signalPayload,
   }) async {
     signals.add(signalPayload);
+    await hold?.future;
     return outcome;
   }
 
@@ -42,9 +46,15 @@ class ScriptedRouter extends SipDmRouter {
     required Uint8List inkPayload,
   }) async {
     sketches.add(inkPayload);
+    await hold?.future;
     return outcome;
   }
 }
+
+/// The router took the send.
+const SipDmRouterOutcome sentOk = SipDmRouterOutcome.ok(
+  transport: SipDmTransport.secure,
+);
 
 /// A refusal the router returns before anything is sent.
 const SipDmRouterOutcome airtimeRefusal = SipDmRouterOutcome.fail(

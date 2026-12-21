@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Screen readers read the whole title of an empty screen, including its highlighted word.
+- In a Handshake conversation, text typed while a message is going out stays in the field, and Send shows as unavailable until the radio has it. A sketch, Morse message or tune is cleared once it goes, even if its sheet was closed first, and reopening the sheet cannot send it twice.
+- Handshake Morse keeps what was tapped and what was typed apart: Clear and Send act only on the one on screen. Send stays off while the message holds a sequence that is not a letter or a character Morse cannot carry, so what goes out is exactly what is shown.
+- Handshake diagnostics record counts and outcomes, never the Morse or notes being entered.
+- A Handshake conversation counts a message as read only once it is on screen with nothing covering it and the app open.
+- The Handshake screen looks for people automatically only while it is in view, and people found while it is covered stay new until it shows again. The first-visit introduction steps aside when a request arrives, and the empty screen says "Find people nearby" until a look is actually under way.
+- A Handshake request that is waiting for airtime reads as waiting for a reply once the radio sends it, and an accepted request stays in Requests as Connecting until the conversation opens. Clearing people nearby says so when it could not run.
+- Handshake games: a refused answer to an offer is retried with Accept or Decline, a refused resignation asks again before it is retried, and a retry is withdrawn once the game moves on. The X on a finished game asks before deleting it from this phone. Show game opens the game you picked and outlines it, and each Connect Four column takes a tap across its full width.
+- Primary buttons, red confirm buttons and your Handshake message bubbles use shades of the accent and red that keep white text at 4.5:1 or more, and Cancel and links in messages use readable colours. Links in Handshake messages and the sketch size meter work with screen readers.
 
 ## [2.0.0] - 2026-12-16
 

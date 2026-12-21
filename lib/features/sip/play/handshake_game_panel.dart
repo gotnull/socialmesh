@@ -41,8 +41,8 @@ class HandshakeGamePanel extends ConsumerStatefulWidget {
   final int sessionTag;
   final int peerNodeId;
 
-  /// Shows the game in the conversation.
-  final VoidCallback onJumpToGame;
+  /// Shows the game with this instance id in the conversation.
+  final ValueChanged<int> onJumpToGame;
 
   /// Called once the router took the offer.
   final VoidCallback onOfferSent;
@@ -94,7 +94,7 @@ class _HandshakeGamePanelState extends ConsumerState<HandshakeGamePanel>
             gameTypeCode: state.gameTypeCode,
             onShow: () {
               ref.read(hapticServiceProvider).trigger(HapticType.light);
-              widget.onJumpToGame();
+              widget.onJumpToGame(state.instanceId);
             },
           ),
           const SizedBox(height: AppTheme.spacing12),
@@ -282,7 +282,11 @@ class _UnderWayRow extends StatelessWidget {
               minimumSize: const Size.fromHeight(kMinInteractiveDimension),
               foregroundColor: context.accentTextColor,
             ),
-            child: Text(context.l10n.handshakeGameShow),
+            child: Text(
+              context.l10n.handshakeGameShow,
+              // Two games under way give two of these buttons.
+              semanticsLabel: context.l10n.handshakeGameShowNamed(game),
+            ),
           ),
         ],
       ),

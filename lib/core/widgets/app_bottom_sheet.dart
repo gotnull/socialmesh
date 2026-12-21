@@ -301,6 +301,7 @@ class AppBottomSheet extends StatelessWidget {
                     onPressed: () => Navigator.pop(sheetContext, false),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
+                      foregroundColor: sheetContext.accentTextColor,
                       side: BorderSide(color: SemanticColors.divider),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppTheme.radius12),
@@ -316,8 +317,8 @@ class AppBottomSheet extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: isDestructive
-                          ? AppTheme.errorRed
-                          : sheetContext.accentColor,
+                          ? sheetContext.errorFillColor
+                          : sheetContext.accentFillColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppTheme.radius12),
                       ),
@@ -454,6 +455,7 @@ class AppBottomSheet extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                           vertical: AppTheme.spacing16,
                         ),
+                        foregroundColor: sheetContext.accentTextColor,
                         side: BorderSide(color: SemanticColors.divider),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -472,7 +474,7 @@ class AppBottomSheet extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                           vertical: AppTheme.spacing16,
                         ),
-                        backgroundColor: AppTheme.errorRed,
+                        backgroundColor: sheetContext.errorFillColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             AppTheme.radius12,
@@ -976,6 +978,7 @@ class BottomSheetButtons extends StatelessWidget {
             onPressed: onCancel ?? () => Navigator.pop(context),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
+              foregroundColor: context.accentTextColor,
               side: BorderSide(color: SemanticColors.divider),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radius12),
@@ -991,8 +994,8 @@ class BottomSheetButtons extends StatelessWidget {
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: isDestructive
-                  ? AppTheme.errorRed
-                  : context.accentColor,
+                  ? context.errorFillColor
+                  : context.accentFillColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radius12),
               ),

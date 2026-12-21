@@ -13,8 +13,9 @@
 //
 // Honest states only: a move the user made reads "Your move: sending"
 // while the router has it and then "Waiting for Sam's move". Nothing
-// claims the other player received a move or an offer. Withdraw and
-// Dismiss remove the game from this phone and send nothing.
+// claims the other player received a move or an offer. Withdraw, and
+// Delete on a finished game once confirmed, remove the game from this
+// phone and send nothing.
 //
 // Render layer only: every send goes through `handshakeGameActionsProvider`.
 
@@ -59,9 +60,12 @@ class SipPlayBubble extends ConsumerWidget {
   /// it identifies the entry in the conversation history.
   final int entryTimestampMs;
 
-  /// Called after the user withdrew or dismissed this game. The game's
+  /// Called after the user withdrew or deleted this game. The game's
   /// entries are already removed from this phone when it runs.
   final VoidCallback? onDismiss;
+
+  /// Outlined while the card is the one "Show game" brought into view.
+  final bool isHighlighted;
 
   const SipPlayBubble({
     super.key,
@@ -70,6 +74,7 @@ class SipPlayBubble extends ConsumerWidget {
     required this.entryPayload,
     required this.entryTimestampMs,
     this.onDismiss,
+    this.isHighlighted = false,
   });
 
   @override
@@ -155,6 +160,7 @@ class SipPlayBubble extends ConsumerWidget {
       message: announcement,
       child: _CardFrame(
         timestampMs: entryTimestampMs,
+        isHighlighted: isHighlighted,
         child: _GameCardBody(
           state: state,
           sessionTag: sessionTag,
@@ -296,21 +302,40 @@ class _GameAnnouncerState extends State<_GameAnnouncer> {
 }
 
 class _CardFrame extends StatelessWidget {
-  const _CardFrame({required this.timestampMs, required this.child});
+  const _CardFrame({
+    required this.timestampMs,
+    required this.isHighlighted,
+    required this.child,
+  });
 
   final int timestampMs;
+  final bool isHighlighted;
   final Widget child;
+
+  /// Width of the highlight outline. Drawn over the card, so showing it
+  /// never changes the card's size.
+  static const double _highlightWidth = AppTheme.spacing2;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppTheme.radius12);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: AppTheme.spacing6),
       padding: const EdgeInsets.all(AppTheme.spacing12),
       decoration: BoxDecoration(
         color: context.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius12),
+        borderRadius: radius,
         border: Border.all(color: context.border),
       ),
+      foregroundDecoration: isHighlighted
+          ? BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: context.accentColor,
+                width: _highlightWidth,
+              ),
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -531,9 +556,8 @@ class _IncomingOfferCardState extends ConsumerState<_IncomingOfferCard>
   /// True when the answer in flight is Accept.
   bool _respondingAccept = false;
 
-  /// Why the last answer was refused, with its retry.
+  /// Why the last answer was refused.
   HandshakeNotSentReason? _refusal;
-  bool _refusedAccept = false;
 
   /// Text scale above which the two answers stack.
   static const double _stackAboveScale = 1.5;
@@ -581,14 +605,11 @@ class _IncomingOfferCardState extends ConsumerState<_IncomingOfferCard>
               Expanded(child: accept),
             ],
           ),
+        // No generic retry: it would accept or decline without saying
+        // which. Accept and Decline above are enabled again instead.
         if (_refusal != null) ...[
           const SizedBox(height: AppTheme.spacing8),
-          HandshakeNotSentNotice(
-            reason: _refusal!,
-            onRetry: _refusal == HandshakeNotSentReason.blocked
-                ? null
-                : () => _respond(accept: _refusedAccept),
-          ),
+          HandshakeNotSentNotice(reason: _refusal!),
         ],
       ],
     );
@@ -635,7 +656,6 @@ class _IncomingOfferCardState extends ConsumerState<_IncomingOfferCard>
     setState(() {
       _responding = false;
       _refusal = result.reason ?? HandshakeNotSentReason.failed;
-      _refusedAccept = accept;
     });
   }
 }
@@ -692,6 +712,9 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
   @override
   void didUpdateWidget(covariant _BoardSection<S, M> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final advanced =
+        oldWidget.state.lastAppliedSeq != widget.state.lastAppliedSeq ||
+        oldWidget.state.status != widget.state.status;
     if (oldWidget.state.lastAppliedSeq != widget.state.lastAppliedSeq &&
         _pendingMove != null) {
       AppLogging.sipPlay(
@@ -701,6 +724,12 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
       );
       _pendingMove = null;
       _interactionLock = false;
+    }
+    // A refusal belongs to the game as it was; once it moves on, its
+    // retry could act on a board that no longer matches.
+    if (advanced) {
+      _refusal = null;
+      _retry = null;
     }
   }
 
@@ -744,8 +773,8 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
       );
     } else if (state.isTerminal) {
       action = IconButton(
-        onPressed: _dismiss,
-        tooltip: l10n.handshakeGameDismiss,
+        onPressed: _confirmDelete,
+        tooltip: l10n.handshakeGameDelete,
         style: _actionStyle,
         icon: Icon(Icons.close_rounded, color: context.textSecondary),
       );
@@ -825,10 +854,10 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
     AppLogging.sipPlay(
       'PLAY_MOVE_TAP instance=$instanceHex target=$target pending=true',
     );
-    _sendMove(move);
+    _sendMove(move, target);
   }
 
-  Future<void> _sendMove(M move) async {
+  Future<void> _sendMove(M move, int target) async {
     final state = widget.state;
     setState(() {
       _pendingMove = move;
@@ -858,7 +887,9 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
       'instance=0x${state.instanceId.toRadixString(16)}',
     );
     ref.read(hapticServiceProvider).trigger(HapticType.error);
-    _refuse(result, () => _sendMove(move));
+    // The retry taps the same target again, so the turn and the move are
+    // checked against the board as it is then.
+    _refuse(result, () => _onTarget(target));
   }
 
   void _refuse(HandshakeGameSendResult result, VoidCallback retry) {
@@ -903,17 +934,29 @@ class _BoardSectionState<S extends SipPlayInstanceState, M extends Object>
       'resign_blocked reason=${result.reason?.name} '
       'instance=0x${widget.state.instanceId.toRadixString(16)}',
     );
-    _refuse(result, _sendResign);
+    // Retrying a resignation asks again: it ends the game.
+    _refuse(result, _confirmResign);
   }
 
-  void _dismiss() {
-    ref.read(hapticServiceProvider).trigger(HapticType.light);
-    ref
-        .read(handshakeGameActionsProvider)
-        .removeLocally(
-          sessionTag: widget.sessionTag,
-          instanceId: widget.state.instanceId,
-        );
+  /// Deletes the finished game from this phone after the user confirms.
+  /// Nothing is sent; the other player keeps their copy.
+  Future<void> _confirmDelete() async {
+    final l10n = context.l10n;
+    final actions = ref.read(handshakeGameActionsProvider);
+    ref.read(hapticServiceProvider).trigger(HapticType.medium);
+    final confirmed = await AppBottomSheet.showConfirm(
+      context: context,
+      title: l10n.handshakeDeleteGameTitle,
+      message: l10n.handshakeDeleteMessageBody(widget.peerName),
+      confirmLabel: l10n.handshakeDeleteAction,
+      cancelLabel: l10n.sipDmConfirmCancel,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+    actions.removeLocally(
+      sessionTag: widget.sessionTag,
+      instanceId: widget.state.instanceId,
+    );
     widget.onDismiss?.call();
   }
 }

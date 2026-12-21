@@ -1021,7 +1021,11 @@ class _AnimatedActionButtonState extends State<_AnimatedActionButton>
 
   @override
   Widget build(BuildContext context) {
-    final gradientColors = AccentColors.gradientFor(widget.accentColor);
+    // The label is white, so every stop is a shade that keeps it readable
+    // (4.5:1).
+    final gradientColors = AccentColors.gradientFor(widget.accentColor)
+        .map(TextContrast.fillFor)
+        .toList();
     final gradient = LinearGradient(colors: gradientColors);
 
     return Tooltip(

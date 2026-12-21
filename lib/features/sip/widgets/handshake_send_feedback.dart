@@ -156,19 +156,27 @@ class _HandshakeFillMeterState extends ConsumerState<HandshakeFillMeter> {
     final words = handshakeFillWords(l10n, widget.used, widget.max);
     final barColour = over ? SemanticColors.error : context.accentColor;
     final wordsColour = over ? context.errorTextColor : context.textSecondary;
+    void toggle() {
+      ref.read(hapticServiceProvider).trigger(HapticType.selection);
+      setState(() => _showDetail = !_showDetail);
+    }
+
+    // excludeSemantics drops the InkWell's own tap, so the node carries
+    // the same tap itself, and says whether the size is showing.
     return Semantics(
       button: true,
+      expanded: _showDetail,
       label: words,
       value: _showDetail
           ? l10n.handshakeFillDetail(widget.used, widget.max)
           : null,
-      hint: _showDetail ? null : l10n.handshakeFillDetailsShow,
+      hint: _showDetail
+          ? l10n.handshakeFillDetailsHide
+          : l10n.handshakeFillDetailsShow,
+      onTap: toggle,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () {
-          ref.read(hapticServiceProvider).trigger(HapticType.selection);
-          setState(() => _showDetail = !_showDetail);
-        },
+        onTap: toggle,
         borderRadius: BorderRadius.circular(AppTheme.radius8),
         child: ConstrainedBox(
           constraints: const BoxConstraints(

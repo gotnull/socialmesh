@@ -112,7 +112,15 @@ class _HandshakeSettingsScreenState
       isDestructive: true,
     );
     if (confirmed != true || !mounted) return;
-    ref.read(sipDiscoveryProvider)?.clearPeerCache();
+    // Success is reported only when the discovery service was there to
+    // clear; without it nothing was removed.
+    final discovery = ref.read(sipDiscoveryProvider);
+    if (discovery == null) {
+      ref.read(hapticServiceProvider).trigger(HapticType.error);
+      showErrorSnackBar(context, l10n.handshakeSettingsClearFailed);
+      return;
+    }
+    discovery.clearPeerCache();
     ref.read(hapticServiceProvider).trigger(HapticType.success);
     showSuccessSnackBar(context, l10n.handshakeSettingsCleared);
   }

@@ -33227,7 +33227,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sipSignalMorseTapInvalidNote =>
-      'Невідомі послідовності відображаються як ? - під час надсилання вони пропускаються.';
+      'Нерозпізнані послідовності відображаються як \'?\'. Видаліть їх, щоб надіслати.';
 
   @override
   String get sipSignalToneExampleCloseEncounters => 'Близькі зустрічі';
@@ -41925,7 +41925,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get handshakeMorseUnsupportedNote =>
-      'Деякі символи не надсилаються. Використовуйте літери, цифри, пробіли та просту пунктуацію.';
+      'Видаліть непідтримувані символи, щоб надіслати.';
 
   @override
   String get handshakeMorseTypePlaceholder => 'Введіть повідомлення';
@@ -42141,7 +42141,33 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get handshakeGameDismiss => 'Приховати';
+  String get handshakeGameDelete => 'Видалити гру';
+
+  @override
+  String get handshakeDeleteGameTitle => 'Видалити цю гру в себе?';
+
+  @override
+  String handshakeGameShowNamed(String game) {
+    return 'Показати гру: $game';
+  }
+
+  @override
+  String get handshakeIdleTitlePrefix => 'Знайти ';
+
+  @override
+  String get handshakeIdleTitleSuffix => 'поруч';
+
+  @override
+  String get handshakeSettingsClearFailed =>
+      'Не вдалося очистити список людей поруч';
+
+  @override
+  String handshakeMessageActionOpenLink(String link) {
+    return 'Відкрити $link';
+  }
+
+  @override
+  String get handshakeFillDetailsHide => 'Приховати точний розмір';
 
   @override
   String get handshakeGameYourMoveSending => 'Ваш хід: надсилання';

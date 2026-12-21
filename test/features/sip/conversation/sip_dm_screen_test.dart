@@ -15,7 +15,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/core/theme.dart';
 import 'package:socialmesh/providers/accessibility_providers.dart';
+import 'package:socialmesh/providers/app_lifecycle_provider.dart';
 import 'package:socialmesh/features/nodedex/providers/nodedex_providers.dart';
 import 'package:socialmesh/features/sip/conversation/handshake_conversation_actions.dart';
 import 'package:socialmesh/features/sip/providers/handshake_people_providers.dart';
@@ -123,6 +125,7 @@ Future<_Probe> _pump(
   bool advertised = true,
   bool connected = true,
   TextScaler textScaler = TextScaler.noScaling,
+  ThemeData? theme,
 }) async {
   usePhoneSurface(tester);
   tester.view.physicalSize = const Size(375, 812);
@@ -153,6 +156,7 @@ Future<_Probe> _pump(
         ),
       ],
       child: MaterialApp(
+        theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -271,6 +275,60 @@ void main() {
       hold.complete();
       await tester.pump();
       expect(probe.actions!.calls, ['send:once']);
+    });
+
+    testWidgets('while the router has a message, Send shows as disabled and '
+        'text typed after it is kept when it goes', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final probe = await _pump(tester, dm: _manager());
+      final hold = Completer<void>();
+      probe.actions!.hold = hold;
+      await tester.enterText(find.byType(TextField), 'hello');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(_l10n.handshakeComposerSend)),
+        containsSemantics(isButton: true, isEnabled: false),
+      );
+      // The user keeps typing on after the text that is being sent.
+      await tester.enterText(find.byType(TextField), 'hello and more');
+      await tester.pump();
+      hold.complete();
+      await tester.pump();
+      expect(probe.actions!.calls, ['send:hello']);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'and more',
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a new draft and a new reply chosen while the router has a '
+        'message are kept whole', (tester) async {
+      final probe = await _pump(
+        tester,
+        dm: _manager(history: [_text('quote me')]),
+      );
+      final hold = Completer<void>();
+      probe.actions!.hold = hold;
+      await tester.enterText(find.byType(TextField), 'first');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'second');
+      // The list ignores taps while the field has focus.
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      await tester.drag(find.text('quote me'), const Offset(80, 0));
+      await tester.pump();
+      hold.complete();
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'second',
+      );
+      expect(find.text(_l10n.handshakeReplyingTo('Sam')), findsOneWidget);
     });
 
     testWidgets('a reply quote counts towards the size limit', (tester) async {
@@ -695,6 +753,200 @@ void main() {
         tester.getBottomLeft(find.text('a new message')).dy,
         lessThan(composer.dy),
       );
+    });
+  });
+
+  group('read marks follow what is on screen', () {
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(SipDmScreen)));
+
+    int? readUpTo(WidgetTester tester) =>
+        containerOf(tester).read(handshakeConversationReadMarksProvider)[_tag];
+
+    Future<void> receive(
+      WidgetTester tester,
+      SipDmManager dm,
+      SipDmHistoryEntry entry,
+    ) async {
+      dm.getSession(_tag)!.messages.add(entry);
+      containerOf(tester).read(sipDmEpochProvider.notifier).bump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    testWidgets('a message that arrives under a sheet stays unread until the '
+        'sheet closes', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dm = _manager(history: [_text('first', atMs: now - 5000)]);
+      await _pump(tester, dm: dm);
+      expect(readUpTo(tester), now - 5000);
+
+      await tester.longPress(find.text('first'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(_l10n.handshakeMessageActionDeleteForMe),
+        findsOneWidget,
+      );
+      await receive(tester, dm, _text('second', atMs: now));
+      expect(readUpTo(tester), now - 5000);
+
+      Navigator.of(
+        tester.element(find.text(_l10n.handshakeMessageActionDeleteForMe)),
+      ).pop();
+      await tester.pumpAndSettle();
+      expect(readUpTo(tester), now);
+    });
+
+    testWidgets('a message out of view below stays unread until the reader '
+        'scrolls to it', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dm = _manager(
+        history: [
+          for (var i = 0; i < 40; i++)
+            _text('message $i', atMs: now - 90000 + i * 1000),
+        ],
+      );
+      await _pump(tester, dm: dm);
+      final list = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.up,
+      );
+      await tester.drag(list, const Offset(0, 900));
+      await tester.pump(const Duration(milliseconds: 600));
+      final before = readUpTo(tester);
+
+      await receive(tester, dm, _text('new below', atMs: now));
+      expect(find.text('new below'), findsNothing);
+      expect(readUpTo(tester), before);
+
+      await tester.drag(list, const Offset(0, -5000));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('new below'), findsOneWidget);
+      expect(readUpTo(tester), now);
+    });
+
+    testWidgets('nothing is marked read while the app is in the background', (
+      tester,
+    ) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final dm = _manager(history: [_text('first', atMs: now - 5000)]);
+      await _pump(tester, dm: dm);
+      final lifecycle = containerOf(tester).read(appLifecycleProvider.notifier);
+      lifecycle.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await receive(tester, dm, _text('second', atMs: now));
+      expect(readUpTo(tester), now - 5000);
+      lifecycle.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(readUpTo(tester), now);
+    });
+  });
+
+  group('Show game', () {
+    testWidgets('with two games under way, shows and outlines the chosen '
+        'one, not the newest', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _pump(
+        tester,
+        dm: _manager(
+          history: [
+            playEntry(
+              action: SipPlayAction.offer,
+              seq: 0,
+              outbound: true,
+              timestampMs: now - 60000,
+            ),
+            for (var i = 0; i < 6; i++)
+              _text('message $i', atMs: now - 50000 + i * 1000),
+            playEntry(
+              action: SipPlayAction.offer,
+              seq: 0,
+              outbound: true,
+              instanceId: gameInstanceId + 1,
+              game: SipPlayGameType.connectFour,
+              timestampMs: now - 1000,
+            ),
+          ],
+        ),
+        features: _allTools,
+      );
+      Finder outlined() => find.byWidgetPredicate(
+        (w) => w is Container && w.foregroundDecoration != null,
+      );
+      expect(outlined(), findsNothing);
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeToolsButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeToolGame));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Show game: Tic-Tac-Toe'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        find.descendant(of: outlined(), matching: find.text('Tic-Tac-Toe')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: outlined(), matching: find.text('Connect Four')),
+        findsNothing,
+      );
+      // The outline goes once it has drawn the eye.
+      await tester.pump(const Duration(seconds: 2));
+      expect(outlined(), findsNothing);
+    });
+  });
+
+  group('contrast and links in bubbles', () {
+    testWidgets('an outgoing bubble keeps white text at 4.5:1 or more, the '
+        'time included', (tester) async {
+      // The default magenta accent, where plain white measured 4.18:1.
+      await _pump(
+        tester,
+        dm: _manager(history: [_text('hi', outbound: true)]),
+        theme: AppTheme.darkTheme(AccentColors.magenta),
+      );
+      final bubble = tester.widget<Container>(
+        find
+            .ancestor(of: find.text('hi'), matching: find.byType(Container))
+            .first,
+      );
+      final fill = (bubble.decoration! as BoxDecoration).color!;
+      expect(
+        TextContrast.ratio(SemanticColors.onAccent, fill),
+        greaterThanOrEqualTo(TextContrast.minimumTextContrast),
+      );
+      final times = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byWidget(bubble),
+              matching: find.byType(Text),
+            ),
+          )
+          .where((t) => t.data != null && t.data != 'hi');
+      for (final time in times) {
+        expect(time.style!.color, SemanticColors.onAccent);
+      }
+    });
+
+    testWidgets('each link in a message is an action a screen reader can '
+        'use', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        dm: _manager(
+          history: [
+            _text('see https://example.com/page and -37.8136, 144.9631'),
+          ],
+        ),
+      );
+      final bubble = find.bySemanticsLabel(RegExp(r'^From Sam, see '));
+      final labels = tester
+          .getSemantics(bubble)
+          .getSemanticsData()
+          .customSemanticsActionIds!
+          .map((id) => CustomSemanticsAction.getAction(id)!.label)
+          .toSet();
+      expect(labels, contains('Open https://example.com/page'));
+      expect(labels, contains('Open -37.8136, 144.9631'));
+      handle.dispose();
     });
   });
 

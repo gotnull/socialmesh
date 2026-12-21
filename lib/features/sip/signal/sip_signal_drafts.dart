@@ -3,7 +3,7 @@
 
 // Morse and tune drafts per conversation. They live outside the composer
 // widget so closing the tool tray and opening it again keeps what the
-// user entered; a successful send clears the kind that was sent.
+// user entered; a successful send clears only what was sent.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,15 +72,32 @@ class SipSignalDrafts extends Notifier<Map<int, SipSignalDraft>> {
     state = {...state, sessionTag: change(current)};
   }
 
-  /// Clears the Morse text after it was sent; the input choice stays.
-  void clearMorse(int sessionTag) => update(
-    sessionTag,
-    (draft) => draft.copyWith(morseTapped: '', morseTyped: ''),
-  );
+  /// Clears the Morse entry made with [input]. The entry made the other
+  /// way and the input choice stay. With [onlyIf], the entry is cleared
+  /// only while it still equals that value, so an edit made while a send
+  /// was with the router is kept.
+  void clearMorse(int sessionTag, SipMorseInput input, {String? onlyIf}) =>
+      update(sessionTag, (draft) {
+        final current = switch (input) {
+          SipMorseInput.tap => draft.morseTapped,
+          SipMorseInput.type => draft.morseTyped,
+        };
+        if (onlyIf != null && current != onlyIf) return draft;
+        return switch (input) {
+          SipMorseInput.tap => draft.copyWith(morseTapped: ''),
+          SipMorseInput.type => draft.copyWith(morseTyped: ''),
+        };
+      });
 
-  /// Clears the tune notes after it was sent; instrument and octave stay.
-  void clearTune(int sessionTag) =>
-      update(sessionTag, (draft) => draft.copyWith(tuneNotes: const []));
+  /// Clears the tune notes; instrument and octave stay. With [onlyIf],
+  /// the notes are cleared only while they still equal that list.
+  void clearTune(int sessionTag, {List<int>? onlyIf}) =>
+      update(sessionTag, (draft) {
+        if (onlyIf != null && !listEquals(draft.tuneNotes, onlyIf)) {
+          return draft;
+        }
+        return draft.copyWith(tuneNotes: const []);
+      });
 }
 
 final sipSignalDraftsProvider =

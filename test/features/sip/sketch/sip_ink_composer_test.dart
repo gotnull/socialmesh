@@ -6,8 +6,12 @@
 // disabled Send on an empty canvas, Clear that asks first, a fill meter
 // in words, and refusals shown as "Not sent" with the drawing kept.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:socialmesh/core/widgets/primary_gradient_button.dart';
 import 'package:socialmesh/features/sip/sketch/sip_ink_composer.dart';
 import 'package:socialmesh/providers/app_providers.dart';
 import 'package:socialmesh/providers/sip_dm_secure_router.dart';
@@ -136,5 +140,89 @@ void main() {
     expect(router!.sketches, hasLength(1));
     expect(find.textContaining('Not sent:'), findsOneWidget);
     expect(draft, hasLength(1));
+  });
+
+  testWidgets('the size meter is one button a screen reader can press, '
+      'saying whether the exact size shows', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+    await drawStroke(tester);
+    final meter = find.bySemanticsLabel('Plenty of room');
+    expect(
+      tester.getSemantics(meter),
+      containsSemantics(
+        isButton: true,
+        hasTapAction: true,
+        hasExpandedState: true,
+        isExpanded: false,
+        hint: 'Show exact size',
+      ),
+    );
+    // A screen reader's double tap: the semantic tap action, not a touch.
+    tester.semantics.tap(find.semantics.byLabel('Plenty of room'));
+    await tester.pump();
+    expect(
+      tester.getSemantics(meter),
+      containsSemantics(
+        hasTapAction: true,
+        isExpanded: true,
+        hint: 'Hide exact size',
+      ),
+    );
+    expect(find.textContaining('bytes'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  group('a sheet closed while its send is under way', () {
+    Widget host(ProviderContainer container, bool show) =>
+        UncontrolledProviderScope(
+          container: container,
+          child: testApp(
+            show
+                ? SipInkComposer(
+                    sessionTag: 1,
+                    enabled: true,
+                    draft: draft,
+                    onDraftChanged: () {},
+                    onSent: () {},
+                  )
+                : const SizedBox.shrink(),
+            overrides: const [],
+          ),
+        );
+
+    testWidgets('the sent strokes leave the draft, and a reopened sheet '
+        'cannot send them again', (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          isLinkConnectedProvider.overrideWithValue(true),
+          hapticServiceProvider.overrideWith(RecordingHaptics.new),
+          sipDmRouterProvider.overrideWith(
+            (ref) => router = ScriptedRouter(ref, sentOk),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      usePhoneSurface(tester);
+      await tester.pumpWidget(host(container, true));
+      await drawStroke(tester);
+      container.read(sipDmRouterProvider);
+      router!.hold = Completer<void>();
+      await tester.tap(find.text('Send'));
+      await tester.pump();
+
+      await tester.pumpWidget(host(container, false));
+      await tester.pumpWidget(host(container, true));
+      await tester.pump();
+      expect(draft, hasLength(1), reason: 'not cleared before the answer');
+      await tester.tap(find.byType(PrimaryGradientButton));
+      await tester.pump();
+      expect(router!.sketches, hasLength(1), reason: 'never sent twice');
+
+      router!.hold!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(draft, isEmpty);
+    });
   });
 }

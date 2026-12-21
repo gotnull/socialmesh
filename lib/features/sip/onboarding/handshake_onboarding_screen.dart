@@ -8,9 +8,10 @@
 //
 // It opens once, the first time Handshake opens, but never over a pending
 // request: a request waits only a short time, so the person answers it
-// first and sees this on a later visit. Leaving by any route, the system
-// back gesture included, counts as seen. "How Handshake works" in the
-// Handshake overflow menu opens it again.
+// first and sees this on a later visit. A request that arrives while the
+// first-visit introduction is open closes it the same way. Leaving by
+// any other route, the system back gesture included, counts as seen.
+// "How Handshake works" in the Handshake overflow menu opens it again.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -27,6 +28,7 @@ import '../../../core/widgets/glass_scaffold.dart';
 import '../../../core/widgets/platform_text_scale.dart';
 import '../../../core/widgets/primary_gradient_button.dart';
 import '../../../providers/app_providers.dart';
+import '../../../providers/sip_providers.dart';
 import '../../../services/haptic_service.dart';
 import 'animation/onboarding_backdrop.dart';
 import 'handshake_onboarding_permission.dart';
@@ -49,25 +51,44 @@ class HandshakeOnboardingScreen extends ConsumerStatefulWidget {
   const HandshakeOnboardingScreen({
     super.key,
     required this.askForNotifications,
+    this.firstVisit = false,
   });
 
   /// Adds the notifications step. False when notifications are already
   /// allowed.
   final bool askForNotifications;
 
+  /// Opened by itself on the first visit rather than from the menu. It
+  /// then gives way to an incoming request: it closes without counting
+  /// as seen, so it opens again on a later visit.
+  final bool firstVisit;
+
   /// Opens the introduction. The permission is read first so the number of
-  /// steps is known before the first frame.
-  static Future<void> open(BuildContext context, WidgetRef ref) async {
+  /// steps is known before the first frame. On a [firstVisit], the
+  /// introduction is not opened when a request arrived or another screen
+  /// opened over Handshake while the permission was read.
+  static Future<void> open(
+    BuildContext context,
+    WidgetRef ref, {
+    bool firstVisit = false,
+  }) async {
     final navigator = Navigator.of(context);
     final granted = await ref
         .read(handshakeNotificationPermissionProvider)
         .isGranted();
     if (!context.mounted) return;
+    if (firstVisit &&
+        (ref.read(sipPendingHandshakeProvider).isNotEmpty ||
+            !(ModalRoute.isCurrentOf(context) ?? true))) {
+      return;
+    }
     await navigator.push<void>(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) =>
-            HandshakeOnboardingScreen(askForNotifications: !granted),
+        builder: (_) => HandshakeOnboardingScreen(
+          askForNotifications: !granted,
+          firstVisit: firstVisit,
+        ),
       ),
     );
   }
@@ -84,6 +105,9 @@ class _HandshakeOnboardingScreenState
   bool _seenWritten = false;
   bool _requesting = false;
 
+  /// Closed for an incoming request; not counted as seen.
+  bool _deferred = false;
+
   List<_Step> get _steps => [
     _Step.brand,
     _Step.howItWorks,
@@ -94,9 +118,10 @@ class _HandshakeOnboardingScreenState
 
   bool get _isLast => _index == _steps.length - 1;
 
-  // Written once, on the first exit of any kind.
+  // Written once, on the first exit of any kind except giving way to a
+  // request.
   void _markSeen() {
-    if (_seenWritten) return;
+    if (_seenWritten || _deferred) return;
     _seenWritten = true;
     final settings = ref.read(settingsServiceProvider.future);
     unawaited(
@@ -142,6 +167,16 @@ class _HandshakeOnboardingScreenState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final step = _step;
+    // A request waits only a short time: the first-visit introduction
+    // closes for it and opens again on a later visit.
+    if (widget.firstVisit) {
+      ref.listen<List<int>>(sipPendingHandshakeProvider, (_, pending) {
+        if (pending.isEmpty || _deferred) return;
+        _deferred = true;
+        AppLogging.sip('HANDSHAKE_ONBOARDING: closed for a request');
+        safeNavigatorPop();
+      });
+    }
     return FullSystemTextScale(
       child: PopScope(
         onPopInvokedWithResult: (didPop, _) {

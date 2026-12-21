@@ -160,21 +160,22 @@ abstract final class MorseTable {
   ///      the canonical table). Inherently lossy on ambiguous input;
   ///      surfaces unknown sub-strings as `?`.
   ///
-  /// Tokens that don't resolve to a letter are emitted as `?` so the
-  /// caller can flag them in UI without losing the rest of the
-  /// decode.
-  static String decode(String pattern) {
+  /// Tokens that don't resolve to a letter are emitted as [unknown]
+  /// (`?` by default) so the caller can flag them in UI without losing
+  /// the rest of the decode. An empty [unknown] drops them, which tells
+  /// an unknown token apart from a decoded question mark.
+  static String decode(String pattern, {String unknown = '?'}) {
     if (pattern.isEmpty) return '';
     // Primary: the canonical middle-dot separator emitted by [render]
     // and the tap-Morse composer.
     if (pattern.contains(wordSeparator)) {
-      return _decodeWithWordSeparator(pattern, wordSeparator);
+      return _decodeWithWordSeparator(pattern, wordSeparator, unknown);
     }
     // Robustness fallbacks for non-canonical inputs encountered in
     // copy/paste, legacy `   ` (3-space) renders, or `/`-style Morse
     // notation common in print.
     if (pattern.contains(' / ')) {
-      return _decodeWithWordSeparator(pattern, ' / ');
+      return _decodeWithWordSeparator(pattern, ' / ', unknown);
     }
     if (RegExp(r' {2,}').hasMatch(pattern)) {
       // Collapse any 2+ space run to the canonical separator and
@@ -182,15 +183,20 @@ abstract final class MorseTable {
       return _decodeWithWordSeparator(
         pattern.replaceAll(RegExp(r' {2,}'), wordSeparator),
         wordSeparator,
+        unknown,
       );
     }
     if (pattern.contains(' ')) {
-      return _decodeLetterOnly(pattern);
+      return _decodeLetterOnly(pattern, unknown);
     }
-    return _decodeGreedy(pattern);
+    return _decodeGreedy(pattern, unknown);
   }
 
-  static String _decodeWithWordSeparator(String pattern, String wordSep) {
+  static String _decodeWithWordSeparator(
+    String pattern,
+    String wordSep,
+    String unknown,
+  ) {
     final words = pattern.split(wordSep);
     final out = StringBuffer();
     for (var w = 0; w < words.length; w += 1) {
@@ -199,22 +205,22 @@ abstract final class MorseTable {
       if (word.isEmpty) continue;
       for (final token in word.split(' ')) {
         if (token.isEmpty) continue;
-        out.write(letterForToken(token) ?? '?');
+        out.write(letterForToken(token) ?? unknown);
       }
     }
     return out.toString();
   }
 
-  static String _decodeLetterOnly(String pattern) {
+  static String _decodeLetterOnly(String pattern, String unknown) {
     final out = StringBuffer();
     for (final token in pattern.split(' ')) {
       if (token.isEmpty) continue;
-      out.write(letterForToken(token) ?? '?');
+      out.write(letterForToken(token) ?? unknown);
     }
     return out.toString();
   }
 
-  static String _decodeGreedy(String pattern) {
+  static String _decodeGreedy(String pattern, String unknown) {
     // Longest Morse code in the table is 6 symbols (punctuation).
     const maxTokenLen = 6;
     final out = StringBuffer();
@@ -236,7 +242,7 @@ abstract final class MorseTable {
         // No prefix matches at the current head - skip one symbol so
         // we don't loop forever on garbage. Surface the failure in UI
         // via the `?` placeholder.
-        out.write('?');
+        out.write(unknown);
         rest = rest.substring(1);
       } else {
         out.write(hit);

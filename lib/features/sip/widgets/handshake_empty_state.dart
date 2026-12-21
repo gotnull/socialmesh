@@ -48,9 +48,14 @@ class HandshakeEmptyState extends StatelessWidget {
         // never rotates away.
         taglines: [l10n.sipHubScanningTagline1],
         footnote: l10n.handshakeBrandLine,
-        titlePrefix: l10n.sipHubScanningTitlePrefix,
+        // "Looking for people nearby" only while a scan runs.
+        titlePrefix: scanning
+            ? l10n.sipHubScanningTitlePrefix
+            : l10n.handshakeIdleTitlePrefix,
         titleKeyword: l10n.sipHubScanningTitleKeyword,
-        titleSuffix: l10n.sipHubScanningTitleSuffix,
+        titleSuffix: scanning
+            ? l10n.sipHubScanningTitleSuffix
+            : l10n.handshakeIdleTitleSuffix,
         actionLabel: l10n.sipDiscoveryScanButton,
         actionIcon: Icons.person_search,
         onAction: scanning ? null : onLookForPeople,

@@ -29,9 +29,11 @@ import '../../core/theme.dart';
 import '../../core/widgets/app_bar_overflow_menu.dart';
 import '../../core/widgets/glass_scaffold.dart';
 import '../../core/widgets/ico_help_system.dart';
+import '../../core/widgets/list_detail_panes.dart';
 import '../../core/widgets/platform_text_scale.dart';
 import '../../core/widgets/section_header.dart';
 import '../../providers/age_eligibility_provider.dart';
+import '../../providers/app_lifecycle_provider.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/help_providers.dart';
 import '../../providers/mesh_explorer_providers.dart';
@@ -94,15 +96,17 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
   /// to the user. Automatic scans stay quiet.
   bool _reportScanResult = false;
 
+  /// The hub is the screen in front and the app is in the foreground, as
+  /// of the last build. Automatic scans and the unseen-people badge wait
+  /// while anything covers it.
+  bool _showing = true;
+
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // The user is looking at the people list, so the unseen-people
-      // badge is cleared.
-      ref.read(newMeshPeerCountProvider.notifier).clear();
       _maybeShowHandshakeOnboarding();
     });
 
@@ -133,7 +137,7 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
       openedFromRequest: widget.openedFromRequest,
     );
     if (!offer) return;
-    await HandshakeOnboardingScreen.open(context, ref);
+    await HandshakeOnboardingScreen.open(context, ref, firstVisit: true);
   }
 
   @override
@@ -168,7 +172,9 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
       // suppression window and the cooldown jitter, which exist to keep
       // automatic emissions airtime-clean and to stop a populated mesh of
       // auto-scanning devices sending their requests on the same instant.
-      if (mounted) _performScan(force: false);
+      // A tick while the hub is covered or the app is in the background
+      // is skipped; the saved preference and the timer stay.
+      if (mounted && _showing) _performScan(force: false);
     });
   }
 
@@ -303,13 +309,19 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
     final l10n = context.l10n;
     final available = ref.watch(sipDiscoveryProvider) != null;
     final connected = available && ref.watch(isLinkConnectedProvider);
-    // People found while the user is looking at the list are already seen.
-    ref.listen<int>(newMeshPeerCountProvider, (_, next) {
-      if (next == 0) return;
+    // Rebuilt when another screen or sheet covers or uncovers the hub and
+    // when the app moves to or from the background.
+    _showing = listScreenShowing(context) && ref.watch(appLifecycleProvider);
+    // People found while the user is looking at the list are seen; those
+    // found while it is covered stay unseen until it shows again.
+    final unseen = ref.watch(newMeshPeerCountProvider);
+    if (_showing && unseen > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(newMeshPeerCountProvider.notifier).clear();
+        if (mounted && _showing) {
+          ref.read(newMeshPeerCountProvider.notifier).clear();
+        }
       });
-    });
+    }
     final peers = ref.watch(sipDiscoveredPeersProvider);
     final sessions = ref.watch(sipActiveSessionsProvider);
     final peerEpoch = ref.watch(sipPeerCacheEpochProvider);
@@ -359,6 +371,18 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
         )
         .toList(growable: false);
     final outgoingSet = outgoing.toSet();
+    // Requests the user accepted that are still connecting keep their row
+    // until the conversation exists or the connection fails.
+    final accepted = ledger.acceptedAtMs.keys
+        .where(
+          (id) =>
+              !blockedSet.contains(id) &&
+              !sessionNodeIds.contains(id) &&
+              !pendingSet.contains(id) &&
+              !outgoingSet.contains(id),
+        )
+        .toList(growable: false);
+    final acceptedSet = accepted.toSet();
     final expired = restricted
         ? const <int>[]
         : ledger.expiredIncomingAtMs.keys
@@ -373,7 +397,8 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
                   !sessionNodeIds.contains(p.nodeId) &&
                   !blockedSet.contains(p.nodeId) &&
                   !pendingSet.contains(p.nodeId) &&
-                  !outgoingSet.contains(p.nodeId),
+                  !outgoingSet.contains(p.nodeId) &&
+                  !acceptedSet.contains(p.nodeId),
             )
             .toList()
           ..sort((a, b) => b.lastSeenMs.compareTo(a.lastSeenMs));
@@ -381,6 +406,7 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
 
     final hasRequests =
         filteredPendingRequests.isNotEmpty ||
+        accepted.isNotEmpty ||
         outgoing.isNotEmpty ||
         expired.isNotEmpty;
     final isEmpty =
@@ -510,6 +536,15 @@ class _SipHubScreenState extends ConsumerState<SipHubScreen>
                             peerNodeId: id,
                             emphasiseAccept:
                                 filteredPendingRequests.length == 1,
+                          ),
+                        // Where the request was: the same person, now
+                        // reading "Connecting".
+                        for (final id in accepted)
+                          HandshakeOutgoingRequestRow(
+                            key: ValueKey(
+                              'acc-$id',
+                            ), // lint-allow: hardcoded-string
+                            peerNodeId: id,
                           ),
                         for (final id in outgoing)
                           HandshakeOutgoingRequestRow(

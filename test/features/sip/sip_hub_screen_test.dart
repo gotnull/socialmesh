@@ -90,6 +90,9 @@ Future<_RecordingProtocol> _pump(
   bool openedFromRequest = false,
   ThemeData? theme,
   Locale? locale,
+  Map<int, int> accepted = const {},
+  SipDiscovery? discovery,
+  bool autoScan = false,
 }) async {
   usePhoneSurface(tester, width: width);
   final protocol = _RecordingProtocol();
@@ -109,8 +112,11 @@ Future<_RecordingProtocol> _pump(
         isLinkConnectedProvider.overrideWith((_) => connected),
         useSystemTextScaleProvider.overrideWith((_) => false),
         sipDiscoveryProvider.overrideWith(
-          (_) => SipDiscovery(rateLimiter: SipRateLimiter(), localNodeId: 1),
+          (_) =>
+              discovery ??
+              SipDiscovery(rateLimiter: SipRateLimiter(), localNodeId: 1),
         ),
+        if (autoScan) sipAutoScanProvider.overrideWith(_AutoScanOn.new),
         sipDiscoveredPeersProvider.overrideWith((_) => peers),
         sipActiveSessionsProvider.overrideWith((_) => sessions),
         sipDmManagerProvider.overrideWith((_) => null),
@@ -121,7 +127,9 @@ Future<_RecordingProtocol> _pump(
             localNodeId: 1,
           ),
         ),
-        handshakeRequestLedgerProvider.overrideWith(() => _LedgerStub(expired)),
+        handshakeRequestLedgerProvider.overrideWith(
+          () => _LedgerStub(expired, accepted),
+        ),
         nodesProvider.overrideWith(NodesStub.new),
         meshExplorerServicesProvider.overrideWith((_) => const []),
         blockedPeerNodeIdsProvider.overrideWith((_) => blocked),
@@ -164,11 +172,31 @@ Future<_RecordingProtocol> _pump(
 }
 
 class _LedgerStub extends HandshakeRequestLedger {
-  _LedgerStub(this._expired);
+  _LedgerStub(this._expired, [this._accepted = const {}]);
   final Map<int, int> _expired;
+  final Map<int, int> _accepted;
   @override
-  HandshakeRequestLedgerState build() =>
-      HandshakeRequestLedgerState(expiredIncomingAtMs: _expired);
+  HandshakeRequestLedgerState build() => HandshakeRequestLedgerState(
+    expiredIncomingAtMs: _expired,
+    acceptedAtMs: _accepted,
+  );
+}
+
+/// Counts the automatic and tapped looks for people.
+class _CountingDiscovery extends SipDiscovery {
+  _CountingDiscovery() : super(rateLimiter: SipRateLimiter(), localNodeId: 1);
+  int looks = 0;
+
+  @override
+  SipOutbound? buildRollcallReq({bool force = false}) {
+    looks++;
+    return super.buildRollcallReq(force: force);
+  }
+}
+
+class _AutoScanOn extends SipAutoScanNotifier {
+  @override
+  bool build() => true;
 }
 
 const _incoming = HandshakeRelationshipView(
@@ -205,6 +233,75 @@ void main() {
     expect(find.text('Look for people'), findsWidgets);
     expect(find.textContaining('Exclusive to SocialMesh'), findsOneWidget);
     expect(find.text('People nearby'.toUpperCase()), findsNothing);
+  });
+
+  testWidgets('with no scan running the empty state invites a look and '
+      'does not claim one is under way', (tester) async {
+    await _pump(tester);
+    expect(find.textContaining('Find', findRichText: true), findsWidgets);
+    expect(
+      find.textContaining('Looking for', findRichText: true),
+      findsNothing,
+    );
+  });
+
+  testWidgets('an accepted request keeps its row in Requests, reading '
+      'Connecting, until the conversation exists', (tester) async {
+    await _pump(
+      tester,
+      accepted: {_alice: 1},
+      peers: [testPeer(nodeId: _alice)],
+      views: {
+        _alice: const HandshakeRelationshipView(
+          relationship: HandshakeRelationship.connecting,
+        ),
+      },
+    );
+    expect(find.text('Requests'.toUpperCase()), findsOneWidget);
+    expect(find.text('Alice'), findsOneWidget);
+    expect(find.text('Connecting'), findsOneWidget);
+    expect(find.text('People nearby'.toUpperCase()), findsNothing);
+  });
+
+  group('while the hub is covered', () {
+    Future<void> cover(WidgetTester tester) async {
+      Navigator.of(
+        tester.element(find.byType(SipHubScreen)),
+      ).push(MaterialPageRoute<void>(builder: (_) => const SizedBox.expand()));
+      await _frames(tester);
+    }
+
+    testWidgets('automatic looks for people wait, and resume once it shows '
+        'again', (tester) async {
+      final discovery = _CountingDiscovery();
+      await _pump(tester, discovery: discovery, autoScan: true);
+      final restored = discovery.looks;
+      await cover(tester);
+      await tester.pump(const Duration(seconds: 61));
+      await tester.pump(const Duration(seconds: 61));
+      expect(discovery.looks, restored, reason: 'no look while covered');
+
+      Navigator.of(tester.element(find.byType(SizedBox).last)).pop();
+      await _frames(tester);
+      await tester.pump(const Duration(seconds: 61));
+      expect(discovery.looks, greaterThan(restored));
+    });
+
+    testWidgets('people found while it is covered stay unseen until it '
+        'shows again', (tester) async {
+      await _pump(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SipHubScreen)),
+      );
+      await cover(tester);
+      container.read(newMeshPeerCountProvider.notifier).bump();
+      await _frames(tester);
+      expect(container.read(newMeshPeerCountProvider), 1);
+
+      Navigator.of(tester.element(find.byType(SizedBox).last)).pop();
+      await _frames(tester);
+      expect(container.read(newMeshPeerCountProvider), 0);
+    });
   });
 
   testWidgets('an incoming request shows who, the time left and the '

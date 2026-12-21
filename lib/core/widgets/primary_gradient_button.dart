@@ -33,7 +33,9 @@ class PrimaryGradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = enabled && !isLoading && onPressed != null;
-    final accent = accentColor ?? context.accentColor;
+    // The label is white, so the fill is the shade of the accent that
+    // keeps it readable (4.5:1) across the whole gradient.
+    final accent = TextContrast.fillFor(accentColor ?? context.accentColor);
 
     // container keeps explanatory text beside the button out of the
     // button's own label.
@@ -58,7 +60,7 @@ class PrimaryGradientButton extends StatelessWidget {
                 ? LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
-                    colors: [accent, accent.withValues(alpha: 0.75)],
+                    colors: [accent, TextContrast.fillShade(accent)],
                   )
                 : null,
             color: active ? null : context.border.withValues(alpha: 0.3),

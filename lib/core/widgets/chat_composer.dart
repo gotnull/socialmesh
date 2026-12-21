@@ -72,7 +72,10 @@ class ChatComposer extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final VoidCallback onSend;
+
+  /// Null while a send is under way: the send button shows as disabled and
+  /// the field stays editable.
+  final VoidCallback? onSend;
   final String hintText;
 
   /// Maximum UTF-8 bytes accepted by the field. Enforced by a byte-aware
@@ -94,7 +97,7 @@ class ChatComposer extends StatelessWidget {
   final ChatComposerBudgetLabelBuilder? budgetLabelBuilder;
 
   bool _canSend(String text) {
-    if (!enabled) return false;
+    if (!enabled || onSend == null) return false;
     if (!TextMessagePayloadSizer.hasSendableContent(text)) return false;
 
     final budget = budgetResolver?.call(text);
@@ -116,7 +119,7 @@ class ChatComposer extends StatelessWidget {
         HardwareKeyboard.instance.isMetaPressed;
     if (isModifierPressed) {
       if (_canSend(controller.text)) {
-        onSend();
+        onSend?.call();
       }
       return KeyEventResult.handled;
     }

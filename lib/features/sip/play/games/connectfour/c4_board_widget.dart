@@ -352,15 +352,16 @@ class _ColumnState extends State<_Column> with TickerProviderStateMixin {
       label: _semanticsLabel(context.l10n, pendingLandingRow),
       onTap: canTap ? _handleTap : null,
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spacing2),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: canTap && !shouldReduceMotion(context)
-              ? (_) => _press.forward()
-              : null,
-          onTapCancel: canTap ? () => _press.reverse() : null,
-          onTap: canTap ? _handleTap : null,
+      // The gap between columns is drawing only: the tap area covers it.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: canTap && !shouldReduceMotion(context)
+            ? (_) => _press.forward()
+            : null,
+        onTapCancel: canTap ? () => _press.reverse() : null,
+        onTap: canTap ? _handleTap : null,
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spacing2),
           child: AnimatedBuilder(
             animation: _press,
             builder: (context, child) {

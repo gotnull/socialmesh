@@ -218,101 +218,117 @@ class _LinkifiedTextState extends State<LinkifiedText> {
     );
   }
 
-  Future<void> _confirmAndOpen(String url) async {
-    final l10n = context.l10n;
-    final confirmed = await AppBottomSheet.show<bool>(
-      context: context,
-      child: _OpenLinkSheet(url: url),
-    );
-    if (confirmed != true || !mounted) return;
-    final uri = Uri.tryParse(url);
-    if (uri == null) {
-      showErrorSnackBar(context, l10n.openLinkLaunchFailed);
-      return;
-    }
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      showErrorSnackBar(context, l10n.openLinkLaunchFailed);
-    }
-  }
+  Future<void> _confirmAndOpen(String url) =>
+      openLinkAfterConfirm(context, url);
 
-  Future<void> _showCoordinateActions(double latitude, double longitude) async {
-    final l10n = context.l10n;
-    final formatted = formatCoordinatePair(latitude, longitude);
-    final action = await AppBottomSheet.showActions<_CoordinateAction>(
-      context: context,
-      header: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.location_on_outlined, color: context.accentColor),
-          const SizedBox(width: AppTheme.spacing12),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.coordinateSheetTitle,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: context.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
+  Future<void> _showCoordinateActions(double latitude, double longitude) =>
+      showCoordinateLinkActions(context, latitude, longitude);
+}
+
+/// Opens [url] after the user confirms it in a sheet that shows the full
+/// address. Mesh peers are untrusted, so a link is never opened without
+/// it. Also used by screen-reader actions on messages whose text is read
+/// as one label.
+Future<void> openLinkAfterConfirm(BuildContext context, String url) async {
+  final l10n = context.l10n;
+  final confirmed = await AppBottomSheet.show<bool>(
+    context: context,
+    child: _OpenLinkSheet(url: url),
+  );
+  if (confirmed != true || !context.mounted) return;
+  final uri = Uri.tryParse(url);
+  if (uri == null) {
+    showErrorSnackBar(context, l10n.openLinkLaunchFailed);
+    return;
+  }
+  final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!launched && context.mounted) {
+    showErrorSnackBar(context, l10n.openLinkLaunchFailed);
+  }
+}
+
+/// The actions for a coordinate pair found in a message: show it on the
+/// map, drop a waypoint, or copy it.
+Future<void> showCoordinateLinkActions(
+  BuildContext context,
+  double latitude,
+  double longitude,
+) async {
+  final l10n = context.l10n;
+  final formatted = formatCoordinatePair(latitude, longitude);
+  final action = await AppBottomSheet.showActions<_CoordinateAction>(
+    context: context,
+    header: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.location_on_outlined, color: context.accentColor),
+        const SizedBox(width: AppTheme.spacing12),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.coordinateSheetTitle,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: context.textPrimary,
+                  fontWeight: FontWeight.w700,
                 ),
-                const SizedBox(height: AppTheme.spacing2),
-                Text(
-                  formatted,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontFamily: AppTheme.fontFamily,
-                    color: context.textSecondary,
-                  ),
+              ),
+              const SizedBox(height: AppTheme.spacing2),
+              Text(
+                formatted,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontFamily: AppTheme.fontFamily,
+                  color: context.textSecondary,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
-      actions: [
-        BottomSheetAction(
-          icon: Icons.map_outlined,
-          iconColor: context.accentColor,
-          label: l10n.coordinateActionShowOnMap,
-          value: _CoordinateAction.showOnMap,
-        ),
-        BottomSheetAction(
-          icon: Icons.add_location_alt_outlined,
-          iconColor: context.accentColor,
-          label: l10n.coordinateActionCreateWaypoint,
-          value: _CoordinateAction.createWaypoint,
-        ),
-        BottomSheetAction(
-          icon: Icons.copy_outlined,
-          label: l10n.coordinateActionCopy,
-          value: _CoordinateAction.copy,
         ),
       ],
-    );
-    if (action == null || !mounted) return;
-    switch (action) {
-      case _CoordinateAction.showOnMap:
-        await Navigator.of(context).pushNamed(
-          '/map',
-          arguments: {
-            'latitude': latitude,
-            'longitude': longitude,
-            'label': l10n.coordinateMapLabel,
-          },
-        );
-      case _CoordinateAction.createWaypoint:
-        await Navigator.of(context).pushNamed(
-          '/waypoint-form',
-          arguments: {'latitude': latitude, 'longitude': longitude},
-        );
-      case _CoordinateAction.copy:
-        await Clipboard.setData(ClipboardData(text: formatted));
-        if (mounted) {
-          showSuccessSnackBar(context, l10n.mapCoordinatesCopied);
-        }
-    }
+    ),
+    actions: [
+      BottomSheetAction(
+        icon: Icons.map_outlined,
+        iconColor: context.accentColor,
+        label: l10n.coordinateActionShowOnMap,
+        value: _CoordinateAction.showOnMap,
+      ),
+      BottomSheetAction(
+        icon: Icons.add_location_alt_outlined,
+        iconColor: context.accentColor,
+        label: l10n.coordinateActionCreateWaypoint,
+        value: _CoordinateAction.createWaypoint,
+      ),
+      BottomSheetAction(
+        icon: Icons.copy_outlined,
+        label: l10n.coordinateActionCopy,
+        value: _CoordinateAction.copy,
+      ),
+    ],
+  );
+  if (action == null || !context.mounted) return;
+  switch (action) {
+    case _CoordinateAction.showOnMap:
+      await Navigator.of(context).pushNamed(
+        '/map',
+        arguments: {
+          'latitude': latitude,
+          'longitude': longitude,
+          'label': l10n.coordinateMapLabel,
+        },
+      );
+    case _CoordinateAction.createWaypoint:
+      await Navigator.of(context).pushNamed(
+        '/waypoint-form',
+        arguments: {'latitude': latitude, 'longitude': longitude},
+      );
+    case _CoordinateAction.copy:
+      await Clipboard.setData(ClipboardData(text: formatted));
+      if (context.mounted) {
+        showSuccessSnackBar(context, l10n.mapCoordinatesCopied);
+      }
   }
 }
 
@@ -404,11 +420,10 @@ class _OpenLinkSheet extends StatelessWidget {
   }
 }
 
-// Public for tests. Returns URL ranges in [text], stripping common trailing
+// Returns URL ranges in [text], stripping common trailing
 // punctuation (".,;:!?\">'") and unbalanced closing brackets so that
 // "See https://example.com/foo." detects the URL without the trailing period
 // while "https://en.wikipedia.org/wiki/Foo_(bar)" keeps its closing paren.
-@visibleForTesting
 List<UrlMatch> detectUrls(String text) {
   final regex = RegExp(r'https?://\S+');
   final result = <UrlMatch>[];
@@ -450,13 +465,12 @@ List<UrlMatch> detectUrls(String text) {
   return result;
 }
 
-// Public for tests. Returns "lat, lng" decimal coordinate ranges in [text].
+// Returns "lat, lng" decimal coordinate ranges in [text].
 // A match is a signed decimal pair where latitude is in [-90, 90], longitude
 // in [-180, 180], each number carries a decimal fraction, and at least one has
 // four or more fractional digits. The precision floor separates real GPS
 // coordinates (mesh peers share them at full double precision) from casual
 // decimal pairs like a "4.5, 3.2" rating or a version number.
-@visibleForTesting
 List<CoordinateMatch> detectCoordinates(String text) {
   final regex = RegExp(r'(-?\d{1,3}\.(\d+))\s*,\s*(-?\d{1,3}\.(\d+))');
   final result = <CoordinateMatch>[];

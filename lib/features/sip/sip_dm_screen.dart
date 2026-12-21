@@ -33,6 +33,7 @@ import '../../core/widgets/glass_scaffold.dart';
 import '../../core/widgets/jump_to_latest_pill.dart';
 import '../../core/widgets/message_date_separator.dart';
 import '../../core/widgets/platform_text_scale.dart';
+import '../../providers/app_lifecycle_provider.dart';
 import '../../providers/peer_safety_providers.dart';
 import '../../providers/sip_providers.dart';
 import '../../services/haptic_service.dart';
@@ -159,6 +160,58 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     if (shouldShow != _showJumpToLatest && mounted) {
       setState(() => _showJumpToLatest = shouldShow);
     }
+    _markVisibleRead();
+  }
+
+  /// Moves the read mark up to the newest message from the other person
+  /// whose row is on screen. Nothing is marked while the conversation is
+  /// covered by a sheet or another screen or the app is in the
+  /// background, and a message out of view stays unread. A game move
+  /// counts as seen when its game's card is on screen.
+  void _markVisibleRead() {
+    if (!mounted || _endedHere) return;
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+    if (!ref.read(appLifecycleProvider)) return;
+    final readUpTo = ref.read(
+      handshakeConversationReadMarksProvider,
+    )[widget.sessionTag];
+    Map<int, SipDmHistoryEntry>? cards;
+    for (final entry in _history.reversed) {
+      if (readUpTo != null && entry.timestampMs <= readUpTo) return;
+      if (entry.direction != SipDmDirection.inbound) continue;
+      final play = decodeHandshakePlayEntry(entry);
+      final SipDmHistoryEntry? row;
+      if (play == null) {
+        row = entry;
+      } else {
+        cards ??= {
+          for (final e in handshakeTimelineEntries(_history))
+            if (decodeHandshakePlayEntry(e) case final d?)
+              d.envelope.instanceId: e,
+        };
+        row = cards[play.envelope.instanceId];
+      }
+      if (row != null && _isOnScreen(row)) {
+        ref
+            .read(handshakeConversationReadMarksProvider.notifier)
+            .markRead(widget.sessionTag, entry.timestampMs);
+        return;
+      }
+    }
+  }
+
+  /// Whether any part of [row]'s item is inside the conversation list's
+  /// viewport.
+  bool _isOnScreen(SipDmHistoryEntry row) {
+    final rowContext = GlobalObjectKey(row).currentContext;
+    if (rowContext == null) return false;
+    final box = rowContext.findRenderObject();
+    final list = Scrollable.maybeOf(rowContext)?.context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || list is! RenderBox) return false;
+    final rowRect = box.localToGlobal(Offset.zero) & box.size;
+    final listRect = list.localToGlobal(Offset.zero) & list.size;
+    final overlap = rowRect.intersect(listRect);
+    return overlap.width > 0 && overlap.height > 0;
   }
 
   /// Takes the reader to the newest message. Only ever the user's own
@@ -200,9 +253,14 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
 
   Future<void> _sendText() async {
     if (_sending) return;
-    final text = _messageController.text.trim();
+    // What was submitted. The field stays editable while the router has
+    // the message, so success clears only this, never what was typed or
+    // chosen since.
+    final submitted = _messageController.text;
+    final submittedReply = _replyingTo;
+    final text = submitted.trim();
     if (text.isEmpty) return;
-    final wireQuote = _wireQuote(_replyingTo);
+    final wireQuote = _wireQuote(submittedReply);
     final message = wireQuote == null
         ? text
         : SipDmManager.formatReplyMessage(
@@ -222,10 +280,18 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     if (!mounted) return;
     if (reason == null) {
       haptics.trigger(HapticType.light);
-      _messageController.clear();
+      final current = _messageController.text;
+      if (current == submitted) {
+        _messageController.clear();
+      } else if (current.startsWith(submitted)) {
+        // Typed on after the sent text: keep only the new part.
+        _messageController.text = current
+            .substring(submitted.length)
+            .trimLeft();
+      }
       setState(() {
         _sending = false;
-        _replyingTo = null;
+        if (identical(_replyingTo, submittedReply)) _replyingTo = null;
       });
       _scrollToBottom();
     } else {
@@ -318,11 +384,12 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     if (target != null) _jumpAndHighlight(target);
   }
 
-  void _jumpToGame() {
-    final timeline = handshakeTimelineEntries(_history);
-    for (var i = timeline.length - 1; i >= 0; i--) {
-      if (timeline[i].contentType == SipDmContentType.play) {
-        _jumpAndHighlight(timeline[i]);
+  /// Shows the card of game [instanceId]: the game the user chose, never
+  /// simply the newest one.
+  void _jumpToGame(int instanceId) {
+    for (final entry in handshakeTimelineEntries(_history)) {
+      if (decodeHandshakePlayEntry(entry)?.envelope.instanceId == instanceId) {
+        _jumpAndHighlight(entry);
         return;
       }
     }
@@ -615,14 +682,13 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     // message, and the anchor keeps a scrolled-up reader where they are.
     _initialLength ??= timeline.length;
     _noteArrivals(timeline);
-    if (history.isNotEmpty && !ended) {
-      final newestMs = history.last.timestampMs;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ref
-            .read(handshakeConversationReadMarksProvider.notifier)
-            .markRead(widget.sessionTag, newestMs);
-      });
+    // Rebuilt when the screen is covered or uncovered and when the app
+    // comes back to the foreground, so the read mark follows.
+    final readable =
+        (ModalRoute.of(context)?.isCurrent ?? true) &&
+        ref.watch(appLifecycleProvider);
+    if (history.isNotEmpty && !ended && readable) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _markVisibleRead());
     }
 
     final peerName = peerNodeId == null

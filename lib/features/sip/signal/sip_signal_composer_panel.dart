@@ -31,6 +31,8 @@ import '../../../services/protocol/sip/signal/morse_table.dart';
 import '../../../services/protocol/sip/signal/sip_signal_codec.dart';
 import '../../../services/protocol/sip/signal/sip_signal_constants.dart';
 import '../../../services/protocol/sip/signal/sip_signal_payload.dart';
+import '../conversation/handshake_tool_sends.dart';
+import '../conversation/handshake_tool_tray.dart';
 import '../widgets/handshake_send_feedback.dart';
 import 'sip_signal_bubble.dart';
 import 'sip_signal_drafts.dart';
@@ -116,9 +118,20 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
   double _textScale(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(1);
 
+  HandshakeTool get _tool => widget.kind == SipSignalComposerKind.morse
+      ? HandshakeTool.morse
+      : HandshakeTool.tune;
+
+  /// A send from this panel, or from an earlier one closed while its send
+  /// was with the router, is under way.
+  bool get _busy =>
+      _sending ||
+      ref.read(handshakeToolSendsProvider).contains((widget.sessionTag, _tool));
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    ref.watch(handshakeToolSendsProvider);
     final draft =
         ref.watch(
           sipSignalDraftsProvider.select((drafts) => drafts[widget.sessionTag]),
@@ -261,7 +274,7 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
           },
         ),
         const SizedBox(height: AppTheme.spacing12),
-        _buildNoteKeys(context, base: base, enabled: !isFull && !_sending),
+        _buildNoteKeys(context, base: base, enabled: !isFull && !_busy),
         const SizedBox(height: AppTheme.spacing12),
         _SectionLabel(text: l10n.sipSignalToneInstrument),
         ChipSelector<SipSignalInstrument>(
@@ -343,9 +356,6 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
     if (draft.tuneNotes.length >= SipSignalConstants.maxPhraseNotes) return;
     ref.read(hapticServiceProvider).trigger(HapticType.selection);
     _updateDraft((d) => d.copyWith(tuneNotes: [...d.tuneNotes, midi]));
-    AppLogging.sipSignal(
-      'note_appended midi=$midi count=${draft.tuneNotes.length + 1}',
-    );
     ref
         .read(sipSignalSynthServiceProvider)
         .playToneTap(
@@ -431,8 +441,8 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
     final textTheme = Theme.of(context).textTheme;
     final pattern = draft.morseTapped;
     final decoded = MorseTable.decode(pattern);
-    final hasInvalid = decoded.contains('?');
-    final enabled = !_sending;
+    final hasInvalid = _hasUnknownSequence(pattern);
+    final enabled = !_busy;
     final keyRows = <List<Widget>>[
       [
         _ComposerKey(
@@ -538,7 +548,7 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
       children: [
         TextField(
           controller: _typedController,
-          enabled: !_sending,
+          enabled: !_busy,
           maxLength: SipSignalConstants.maxMorseChars,
           textCapitalization: TextCapitalization.characters,
           inputFormatters: [
@@ -591,7 +601,6 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
         .read(hapticServiceProvider)
         .trigger(symbol == '.' ? HapticType.light : HapticType.medium);
     _updateDraft((d) => d.copyWith(morseTapped: '${d.morseTapped}$symbol'));
-    AppLogging.sipSignal('tap_morse_symbol symbol=$symbol');
   }
 
   /// Ends the current letter. A pattern that already ends in a gap is
@@ -601,7 +610,6 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
     if (pattern.isEmpty || pattern.endsWith(' ')) return;
     ref.read(hapticServiceProvider).trigger(HapticType.selection);
     _updateDraft((d) => d.copyWith(morseTapped: '${d.morseTapped} '));
-    AppLogging.sipSignal('tap_morse_letter_gap');
   }
 
   /// Ends the current word with [MorseTable.wordSeparator], so the
@@ -614,7 +622,6 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
     _updateDraft(
       (d) => d.copyWith(morseTapped: '$trimmed${MorseTable.wordSeparator}'),
     );
-    AppLogging.sipSignal('tap_morse_word_gap');
   }
 
   /// Removes one word gap, one letter gap or one symbol.
@@ -629,7 +636,6 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
       (d) =>
           d.copyWith(morseTapped: pattern.substring(0, pattern.length - cut)),
     );
-    AppLogging.sipSignal('tap_morse_backspace');
   }
 
   // ---------------------------------------------------------------
@@ -648,10 +654,42 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
     SipSignalComposerKind.morse => _morseText(draft).isNotEmpty,
   };
 
+  /// A tapped sequence that is no letter. The decoded text shows it as
+  /// `?`, which would otherwise go out as a question mark.
+  static bool _hasUnknownSequence(String pattern) =>
+      MorseTable.decode(pattern, unknown: '').length !=
+      MorseTable.decode(pattern).length;
+
+  /// The Morse entry holds something that would not be sent as shown: an
+  /// unknown tapped sequence or a typed character Morse cannot carry.
+  static bool _hasUnsendableMorse(SipSignalDraft draft) =>
+      switch (draft.morseInput) {
+        SipMorseInput.tap => _hasUnknownSequence(draft.morseTapped),
+        SipMorseInput.type =>
+          MorseTable.filtered(draft.morseTyped).length !=
+              draft.morseTyped.length,
+      };
+
+  bool _isMorseTooLong(SipSignalDraft draft) =>
+      _morseText(draft).length > SipSignalConstants.maxMorseChars;
+
+  /// Send is offered only when exactly what is shown can go out.
+  bool _canSend(SipSignalDraft draft) => switch (widget.kind) {
+    SipSignalComposerKind.tune => _hasContent(draft),
+    SipSignalComposerKind.morse =>
+      _hasContent(draft) &&
+          !_hasUnsendableMorse(draft) &&
+          !_isMorseTooLong(draft),
+  };
+
+  /// Clear acts on the entry on screen only, never on the one made the
+  /// other way.
   bool _hasAnythingToClear(SipSignalDraft draft) => switch (widget.kind) {
     SipSignalComposerKind.tune => draft.tuneNotes.isNotEmpty,
-    SipSignalComposerKind.morse =>
-      draft.morseTapped.isNotEmpty || draft.morseTyped.isNotEmpty,
+    SipSignalComposerKind.morse => switch (draft.morseInput) {
+      SipMorseInput.tap => draft.morseTapped.isNotEmpty,
+      SipMorseInput.type => draft.morseTyped.isNotEmpty,
+    },
   };
 
   Widget _buildActionBar(BuildContext context, SipSignalDraft draft) {
@@ -659,6 +697,8 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
     final textTheme = Theme.of(context).textTheme;
     final hasContent = _hasContent(draft);
     final isMorse = widget.kind == SipSignalComposerKind.morse;
+    final tooLong = isMorse && _isMorseTooLong(draft);
+    final busy = _busy;
     final notSent = _notSent;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -678,7 +718,7 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
                 SipSignalConstants.maxMorseChars,
               ),
               style: textTheme.bodySmall?.copyWith(
-                color: context.textSecondary,
+                color: tooLong ? context.errorTextColor : context.textSecondary,
               ),
             ),
           if (notSent != null)
@@ -691,7 +731,7 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
             overflowSpacing: AppTheme.spacing4,
             children: [
               TextButton.icon(
-                onPressed: _hasAnythingToClear(draft) && !_sending
+                onPressed: _hasAnythingToClear(draft) && !busy
                     ? _onClear
                     : null,
                 icon: const Icon(Icons.delete_outline),
@@ -715,8 +755,8 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
           PrimaryGradientButton(
             label: l10n.sipSignalActionSend,
             icon: Icons.send_rounded,
-            enabled: hasContent,
-            isLoading: _sending,
+            enabled: _canSend(draft),
+            isLoading: busy,
             onPressed: _onSend,
           ),
         ],
@@ -749,18 +789,33 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
       isDestructive: true,
     );
     if (confirmed != true || !mounted) return;
-    _clearSentKind();
-  }
-
-  void _clearSentKind() {
     final drafts = ref.read(sipSignalDraftsProvider.notifier);
     if (widget.kind == SipSignalComposerKind.morse) {
-      drafts.clearMorse(widget.sessionTag);
-      _typedController.clear();
+      final input = _readDraft().morseInput;
+      drafts.clearMorse(widget.sessionTag, input);
+      if (input == SipMorseInput.type) _typedController.clear();
     } else {
       drafts.clearTune(widget.sessionTag);
     }
     setState(() => _notSent = null);
+  }
+
+  /// Clears what [sent] carried, and only while the draft still holds it.
+  void _clearSent(SipSignalDrafts drafts, SipSignalDraft sent) {
+    final tag = widget.sessionTag;
+    switch (widget.kind) {
+      case SipSignalComposerKind.tune:
+        drafts.clearTune(tag, onlyIf: sent.tuneNotes);
+      case SipSignalComposerKind.morse:
+        final input = sent.morseInput;
+        drafts.clearMorse(
+          tag,
+          input,
+          onlyIf: input == SipMorseInput.tap
+              ? sent.morseTapped
+              : sent.morseTyped,
+        );
+    }
   }
 
   void _onPreview(SipSignalDraft draft) {
@@ -823,9 +878,9 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
   }
 
   Future<void> _onSend() async {
-    if (_sending) return;
+    if (_busy) return;
     final draft = _readDraft();
-    if (!_hasContent(draft)) return;
+    if (!_canSend(draft)) return;
     final haptics = ref.read(hapticServiceProvider);
     if (!ref.read(isLinkConnectedProvider)) {
       haptics.trigger(HapticType.error);
@@ -841,6 +896,13 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
     }
     final router = ref.read(sipDmRouterProvider);
     final navigator = Navigator.of(context);
+    // Read before the await: the sheet may close while the router has the
+    // send, and the draft and the send state outlive it.
+    final drafts = ref.read(sipSignalDraftsProvider.notifier);
+    final sends = ref.read(handshakeToolSendsProvider.notifier);
+    final tag = widget.sessionTag;
+    final tool = _tool;
+    if (!sends.begin(tag, tool)) return;
     haptics.trigger(HapticType.medium);
     setState(() {
       _sending = true;
@@ -850,9 +912,11 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
       'send_attempt kind=${widget.kind.name} bytes=${bytes.length}',
     );
     final outcome = await router.sendSignal(
-      sessionTag: widget.sessionTag,
+      sessionTag: tag,
       signalPayload: bytes,
     );
+    sends.end(tag, tool);
+    if (outcome.isOk) _clearSent(drafts, draft);
     if (!mounted) return;
     if (!outcome.isOk) {
       AppLogging.sipSignal('send_failed reason=${outcome.error?.name}');
@@ -863,8 +927,8 @@ class _SipSignalComposerPanelState extends ConsumerState<SipSignalComposerPanel>
       });
       return;
     }
+    if (_readDraft().morseTyped.isEmpty) _typedController.clear();
     setState(() => _sending = false);
-    _clearSentKind();
     widget.onSent?.call();
     navigator.maybePop();
   }

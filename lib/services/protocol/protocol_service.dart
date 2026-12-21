@@ -1012,8 +1012,12 @@ class ProtocolService {
         final encoded = SipCodec.encode(frame);
         if (encoded == null) return;
         // Route through the gated path so retransmits respect the SIP
-        // byte budget instead of bypassing it.
-        sendSipGated(encoded, SipMessageType.hsHello);
+        // byte budget instead of bypassing it. A retransmit that goes out
+        // is recorded, so a request whose first send was held by the
+        // budget stops reading as waiting for airtime.
+        sendSipGated(encoded, SipMessageType.hsHello).then((sent) {
+          if (sent) handshake.recordHelloRetransmitted(peerNodeId);
+        });
       };
       handshake.onChallengeReemit = (peerNodeId, frame) {
         final encoded = SipCodec.encode(frame);

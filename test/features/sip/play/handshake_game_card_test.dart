@@ -4,8 +4,9 @@
 // The game card in a conversation: one card per game at its offer,
 // updated in place with nothing above the board moving, the latest move
 // marked, new entries announced to screen readers, honest captions, local
-// Withdraw and Dismiss, inline "Not sent" refusals with Try again, and
-// layouts that hold at the largest text size on a 375pt phone.
+// Withdraw and a confirmed Delete, inline "Not sent" refusals whose retry
+// never skips a confirmation, and layouts that hold at the largest text
+// size on a 375pt phone.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:socialmesh/features/sip/play/handshake_game_actions.dart';
 import 'package:socialmesh/features/sip/play/sip_play_bubble.dart';
+import 'package:socialmesh/l10n/app_localizations_en.dart';
 import 'package:socialmesh/providers/sip_providers.dart';
 import 'package:socialmesh/services/audio/sip_play_sound_service.dart';
 import 'package:socialmesh/services/protocol/sip/play/games/tictactoe/ttt_rules.dart';
@@ -22,6 +24,15 @@ import 'package:socialmesh/services/protocol/sip/sip_dm.dart';
 
 import '../widgets/handshake_test_harness.dart';
 import 'game_test_fixtures.dart';
+
+final _l10n = AppLocalizationsEn();
+
+/// Lets a confirm sheet open or close. The board's turn pulse repeats, so
+/// the test never settles by itself.
+Future<void> _settleSheet(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+}
 
 /// The entries the conversation lays out, rendered as the timeline would.
 Widget _timeline(SipDmManager dm, {VoidCallback? onDismiss}) {
@@ -250,9 +261,8 @@ void main() {
       expect(probe.calls, ['respond:true']);
     });
 
-    testWidgets('a refused answer stays on screen with Try again', (
-      tester,
-    ) async {
+    testWidgets('a refused answer stays on screen with no generic Try '
+        'again: the user answers again with Accept or Decline', (tester) async {
       final dm = gameManager();
       addEntries(dm, [
         playEntry(action: SipPlayAction.offer, seq: 0, outbound: false),
@@ -273,13 +283,64 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('conversation has ended'), findsNothing);
-      await tester.tap(find.text('Try again'));
+      // A retry that does not say what it answers could accept an offer
+      // the user meant to decline.
+      expect(find.text(_l10n.handshakeTryAgain), findsNothing);
+      probe.actions!.next = HandshakeGameSendResult.accepted;
+      await tester.tap(find.text('Accept'));
       await tester.pump();
-      expect(probe.calls, ['respond:false', 'respond:false']);
+      expect(probe.calls, ['respond:false', 'respond:true']);
     });
   });
 
   group('moves', () {
+    testWidgets('on a 375pt phone each Connect Four column is at least 44pt '
+        'wide and takes a tap anywhere across it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final dm = gameManager();
+      addEntries(dm, [
+        playEntry(
+          action: SipPlayAction.offer,
+          seq: 0,
+          outbound: false,
+          game: SipPlayGameType.connectFour,
+        ),
+        playEntry(
+          action: SipPlayAction.accept,
+          seq: 1,
+          outbound: true,
+          game: SipPlayGameType.connectFour,
+        ),
+        playEntry(
+          action: SipPlayAction.move,
+          seq: 2,
+          outbound: false,
+          game: SipPlayGameType.connectFour,
+          // Sam offered, so Sam plays red and went first, in column 4.
+          gamePayload: [3],
+        ),
+      ]);
+      final probe = await pumpGame(tester, _timeline(dm), dm: dm);
+      for (var col = 0; col < 7; col++) {
+        final column = find.byKey(ValueKey<String>('c4_col_$col'));
+        expect(
+          tester.getSize(column).width,
+          greaterThanOrEqualTo(44),
+          reason: 'column ${col + 1}',
+        );
+      }
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      // Just inside the left edge of the first column, where the board's
+      // padding used to swallow the tap.
+      final first = find.byKey(const ValueKey<String>('c4_col_0'));
+      expect(find.text('Your turn'), findsOneWidget);
+      await tester.tapAt(tester.getTopLeft(first) + const Offset(1, 60));
+      await tester.pump();
+      expect(probe.calls, hasLength(1));
+      expect(probe.calls.single, startsWith('move:'));
+      semantics.dispose();
+    });
+
     testWidgets('a tap on an empty cell sends that move', (tester) async {
       final dm = gameManager();
       addEntries(dm, _tttYourTurn());
@@ -312,9 +373,8 @@ void main() {
   });
 
   group('finished games', () {
-    testWidgets('a resigned game names who resigned and can be dismissed', (
-      tester,
-    ) async {
+    testWidgets('a resigned game names who resigned; its X deletes it only '
+        'after the user confirms', (tester) async {
       final dm = gameManager();
       addEntries(dm, [
         ..._tttYourTurn(),
@@ -327,14 +387,79 @@ void main() {
         dm: dm,
       );
       expect(find.text('Sam resigned'), findsOneWidget);
-      await tester.tap(find.byTooltip('Dismiss'));
-      await tester.pump();
+      final delete = find.byTooltip(_l10n.handshakeGameDelete);
+
+      // Cancel keeps the game.
+      await tester.tap(delete);
+      await _settleSheet(tester);
+      expect(find.text(_l10n.handshakeDeleteGameTitle), findsOneWidget);
+      expect(
+        find.text(_l10n.handshakeDeleteMessageBody('Sam')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(_l10n.sipDmConfirmCancel));
+      await _settleSheet(tester);
+      expect(dm.getHistory(gameSessionTag), isNotEmpty);
+      expect(dismissed, 0);
+
+      // Delete removes it from this phone and sends nothing.
+      await tester.tap(delete);
+      await _settleSheet(tester);
+      await tester.tap(find.text(_l10n.handshakeDeleteAction));
+      await _settleSheet(tester);
       expect(dm.getHistory(gameSessionTag), isEmpty);
       expect(dismissed, 1);
-      expect(probe.calls, isEmpty, reason: 'Dismiss sends nothing');
+      expect(probe.calls, isEmpty, reason: 'Delete sends nothing');
     });
 
-    testWidgets('Resign and Dismiss are at least 48dp', (tester) async {
+    testWidgets('a refused resignation retries only through the confirm '
+        'sheet', (tester) async {
+      final dm = gameManager();
+      addEntries(dm, _tttYourTurn());
+      final probe = await pumpGame(
+        tester,
+        _timeline(dm),
+        dm: dm,
+        next: airtimeRefusal,
+      );
+      await tester.tap(find.byTooltip('Resign'));
+      await _settleSheet(tester);
+      await tester.tap(find.text(_l10n.sipPlayResignConfirmAction));
+      await _settleSheet(tester);
+      expect(probe.calls, ['resign']);
+      await tester.tap(find.text(_l10n.handshakeTryAgain));
+      await _settleSheet(tester);
+      // Try again asks again; nothing is sent until the user confirms.
+      expect(find.text(_l10n.sipPlayResignConfirmTitle), findsOneWidget);
+      expect(probe.calls, ['resign']);
+      await tester.tap(find.text(_l10n.sipPlayResignConfirmCancel));
+      await _settleSheet(tester);
+      expect(probe.calls, ['resign']);
+    });
+
+    testWidgets('a refusal and its retry clear once the game moves on', (
+      tester,
+    ) async {
+      final dm = gameManager();
+      addEntries(dm, _tttYourTurn());
+      await pumpGame(tester, _timeline(dm), dm: dm, next: airtimeRefusal);
+      await tester.tap(find.byKey(const ValueKey<String>('ttt_cell_8')));
+      await tester.pump();
+      expect(find.text(_l10n.handshakeTryAgain), findsOneWidget);
+      // Sam resigns before the user retries: the old retry would act on
+      // a game that has ended.
+      addEntries(dm, [
+        playEntry(action: SipPlayAction.resign, seq: 4, outbound: false),
+      ]);
+      ProviderScope.containerOf(tester.element(find.byType(SipPlayBubble)))
+          .read(sipDmEpochProvider.notifier)
+          .bump();
+      await tester.pump();
+      expect(find.text('Sam resigned'), findsOneWidget);
+      expect(find.text(_l10n.handshakeTryAgain), findsNothing);
+    });
+
+    testWidgets('Resign is at least 48dp', (tester) async {
       final dm = gameManager();
       addEntries(dm, _tttYourTurn());
       await pumpGame(tester, _timeline(dm), dm: dm);

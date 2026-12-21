@@ -1165,4 +1165,35 @@ void main() {
       expect(mgr.getState(0xAAAA), equals(SipHandshakeState.pendingApproval));
     });
   });
+
+  group('HELLO retransmit that went out', () {
+    test('is recorded once for a request waiting for an answer, and '
+        'notifies once', () {
+      final mgr = SipHandshakeManager(
+        replayCache: SipReplayCache(),
+        localNodeId: 1,
+      )..isDmAvailable = true;
+      addTearDown(mgr.reset);
+      var changes = 0;
+      expect(mgr.initiateHandshake(0x77), isNotNull);
+      mgr.onStateChanged = () => changes++;
+      expect(mgr.helloRetransmitted(0x77), isFalse);
+      mgr.recordHelloRetransmitted(0x77);
+      mgr.recordHelloRetransmitted(0x77);
+      expect(mgr.helloRetransmitted(0x77), isTrue);
+      expect(changes, 1);
+    });
+
+    test('is ignored for a peer with no request waiting', () {
+      final mgr = SipHandshakeManager(
+        replayCache: SipReplayCache(),
+        localNodeId: 1,
+      );
+      var changes = 0;
+      mgr.onStateChanged = () => changes++;
+      mgr.recordHelloRetransmitted(0x77);
+      expect(mgr.helloRetransmitted(0x77), isFalse);
+      expect(changes, 0);
+    });
+  });
 }

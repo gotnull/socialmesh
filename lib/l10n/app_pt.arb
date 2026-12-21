@@ -35825,7 +35825,7 @@
   "sipSignalMorseTapDecodedLabel": "Decodificado",
   "sipSignalMorseTapDot": "Ponto",
   "sipSignalMorseTapEmpty": "A mensagem decodificada aparecerá aqui.",
-  "sipSignalMorseTapInvalidNote": "Sequências desconhecidas aparecem como ? - são ignoradas no envio.",
+  "sipSignalMorseTapInvalidNote": "Sequências não reconhecidas aparecem como '?'. Apague-as para enviar.",
   "sipSignalMorseTapLetter": "Letra",
   "sipSignalMorseTapSpace": "Espaço",
   "sipSignalReplay": "Repetir",
@@ -38759,7 +38759,7 @@
   "@handshakeMorseTypeHint": {
     "description": "Hint under the Handshake typed Morse field."
   },
-  "handshakeMorseUnsupportedNote": "Alguns caracteres não são enviados. Use letras, dígitos, espaços e pontuação básica.",
+  "handshakeMorseUnsupportedNote": "Remova os caracteres não suportados para enviar.",
   "@handshakeMorseUnsupportedNote": {
     "description": "Warning when the typed Handshake Morse text has characters Morse cannot carry."
   },
@@ -39076,10 +39076,6 @@
         "type": "String"
       }
     }
-  },
-  "handshakeGameDismiss": "Dispensar",
-  "@handshakeGameDismiss": {
-    "description": "Removes a finished or declined game from this conversation on this phone."
   },
   "handshakeGameYourMoveSending": "Sua jogada: enviando",
   "@handshakeGameYourMoveSending": {
@@ -39662,5 +39658,13 @@
   "handshakeMenuAutoLookOff": "Busca auto: não",
   "@handshakeMenuAutoLookOff": {
     "description": "Short Handshake overflow menu label showing that looking for people automatically is off; tapping turns it on. Must fit on one line in a narrow menu."
-  }
+  },
+  "handshakeGameDelete": "Apagar jogo",
+  "handshakeDeleteGameTitle": "Apagar este jogo para você?",
+  "handshakeGameShowNamed": "Mostrar jogo: {game}",
+  "handshakeIdleTitlePrefix": "Encontrar ",
+  "handshakeIdleTitleSuffix": "por perto",
+  "handshakeSettingsClearFailed": "Não foi possível limpar as pessoas por perto",
+  "handshakeMessageActionOpenLink": "Abrir {link}",
+  "handshakeFillDetailsHide": "Ocultar tamanho exato"
 }

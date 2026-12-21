@@ -35825,7 +35825,7 @@
   "sipSignalMorseTapDecodedLabel": "Decodificato",
   "sipSignalMorseTapDot": "Punto",
   "sipSignalMorseTapEmpty": "Il messaggio decodificato apparirà qui.",
-  "sipSignalMorseTapInvalidNote": "Le sequenze sconosciute appaiono come ? - vengono ignorate all'invio.",
+  "sipSignalMorseTapInvalidNote": "Le sequenze non riconosciute appaiono come '?'. Eliminale per inviare.",
   "sipSignalMorseTapLetter": "Lettera",
   "sipSignalMorseTapSpace": "Spazio",
   "sipSignalReplay": "Riproduci",
@@ -38759,7 +38759,7 @@
   "@handshakeMorseTypeHint": {
     "description": "Hint under the Handshake typed Morse field."
   },
-  "handshakeMorseUnsupportedNote": "Alcuni caratteri non vengono inviati. Usa lettere, cifre, spazi e punteggiatura di base.",
+  "handshakeMorseUnsupportedNote": "Rimuovi i caratteri non supportati per inviare.",
   "@handshakeMorseUnsupportedNote": {
     "description": "Warning when the typed Handshake Morse text has characters Morse cannot carry."
   },
@@ -39076,10 +39076,6 @@
         "type": "String"
       }
     }
-  },
-  "handshakeGameDismiss": "Chiudi",
-  "@handshakeGameDismiss": {
-    "description": "Removes a finished or declined game from this conversation on this phone."
   },
   "handshakeGameYourMoveSending": "La tua mossa: invio",
   "@handshakeGameYourMoveSending": {
@@ -39662,5 +39658,13 @@
   "handshakeMenuAutoLookOff": "Ricerca auto: no",
   "@handshakeMenuAutoLookOff": {
     "description": "Short Handshake overflow menu label showing that looking for people automatically is off; tapping turns it on. Must fit on one line in a narrow menu."
-  }
+  },
+  "handshakeGameDelete": "Elimina partita",
+  "handshakeDeleteGameTitle": "Eliminare questa partita per te?",
+  "handshakeGameShowNamed": "Mostra partita: {game}",
+  "handshakeIdleTitlePrefix": "Trova ",
+  "handshakeIdleTitleSuffix": "nelle vicinanze",
+  "handshakeSettingsClearFailed": "Impossibile cancellare le persone nelle vicinanze",
+  "handshakeMessageActionOpenLink": "Apri {link}",
+  "handshakeFillDetailsHide": "Nascondi dimensione esatta"
 }

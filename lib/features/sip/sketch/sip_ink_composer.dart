@@ -26,6 +26,8 @@ import '../../../services/protocol/sip/sip_ink_constants.dart';
 import '../../../services/protocol/sip/sip_ink_encoder.dart';
 import '../../../services/protocol/sip/sip_ink_payload.dart';
 import '../../../services/protocol/sip/sip_ink_simplifier.dart';
+import '../conversation/handshake_tool_sends.dart';
+import '../conversation/handshake_tool_tray.dart';
 import '../widgets/handshake_send_feedback.dart';
 import 'sip_ink_canvas.dart';
 
@@ -315,7 +317,7 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
 
   Future<void> _onSend() async {
     final bytes = _encodedBytes;
-    if (bytes == null || _sending) return;
+    if (bytes == null || _busy) return;
     final haptics = ref.read(hapticServiceProvider);
     if (!ref.read(isLinkConnectedProvider)) {
       haptics.trigger(HapticType.error);
@@ -323,25 +325,37 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
       return;
     }
 
-    // Captured before the await so the sheet can close on success.
+    // Captured before the await: the sheet can close on success, or be
+    // closed by the user while the router has the sketch, and the draft
+    // and the send state outlive it.
     final navigator = Navigator.of(context);
     final router = ref.read(sipDmRouterProvider);
+    final sends = ref.read(handshakeToolSendsProvider.notifier);
+    final tag = widget.sessionTag;
+    final draft = widget.draft;
+    final onDraftChanged = widget.onDraftChanged;
+    final sent = List.of(draft);
+    if (!sends.begin(tag, HandshakeTool.sketch)) return;
 
     setState(() {
       _sending = true;
       _notSent = null;
     });
     AppLogging.sipInk(
-      'composer_send_attempt tag=0x${widget.sessionTag.toRadixString(16)} '
+      'composer_send_attempt tag=0x${tag.toRadixString(16)} '
       'strokes=${_simplifiedSketch?.strokes.length ?? 0} '
       'points=${_simplifiedSketch?.totalPointCount ?? 0} '
       'bytes=${bytes.length}',
     );
 
-    final outcome = await router.sendSketch(
-      sessionTag: widget.sessionTag,
-      inkPayload: bytes,
-    );
+    final outcome = await router.sendSketch(sessionTag: tag, inkPayload: bytes);
+    sends.end(tag, HandshakeTool.sketch);
+    // Only the strokes that went out leave the draft; any drawn since
+    // stay.
+    if (outcome.isOk) {
+      draft.removeWhere((s) => sent.any((t) => identical(s, t)));
+      onDraftChanged();
+    }
 
     if (!mounted) return;
 
@@ -359,13 +373,11 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
     haptics.trigger(HapticType.light);
     setState(() {
       _sending = false;
-      widget.draft.clear();
       _activeRaw = const [];
       _committedBoundary = -1;
       _overflowHapticFiredThisStroke = false;
       _resimplifyCommitted();
     });
-    widget.onDraftChanged();
     widget.onSent();
     // The composer closes its own sheet; onSent must not pop.
     navigator.maybePop();
@@ -405,10 +417,30 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
   bool get _isOverBudget =>
       _overflowHapticFiredThisStroke && _activeRaw.isNotEmpty;
 
+  /// A send from this sheet, or from an earlier one closed while its send
+  /// was with the router, is under way.
+  bool get _busy =>
+      _sending ||
+      ref.read(handshakeToolSendsProvider).contains((
+        widget.sessionTag,
+        HandshakeTool.sketch,
+      ));
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
+    // An earlier sheet's send that finishes while this one is open
+    // removes the strokes it sent from the shared draft.
+    ref.listen<bool>(
+      handshakeToolSendsProvider.select(
+        (sends) => sends.contains((widget.sessionTag, HandshakeTool.sketch)),
+      ),
+      (was, now) {
+        if (was == true && !now) setState(_resimplifyCommitted);
+      },
+    );
+    final busy = _busy;
     final hasDraft = widget.draft.isNotEmpty;
     final canSend = widget.enabled && _encodedBytes != null;
     final byteCount = _encodedBytes?.length ?? 0;
@@ -458,7 +490,7 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
                           simplifiedSketch: _simplifiedSketch,
                           activeOverflow: _activeOverflowSlice,
                           isOverBudget: overBudget,
-                          enabled: widget.enabled && !_sending,
+                          enabled: widget.enabled && !busy,
                           strokeWidth: _strokeWidth,
                           canvasSize: _canvasSize,
                           onStrokeStart: _onStrokeStart,
@@ -499,7 +531,7 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
                 overflowSpacing: AppTheme.spacing4,
                 children: [
                   TextButton.icon(
-                    onPressed: (hasDraft || _activeRaw.isNotEmpty) && !_sending
+                    onPressed: (hasDraft || _activeRaw.isNotEmpty) && !busy
                         ? _onClear
                         : null,
                     icon: const Icon(Icons.delete_outline),
@@ -510,7 +542,7 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
                     ),
                   ),
                   OutlinedButton.icon(
-                    onPressed: hasDraft && !_sending ? _onUndo : null,
+                    onPressed: hasDraft && !busy ? _onUndo : null,
                     icon: const Icon(Icons.undo),
                     label: Text(l10n.sipInkUndo),
                     style: OutlinedButton.styleFrom(
@@ -524,7 +556,7 @@ class _SipInkComposerState extends ConsumerState<SipInkComposer>
                 label: l10n.sipInkSend,
                 icon: Icons.send_rounded,
                 enabled: canSend,
-                isLoading: _sending,
+                isLoading: busy,
                 onPressed: _onSend,
               ),
             ],

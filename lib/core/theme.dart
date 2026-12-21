@@ -1481,6 +1481,14 @@ extension ThemeAwareColors on BuildContext {
     SemanticColors.error,
     surfaces: [background, card],
   );
+
+  /// Accent for a filled surface that carries [SemanticColors.onAccent]
+  /// text: primary buttons and outgoing message bubbles.
+  Color get accentFillColor => TextContrast.fillFor(accentColor);
+
+  /// Error colour for a filled destructive button with
+  /// [SemanticColors.onAccent] text.
+  Color get errorFillColor => TextContrast.fillFor(SemanticColors.error);
 }
 
 /// WCAG 2.2 contrast helpers for text colours.
@@ -1524,6 +1532,21 @@ class TextContrast {
     }
     return hsl.withLightness(passing).toColor();
   }
+
+  /// [color] as a fill under [SemanticColors.onAccent] text: itself when
+  /// that text already reaches [minimumTextContrast] on it, otherwise the
+  /// closest darker colour of the same hue that does.
+  static Color fillFor(Color color) =>
+      readableOn(color, surfaces: const [SemanticColors.onAccent]);
+
+  /// How far [fillShade] moves a fill towards black.
+  static const double _fillShadeAmount = 0.2;
+
+  /// A darker shade of [fill] for the far stop of a filled gradient.
+  /// Darker only, so [SemanticColors.onAccent] text keeps at least the
+  /// contrast it has on [fill] across the whole gradient.
+  static Color fillShade(Color fill) =>
+      Color.lerp(fill, Colors.black, _fillShadeAmount)!;
 }
 
 /// Semantic color constants for intentional white usage on colored backgrounds.

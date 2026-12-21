@@ -73,8 +73,8 @@ class HandshakeToolTrayConfig {
   /// Called after any tool's send was taken by the router.
   final VoidCallback onSent;
 
-  /// Brings the current game card into view.
-  final VoidCallback onJumpToGame;
+  /// Brings the card of the game with this instance id into view.
+  final ValueChanged<int> onJumpToGame;
 }
 
 // Caps the tray at the largest text sizes, where it scrolls instead of
@@ -197,9 +197,9 @@ class HandshakeToolSheet extends ConsumerWidget {
         child: HandshakeGamePanel(
           sessionTag: config.sessionTag,
           peerNodeId: config.peerNodeId,
-          onJumpToGame: () {
+          onJumpToGame: (instanceId) {
             Navigator.of(context).maybePop();
-            config.onJumpToGame();
+            config.onJumpToGame(instanceId);
           },
           onOfferSent: () {
             Navigator.of(context).maybePop();

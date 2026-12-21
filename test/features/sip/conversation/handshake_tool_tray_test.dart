@@ -33,7 +33,7 @@ HandshakeToolTrayConfig _config({
     sketchDraft: <SipInkRawStroke>[],
     onSketchDraftChanged: () {},
     onSent: () {},
-    onJumpToGame: () {},
+    onJumpToGame: (_) {},
   );
 }
 

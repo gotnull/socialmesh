@@ -22,6 +22,7 @@ import 'package:socialmesh/features/sip/onboarding/handshake_onboarding_screen.d
 import 'package:socialmesh/l10n/app_localizations.dart';
 import 'package:socialmesh/providers/accessibility_providers.dart';
 import 'package:socialmesh/providers/app_providers.dart';
+import 'package:socialmesh/providers/sip_providers.dart';
 import 'package:socialmesh/services/storage/storage_service.dart';
 
 import '../widgets/handshake_test_harness.dart';
@@ -183,6 +184,95 @@ void main() {
 
       expect(find.text('open'), findsOneWidget);
       expect(settings.handshakeOnboardingSeen, isTrue);
+    });
+
+    group('a request arriving', () {
+      final pendingNow = NotifierProvider<_Pending, List<int>>(_Pending.new);
+
+      Future<ProviderContainer> openFirstVisit(
+        WidgetTester tester,
+        SettingsService settings, {
+        bool firstVisit = true,
+        List<int> pendingAtOpen = const [],
+      }) async {
+        usePhoneSurface(tester);
+        final container = ProviderContainer(
+          overrides: [
+            settingsServiceProvider.overrideWith((_) async => settings),
+            handshakeNotificationPermissionProvider.overrideWithValue(
+              FakeNotificationPermission(granted: true),
+            ),
+            useSystemTextScaleProvider.overrideWith((_) => false),
+            sipPendingHandshakeProvider.overrideWith(
+              (ref) => ref.watch(pendingNow),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.read(pendingNow.notifier).set(pendingAtOpen);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: child!,
+              ),
+              home: Consumer(
+                builder: (context, ref, _) => Scaffold(
+                  body: Center(
+                    child: TextButton(
+                      onPressed: () => HandshakeOnboardingScreen.open(
+                        context,
+                        ref,
+                        firstVisit: firstVisit,
+                      ),
+                      child: const Text('open'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        return container;
+      }
+
+      testWidgets('closes the first-visit introduction without counting it '
+          'as seen', (tester) async {
+        final settings = await freshSettings();
+        final container = await openFirstVisit(tester, settings);
+        expect(find.text('Step 1 of 2'), findsOneWidget);
+        container.read(pendingNow.notifier).set(const [0xA1]);
+        await tester.pumpAndSettle();
+        expect(find.text('open'), findsOneWidget);
+        expect(settings.handshakeOnboardingSeen, isFalse);
+      });
+
+      testWidgets('one already waiting when the introduction would open keeps '
+          'it closed', (tester) async {
+        final settings = await freshSettings();
+        await openFirstVisit(tester, settings, pendingAtOpen: const [0xA1]);
+        expect(find.text('Step 1 of 2'), findsNothing);
+        expect(settings.handshakeOnboardingSeen, isFalse);
+      });
+
+      testWidgets('does not close the introduction the user opened from the '
+          'menu', (tester) async {
+        final settings = await freshSettings();
+        final container = await openFirstVisit(
+          tester,
+          settings,
+          firstVisit: false,
+        );
+        container.read(pendingNow.notifier).set(const [0xA1]);
+        await tester.pumpAndSettle();
+        expect(find.text('Step 1 of 2'), findsOneWidget);
+      });
     });
 
     testWidgets('step headings are live-region headers; actions are buttons', (
@@ -422,4 +512,12 @@ void main() {
       );
     });
   });
+}
+
+/// Incoming requests waiting for an answer, set by the test.
+class _Pending extends Notifier<List<int>> {
+  @override
+  List<int> build() => const [];
+
+  void set(List<int> pending) => state = pending;
 }

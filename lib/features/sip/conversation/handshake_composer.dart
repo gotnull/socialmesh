@@ -131,7 +131,7 @@ class HandshakeComposer extends StatelessWidget {
             child: ChatComposer(
               controller: controller,
               focusNode: focusNode,
-              onSend: onSend ?? () {},
+              onSend: onSend,
               hintText: l10n.handshakeComposerHint,
               sendTooltip: l10n.handshakeComposerSend,
               maxLength: maxBytes,

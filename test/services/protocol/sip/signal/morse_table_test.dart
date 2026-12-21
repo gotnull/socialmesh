@@ -178,4 +178,13 @@ void main() {
       expect(wordGaps.length, equals(1));
     });
   });
+
+  group('MorseTable.decode unknown placeholder', () {
+    test('an unknown token uses the placeholder; a decoded ? does not', () {
+      // ...... is no letter; ..--.. is the question mark.
+      expect(MorseTable.decode('...... ..--..'), '??');
+      expect(MorseTable.decode('...... ..--..', unknown: ''), '?');
+      expect(MorseTable.decode('... · ......', unknown: '_'), 'S _');
+    });
+  });
 }

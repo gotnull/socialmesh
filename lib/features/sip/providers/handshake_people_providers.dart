@@ -98,8 +98,9 @@ class HandshakeRequestLedgerState {
   /// user tapped Send (ms).
   final Map<int, int> outgoingSentAtMs;
 
-  /// Outgoing requests whose first transmission the shared airtime budget
-  /// held back. They show no countdown.
+  /// Outgoing requests that have not left the phone: the shared airtime
+  /// budget held the first transmission and no retry has gone out since.
+  /// They show no countdown.
   final Set<int> outgoingHeld;
 
   /// Incoming requests: peer node id to first-seen time (ms).
@@ -303,11 +304,17 @@ class HandshakeRequestLedger extends Notifier<HandshakeRequestLedgerState> {
     var changed = false;
     for (final entry in state.outgoingSentAtMs.entries) {
       final protocolState = handshake.getState(entry.key);
+      // Held at first, gone out with a retry since: from here on it is
+      // waiting for a reply, and an unanswered end is no answer.
+      if (held.contains(entry.key) && handshake.helloRetransmitted(entry.key)) {
+        held.remove(entry.key);
+        changed = true;
+      }
       final outcome = handshakeOutcomeFor(
         protocolState,
         requestedAtMs: entry.value,
         nowMs: now,
-        held: state.outgoingHeld.contains(entry.key),
+        held: held.contains(entry.key),
       );
       final finished =
           outcome != null || protocolState == SipHandshakeState.accepted;

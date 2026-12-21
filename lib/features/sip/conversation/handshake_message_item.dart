@@ -97,7 +97,8 @@ class HandshakeMessageItem extends ConsumerWidget {
   /// announces it when it arrives.
   final bool announce;
 
-  /// Briefly outlined after a reply quote pointing at it was tapped.
+  /// Briefly outlined after a reply quote pointing at it, or "Show game"
+  /// for its game, was tapped.
   final bool isHighlighted;
 
   /// Called after a game card was withdrawn or dismissed.
@@ -117,6 +118,7 @@ class HandshakeMessageItem extends ConsumerWidget {
           entryPayload: payload,
           entryTimestampMs: entry.timestampMs,
           onDismiss: onGameDismissed,
+          isHighlighted: isHighlighted,
         ),
       );
     } else {
@@ -221,6 +223,9 @@ class _BubbleRow extends ConsumerWidget {
       if (quote != null)
         CustomSemanticsAction(label: l10n.handshakeReplyQuoteJumpHint): () =>
             callbacks.onReplyQuoteTap(entry),
+      // A text bubble is read as one label, which hides the tappable
+      // links inside it, so each link is offered as an action instead.
+      if (isText) ..._linkActions(context, l10n),
     };
 
     final bubble = SwipeToReply(
@@ -261,6 +266,32 @@ class _BubbleRow extends ConsumerWidget {
         children: [spokenBubble, reactions],
       ),
     );
+  }
+
+  /// One "Open" action per web link and coordinate pair in the message,
+  /// doing what tapping it does.
+  Map<CustomSemanticsAction, VoidCallback> _linkActions(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final body = SipDmManager.extractReplyBody(entry.text);
+    final urls = detectUrls(body);
+    return {
+      for (final url in urls)
+        CustomSemanticsAction(
+          label: l10n.handshakeMessageActionOpenLink(url.url),
+        ): () =>
+            openLinkAfterConfirm(context, url.url),
+      for (final c in detectCoordinates(body))
+        if (!urls.any((u) => c.start < u.end && u.start < c.end))
+          CustomSemanticsAction(
+            // As written in the message, so it matches what was read.
+            label: l10n.handshakeMessageActionOpenLink(
+              body.substring(c.start, c.end),
+            ),
+          ): () =>
+              showCoordinateLinkActions(context, c.latitude, c.longitude),
+    };
   }
 
   String _textSemantics(AppLocalizations l10n, String sender, String time) {
@@ -321,9 +352,12 @@ class _TextBubble extends StatelessWidget {
     final body = SipDmManager.extractReplyBody(entry.text);
     final quote = entry.replyToText;
     final onAccent = isOutbound;
-    final primary = onAccent ? Colors.white : context.textPrimary;
+    // On the accent fill every line, the time and the quote included, is
+    // full white: the fill is the shade where white reaches 4.5:1, so a
+    // dimmed white would not.
+    final primary = onAccent ? SemanticColors.onAccent : context.textPrimary;
     final secondary = onAccent
-        ? Colors.white.withValues(alpha: 0.85)
+        ? SemanticColors.onAccent
         : context.textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -331,7 +365,7 @@ class _TextBubble extends StatelessWidget {
         vertical: AppTheme.spacing10,
       ),
       decoration: BoxDecoration(
-        color: isOutbound ? context.accentColor : context.card,
+        color: isOutbound ? context.accentFillColor : context.card,
         borderRadius: BorderRadius.circular(AppTheme.radius18),
       ),
       child: Column(
@@ -377,11 +411,15 @@ class _TextBubble extends StatelessWidget {
             ),
             linkStyle: onAccent
                 ? const TextStyle(
-                    color: Colors.white,
+                    color: SemanticColors.onAccent,
                     decoration: TextDecoration.underline,
-                    decorationColor: Colors.white,
+                    decorationColor: SemanticColors.onAccent,
                   )
-                : null,
+                : TextStyle(
+                    color: context.accentTextColor,
+                    decoration: TextDecoration.underline,
+                    decorationColor: context.accentTextColor,
+                  ),
           ),
           const SizedBox(height: AppTheme.spacing2),
           Text(time, style: textTheme.bodySmall?.copyWith(color: secondary)),

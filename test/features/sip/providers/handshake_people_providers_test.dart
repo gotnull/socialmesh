@@ -269,6 +269,29 @@ void main() {
       );
     });
 
+    test('a held request stops reading as waiting for airtime once a retry '
+        'goes out, and then counts down to its answer', () {
+      final (:container, managerSource: _) = _managerContainer(hs);
+      hs.initiateHandshake(_peer);
+      container
+          .read(handshakeRequestLedgerProvider.notifier)
+          .recordSent(_peer, requestedAtMs: _now(), held: true);
+      expect(
+        container.read(handshakeRelationshipProvider(_peer)).waitingForAirtime,
+        isTrue,
+      );
+      // The transport reports that a retransmit went out.
+      hs.recordHelloRetransmitted(_peer);
+      final view = container.read(handshakeRelationshipProvider(_peer));
+      expect(view.relationship, HandshakeRelationship.requestSent);
+      expect(view.waitingForAirtime, isFalse);
+      expect(view.timeLeft, isNotNull);
+      expect(
+        container.read(handshakeRequestLedgerProvider).outgoingHeld,
+        isEmpty,
+      );
+    });
+
     test('an Accept that never finishes connecting is explained', () {
       final (:container, managerSource: _) = _managerContainer(hs);
       container

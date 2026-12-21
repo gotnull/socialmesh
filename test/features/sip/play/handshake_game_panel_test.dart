@@ -14,11 +14,11 @@ import 'package:socialmesh/services/protocol/sip/sip_dm.dart';
 import '../widgets/handshake_test_harness.dart';
 import 'game_test_fixtures.dart';
 
-Widget _panel({VoidCallback? onJump, VoidCallback? onSent}) =>
+Widget _panel({ValueChanged<int>? onJump, VoidCallback? onSent}) =>
     HandshakeGamePanel(
       sessionTag: gameSessionTag,
       peerNodeId: gamePeerId,
-      onJumpToGame: onJump ?? () {},
+      onJumpToGame: onJump ?? (_) {},
       onOfferSent: onSent ?? () {},
     );
 
@@ -93,8 +93,8 @@ void main() {
     addEntries(dm, [
       playEntry(action: SipPlayAction.offer, seq: 0, outbound: true),
     ]);
-    var jumps = 0;
-    await pumpGame(tester, _panel(onJump: () => jumps += 1), dm: dm);
+    final jumps = <int>[];
+    await pumpGame(tester, _panel(onJump: jumps.add), dm: dm);
     expect(find.text('Waiting for Sam to accept'), findsOneWidget);
     // Only Connect Four is left to choose.
     expect(find.text('Three in a row on a three by three grid.'), findsNothing);
@@ -104,7 +104,33 @@ void main() {
     );
     await tester.tap(find.text('Show game'));
     await tester.pump();
-    expect(jumps, 1);
+    expect(jumps, [gameInstanceId]);
+  });
+
+  testWidgets('with two games under way, each Show game names its game '
+      'and shows that game, not the newest', (tester) async {
+    final handle = tester.ensureSemantics();
+    final dm = gameManager();
+    addEntries(dm, [
+      playEntry(action: SipPlayAction.offer, seq: 0, outbound: true),
+      playEntry(
+        action: SipPlayAction.offer,
+        seq: 0,
+        outbound: false,
+        instanceId: gameInstanceId + 1,
+        game: SipPlayGameType.connectFour,
+      ),
+    ]);
+    final jumps = <int>[];
+    await pumpGame(tester, _panel(onJump: jumps.add), dm: dm);
+    final ttt = find.bySemanticsLabel('Show game: Tic-Tac-Toe');
+    final c4 = find.bySemanticsLabel('Show game: Connect Four');
+    expect(ttt, findsOneWidget);
+    expect(c4, findsOneWidget);
+    await tester.tap(ttt);
+    await tester.pump();
+    expect(jumps, [gameInstanceId]);
+    handle.dispose();
   });
 
   testWidgets('an incoming offer is listed by the name of who sent it', (
