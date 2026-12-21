@@ -124,6 +124,11 @@ jobs:
           MISSING=""
           CHANGED=""
           DIFF_BODY=""
+          # GitHub refuses an issue body over 65,536 characters. Each file's
+          # hunk is added only while the diff section stays under this budget;
+          # past it, the file is listed with a link to the full comparison.
+          DIFF_BUDGET=45000
+          COMPARE_URL="${REPO%.git}/compare/${PINNED_SHA}...${HEAD_SHA}"
 
           while IFS= read -r path; do
             [ -z "$path" ] && continue
@@ -139,7 +144,12 @@ jobs:
               # the pipe early kills git diff with SIGPIPE (exit 141).
               git diff "$PINNED_SHA" "$HEAD_SHA" -- "$path" > "$WORK/path.diff"
               hunk=$(head -200 "$WORK/path.diff")
-              DIFF_BODY="${DIFF_BODY}"$'\n'"#### \`${path}\`"$'\n\n'"\`\`\`diff"$'\n'"${hunk}"$'\n'"\`\`\`"$'\n'
+              SECTION=$'\n'"#### \`${path}\`"$'\n\n'"\`\`\`diff"$'\n'"${hunk}"$'\n'"\`\`\`"$'\n'
+              if [ $(( ${#DIFF_BODY} + ${#SECTION} )) -le "$DIFF_BUDGET" ]; then
+                DIFF_BODY="${DIFF_BODY}${SECTION}"
+              else
+                DIFF_BODY="${DIFF_BODY}"$'\n'"#### \`${path}\`"$'\n\n'"Diff too long for this issue; see ${COMPARE_URL}"$'\n'
+              fi
             fi
           done <<< "$WATCHED_PATHS"
 
@@ -241,7 +251,7 @@ jobs:
             echo
             echo "### Maintainer checklist"
             echo
-            echo "- [ ] For each changed file, decide whether the diff touches a wire format SocialMesh parses (CMD_/RESP_CODE_/PUSH_CODE_ defines, SELF_INFO byte layout, CONTACT byte layout, NodePrefs struct order)."
+            echo "- [ ] For each changed file, decide whether the diff touches something SocialMesh parses: CMD_/RESP_CODE_/PUSH_CODE_ codes, SELF_INFO and CONTACT layouts, companion prefs, the raw packet header and path_len, cipher sizes and MACThenDecrypt, the group text layout and channel hash, PERM_ACL roles, room and repeater login, status and neighbour replies, or the admin CLI commands and replies. The reason for each watched path is on its line in \`meshcore_protocol/pin.yml\`."
             echo "- [ ] If wire formats are affected, update parsers under \`lib/services/meshcore/protocol/\` AND add or refresh fixtures under \`test/services/meshcore/protocol/fixtures/\`."
             echo "- [ ] If the change is benign (comments, unrelated code), only the pin file needs updating."
             echo "- [ ] Update \`meshcore_protocol/pin.yml\`: bump \`sha:\`, \`pinned_at:\`, and refresh \`firmware_version:\` / \`firmware_ver_code:\` from \`examples/companion_radio/MyMesh.h\` at the new commit."

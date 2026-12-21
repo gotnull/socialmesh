@@ -65,7 +65,6 @@ class DeviceHardwareCatalog {
     40: DeviceArchitecture.nrf52840, // NRF52840_PCA10059
     75: DeviceArchitecture.nrf52840, // ME25LS01_4Y10TD
     82: DeviceArchitecture.nrf52840, // MS24SF1
-    135: DeviceArchitecture.nrf52840, // T_IMPULSE_PLUS
     // esp32
     19: DeviceArchitecture.esp32, // LORA_TYPE
     20: DeviceArchitecture.esp32, // WIPHONE
@@ -121,10 +120,6 @@ class DeviceHardwareCatalog {
     // firmware variant, so the MCU is unconfirmed.
     149: DeviceArchitecture.unknown, // MAKERFABS_NOMAD_TERMINAL
     150: DeviceArchitecture.unknown, // THINKNODE_MX
-    // Protobuf 2.8.2 adds the Heltec Magnetic Power Bank V2. The proto
-    // comment names no MCU, the upstream JSON has no entry and no firmware
-    // variant builds it (only the original heltec_mesh_pocket, nrf52840).
-    152: DeviceArchitecture.unknown, // HELTEC_MESH_POCKET_V2
     // Protobuf 2.8.3 adds a phone or desktop app acting as a node. It has
     // no radio hardware and so no firmware to flash.
     254: DeviceArchitecture.unknown, // VIRTUAL_NODE
@@ -166,6 +161,10 @@ class DeviceHardwareCatalog {
   // The set of hwModel integers this catalog can resolve. Used by the
   // parity test to enforce coverage of every protobuf HardwareModel value.
   Set<int> get mappedHwModelValues => _archByHwModel?.keys.toSet() ?? const {};
+
+  // The hwModel integers classified by hand rather than by the upstream
+  // catalog. Used by the parity test.
+  static Set<int> get supplementHwModelValues => _supplement.keys.toSet();
 
   // Test hook: resets to unloaded state so a test group can re-run load()
   // against a fresh fixture. Production code should never call this.
