@@ -630,20 +630,24 @@ class NodeDexNotifier extends Notifier<Map<int, NodeDexEntry>> {
             ? _resolveObservationSource(node)
             : null;
         final hopsAway = isLive ? node.hopCount : null;
-        // Discovery timestamp prefers the device's authoritative
-        // firstHeard, falling back to the node's lastHeard (which the
-        // protocol layer derives from `packet.rxTime`), and only finally
-        // to `now`. Important during reconnect: a node that the device
-        // first heard 2 hours ago should not be stamped as "discovered
-        // just now" simply because the phone learned about it on this
-        // sync.
-        final discoveryTimestamp = node.firstHeard ?? node.lastHeard ?? now;
+        // `firstHeard` is when the phone first parsed the node, so a node
+        // from the radio's stored node list or the init seed is dated from
+        // the radio's own `lastHeard` instead (now when that is missing or
+        // in the future), and it is not an encounter: nobody heard it just
+        // now, and its signal and distance belong to that old reception.
+        final heard = node.lastHeard;
+        final discoveryTimestamp = isLive || isOwnNode
+            ? node.firstHeard ?? heard ?? now
+            : heard != null && !heard.isAfter(now)
+            ? heard
+            : now;
         final newEntry = NodeDexEntry.discovered(
           nodeNum: nodeNum,
           timestamp: discoveryTimestamp,
-          distance: isOwnNode ? null : node.distance,
-          snr: isOwnNode ? null : node.snr,
-          rssi: isOwnNode ? null : node.rssi,
+          encountered: isLive || isOwnNode,
+          distance: isLive ? node.distance : null,
+          snr: isLive ? node.snr : null,
+          rssi: isLive ? node.rssi : null,
           // A position from the radio's stored node list or MQTT may be hours
           // or days old, so only a live sighting records one.
           latitude: recordPositions && isLive && node.hasPosition

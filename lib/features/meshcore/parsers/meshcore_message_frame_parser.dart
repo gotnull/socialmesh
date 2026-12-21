@@ -180,7 +180,7 @@ class MeshCoreMessageFrameParser {
       final pathLen = p[4];
       final txtType = p[5];
       final tsRaw = _readUint32LE(p, 6);
-      final text = _expandChannelText(_decodeText(p, 10));
+      final text = expandChannelText(_decodeText(p, 10));
       return MeshCoreFrameParseResult.ok(
         MeshCoreChannelMessageFrame(
           protocol: MeshCoreMessageProtocol.v3,
@@ -205,7 +205,7 @@ class MeshCoreMessageFrameParser {
       final pathLen = p[1];
       final txtType = p[2];
       final tsRaw = _readUint32LE(p, 3);
-      final text = _expandChannelText(_decodeText(p, 7));
+      final text = expandChannelText(_decodeText(p, 7));
       return MeshCoreFrameParseResult.ok(
         MeshCoreChannelMessageFrame(
           protocol: MeshCoreMessageProtocol.legacy,
@@ -302,8 +302,8 @@ class MeshCoreMessageFrameParser {
     return meshCoreSmazDecodeText(text) ?? text;
   }
 
-  // A channel post reads `<sender>: <text>`; only the text is compressed.
-  static String _expandChannelText(String text) {
+  /// A channel post reads `<sender>: <text>`; only the text is compressed.
+  static String expandChannelText(String text) {
     final split = text.indexOf(': ');
     if (split < 0) return meshCoreSmazDecodeText(text) ?? text;
     final body = meshCoreSmazDecodeText(text.substring(split + 2));
