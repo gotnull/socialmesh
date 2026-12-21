@@ -69,6 +69,54 @@ class _PushedScreen extends StatelessWidget {
   }
 }
 
+/// Publishes a fixed shell scaffold key, the way MeshCoreShell registers
+/// its own.
+class _FixedShellKey extends MeshCoreShellScaffoldKeyNotifier {
+  _FixedShellKey(this.key);
+
+  final GlobalKey<ScaffoldState> key;
+
+  @override
+  GlobalKey<ScaffoldState>? build() => key;
+}
+
+/// A shell tab host: owns the drawer through [shellKey] and can push a
+/// screen above itself.
+class _ShellHost extends StatelessWidget {
+  const _ShellHost({required this.shellKey, required this.openCounter});
+
+  final GlobalKey<ScaffoldState> shellKey;
+  final _DrawerOpenCounter openCounter;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: shellKey,
+      onDrawerChanged: (isOpen) {
+        if (isOpen) openCounter.count += 1;
+      },
+      drawer: const Drawer(child: Center(child: Text('shell-drawer-content'))),
+      appBar: AppBar(
+        leading: const MeshCoreHamburgerMenuButton(),
+        title: const Text('Shell'),
+      ),
+      body: Builder(
+        builder: (context) => Center(
+          child: ElevatedButton(
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => const _PushedScreen()),
+              );
+            },
+            child: const Text('go-to-pushed'),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 Widget _wrap({required Widget child}) {
   return ProviderScope(
     child: MaterialApp(
@@ -185,5 +233,111 @@ void main() {
       isNot(equals(rootTooltip)),
       reason: 'back-arrow tooltip should not be the menu tooltip',
     );
+  });
+
+  testWidgets('a shell tab rebuilt under a pushed screen keeps the hamburger', (
+    tester,
+  ) async {
+    final counter = _DrawerOpenCounter();
+    final shellKey = GlobalKey<ScaffoldState>();
+    final brightness = ValueNotifier(Brightness.dark);
+    addTearDown(brightness.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          meshCoreShellScaffoldKeyProvider.overrideWith(
+            () => _FixedShellKey(shellKey),
+          ),
+        ],
+        child: ValueListenableBuilder<Brightness>(
+          valueListenable: brightness,
+          builder: (context, value, _) => MaterialApp(
+            theme: ThemeData(brightness: value),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: _ShellHost(shellKey: shellKey, openCounter: counter),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('go-to-pushed'));
+    await tester.pumpAndSettle();
+
+    // A theme change rebuilds the shell tab while the pushed screen covers
+    // it, when the navigator as a whole can pop.
+    brightness.value = Brightness.light;
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    expect(find.text('pushed-body'), findsNothing);
+
+    expect(find.byIcon(Icons.menu), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    expect(counter.count, equals(1));
+    expect(
+      find.text('Shell'),
+      findsOneWidget,
+      reason: 'the shell route must never be popped by its own tab button',
+    );
+  });
+
+  testWidgets('a shell that is not the first route still gets the hamburger', (
+    tester,
+  ) async {
+    final counter = _DrawerOpenCounter();
+    final shellKey = GlobalKey<ScaffoldState>();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          meshCoreShellScaffoldKeyProvider.overrideWith(
+            () => _FixedShellKey(shellKey),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => _ShellHost(
+                          shellKey: shellKey,
+                          openCounter: counter,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('enter-shell'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('enter-shell'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.menu), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    expect(counter.count, equals(1));
+    expect(find.text('shell-drawer-content'), findsOneWidget);
   });
 }

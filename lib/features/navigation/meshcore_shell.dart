@@ -99,26 +99,20 @@ final meshCoreShellScaffoldKeyProvider =
 
 /// Context-aware leading button for MeshCore app bars.
 ///
-/// On the MeshCore shell's root tabs (Contacts / Channels / Map /
-/// Tools - i.e. routes where `Navigator.canPop` is `false`), this
-/// renders a hamburger and opens the shell's drawer. On any pushed
-/// route above the shell (Settings, Device Info, etc.) it instead
-/// renders a back arrow and pops the route.
-///
-/// D25: pre-D25 the button always tried to open the drawer via the
-/// shell's scaffold key, which silently failed on pushed routes
-/// because the shell's `Scaffold` is not on top of the navigator
-/// stack - the drawer surface couldn't reach the foreground. Tapping
-/// did nothing visible. Splitting the behaviour by route depth makes
-/// the button do the obviously-correct thing in each context without
-/// touching any callsite.
+/// On the MeshCore shell's own tabs this renders a hamburger and opens
+/// the shell's drawer. On a route pushed above the shell (Settings,
+/// Device Info, etc.) it renders a back arrow and pops that route: the
+/// shell's `Scaffold` is not on top of the navigator there, so its
+/// drawer could not reach the foreground. Which case applies is decided
+/// by [isPushedAboveShell], so a tab never shows a back arrow that would
+/// pop the shell itself.
 class MeshCoreHamburgerMenuButton extends ConsumerWidget {
   const MeshCoreHamburgerMenuButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final canPop = Navigator.canPop(context);
     final scaffoldKey = ref.watch(meshCoreShellScaffoldKeyProvider);
+    final canPop = isPushedAboveShell(context, scaffoldKey);
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
@@ -134,7 +128,7 @@ class MeshCoreHamburgerMenuButton extends ConsumerWidget {
           // Pushed route - back arrow path. Never attempt to open
           // the drawer; the shell's scaffold isn't on top of the
           // navigator stack so `openDrawer` would silently no-op.
-          Navigator.pop(context);
+          Navigator.maybePop(context);
           return;
         }
 

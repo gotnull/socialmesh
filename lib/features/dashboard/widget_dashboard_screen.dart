@@ -124,15 +124,13 @@ class _WidgetDashboardScreenState extends ConsumerState<WidgetDashboardScreen>
   Widget build(BuildContext context) {
     final widgetConfigs = ref.watch(dashboardWidgetsProvider);
 
-    // Check if this screen was pushed (can pop) - show back button instead of hamburger
-    final canPop = Navigator.of(context).canPop();
-
     return HelpTourController(
       topicId: 'dashboard_overview',
       stepKeys: const {},
       child: GlassScaffold.body(
         hasScrollBody: true,
-        leading: canPop ? const BackButton() : const HamburgerMenuButton(),
+        // Shows a back arrow itself when this screen is pushed.
+        leading: const HamburgerMenuButton(),
         centerTitle: true,
         title: _editMode
             ? context.l10n.dashboardEditTitle

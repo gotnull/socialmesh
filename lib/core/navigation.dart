@@ -9,6 +9,26 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 /// Global key to capture screenshots of the full app UI.
 final GlobalKey appRepaintBoundaryKey = GlobalKey();
 
+/// True when the route holding [context] was pushed above the shell whose
+/// Scaffold carries [shellScaffoldKey], so an app bar's leading button there
+/// pops back instead of opening the shell's drawer.
+///
+/// Judged against the shell's own route rather than navigator depth. The
+/// shell can itself sit above another route, and a shell tab that rebuilds
+/// while a pushed route covers it would read a navigator-wide `canPop` as
+/// true and keep that answer after the route is gone. When the shell's
+/// Scaffold is not built, any poppable route counts as pushed.
+bool isPushedAboveShell(
+  BuildContext context,
+  GlobalKey<ScaffoldState>? shellScaffoldKey,
+) {
+  final route = ModalRoute.of(context);
+  if (route == null) return false;
+  final shellContext = shellScaffoldKey?.currentContext;
+  final shellRoute = shellContext != null ? ModalRoute.of(shellContext) : null;
+  return route != shellRoute && Navigator.of(context).canPop();
+}
+
 /// True when the topmost route on [navigator]'s stack was pushed with
 /// `RouteSettings(name: name)`.
 ///

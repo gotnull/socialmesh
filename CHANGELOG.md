@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Firmware updates recognise the Heltec MeshPocket V2 as an nRF52840 board.
+- The menu button on MeshCore tabs stays a menu button after the theme changes. Before, it could turn into a back arrow that left a blank screen. The Dashboard tab's menu button had the same problem, but its back arrow did nothing.
 
 ## [2.2.0] - 2026-12-21
 
