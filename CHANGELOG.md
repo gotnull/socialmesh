@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Firmware updates recognise the Heltec MeshPocket V2 as an nRF52840 board.
 - The menu button on MeshCore tabs stays a menu button after the theme changes. Before, it could turn into a back arrow that left a blank screen. The Dashboard tab's menu button had the same problem, but its back arrow did nothing.
+- After switching between a MeshCore radio and a Meshtastic radio, screens that need a connected radio see the new connection straight away. Before, some of them, such as Change Region's Save button, treated the radio as disconnected until the app was restarted.
 
 ## [2.2.0] - 2026-12-21
 
