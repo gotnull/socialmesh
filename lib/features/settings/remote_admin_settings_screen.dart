@@ -40,9 +40,15 @@ class RemoteAdminSettingsScreen extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing8),
           sliver: SliverList.list(
             children: isTarget
-                ? const [
-                    RemoteAdminTargetBanner(margin: bannerMargin),
-                    RadioConfigSections(),
+                ? [
+                    const RemoteAdminTargetBanner(margin: bannerMargin),
+                    const RadioConfigSections(),
+                    // Keeps the last row clear of the home indicator.
+                    SizedBox(
+                      height:
+                          MediaQuery.paddingOf(context).bottom +
+                          AppTheme.spacing24,
+                    ),
                   ]
                 : [
                     StatusBanner.error(
