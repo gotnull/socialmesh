@@ -19,15 +19,23 @@
 
 repo: https://github.com/meshcore-dev/MeshCore
 branch: main
-sha: 81dbae592ffad40b4212bc0b37e82b38da08f4bc
-pinned_at: 2026-10-20
-firmware_version: v1.18.0
+sha: 0ec908371c9e3e6c9244edff323990cfcf794a88
+pinned_at: 2026-12-21
+firmware_version: v1.19.0
 firmware_ver_code: 14
 
 # Files SocialMesh parses byte-for-byte. Keep the list as small as
 # defensibly possible. Each entry must justify its presence: which
 # wire-format constants or struct layouts we depend on.
 watched_paths:
-  - examples/companion_radio/MyMesh.cpp
-  - examples/companion_radio/MyMesh.h
-  - examples/companion_radio/NodePrefs.h
+  - examples/companion_radio/MyMesh.cpp      # CMD_/RESP_CODE_/PUSH_CODE_ codes, SELF_INFO and CONTACT layouts, 0x88 RX log push
+  - examples/companion_radio/MyMesh.h        # FIRMWARE_VERSION, FIRMWARE_VER_CODE
+  - src/helpers/CompanionNodePrefs.h         # companion prefs read back in SELF_INFO and set by CMD_SET_RADIO_PARAMS
+  - src/Packet.h                             # raw packet header, route and payload types, path_len (advert links, channel message path)
+  - src/MeshCore.h                           # PUB_KEY_SIZE, MAX_PATH_SIZE, CIPHER_MAC_SIZE, CIPHER_BLOCK_SIZE
+  - src/Utils.cpp                            # MACThenDecrypt: group text MAC and AES mode
+  - src/helpers/BaseChatMesh.cpp             # group text plaintext layout, channel hash, signed room posts
+  - src/helpers/ClientACL.h                  # PERM_ACL_* roles in the login reply
+  - examples/simple_room_server/MyMesh.cpp   # room login reply flag and permissions
+  - examples/simple_repeater/MyMesh.cpp      # repeater login reply, status, neighbours and access list layouts
+  - src/helpers/CommonCLI.cpp                # admin CLI commands and replies used by repeater admin settings
