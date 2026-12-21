@@ -56,9 +56,9 @@ dependencies:
   # UI/UX
   cupertino_icons: ^2.0.0
   flutter_compass: ^0.8.1
-  flutter_map: ^8.3.2
+  flutter_map: ^8.4.0
   infinite_calendar_view: ^2.15.0
-  latlong2: ^0.9.1
+  latlong2: ^0.10.1
   intl: ^0.20.2
   collection: ^1.18.0
   geolocator: ^14.2.0
@@ -100,7 +100,7 @@ dependencies:
   skeletonizer: ^3.0.0
   lottie: ^3.8.2
   scrollable_positioned_list: ^0.3.8
-  flutter_map_marker_cluster: ^8.2.2
+  flutter_map_marker_cluster: ^8.4.2
   firebase_crashlytics: ^6.1.0
   firebase_core: ^5.2.0
   firebase_analytics: ^13.1.0
