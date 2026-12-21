@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Disconnected from a MeshCore radio, the banner offers Scanner beside Reconnect, and the device sheet offers Scan for Devices (Cancel reconnect while a reconnect runs), so another radio, Meshtastic or MeshCore, can be chosen without waiting for the reconnect to the saved radio to time out.
 - A node that NodeDex first learns of from the radio's stored node list is dated from when the radio last heard it, and is not counted as an encounter. Before, a node silent for months could show as discovered and encountered at the moment the app connected.
 
 ## [2.1.0] - 2026-12-18

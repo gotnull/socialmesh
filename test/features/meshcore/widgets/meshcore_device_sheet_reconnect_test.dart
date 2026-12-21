@@ -4,7 +4,8 @@
 // The MeshCore device sheet offers Reconnect while the radio is
 // disconnected, so it can be reached from screens without the shell
 // banner, such as a chat. While a reconnect runs, the button shows it and
-// cannot be pressed again.
+// cannot be pressed again. Scan for Devices leads to the Scanner to choose
+// another radio, and while a reconnect runs it cancels it first.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,5 +61,33 @@ void main() {
       button('Reconnecting...'),
     );
     expect(reconnecting.onPressed, isNull);
+    // The way to another radio stays open, and says it stops the reconnect.
+    expect(button('Cancel reconnect'), findsOneWidget);
+  });
+
+  testWidgets('disconnected: Scan for Devices opens the Scanner and stops '
+      'reconnecting to the saved radio', (tester) async {
+    await pumpSheet(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MeshCoreDeviceSheetContent)),
+    );
+    container
+        .read(autoReconnectStateProvider.notifier)
+        .setState(AutoReconnectState.scanning);
+    await tester.pump();
+
+    await tester.tap(button('Cancel reconnect'));
+    await tester.pump();
+
+    expect(container.read(appInitProvider), AppInitState.needsScanner);
+    expect(container.read(userDisconnectedProvider), isTrue);
+    expect(container.read(autoReconnectStateProvider), AutoReconnectState.idle);
+  });
+
+  testWidgets('disconnected and idle: Scan for Devices is offered', (
+    tester,
+  ) async {
+    await pumpSheet(tester);
+    expect(button('Scan for Devices'), findsOneWidget);
   });
 }
