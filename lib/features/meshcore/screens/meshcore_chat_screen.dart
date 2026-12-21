@@ -50,6 +50,7 @@ import '../../../utils/snackbar.dart';
 import '../meshcore_messages_pane.dart';
 import '../providers/meshcore_room_access_provider.dart';
 import '../widgets/meshcore_chat_unread_divider.dart';
+import '../widgets/meshcore_message_path_sheet.dart';
 import 'meshcore_room_login_dialog.dart';
 import '../widgets/meshcore_sigil_avatar.dart';
 
@@ -624,6 +625,9 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       timestamp: parsed.timestamp,
       channelIndex: parsed.channelIndex,
     );
+    final rxPath = ref
+        .read(meshCoreConversationsProvider.notifier)
+        .channelPacketPath(parsed);
 
     final message = MeshCoreMessage(
       id: stableId,
@@ -633,6 +637,8 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
       status: MeshCoreMessageDeliveryStatus.delivered,
       senderKey: null,
       pathLength: parsed.pathLen,
+      pathBytes: rxPath?.bytes,
+      pathHashSize: rxPath?.hashSize ?? 1,
       snrQuarter: parsed.snrQuarter,
       mmf: decoration.mmf,
       replyToMmf: decoration.replyToMmf,
@@ -861,6 +867,9 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
     // envelope client-side.
     final canReply =
         AppFeatureFlags.enableMeshCoreReplies && message.mmf != null;
+    final pathBytes = message.pathBytes;
+    final hasPath =
+        !message.isOutgoing && pathBytes != null && pathBytes.isNotEmpty;
 
     final result = await AppBottomSheet.showActions<String>(
       context: context,
@@ -876,6 +885,12 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
           label: context.l10n.meshcoreChatActionCopy,
           value: 'copy',
         ),
+        if (hasPath)
+          BottomSheetAction<String>(
+            icon: Icons.route_rounded,
+            label: context.l10n.meshcoreChatInfoPath,
+            value: 'path',
+          ),
         if (canRetry)
           BottomSheetAction<String>(
             icon: Icons.refresh_rounded,
@@ -901,6 +916,13 @@ class _MeshCoreChatScreenState extends ConsumerState<MeshCoreChatScreen>
         if (mounted) {
           showSuccessSnackBar(context, context.l10n.meshcoreChatMessageCopied);
         }
+        break;
+      case 'path':
+        await showMeshCoreMessagePathSheet(
+          context,
+          pathBytes: pathBytes!,
+          pathHashSize: message.pathHashSize,
+        );
         break;
       case 'retry':
         await _retryFailedMessage(message);

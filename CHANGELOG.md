@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Long-press a received MeshCore channel message and choose Path to see the repeaters it passed, in order, each named when one known repeater or room server matches its hash. The path is known for messages received while the app is connected to the radio.
+
+### Fixed
+
+- A node that NodeDex first learns of from the radio's stored node list is dated from when the radio last heard it, and is not counted as an encounter. Before, a node silent for months could show as discovered and encountered at the moment the app connected.
+
 ## [2.1.0] - 2026-12-18
 
 ### Added

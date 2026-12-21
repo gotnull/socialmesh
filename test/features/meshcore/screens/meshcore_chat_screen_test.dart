@@ -827,6 +827,74 @@ void main() {
     );
   });
 
+  group('Message path', () {
+    MeshCoreMessage received(String text, {Uint8List? path}) => MeshCoreMessage(
+      id: text,
+      text: text,
+      timestamp: DateTime(2026, 12, 18, 8, 10),
+      isOutgoing: false,
+      status: MeshCoreMessageDeliveryStatus.delivered,
+      pathLength: path?.length,
+      pathBytes: path,
+    );
+
+    testWidgets('long-press offers Path and lists each hop', (tester) async {
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        _wrap(
+          MeshCoreChatScreen.channel(
+            channel: _testChannel(),
+            initialMessages: [
+              received(
+                'Bot: Pong!',
+                path: Uint8List.fromList([0x9d, 0xe2, 0x93]),
+              ),
+            ],
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.longPress(find.text('Pong!'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Path'));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        find.byKey(const ValueKey('meshcore-message-path-list')),
+        findsOneWidget,
+      );
+      expect(find.text('1. 9D'), findsOneWidget);
+      expect(find.text('2. E2'), findsOneWidget);
+      expect(find.text('3. 93'), findsOneWidget);
+      expect(find.text('Unknown repeater'), findsNWidgets(3));
+    });
+
+    testWidgets('no Path action without a known path', (tester) async {
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        _wrap(
+          MeshCoreChatScreen.channel(
+            channel: _testChannel(),
+            initialMessages: [received('Bot: Ping')],
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      await tester.longPress(find.text('Ping'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Path'), findsNothing);
+    });
+  });
+
   group('Room access', () {
     const joinBanner = ValueKey('meshcore-room-access-join');
     const readOnlyBanner = ValueKey('meshcore-room-access-read-only');
