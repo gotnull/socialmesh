@@ -50,9 +50,19 @@ void main() {
     );
   });
 
+  // Upstream adds a board to its catalog before the protobuf release that
+  // names it, so a value above the newest enum value is a newer board, not a
+  // removed one. Only values at or below it can be stale.
+  final newestEnumValue = protobufValues
+      .where((v) => v < 254)
+      .reduce((a, b) => a > b ? a : b);
+
   test('no stale entries in architecture mapping', () {
     final mapped = mappedHwModelValues;
-    final stale = mapped.difference(protobufValues);
+    final stale = mapped
+        .difference(protobufValues)
+        .where((v) => v <= newestEnumValue)
+        .toSet();
     expect(
       stale,
       isEmpty,
@@ -62,6 +72,18 @@ void main() {
           'until upstream removes them; if they are in the supplement, '
           'remove them:\n'
           '${stale.toList()..sort()}',
+    );
+  });
+
+  test('a board newer than the bundled protobufs comes from the upstream '
+      'catalog, never the supplement', () {
+    final ahead = mappedHwModelValues
+        .difference(protobufValues)
+        .where((v) => v > newestEnumValue)
+        .toSet();
+    expect(
+      ahead.intersection(DeviceHardwareCatalog.supplementHwModelValues),
+      isEmpty,
     );
   });
 
