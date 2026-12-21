@@ -8,15 +8,19 @@
 // behind every onboarding page so the whole flow reads as one continuous
 // living mesh rather than a sequence of separate slides.
 //
-// Motion is intentionally slow and low-density. The single controller pauses
-// when the page is offscreen or when either platform reduced-motion signal
-// is on (the backdrop is then drawn still), and the
-// painter is wrapped in a RepaintBoundary so it never invalidates the page
-// content layered on top.
+// Motion is intentionally slow and low-density, and continuous: the painter
+// is driven by seconds of motion that only ever grow, never by a value that
+// wraps, so nothing jumps back at the end of a cycle. The ticker pauses when
+// the page is offscreen or when either platform reduced-motion signal is on
+// (the backdrop is then drawn still), and motion resumes from where it
+// stopped. The painter is wrapped in a RepaintBoundary so it never
+// invalidates the page content layered on top.
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../../../core/theme.dart';
 import '../../../../core/utils/reduce_motion.dart';
@@ -43,6 +47,11 @@ class OnboardingBackdrop extends StatefulWidget {
   /// uses a lower value so the empty state feels calmer than the tour.
   final double intensity;
 
+  /// Seconds of motion drawn so far by [state], for tests.
+  @visibleForTesting
+  static double debugElapsedSeconds(State<OnboardingBackdrop> state) =>
+      (state as _OnboardingBackdropState)._seconds.value;
+
   @override
   State<OnboardingBackdrop> createState() => _OnboardingBackdropState();
 }
@@ -50,16 +59,24 @@ class OnboardingBackdrop extends StatefulWidget {
 class _OnboardingBackdropState extends State<OnboardingBackdrop>
     with SingleTickerProviderStateMixin {
   static const int _nodeCount = 18;
-  static const Duration _period = Duration(seconds: 14);
 
-  late final AnimationController _controller;
+  /// The longest step one frame may add. A frame that follows a pause
+  /// (offscreen, muted ticker) moves on by this much at most instead of
+  /// jumping over the time it was away.
+  static const double _maxStepSeconds = 0.1;
+
+  late final Ticker _ticker;
   late final List<_DriftNode> _nodes;
+
+  /// Seconds of motion so far. It only grows, across every pause.
+  final ValueNotifier<double> _seconds = ValueNotifier<double>(0);
+  Duration _lastTick = Duration.zero;
   bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: _period);
+    _ticker = createTicker(_onTick);
     final random = math.Random(7);
     _nodes = List.generate(_nodeCount, (i) {
       return _DriftNode(
@@ -86,17 +103,29 @@ class _OnboardingBackdropState extends State<OnboardingBackdrop>
     if (old.active != widget.active) _syncMotion();
   }
 
+  void _onTick(Duration elapsed) {
+    final step =
+        (elapsed - _lastTick).inMicroseconds / Duration.microsecondsPerSecond;
+    _lastTick = elapsed;
+    _seconds.value += step.clamp(0.0, _maxStepSeconds);
+  }
+
   void _syncMotion() {
     if (widget.active && !_reduceMotion) {
-      if (!_controller.isAnimating) _controller.repeat();
-    } else {
-      _controller.stop();
+      if (!_ticker.isActive) {
+        // A restarted ticker counts from zero again.
+        _lastTick = Duration.zero;
+        _ticker.start();
+      }
+    } else if (_ticker.isActive) {
+      _ticker.stop();
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ticker.dispose();
+    _seconds.dispose();
     super.dispose();
   }
 
@@ -117,20 +146,15 @@ class _OnboardingBackdropState extends State<OnboardingBackdrop>
         ),
       ),
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            return CustomPaint(
-              painter: _MeshPainter(
-                nodes: _nodes,
-                t: _reduceMotion ? 0.0 : _controller.value,
-                accent: widget.accent,
-                intensity: widget.intensity,
-                reduceMotion: _reduceMotion,
-              ),
-              size: Size.infinite,
-            );
-          },
+        child: CustomPaint(
+          painter: _MeshPainter(
+            nodes: _nodes,
+            seconds: _seconds,
+            accent: widget.accent,
+            intensity: widget.intensity,
+            reduceMotion: _reduceMotion,
+          ),
+          size: Size.infinite,
         ),
       ),
     );
@@ -159,23 +183,32 @@ class _DriftNode {
 class _MeshPainter extends CustomPainter {
   _MeshPainter({
     required this.nodes,
-    required this.t,
+    required this.seconds,
     required this.accent,
     required this.intensity,
     required this.reduceMotion,
-  });
+  }) : super(repaint: seconds);
 
   final List<_DriftNode> nodes;
-  final double t;
+
+  /// Seconds of motion; repaints the backdrop as it grows.
+  final ValueListenable<double> seconds;
   final Color accent;
   final double intensity;
   final bool reduceMotion;
+
+  /// Seconds for one turn of the base motion. Every node moves at a
+  /// multiple of it, so the look and the speed match the original 14 s
+  /// cycle, without ever starting over.
+  static const double _periodSeconds = 14;
 
   // Connect nodes closer than this fraction of the diagonal.
   static const double _linkDistance = 0.34;
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Turns of the base motion so far: grows without wrapping.
+    final t = reduceMotion ? 0.0 : seconds.value / _periodSeconds;
     final positions = <Offset>[];
     for (final node in nodes) {
       // Figure-eight-ish drift: different frequencies on each axis read as
@@ -250,7 +283,7 @@ class _MeshPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MeshPainter old) =>
-      old.t != t ||
+      old.seconds != seconds ||
       old.accent != accent ||
       old.intensity != intensity ||
       old.reduceMotion != reduceMotion;
