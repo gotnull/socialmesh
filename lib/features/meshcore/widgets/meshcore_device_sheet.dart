@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:socialmesh/core/logging.dart';
 
 import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/navigation.dart';
 import '../../../core/safety/lifecycle_mixin.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/info_table.dart';
 import '../../../core/widgets/qr_share_sheet.dart';
 import '../../../providers/app_providers.dart';
+import '../../../providers/connection_providers.dart' as conn;
 import '../../../providers/meshcore_providers.dart';
+import '../../../providers/scanner_lifecycle_providers.dart';
 import '../../../utils/snackbar.dart';
 import '../../navigation/meshcore_shell.dart';
 import '../screens/meshcore_qr_scanner_screen.dart';
@@ -236,7 +239,14 @@ class _MeshCoreDeviceSheetContentState
             ),
             child: isConnected
                 ? _buildDisconnectButton(context)
-                : _buildReconnectButton(context),
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildReconnectButton(context),
+                      const SizedBox(height: AppTheme.spacing8),
+                      _buildScanButton(context),
+                    ],
+                  ),
           ),
         ],
       ],
@@ -365,6 +375,62 @@ class _MeshCoreDeviceSheetContentState
     );
   }
 
+  // Disconnected: choose another radio, Meshtastic or MeshCore, in the
+  // Scanner. While a reconnect runs this cancels it first, so the Scanner
+  // is not waiting on the saved radio to time out.
+  Widget _buildScanButton(BuildContext context) {
+    final autoState = ref.watch(autoReconnectStateProvider);
+    final reconnecting =
+        autoState == AutoReconnectState.scanning ||
+        autoState == AutoReconnectState.connecting;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          key: const ValueKey('meshcore-device-sheet-scan'),
+          onPressed: _openScanner,
+          icon: Icon(
+            reconnecting ? Icons.close_rounded : Icons.radar_rounded,
+            size: 20,
+          ),
+          label: Text(
+            reconnecting
+                ? context.l10n.deviceSheetCancelReconnect
+                : context.l10n.deviceSheetScanForDevices,
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: context.accentColor,
+            side: BorderSide(color: context.accentColor),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radius16),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openScanner() {
+    AppLogging.connection(
+      'event=device_sheet.action action=scan protocol=meshcore',
+    );
+    final coordinator = ref.read(connectionCoordinatorProvider);
+    // A Scanner already mounted owns the Bluetooth adapter; a second one
+    // would race its cleanup.
+    if (ref.read(scannerMountCountProvider) > 0) {
+      Navigator.pop(context);
+      return;
+    }
+    unawaited(
+      ref
+          .read(conn.deviceConnectionProvider.notifier)
+          .userCancelAutoReconnect(),
+    );
+    routeMeshCoreToScanner(ref, context);
+    unawaited(coordinator.disconnect());
+  }
+
   Widget _buildDisconnectButton(BuildContext context) {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
@@ -409,7 +475,6 @@ class _MeshCoreDeviceSheetContentState
       userDisconnectedProvider.notifier,
     );
     final autoReconnectNotifier = ref.read(autoReconnectStateProvider.notifier);
-    final appInitNotifier = ref.read(appInitProvider.notifier);
 
     final confirmed = await AppBottomSheet.showConfirm(
       context: context,
@@ -430,26 +495,7 @@ class _MeshCoreDeviceSheetContentState
     userDisconnectedNotifier.setUserDisconnected(true);
     autoReconnectNotifier.setState(AutoReconnectState.idle);
 
-    // setNeedsScanner drives the existing home `_AppRouter` to render
-    // Scanner via `appShellProvider`. Pop screens stacked on top
-    // instead of pushNamedAndRemoveUntil('/app'), which would create
-    // a SECOND AppRouter on top of the persistent home route - the
-    // two would then diverge as state changes.
-    appInitNotifier.setNeedsScanner();
-    final rootNav = navigatorKey.currentState;
-    if (rootNav != null) {
-      AppLogging.connection(
-        'MESHCORE_DISCONNECT_ROUTE_POP_TO_ROOT source=device_sheet '
-        'method=popUntil(isFirst)',
-      );
-      rootNav.popUntil((route) => route.isFirst);
-    } else if (context.mounted) {
-      AppLogging.connection(
-        'MESHCORE_DISCONNECT_ROUTE_POP_TO_ROOT source=device_sheet '
-        'method=local_fallback (navigatorKey.currentState=null)',
-      );
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    }
+    if (context.mounted) routeMeshCoreToScanner(ref, context);
 
     await coordinator.disconnect();
   }
