@@ -863,10 +863,13 @@ class NodeDexEntry {
     this.lastIdentityChangeAt,
   });
 
-  /// Create a new entry for a freshly discovered node.
+  /// Create a new entry for a freshly discovered node. [encountered] false
+  /// creates it with no encounter, for a node known only from the radio's
+  /// stored node list.
   factory NodeDexEntry.discovered({
     required int nodeNum,
     DateTime? timestamp,
+    bool encountered = true,
     double? distance,
     int? snr,
     int? rssi,
@@ -898,11 +901,11 @@ class NodeDexEntry {
       nodeNum: nodeNum,
       firstSeen: now,
       lastSeen: now,
-      encounterCount: 1,
+      encounterCount: encountered ? 1 : 0,
       maxDistanceSeen: distance,
       bestSnr: snr,
       bestRssi: rssi,
-      encounters: [encounter],
+      encounters: encountered ? [encounter] : const [],
       sigil: sigil,
       lastKnownName: lastKnownName,
       lastKnownHardware: lastKnownHardware,

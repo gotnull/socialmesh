@@ -242,41 +242,69 @@ void main() {
 
       final state = ctx.container.read(nodeDexProvider);
       expect(state[1001], isNotNull, reason: 'Entry should be created');
-      // Discovery creates the entry with the historical timestamp. The
-      // critical assertions are:
-      //   1. encounterCount stays at the discovery default (1) - no
-      //      live-encounter bump on top of the seed.
-      //   2. lastSeen reflects the firmware's lastHeard (30 min ago),
-      //      not DateTime.now() - that was the field-bug symptom.
-      //   3. The single discovery EncounterRecord is timestamped at the
-      //      historical receive time, so the activity histogram does
-      //      not get a fresh bucket "at the reconnect moment".
+      // The entry is dated from the radio's lastHeard, not from the
+      // phone-stamped firstHeard, and nobody heard the node now, so it
+      // carries no encounter, signal or distance.
       final entry = state[1001]!;
+      expect(entry.encounterCount, equals(0));
+      expect(entry.encounters, isEmpty);
+      expect(entry.bestSnr, isNull);
+      expect(entry.maxDistanceSeen, isNull);
       expect(
-        entry.encounterCount,
-        equals(1),
-        reason: 'Stale node-DB sync must not bump encounterCount beyond discovery default',
+        entry.firstSeen,
+        equals(staleNode.lastHeard),
+        reason: 'First discovered is when the radio last heard the node',
       );
-      final lastSeenAge = now.difference(entry.lastSeen);
-      expect(
-        lastSeenAge.inMinutes,
-        greaterThanOrEqualTo(29),
-        reason: 'lastSeen must mirror the firmware lastHeard (~30 min ago), not now',
-      );
-      expect(
-        entry.encounters.length,
-        equals(1),
-        reason: 'Discovery seeds exactly one historical encounter - sync replay must not pile on more',
-      );
-      final activityBucketAge = now.difference(
-        entry.encounters.first.timestamp,
-      );
-      expect(
-        activityBucketAge.inMinutes,
-        greaterThanOrEqualTo(29),
-        reason: 'Activity bucket must reflect the historical receive time, not the reconnect moment',
-      );
+      expect(entry.lastSeen, equals(staleNode.lastHeard));
     });
+
+    test('a stored-list node months old is not discovered or encountered '
+        'now, even though the phone stamps firstHeard on parse', () async {
+      final ctx = _createTestContainer(preInitStore: preInitStore);
+      addTearDown(ctx.container.dispose);
+      await _initProvider(ctx.container);
+
+      final now = clock.now();
+      final silent = _makeNode(
+        1002,
+        lastHeard: now.subtract(const Duration(days: 180)),
+        firstHeard: now,
+        snr: -16,
+        distance: 1600,
+      );
+      ctx.nodesNotifier.setNodes({1002: silent});
+      await _pumpEventQueue();
+
+      final entry = ctx.container.read(nodeDexProvider)[1002]!;
+      expect(entry.firstSeen, equals(silent.lastHeard));
+      expect(entry.encounterCount, equals(0));
+      expect(entry.encounters, isEmpty);
+    });
+
+    test(
+      'a node first seen live is still discovered with an encounter',
+      () async {
+        final ctx = _createTestContainer(preInitStore: preInitStore);
+        addTearDown(ctx.container.dispose);
+        await _initProvider(ctx.container);
+
+        final now = clock.now();
+        ctx.nodesNotifier.setNodes({
+          1003: _makeNode(
+            1003,
+            lastHeard: now.subtract(const Duration(seconds: 10)),
+            snr: 7,
+            distance: 900,
+          ),
+        });
+        await _pumpEventQueue();
+
+        final entry = ctx.container.read(nodeDexProvider)[1003]!;
+        expect(entry.encounterCount, equals(1));
+        expect(entry.encounters.single.snr, equals(7));
+        expect(entry.maxDistanceSeen, equals(900));
+      },
+    );
 
     test('stale node DB sync record on a known node does not increment '
         'encounter count or add activity bucket', () async {
@@ -403,8 +431,8 @@ void main() {
 
       final entry = ctx.container.read(nodeDexProvider)[6001];
       expect(entry, isNotNull);
-      expect(entry!.encounters.single.latitude, isNull);
-      expect(entry.encounters.single.longitude, isNull);
+      expect(entry!.encounters, isEmpty);
+      expect(entry.seenRegions, isEmpty);
     });
 
     test('a node first seen live records its position', () async {
