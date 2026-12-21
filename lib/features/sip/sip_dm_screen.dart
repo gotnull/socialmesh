@@ -261,9 +261,6 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
 
   Future<void> _sendText() async {
     if (_sending) return;
-    // What was submitted. The field stays editable while the router has
-    // the message, so success clears only this, never what was typed or
-    // chosen since.
     final submitted = _messageController.text;
     final submittedReply = _replyingTo;
     final text = submitted.trim();
@@ -277,9 +274,15 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
           );
     final actions = ref.read(handshakeConversationActionsProvider);
     final haptics = ref.read(hapticServiceProvider);
+    // The field empties on the tap, as in every chat, so whatever is
+    // typed while the router has the message is a new draft. The field
+    // is never edited later, under a word the keyboard may still be
+    // composing. A refusal puts the message back.
+    _messageController.clear();
     setState(() {
       _sending = true;
       _notSent = null;
+      _replyingTo = null;
     });
     final reason = await actions.sendText(
       sessionTag: widget.sessionTag,
@@ -288,26 +291,22 @@ class _SipDmScreenState extends ConsumerState<SipDmScreen>
     if (!mounted) return;
     if (reason == null) {
       haptics.trigger(HapticType.light);
-      final current = _messageController.text;
-      if (current == submitted) {
-        _messageController.clear();
-      } else if (current.startsWith(submitted)) {
-        // Typed on after the sent text: keep only the new part.
-        _messageController.text = current
-            .substring(submitted.length)
-            .trimLeft();
-      }
-      setState(() {
-        _sending = false;
-        if (identical(_replyingTo, submittedReply)) _replyingTo = null;
-      });
+      setState(() => _sending = false);
       _scrollToBottom();
     } else {
       haptics.trigger(HapticType.error);
-      // The draft stays in the field for Try again.
+      // The message goes back for Try again, ahead of anything typed
+      // since, and so does its reply unless another was chosen.
+      final since = _messageController.text;
+      final restored = since.isEmpty ? submitted : '$submitted $since';
+      _messageController.value = TextEditingValue(
+        text: restored,
+        selection: TextSelection.collapsed(offset: restored.length),
+      );
       setState(() {
         _sending = false;
         _notSent = reason;
+        _replyingTo ??= submittedReply;
       });
     }
   }

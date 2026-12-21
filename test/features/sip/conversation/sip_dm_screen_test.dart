@@ -291,17 +291,77 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel(_l10n.handshakeComposerSend)),
         containsSemantics(isButton: true, isEnabled: false),
       );
-      // The user keeps typing on after the text that is being sent.
-      await tester.enterText(find.byType(TextField), 'hello and more');
+      // The field empties on the tap; the user starts the next message.
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, isEmpty);
+      await tester.enterText(find.byType(TextField), 'and more');
       await tester.pump();
       hold.complete();
       await tester.pump();
       expect(probe.actions!.calls, ['send:hello']);
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        'and more',
-      );
+      expect(field.controller!.text, 'and more');
       semantics.dispose();
+    });
+
+    testWidgets('a refused message goes back into the field, ahead of '
+        'anything typed since, with its reply', (tester) async {
+      final probe = await _pump(
+        tester,
+        dm: _manager(history: [_text('quote me')]),
+      );
+      probe.actions!.nextRefusal = HandshakeNotSentReason.airtime;
+      final hold = Completer<void>();
+      probe.actions!.hold = hold;
+      await tester.drag(find.text('quote me'), const Offset(80, 0));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'hello');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'more');
+      await tester.pump();
+      hold.complete();
+      await tester.pump();
+      expect(find.text(_l10n.handshakeNotSentAirtime), findsOneWidget);
+      final value = tester
+          .widget<TextField>(find.byType(TextField))
+          .controller!
+          .value;
+      expect(value.text, 'hello more');
+      expect(value.selection, const TextSelection.collapsed(offset: 10));
+      expect(find.text(_l10n.handshakeReplyingTo('Sam')), findsOneWidget);
+    });
+
+    testWidgets('a word the keyboard is still composing when the send '
+        'completes is left exactly as the keyboard has it', (tester) async {
+      final probe = await _pump(tester, dm: _manager());
+      final hold = Completer<void>();
+      probe.actions!.hold = hold;
+      await tester.showKeyboard(find.byType(TextField));
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'alpha',
+          selection: TextSelection.collapsed(offset: 5),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(_l10n.handshakeComposerSend));
+      await tester.pump();
+      // The keyboard is composing "beta" in the emptied field when the
+      // router answers.
+      const composing = TextEditingValue(
+        text: 'beta',
+        selection: TextSelection.collapsed(offset: 4),
+        composing: TextRange(start: 0, end: 4),
+      );
+      tester.testTextInput.updateEditingValue(composing);
+      await tester.pump();
+      hold.complete();
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.value,
+        composing,
+      );
     });
 
     testWidgets('a new draft and a new reply chosen while the router has a '
