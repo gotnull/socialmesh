@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Admin Settings on a node opens every Device and Modules settings screen for that node, the same list Settings shows, instead of only Device Role & Settings. Range Test and Mesh Beacon appear according to that node's firmware.
+
 ### Fixed
 
 - Firmware updates recognise the Heltec MeshPocket V2 as an nRF52840 board.
