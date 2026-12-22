@@ -3505,46 +3505,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
   }
 
   void _fitNodesCamera(List<_NodeWithPosition> nodes) {
-    // Single-pass min/max with strict WGS-84 range filter. The mesh-observer
-    // / NodeDex feed contains a small fraction of nodes with garbage
-    // coordinates (e.g. lat=-211, lon=194) that pass `.isFinite` but fail
-    // `safeLatLng` - without this filter the bounds become invalid and
-    // `CameraFit.bounds` no-ops silently.
-    var minLat = double.infinity;
-    var maxLat = double.negativeInfinity;
-    var minLng = double.infinity;
-    var maxLng = double.negativeInfinity;
-    var anyValid = false;
-    for (final n in nodes) {
-      final lat = n.latitude;
-      final lng = n.longitude;
-      if (!lat.isFinite || !lng.isFinite) continue;
-      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) continue;
-      if (lat < minLat) minLat = lat;
-      if (lat > maxLat) maxLat = lat;
-      if (lng < minLng) minLng = lng;
-      if (lng > maxLng) maxLng = lng;
-      anyValid = true;
-    }
-    if (!anyValid) return;
-
-    final latPadding = (maxLat - minLat) * 0.15;
-    final lngPadding = (maxLng - minLng) * 0.15;
-
-    final sw = safeLatLng(minLat - latPadding, minLng - lngPadding);
-    final ne = safeLatLng(maxLat + latPadding, maxLng + lngPadding);
-    if (sw == null || ne == null) return;
-
-    final cameraFit = CameraFit.bounds(
-      bounds: LatLngBounds(sw, ne),
+    // The mesh-observer / NodeDex feed carries a few nodes with garbage
+    // coordinates (e.g. lat=-211, lon=194); safeLatLng drops them before
+    // they can widen the framing. Clustered markers are drawn on the main
+    // world only, so only the plain marker layer may be framed across the
+    // 180th meridian.
+    final fit = fitPointsCamera(
+      _mapController.camera,
+      nodes.map((n) => safeLatLng(n.latitude, n.longitude)).nonNulls,
       padding: const EdgeInsets.all(AppTheme.spacing50),
+      marginFraction: 0.15,
+      crossAntimeridian: !_clusterMarkers,
     );
-
-    final camera = cameraFit.fit(_mapController.camera);
-    _animatedMove(
-      camera.center,
-      camera.zoom.clamp(MapConfig.liveMapMinZoom, 16.0),
-    );
+    if (fit == null) return;
+    _animatedMove(fit.center, fit.zoom.clamp(MapConfig.liveMapMinZoom, 16.0));
   }
 
   /// Wraps the mesh-map node markers in a [MarkerClusterLayerWidget]

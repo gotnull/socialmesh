@@ -216,4 +216,116 @@ void main() {
       expect(out, isEmpty);
     });
   });
+
+  group('fitPointsCamera', () {
+    // A phone-sized viewport at the live map's zoom limits.
+    final camera = MapCamera(
+      crs: const Epsg3857(),
+      center: const LatLng(0, 0),
+      zoom: 2,
+      rotation: 0,
+      nonRotatedSize: const Size(440, 800),
+      minZoom: 2,
+      maxZoom: 18,
+    );
+    const padding = EdgeInsets.all(50);
+    const melbourne = LatLng(-37.81, 144.96);
+    const laHerradura = LatLng(-29.98, -71.36);
+    const sydney = LatLng(-33.87, 151.21);
+    const auckland = LatLng(-36.85, 174.76);
+    const honolulu = LatLng(21.31, -157.86);
+
+    test('crosses the meridian when that is the shorter way', () {
+      final fit = fitPointsCamera(
+        camera,
+        [melbourne, laHerradura],
+        padding: padding,
+        crossAntimeridian: true,
+      )!;
+      // Halfway from 144.96 east to 288.64, over the Pacific.
+      expect(fit.center.longitude, closeTo(-143.2, 0.5));
+    });
+
+    test('stays on the main world without crossAntimeridian', () {
+      final fit = fitPointsCamera(camera, [
+        melbourne,
+        laHerradura,
+      ], padding: padding)!;
+      expect(fit.center.longitude, closeTo(36.8, 0.5));
+    });
+
+    test('a shorter span gives a closer zoom', () {
+      final across = fitPointsCamera(
+        camera,
+        [auckland, honolulu],
+        padding: padding,
+        crossAntimeridian: true,
+      )!;
+      final around = fitPointsCamera(camera, [
+        auckland,
+        honolulu,
+      ], padding: padding)!;
+      expect(across.center.longitude, closeTo(-171.5, 0.5));
+      expect(across.zoom, greaterThan(around.zoom));
+    });
+
+    test('points on one side frame the same either way', () {
+      final across = fitPointsCamera(
+        camera,
+        [melbourne, sydney],
+        padding: padding,
+        crossAntimeridian: true,
+      )!;
+      final plain = fitPointsCamera(camera, [
+        melbourne,
+        sydney,
+      ], padding: padding)!;
+      expect(across.center.longitude, closeTo(plain.center.longitude, 1e-9));
+      expect(across.center.latitude, closeTo(plain.center.latitude, 1e-9));
+      expect(across.zoom, closeTo(plain.zoom, 1e-9));
+    });
+
+    test('a margin zooms out', () {
+      final tight = fitPointsCamera(camera, [
+        melbourne,
+        sydney,
+      ], padding: padding)!;
+      final loose = fitPointsCamera(
+        camera,
+        [melbourne, sydney],
+        padding: padding,
+        marginFraction: 0.15,
+      )!;
+      expect(loose.zoom, lessThan(tight.zoom));
+      expect(loose.center.longitude, closeTo(tight.center.longitude, 1e-9));
+    });
+
+    test('drops out-of-range points', () {
+      final withGarbage = fitPointsCamera(
+        camera,
+        [melbourne, sydney, const LatLng(-211, 194)],
+        padding: padding,
+        crossAntimeridian: true,
+      )!;
+      final clean = fitPointsCamera(
+        camera,
+        [melbourne, sydney],
+        padding: padding,
+        crossAntimeridian: true,
+      )!;
+      expect(withGarbage.center.longitude, clean.center.longitude);
+      expect(withGarbage.zoom, clean.zoom);
+      expect(
+        fitPointsCamera(camera, [const LatLng(-211, 194)], padding: padding),
+        isNull,
+      );
+    });
+
+    test('a single point is framed at the map maximum zoom', () {
+      final fit = fitPointsCamera(camera, [melbourne], padding: padding)!;
+      expect(fit.center.latitude, closeTo(melbourne.latitude, 1e-6));
+      expect(fit.center.longitude, closeTo(melbourne.longitude, 1e-6));
+      expect(fit.zoom, 18);
+    });
+  });
 }

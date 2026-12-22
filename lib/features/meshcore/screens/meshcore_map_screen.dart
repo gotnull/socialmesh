@@ -1005,20 +1005,22 @@ class _MeshCoreMapScreenState extends ConsumerState<MeshCoreMapScreen>
                                   _mapController.safeMove(points.first, 13.0);
                                   return;
                                 }
-                                try {
-                                  _mapController.fitCamera(
-                                    CameraFit.bounds(
-                                      bounds: LatLngBounds.fromPoints(points),
-                                      padding: const EdgeInsets.all(
-                                        AppTheme.spacing48,
-                                      ),
-                                    ),
-                                  );
-                                } catch (_) {
-                                  // Degenerate bounds (points coincide); fall
-                                  // back to a simple move on the first point.
+                                // Clustered markers are drawn on the main
+                                // world only, so only the plain marker layer
+                                // may be framed across the 180th meridian.
+                                final fit = fitPointsCamera(
+                                  _mapController.camera,
+                                  points,
+                                  padding: const EdgeInsets.all(
+                                    AppTheme.spacing48,
+                                  ),
+                                  crossAntimeridian: !_clusterMarkers,
+                                );
+                                if (fit == null) {
                                   _mapController.safeMove(points.first, 13.0);
+                                  return;
                                 }
+                                _mapController.safeMove(fit.center, fit.zoom);
                               },
                         onCenterOnMe: selfPosition == null
                             ? null

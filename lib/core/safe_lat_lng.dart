@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2025-2026 gotnull (developer@socialmesh.app)
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart' show EdgeInsets;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -84,4 +87,72 @@ extension SafeMapControllerMove on MapController {
     if (!isFiniteLatLng(point) || !zoom.isFinite || !rotation.isFinite) return;
     moveAndRotate(point!, zoom, rotation);
   }
+}
+
+/// Centre and zoom that frame every valid point in [points] inside
+/// [camera]'s viewport, or null when no point is valid.
+///
+/// [marginFraction] widens the framed area by that share of its size on each
+/// side before [padding] is applied in pixels.
+///
+/// With [crossAntimeridian] the framing takes the shorter way round the
+/// globe, so points either side of the 180th meridian are framed over it
+/// rather than across every other longitude. Use it only for a layer that
+/// draws each marker on every world copy, as flutter_map's MarkerLayer does;
+/// a layer that draws on the main world only would leave the far side
+/// undrawn.
+({LatLng center, double zoom})? fitPointsCamera(
+  MapCamera camera,
+  Iterable<LatLng> points, {
+  required EdgeInsets padding,
+  double marginFraction = 0,
+  bool crossAntimeridian = false,
+}) {
+  final valid = points.where(isFiniteLatLng).toList(growable: false);
+  if (valid.isEmpty) return null;
+
+  var south = 90.0;
+  var north = -90.0;
+  for (final p in valid) {
+    south = math.min(south, p.latitude);
+    north = math.max(north, p.latitude);
+  }
+
+  // The framed longitudes run east from [west] for [span] degrees, leaving
+  // out the largest empty stretch. Without crossing the meridian that
+  // stretch is always the one around it.
+  final lngs = [for (final p in valid) p.longitude]..sort();
+  var west = lngs.first;
+  var span = lngs.last - lngs.first;
+  if (crossAntimeridian) {
+    var gap = 360 - span;
+    for (var i = 1; i < lngs.length; i++) {
+      final g = lngs[i] - lngs[i - 1];
+      if (g > gap) {
+        gap = g;
+        west = lngs[i];
+      }
+    }
+    span = 360 - gap;
+  }
+  final centerLng = west + span / 2;
+
+  // Web Mercator x is linear in longitude, so the span is fitted centred on
+  // 0, where it never crosses the meridian, and the fitted centre is moved
+  // back by the same amount. The zoom does not depend on the shift.
+  final latMargin = (north - south) * marginFraction;
+  final halfSpan = math.min(span / 2 * (1 + 2 * marginFraction), 180.0);
+  final fitted = CameraFit.bounds(
+    bounds: LatLngBounds(
+      LatLng(math.max(south - latMargin, -90.0), -halfSpan),
+      LatLng(math.min(north + latMargin, 90.0), halfSpan),
+    ),
+    padding: padding,
+  ).fit(camera);
+  final center = LatLng(
+    fitted.center.latitude,
+    (fitted.center.longitude + centerLng + 180) % 360 - 180,
+  );
+  if (!isFiniteCameraPose(center, fitted.zoom)) return null;
+  return (center: center, zoom: fitted.zoom);
 }

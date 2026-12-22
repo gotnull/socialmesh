@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Firmware updates recognise the Heltec MeshPocket V2 as an nRF52840 board.
 - The menu button on MeshCore tabs stays a menu button after the theme changes. Before, it could turn into a back arrow that left a blank screen. The Dashboard tab's menu button had the same problem, but its back arrow did nothing.
 - After switching between a MeshCore radio and a Meshtastic radio, screens that need a connected radio see the new connection straight away. Before, some of them, such as Change Region's Save button, treated the radio as disconnected until the app was restarted.
+- Fit all on the Meshtastic and MeshCore maps frames nodes on either side of the Pacific together over the ocean, so a nearby mesh and a node heard from the Americas both stay on screen. Before, the map went the long way round the world and could show neither. With cluster markers on, the map still frames the long way round.
 
 ## [2.2.0] - 2026-12-21
 
