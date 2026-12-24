@@ -106,7 +106,7 @@ dependencies:
   firebase_analytics: ^13.1.0
   firebase_auth: ^7.1.0
   firebase_storage: ^14.1.0
-  firebase_messaging: ^17.1.0
+  firebase_messaging: ^17.2.0
   characters: ^1.4.0
   cloud_firestore: ^7.2.0
   cloud_functions: ^7.1.0
