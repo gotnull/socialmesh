@@ -810,10 +810,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_blue_plus
-      sha256: "0a260c5912c90e29f941fc3f7864228da533e98044845b994aaf6c60abe46127"
+      sha256: "70ac6d4df4732711278c1e34cf41b8b2e426274971a9439939e52a6e758b267b"
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.16"
+    version: "2.3.17"
   flutter_blue_plus_android:
     dependency: transitive
     description:
@@ -850,10 +850,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_blue_plus_web
-      sha256: "6a6dea391c0a1fe51e7ccf3fb9390d9b03760e58ae6ff31b6105b982599bc3f4"
+      sha256: bcda6d8216ce7aab5cae22299ae6ab1609747d7afda4e564f94670ce675c041a
       url: "https://pub.dev"
     source: hosted
-    version: "9.0.4"
+    version: "9.0.5"
   flutter_blue_plus_winrt:
     dependency: transitive
     description:
