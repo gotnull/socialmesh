@@ -108,7 +108,7 @@ dependencies:
   firebase_storage: ^14.1.0
   firebase_messaging: ^17.1.0
   characters: ^1.4.0
-  cloud_firestore: ^7.2.0
+  cloud_firestore: ^7.3.0
   cloud_functions: ^7.1.0
   # Stripe SDK - native Payment Sheet for the external (off-store)
   # purchase path. Publishable key + merchantIdentifier configured
